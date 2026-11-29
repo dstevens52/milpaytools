@@ -8,6 +8,7 @@ import { breadcrumbListSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
 import { formatBahDate } from '@/data/bah/midYear';
 import { currentBahChanges } from '@/lib/calculations/bahChangesData';
+import { bahRankingFilename, bahRankingImageUrl } from '@/lib/bahRankingImage';
 import {
   BAH_CHANGES_PATH,
   DTMO_BAH_LOOKUP_URL,
@@ -255,6 +256,16 @@ export default function BahChangesPage() {
           </section>
         </div>
 
+        <p className="text-xs -mt-6" data-testid="bah-changes-image-link">
+          <a
+            href={bahRankingImageUrl('changes', C.year, true)}
+            download={bahRankingFilename('changes', C.year)}
+            className="font-medium text-red-700 underline hover:text-red-800"
+          >
+            Download the top 10 increases and decreases as an image (PNG) →
+          </a>
+        </p>
+
         {/* ── Every MHA (server-rendered in full) ─────────────────────────── */}
         <section aria-labelledby="all-h">
           <h2 id="all-h" className="text-xl font-semibold text-zinc-900 mb-1">
@@ -296,6 +307,10 @@ export default function BahChangesPage() {
             <li>
               <Link href="/bah#stations" className="text-blue-700 underline hover:text-blue-800">BAH by duty station</Link>{' '}
               <span className="text-zinc-500">— every grade, with and without dependents, for major installations</span>
+            </li>
+            <li>
+              <Link href="/bah/vs-rent" className="text-blue-700 underline hover:text-blue-800" data-testid="bah-changes-vs-rent-link">BAH vs local rent</Link>{' '}
+              <span className="text-zinc-500">{`— ${C.year} BAH compared with HUD 2-bedroom rent in every housing area`}</span>
             </li>
             <li>
               <Link href="/pay/raise" className="text-blue-700 underline hover:text-blue-800">2027 Military Pay Raise</Link>{' '}

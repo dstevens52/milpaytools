@@ -16,6 +16,8 @@ const PAGES: { path: string; faqCount: number }[] = [
   // /bah: 3 + the four 2027 FAQs (feat/bah-2027-what-we-know).
   { path: '/bah', faqCount: 7 },
   { path: '/bah/changes', faqCount: 4 },
+  // BAH vs local rent: five FAQs (build W4).
+  { path: '/bah/vs-rent', faqCount: 5 },
   { path: '/calculators/guard-reserve', faqCount: 2 },
   { path: '/calculators/dual-military-bah', faqCount: 5 },
   // Pay rank pages: flat grade, compound Army title, E-9, officer.

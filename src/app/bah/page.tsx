@@ -147,6 +147,11 @@ export default function BahHubPage() {
                 {`See which areas' BAH rose or fell for ${BAH_YEAR} →`}
               </Link>
             </p>
+            <p className="text-xs mt-1" data-testid="bah-vs-rent-hub-link">
+              <Link href="/bah/vs-rent" className="font-medium text-red-700 hover:text-red-800 underline">
+                {`See how ${BAH_YEAR} BAH compares with local rent →`}
+              </Link>
+            </p>
           </div>
         </div>
       </div>

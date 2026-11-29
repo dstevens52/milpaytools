@@ -23,7 +23,7 @@ export interface FaqItem {
 
 const LINK_RE = /\[([^\]]+)\]\((\/[^)\s]+|https:\/\/[^)\s]+)\)/g;
 
-function renderAnswer(text: string): ReactNode[] {
+export function renderAnswer(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
   let last = 0;
   for (const m of text.matchAll(LINK_RE)) {

@@ -179,7 +179,8 @@ print a loud warning into the report.
 - `src/data/bah/2027-status.ts`: if step 0 didn't, set `status: 'released'`, `releasedDate`,
   `avgIncreasePct`, `releaseSourceUrl` here (was step 6). Not required for correctness any more
   (the calendar reads the history row too, R2 fix), but it keeps every "status" reader in step.
-- `npm run bah:llms` rewrites `public/llms.txt`'s BAH lines (hub, station lines, sources line)
+- `npm run bah:llms` rewrites `public/llms.txt`'s BAH lines (hub, station lines, sources line,
+  the `/bah/changes` years and the `/bah/vs-rent` BAH year, HUD FY and area count)
   to the new year and ZIP count. `bah-release-day.spec.ts` fails until it's run.
 - **HUD rents (H1):** station-page rent pairing follows the BAH year automatically (2027 BAH →
   HUD FY2027 rents and "FY2027" labels, `src/lib/calculations/fmr.ts`); nothing to edit. Do
@@ -292,6 +293,14 @@ to edit on release day; BAH-only pages show 2027.
   any (its sub-line must show the old MHA's 2026 rate), `/calculators/dual-military-bah`,
   `/pay/raise` (BAH FAQ says "DoD published 2027 BAH rates on …"), a `/pay/[rank]` key-dates
   line, and `/calculators/education` (still 2026 BAH).
+- `/bah/vs-rent` (W4) flips with `BAH_YEAR` (no edits): 2027 BAH against HUD FY2027 rents
+  (`fmrYearForBahYear`), so it needs the `fmr2027.ts` regeneration in step 3 first. Check the H1
+  and summary read 2027 / FY2027, Abilene/Dyess (TX270) is compared again (its 2026 temporary
+  increase has ended; the "Not compared" note disappears), the area count is 338 unless an area
+  lacks HUD rent, and the four images (`/api/bah-ranking-image/{vs-rent,vs-rent-top,
+  vs-rent-bottom,changes}?y=2027`) render. The "below the HUD median" and "limited rent data"
+  sentences are generated: read them, since the areas they name can change. Set
+  `'/bah/vs-rent'` in `PAGE_LAST_REVIEWED` to the merge date. It is in `npm run bah:urls`.
 - `/bah/changes` flips with `BAH_YEAR` (no edits): check it reads 2026 → 2027, the national
   average tile shows DoD's 2027 figure, and Abilene/Dyess (TX270) is marked "The 2026 rate was
   DTMO's temporary increase…" with the temporary-increase line in the rate-protection box. Its
@@ -314,7 +323,7 @@ curl -X POST https://www.milpaytools.com/api/indexnow/submit \
 
 (Git Bash: `MSYS_NO_PATHCONV=1`.) If the site answers `403` with `X-Vercel-Mitigated: challenge`
 (seen for two hours on 2026-11-18), POST `{host, key, urlList}` straight to
-`https://api.indexnow.org/indexnow` instead (the same request the route makes). The list covers `/`, `/bah`, `/bah/changes`,
+`https://api.indexnow.org/indexnow` instead (the same request the route makes). The list covers `/`, `/bah`, `/bah/changes`, `/bah/vs-rent`,
 every CONUS station page, `/pay`, `/pay/raise`, `/pay/dates`, the rank pages, the calculators
 and guides that read BAH, and blog posts with the default BAH callout; `bah-release-day.spec.ts`
 now follows imports transitively, so a page that starts reading the BAH status can't be missed.

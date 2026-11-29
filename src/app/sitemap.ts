@@ -126,6 +126,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const raise = page('/pay/raise', 'weekly', 0.9);
   // Same priority as /pay/raise (Fable SEO Spec 5B).
   const bahChanges = page('/bah/changes', 'weekly', 0.9);
+  const bahVsRent = page('/bah/vs-rent', 'monthly', 0.8);
   // Same priority as /pay/raise (Fable SEO Spec 4).
   const vaRates = page('/va-disability-rates', 'weekly', 0.9);
   const payDates = page('/pay/dates', 'monthly', 0.8);
@@ -135,7 +136,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Hubs: the newest date among their children.
   const bahHub: Entry = {
     url: `${BASE_URL}/bah`,
-    lastModified: dateOf([...stationChildren, bahChanges]),
+    lastModified: dateOf([...stationChildren, bahChanges, bahVsRent]),
     changeFrequency: 'monthly',
     priority: 1.0,
   };
@@ -182,7 +183,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     blogHub,
     guidesHub,
   ];
-  const stationPages: Entry[] = [bahHub, ...stationChildren];
+  const stationPages: Entry[] = [bahHub, bahVsRent, ...stationChildren];
   const payPages: Entry[] = [payHub, raise, bahChanges, vaRates, payDates, ...rankPages];
 
   return [...staticPages, ...blogPages, ...guidePages, ...stationPages, ...payPages];

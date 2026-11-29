@@ -56,6 +56,7 @@ export const PAGE_LAST_REVIEWED = {
   '/pay/dates': '2026-11-13',
   '/va-disability-rates': '2026-11-18',
   '/bah/changes': '2026-11-18',
+  '/bah/vs-rent': '2026-11-28', // W4: new page
 } as const satisfies Record<string, string>;
 
 /** "November 14, 2026" for an ISO date (UTC, so the day never shifts). */
