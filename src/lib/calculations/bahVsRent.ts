@@ -17,7 +17,9 @@
  * - In the full table but not in the lists (Dan, 2026-11-28):
  *   · County Cost Groups (DTMO code prefix ZZ): not places a reader can name;
  *   · "limited rent data": HUD covers under 80% of the MHA's ZIPs, fewer than
- *     8 ZIPs, or the range is flat (p25 = median = p75). Marked in the table.
+ *     8 ZIPs, the range is flat (p25 = median = p75), or half or more of the
+ *     covered ZIPs share the 2BR median figure (Dan, 2026-11-30;
+ *     src/data/bah/fmr/fmr{year}AtMedian.ts). Marked in the table.
  *
  * `buildBahVsRent()` is pure (fixture-testable: the release-day flip test);
  * `currentBahVsRent()` in bahVsRentData.ts (server only) wires it to the data.
@@ -37,7 +39,7 @@ export const BAH_VS_RENT_GRADE = 'E-5';
 const SITE = 'https://www.milpaytools.com';
 export const BAH_VS_RENT_URL = `${SITE}${BAH_VS_RENT_PATH}`;
 /** First publication (Article datePublished). dateModified: PAGE_LAST_REVIEWED. */
-export const BAH_VS_RENT_PUBLISHED = '2026-11-28';
+export const BAH_VS_RENT_PUBLISHED = '2026-11-30';
 
 export const DTMO_BAH_URL = 'https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/';
 export const HUD_FMR_URL = 'https://www.huduser.gov/portal/datasets/fmr.html';
@@ -46,11 +48,13 @@ export const HUD_SAFMR_URL = 'https://www.huduser.gov/portal/datasets/fmr/smalla
 /** "Limited rent data" thresholds (Dan, 2026-11-28). */
 export const LIMITED_MIN_COVERAGE = 0.8;
 export const LIMITED_MIN_ZIPS = 8;
+/** Share of covered ZIPs at the 2BR median at or above which rent data is limited (Dan, 2026-11-30). */
+export const LIMITED_SHARED_MEDIAN = 0.5;
 
 /** Rows in each top/bottom list. */
 export const BAH_VS_RENT_LIST_SIZE = 10;
 
-export type LimitedReason = 'coverage' | 'few-zips' | 'flat';
+export type LimitedReason = 'coverage' | 'few-zips' | 'flat' | 'shared-median';
 
 export interface BahVsRentRow {
   mha: string;
@@ -83,6 +87,8 @@ export interface BahVsRentInput {
   rates: MhaRateTable;
   /** 2BR-bearing HUD entries for `fmrYear`, keyed by MHA. */
   fmr: Readonly<Record<string, MHAFmr>>;
+  /** Per MHA, covered ZIPs whose 2BR figure equals the 2BR median (fmr{fmrYear}AtMedian.ts). */
+  fmrAtMedian: Readonly<Record<string, number>>;
   /** ZIP count per MHA in `year`'s ZIP map. */
   zipCounts: Readonly<Record<string, number>>;
   names: Readonly<Record<string, string>>;
@@ -118,12 +124,13 @@ export interface BahVsRent {
   belowMedian: BahVsRentRow[];
 }
 
-function limitedReasons(fmr: MHAFmr, zipsTotal: number): LimitedReason[] {
+function limitedReasons(fmr: MHAFmr, zipsTotal: number, atMedian: number): LimitedReason[] {
   const out: LimitedReason[] = [];
   if (zipsTotal > 0 && fmr.zipsCovered / zipsTotal < LIMITED_MIN_COVERAGE) out.push('coverage');
   if (fmr.zipsCovered < LIMITED_MIN_ZIPS) out.push('few-zips');
   const b = fmr.br2;
   if (b.p25 === b.median && b.median === b.p75) out.push('flat');
+  if (atMedian / fmr.zipsCovered >= LIMITED_SHARED_MEDIAN) out.push('shared-median');
   return out;
 }
 
@@ -156,7 +163,9 @@ export function buildBahVsRent(input: BahVsRentInput): BahVsRent {
       continue;
     }
     const zipsTotal = input.zipCounts[mha] ?? 0;
-    const limited = limitedReasons(fmr, zipsTotal);
+    const atMedian = input.fmrAtMedian[mha];
+    if (atMedian === undefined) throw new Error(`No 2BR at-median count for ${mha} in HUD FY${input.fmrYear}`);
+    const limited = limitedReasons(fmr, zipsTotal, atMedian);
     const ccg = mha.startsWith('ZZ');
     rows.push({
       mha,
@@ -268,7 +277,7 @@ export function bahVsRentExclusionNote(d: BahVsRent): string | null {
 
 /** "Limited rent data" definition, for the table key and methodology. */
 export function limitedDefinition(): string {
-  return `‡ Limited rent data: HUD's file covers fewer than ${Math.round(LIMITED_MIN_COVERAGE * 100)}% of the area's ZIP codes, fewer than ${LIMITED_MIN_ZIPS} ZIP codes, or gives one flat 2-bedroom figure across the area (25th percentile, median and 75th percentile all equal).`;
+  return `‡ Limited rent data: an area counts as limited when HUD's file covers fewer than ${Math.round(LIMITED_MIN_COVERAGE * 100)}% of its ZIP codes, when it has fewer than ${LIMITED_MIN_ZIPS} ZIP codes, when HUD gives one flat 2-bedroom figure across the area (25th percentile, median and 75th percentile all equal), or when half or more of its ZIP codes share the same HUD figure.`;
 }
 
 /** Methodology sentence on the areas where BAH is below the median (named, never headlined). */

@@ -15,7 +15,7 @@ import { BAH_RATES_BY_YEAR, BAH_LOOKUP_TABLES, type MhaRateTable } from '../../.
 import { MHA_TO_STATION_PAGES } from '../../../src/data/bah/mhaToStationPage';
 import { FMR_BY_YEAR } from '../../../src/lib/calculations/fmr';
 import type { BahVsRentInput } from '../../../src/lib/calculations/bahVsRent';
-import { zipCountsByMha } from '../../../src/lib/calculations/bahVsRentData';
+import { FMR_AT_MEDIAN_BY_YEAR, zipCountsByMha } from '../../../src/lib/calculations/bahVsRentData';
 
 export const MOCK_BUMP = 30;
 
@@ -38,6 +38,7 @@ export function mockVsRentInput(): BahVsRentInput {
     fmrYear: FMR_BY_YEAR['2027'].year,
     rates: mockRates2027(),
     fmr: FMR_BY_YEAR['2027'].data,
+    fmrAtMedian: FMR_AT_MEDIAN_BY_YEAR['2027'],
     zipCounts: zipCountsByMha(tables.zipToMha),
     names: tables.mhaNames,
     stationPages: MHA_TO_STATION_PAGES,

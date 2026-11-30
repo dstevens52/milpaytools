@@ -189,7 +189,8 @@ print a loud warning into the report.
   (needs the gitignored xlsx, SHA-256 in `docs/sources/hud-safmr-fy2027.md`; first check HUD's
   Small Area FMR page for a revised FY2027 file and tell Claude Chat if one is listed).
   `tests/e2e/bah-fmr.spec.ts` fails until you do. Diff the file: only MHAs whose ZIPs DTMO moved
-  should change.
+  should change. The same run rewrites `fmr2027AtMedian.ts` (ZIPs at the 2BR median, used by
+  `/bah/vs-rent`'s limited-rent-data rule); commit both.
 - `npx tsc --noEmit -p .`: an unregistered year or a missing lookup table fails here. (R2: two
   specs compared `BAH_YEAR` to a `'2026'` literal and failed `tsc` after the flip; fixed.)
 

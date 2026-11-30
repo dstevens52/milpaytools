@@ -16,7 +16,7 @@ import { MHA_TO_STATION_PAGES } from '../../src/data/bah/mhaToStationPage';
 import { DUTY_STATIONS } from '../../src/data/duty-stations/stations';
 import { stationRent } from '../../src/lib/stationRent';
 import { FMR_BY_YEAR, fmrYearForBahYear } from '../../src/lib/calculations/fmr';
-import { currentBahVsRent, zipCountsByMha } from '../../src/lib/calculations/bahVsRentData';
+import { FMR_AT_MEDIAN_BY_YEAR, currentBahVsRent, zipCountsByMha } from '../../src/lib/calculations/bahVsRentData';
 import { currentBahChanges } from '../../src/lib/calculations/bahChangesData';
 import {
   BAH_VS_RENT_LIST_SIZE,
@@ -29,6 +29,7 @@ import {
   bahVsRentSummary,
   bahVsRentTitle,
   buildBahVsRent,
+  limitedDefinition,
   formatRatio,
   type BahVsRent,
   type BahVsRentRow,
@@ -47,6 +48,7 @@ type Year = keyof typeof BAH_RATES_BY_YEAR;
 const RATES = BAH_RATES_BY_YEAR[BAH_YEAR as Year];
 const FY = fmrYearForBahYear(BAH_YEAR)!;
 const FMR = FMR_BY_YEAR[FY].data;
+const AT_MEDIAN = FMR_AT_MEDIAN_BY_YEAR[FY];
 const ZIP_COUNTS = zipCountsByMha(BAH_LOOKUP_TABLES[BAH_YEAR as Year]!.zipToMha);
 const MID = BAH_MID_YEAR_CHANGES_BY_YEAR[BAH_YEAR as Year] ?? {};
 const D = currentBahVsRent();
@@ -57,10 +59,15 @@ function row(d: BahVsRent, mha: string): BahVsRentRow {
   return r;
 }
 
-/** The limited-data rule, recomputed from the raw files (Dan, 2026-11-28). */
+/** The limited-data rule, recomputed from the raw files (Dan, 2026-11-28; half-or-more test 2026-11-30). */
 function isLimited(mha: string): boolean {
   const f = FMR[mha];
-  return f.zipsCovered / ZIP_COUNTS[mha] < 0.8 || f.zipsCovered < 8 || (f.br2.p25 === f.br2.median && f.br2.median === f.br2.p75);
+  return (
+    f.zipsCovered / ZIP_COUNTS[mha] < 0.8 ||
+    f.zipsCovered < 8 ||
+    (f.br2.p25 === f.br2.median && f.br2.median === f.br2.p75) ||
+    AT_MEDIAN[mha] * 2 >= f.zipsCovered
+  );
 }
 
 function expectFigures(mha: string) {
@@ -116,6 +123,7 @@ test.describe('/bah/vs-rent data: spot checks', () => {
       fmrYear: FY,
       rates: RATES,
       fmr,
+      fmrAtMedian: AT_MEDIAN,
       zipCounts: ZIP_COUNTS,
       names: BAH_LOOKUP_TABLES[BAH_YEAR as Year]!.mhaNames,
       stationPages: MHA_TO_STATION_PAGES,
@@ -184,7 +192,48 @@ test.describe('/bah/vs-rent data: ranking invariants', () => {
   });
 });
 
+test.describe('/bah/vs-rent data: half or more of the ZIPs share the median (Dan, 2026-11-30)', () => {
+  test('every HUD year has an at-median count for each MHA, between 0 and its covered ZIPs', () => {
+    for (const fy of Object.keys(FMR_BY_YEAR) as (keyof typeof FMR_BY_YEAR)[]) {
+      const fmr = FMR_BY_YEAR[fy].data;
+      const at = FMR_AT_MEDIAN_BY_YEAR[fy];
+      expect(Object.keys(at).sort(), fy).toEqual(Object.keys(fmr).sort());
+      for (const [m, n] of Object.entries(at)) {
+        expect(Number.isInteger(n) && n >= 0 && n <= fmr[m].zipsCovered, `${fy} ${m}: ${n}`).toBe(true);
+      }
+    }
+  });
+
+  test('the shared-median reason is set exactly when half or more of the covered ZIPs share the median', () => {
+    for (const r of D.rows) {
+      expect(r.limited.includes('shared-median'), r.mha).toBe(AT_MEDIAN[r.mha] * 2 >= r.zipsCovered);
+    }
+  });
+
+  test('2026: the approved effect (5 areas added; big metros not limited)', () => {
+    test.skip(BAH_YEAR !== '2026', 'figures approved for 2026 BAH / HUD FY2026');
+    const onlyShared = D.rows.filter((r) => r.limited.length === 1 && r.limited[0] === 'shared-median').map((r) => r.mha).sort();
+    expect(onlyShared).toEqual(['AR012', 'CA032', 'MS169', 'PA252', 'TX274']);
+    expect(AT_MEDIAN.CA032).toBe(14);
+    expect(row(D, 'CA032').zipsCovered).toBe(22);
+    for (const m of ['CA037', 'CA038', 'CA044', 'HI408', 'CT050']) expect(row(D, m).limited, m).toEqual([]);
+    expect({ limited: D.limitedCount, out: D.count - D.listedCount, listed: D.listedCount }).toEqual({ limited: 32, out: 71, listed: 266 });
+    expect(D.bottom.map((r) => r.mha)).not.toContain('CA032');
+  });
+});
+
 test.describe('/bah/vs-rent text', () => {
+  test('limited definition carries the half-or-more wording', () => {
+    expect(limitedDefinition()).toContain('or when half or more of its ZIP codes share the same HUD figure.');
+  });
+
+  test('2026: all four below-median areas have limited rent data', () => {
+    test.skip(BAH_YEAR !== '2026', 'approved for 2026');
+    expect(D.belowMedian).toHaveLength(4);
+    expect(D.belowMedian.every((r) => r.limited.length > 0)).toBe(true);
+    expect(belowMedianSentence(D)).toContain('All 4 have limited rent data (‡)');
+  });
+
   test('below-median areas are named; only limited-data ones are called limited', () => {
     const s = belowMedianSentence(D)!;
     const below = D.rows.filter((r) => r.bah < r.rent.median);
