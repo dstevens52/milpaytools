@@ -179,10 +179,16 @@ function parseZips(buf, file, errors) {
 }
 
 function titleCase(name) {
-  // "KETCHIKAN, AK" → "Ketchikan, AK" (state/territory abbreviations stay upper case)
-  return name.replace(/\b\w+/g, (w) =>
-    STATE_ABBR.includes(w) ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(),
-  );
+  // "KETCHIKAN, AK" → "Ketchikan, AK" (state/territory abbreviations stay upper case).
+  // "MARTHA'S VINEYARD, MA" → "Martha's Vineyard, MA": a single letter right after
+  // an apostrophe that follows a letter (possessive 's) stays lower case. Same rule
+  // as formatMhaName in src/lib/mhaDisplay.ts. 2026's stored names predate this fix
+  // (MA151 is stored as "Martha'S Vineyard, MA"; the display fixes it).
+  return name.replace(/\b\w+/g, (w, at, s) => {
+    if (STATE_ABBR.includes(w)) return w;
+    if (w.length === 1 && at >= 2 && /['’]/.test(s[at - 1]) && /\w/.test(s[at - 2])) return w.toLowerCase();
+    return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  });
 }
 
 function parseNames(buf, file, errors) {
