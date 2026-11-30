@@ -72,6 +72,20 @@ test.describe('MHA display overrides — data', () => {
     }
   });
 
+  test("apostrophe casing: Martha's Vineyard, display only", () => {
+    expect(formatMhaName("Martha'S Vineyard, MA")).toBe("Martha's Vineyard, MA");
+    expect(formatMhaName('Martha’S Vineyard, MA')).toBe('Martha’s Vineyard, MA');
+    expect(formatMhaName("St. Mary'S/Pax River Nas, MD")).toBe("St. Mary's/Pax River NAS, MD");
+    // A capital that starts a longer word after an apostrophe stays.
+    expect(formatMhaName("O'Hare, IL")).toBe("O'Hare, IL");
+    // Stored name unchanged; the display form is fixed.
+    const names = currentMhaNames();
+    expect(names['MA151']).toBe("Martha'S Vineyard, MA");
+    expect(displayMhaName('MA151', names['MA151'])).toBe("Martha's Vineyard, MA");
+    // No current display name keeps a capital single letter after an apostrophe.
+    for (const [code, n] of Object.entries(names)) expect(displayMhaName(code, n), code).not.toMatch(/\w['’][A-Z]\b/);
+  });
+
   test('every display path goes through displayMhaName', () => {
     const grep = (pattern: string) => {
       try {
