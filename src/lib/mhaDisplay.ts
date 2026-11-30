@@ -17,10 +17,20 @@ const ABBREVIATIONS = /\b(Afb|Sfb|Nas|Jb|Mcas|Mcb|Nws|Mr)\b/g;
 /** "Mcguire" → "McGuire". Names already cased correctly ("McChord") don't match. */
 const MC_NAME = /\bMc([a-z])/g;
 
+/**
+ * "Martha'S Vineyard" → "Martha's Vineyard". DTMO publishes names in capitals and
+ * scripts/bah-import.mjs titleCase() capitalizes every run of letters, so the
+ * letter after an apostrophe comes out upper case in mhaNames.ts. Only a
+ * single letter ending the word is lowered (possessive 's, contractions), so
+ * names like "O'Hare" keep their capital.
+ */
+const APOSTROPHE_LETTER = /(\w)(['’])([A-Z])\b/g;
+
 export function formatMhaName(name: string): string {
   return name
     .replace(ABBREVIATIONS, (abbr) => abbr.toUpperCase())
-    .replace(MC_NAME, (_m, c: string) => `Mc${c.toUpperCase()}`);
+    .replace(MC_NAME, (_m, c: string) => `Mc${c.toUpperCase()}`)
+    .replace(APOSTROPHE_LETTER, (_m, before: string, apos: string, c: string) => `${before}${apos}${c.toLowerCase()}`);
 }
 
 /**

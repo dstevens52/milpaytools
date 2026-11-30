@@ -132,9 +132,16 @@ test.describe('Importer (scripts/bah-import.mjs)', () => {
       const read = (dir: string, f: string) => norm(readFileSync(path.join(dir, f), 'utf8'));
       const src = path.join(ROOT, 'src', 'data', 'bah', '2026');
       for (const f of ['zipToMha.ts', 'mhaNames.ts']) {
-        const a = read(src, f);
+        let a = read(src, f);
         const b = read(out, f);
         expect(a.length).toBeGreaterThan(1000);
+        // The importer's titleCase now writes "Martha's Vineyard" (W4); the stored
+        // 2026 name keeps "Martha'S" (not regenerated). That one line is the only difference.
+        if (f === 'mhaNames.ts') {
+          expect(a).toContain(`"MA151":"Martha'S Vineyard, MA"`);
+          expect(b).toContain(`"MA151":"Martha's Vineyard, MA"`);
+          a = a.replace(`"MA151":"Martha'S Vineyard, MA"`, `"MA151":"Martha's Vineyard, MA"`);
+        }
         expect(b, f).toBe(a);
       }
       // mhaRates: every row identical except TX270 (hand-applied May 16, 2026

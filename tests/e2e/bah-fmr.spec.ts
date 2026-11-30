@@ -205,6 +205,9 @@ test.describe('H1 recompute from the HUD xlsx (skipped where the xlsx is absent,
         expect(r.status, r.stderr).toBe(0);
         const committed = path.join(ROOT, 'src', 'data', 'bah', 'fmr', `fmr${fy}.ts`);
         expect(eolHash(out)).toBe(eolHash(committed));
+        // W4 sibling: covered ZIPs at the 2BR median, per MHA.
+        const at = `fmr${fy}AtMedian.ts`;
+        expect(eolHash(path.join(dir, at)), at).toBe(eolHash(path.join(ROOT, 'src', 'data', 'bah', 'fmr', at)));
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }

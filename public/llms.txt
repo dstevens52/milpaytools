@@ -316,6 +316,8 @@ Each calculator reads the settings below from its URL, so a link can open a fill
 
 - [BAH Changes by Military Housing Area](https://www.milpaytools.com/bah/changes): How BAH changed from 2025 to 2026 in every military housing area, for an E-5 with dependents: the biggest increases and decreases, a full sortable table, DoD's national average increase and how rate protection works. Official DTMO rates only; no estimates.
 
+- [BAH vs Local Rent by Military Housing Area](https://www.milpaytools.com/bah/vs-rent): 2026 BAH for an E-5 with dependents compared with HUD's FY2026 2-bedroom Small Area Fair Market Rent (the unweighted median across each area's ZIP codes) in 337 military housing areas, ranked by BAH ÷ rent, with the dollar gap, a full sortable table, the methodology and its limits. Official DTMO rates and HUD rents only; no estimates.
+
 - [Fort Bragg](https://www.milpaytools.com/bah/fort-bragg): Fayetteville, NC — Army. 2026 BAH rates for the 82nd Airborne Division's home station, the largest U.S. military installation by population.
 
 - [Fort Campbell](https://www.milpaytools.com/bah/fort-campbell): Clarksville, TN — Army. 2026 BAH rates for the home of the 101st Airborne Division (Air Assault), straddling the Kentucky-Tennessee border.

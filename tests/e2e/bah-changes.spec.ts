@@ -74,7 +74,8 @@ test.describe('/bah/changes', () => {
     const hrefs = await page.locator('main a[href^="/bah/"]').evaluateAll((as) =>
       [...new Set(as.map((a) => a.getAttribute('href')!))],
     );
-    const stationHrefs = hrefs.filter((h) => /^\/bah\/[a-z0-9-]+$/.test(h) && h !== '/bah/changes');
+    // Station links only: not this page, nor the /bah/vs-rent link (build W4).
+    const stationHrefs = hrefs.filter((h) => /^\/bah\/[a-z0-9-]+$/.test(h) && h !== '/bah/changes' && h !== '/bah/vs-rent');
     expect(stationHrefs.length).toBe(new Set(C.rows.filter((r) => r.station).map((r) => r.station!.slug)).size);
     const bad: string[] = [];
     // One at a time: parallel requests to `next dev` intermittently 500 (dev-server

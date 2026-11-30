@@ -12,6 +12,7 @@
  *  - the hub line's "all {N} ZIP codes"
  *  - the sources line "- {YYYY} BAH Rates: Defense Travel Management Office …"
  *  - the /bah/changes line's "from {PRIOR} to {YYYY}"
+ *  - the /bah/vs-rent line's BAH year, HUD FY and area count (currentBahVsRent)
  * Blog-post titles and descriptions are left alone (their figures belong to the
  * posts; see `check:figures --next-year`).
  */
@@ -27,6 +28,8 @@ const FILE = path.join(ROOT, 'public', 'llms.txt');
 const { BAH_YEAR, BAH_PRIOR_YEAR } = await tsImport('../src/data/bah/current.ts', import.meta.url);
 const { BAH_ZIP_COUNT } = await tsImport('../src/lib/calculations/bah.ts', import.meta.url);
 const zips = BAH_ZIP_COUNT.toLocaleString('en-US');
+const { currentBahVsRent } = await tsImport('../src/lib/calculations/bahVsRentData.ts', import.meta.url);
+const vsRent = currentBahVsRent();
 
 const before = fs.readFileSync(FILE, 'utf8');
 let changes = 0;
@@ -34,7 +37,13 @@ const lines = before.split('\n').map((line) => {
   let out = line.replace(/\b20\d\d BAH rates for\b/g, `${BAH_YEAR} BAH rates for`);
   if (line.startsWith('- [BAH Calculator](/bah)')) out = out.replace(/\ball [\d,]+ ZIP codes\b/, `all ${zips} ZIP codes`);
   out = out.replace(/^- 20\d\d BAH Rates: Defense Travel Management Office/, `- ${BAH_YEAR} BAH Rates: Defense Travel Management Office`);
-  if (line.startsWith('- [BAH Changes by Military Housing Area](')) out = out.replace(/from 20\d\d to 20\d\d/, `from ${BAH_PRIOR_YEAR} to ${BAH_YEAR}`);
+  if (line.startsWith('- [BAH Changes by Military Housing Area](')) out = out.replace(/\bfrom 20\d\d to 20\d\d\b/, `from ${BAH_PRIOR_YEAR} to ${BAH_YEAR}`);
+  if (line.startsWith('- [BAH vs Local Rent by Military Housing Area](')) {
+    out = out
+      .replace(/\): 20\d\d BAH for\b/, `): ${vsRent.year} BAH for`)
+      .replace(/HUD's FY20\d\d\b/, `HUD's FY${vsRent.fmrYear}`)
+      .replace(/\bin \d+ military housing areas\b/, `in ${vsRent.count} military housing areas`);
+  }
   if (out !== line) changes++;
   return out;
 });

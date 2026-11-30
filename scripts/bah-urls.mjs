@@ -37,6 +37,7 @@ export const STATIC_PATHS = [
   '/',
   '/bah',
   '/bah/changes',
+  '/bah/vs-rent',
   '/calculators',
   '/calculators/cola',
   '/calculators/compare',
