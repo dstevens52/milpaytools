@@ -13,7 +13,8 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { DUTY_STATIONS } from '../../src/data/duty-stations/stations';
 import { BAH_RATES_BY_YEAR, BAH_LOOKUP_TABLES, BAH_MID_YEAR_CHANGES_BY_YEAR } from '../../src/data/bah/registry';
-import { BAH_YEAR, BAH_PRIOR_YEAR } from '../../src/data/bah/current';
+import { BAH_YEAR, BAH_PRIOR_YEAR, BAH_EFFECTIVE_NOTICE } from '../../src/data/bah/current';
+import { BAH_2027_STATUS } from '../../src/data/bah/2027-status';
 import { formatBahDate } from '../../src/data/bah/midYear';
 import { RATE_PROTECTION_RULE } from '../../src/data/bah/rateProtection';
 import { FMR_BY_YEAR } from '../../src/lib/calculations/fmr';
@@ -23,6 +24,7 @@ import {
   KIT_SOURCE_DTMO_HUD,
   LIVE_BAH_KIT_SOURCE,
   bahKitData,
+  bahKitNextYearLine,
   bahKitStations,
   type BahKitData,
   type BahKitSource,
@@ -218,6 +220,27 @@ test.describe('Kit data (live year)', () => {
       expect(html, s.slug).not.toMatch(/\bloan|lender|mortgage/i);
     }
   });
+
+  test('next-year line under the H1: shown only while 2027 BAH is pending and not loaded', () => {
+    // Expected state from current.ts + 2027-status.ts directly, not through bahNoticeMode.
+    const pending = BAH_YEAR === '2026' && !BAH_EFFECTIVE_NOTICE && BAH_2027_STATUS.status === 'pending';
+    const want = pending
+      ? "These are the 2026 rates. DoD usually releases 2027 BAH in mid-December, and this kit switches to the new rates once they're released."
+      : null;
+    for (const s of CONUS) expect(bahKitData(s.slug)!.nextYearLine, s.slug).toBe(want);
+    const pages = renderAll('live');
+    expect(Object.keys(pages).length).toBe(CONUS.length); // control: every page rendered
+    for (const s of CONUS) {
+      const html = pages[s.slug];
+      if (want) {
+        // Directly under the H1.
+        expect(html.split('</h1>')[1], s.slug).toMatch(/^<p[^>]*data-testid="kit-next-year-line"[^>]*>/);
+        expect(html, s.slug).toContain(`>${want.replace(/'/g, '&#x27;')}</p>`); // React escapes the apostrophe
+      } else {
+        expect(html, s.slug).not.toContain('kit-next-year-line');
+      }
+    }
+  });
 });
 
 test.describe('Year flip (mocked 2027 data year)', () => {
@@ -290,6 +313,30 @@ test.describe('Year flip (mocked 2027 data year)', () => {
       expect(html, s.slug).toContain('2027 BAH Rates — ');
       expect(html, s.slug).toContain('effective January 1, 2027');
       expect(html, s.slug).not.toContain('2025');
+    }
+  });
+
+  test('next-year line: gone once 2027 is the active year, transition mode included', () => {
+    const LINE_2026 = "These are the 2026 rates. DoD usually releases 2027 BAH in mid-December, and this kit switches to the new rates once they're released.";
+    // Control: the same helper shows the line for the 2026 year config while pending.
+    expect(bahKitNextYearLine({ year: '2026', priorYear: '2025', effectiveNotice: false }, 'pending')).toBe(LINE_2026);
+    // DoD has posted but our import hasn't landed: "usually releases" would be stale.
+    expect(bahKitNextYearLine({ year: '2026', priorYear: '2025', effectiveNotice: false }, 'released')).toBeNull();
+    // Mocked 2027, with BAH_2027_STATUS still 'pending': the year alone removes it.
+    for (const status of ['pending', 'released'] as const) {
+      expect(bahKitNextYearLine({ year: '2027', priorYear: '2026', effectiveNotice: false }, status)).toBeNull();
+      expect(bahKitNextYearLine({ year: '2027', priorYear: '2026', effectiveNotice: true }, status)).toBeNull();
+    }
+    for (const s of CONUS) {
+      expect(bahKitData(s.slug, MOCK)!.nextYearLine, s.slug).toBeNull();
+      expect(bahKitData(s.slug, { ...MOCK, effectiveNotice: true })!.nextYearLine, `${s.slug} (transition)`).toBeNull();
+    }
+    const pages = renderAll('mock2027');
+    expect(Object.keys(pages).length).toBe(CONUS.length); // control
+    for (const s of CONUS) {
+      expect(pages[s.slug], s.slug).toContain('BAH 2027 kit</h1>'); // control: the header rendered
+      expect(pages[s.slug], s.slug).not.toContain('kit-next-year-line');
+      expect(pages[s.slug], s.slug).not.toContain('usually releases');
     }
   });
 });

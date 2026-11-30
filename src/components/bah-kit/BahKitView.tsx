@@ -30,6 +30,11 @@ export function BahKitView({ kit }: { kit: BahKitData }) {
         {/* 1. Header */}
         <header>
           <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900">{`${name} BAH ${year} kit`}</h1>
+          {kit.nextYearLine && (
+            <p className="text-sm text-zinc-700 mt-2" data-testid="kit-next-year-line">
+              {kit.nextYearLine}
+            </p>
+          )}
           <p className="text-sm text-zinc-600 mt-2">Free to use. Please link back to the source.</p>
         </header>
 

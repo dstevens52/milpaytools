@@ -29,6 +29,14 @@ test.describe('Kit pages: status, robots and exclusions', () => {
       const html = await res.text();
       expect(html, s.slug).toMatch(ROBOTS);
       expect(html, s.slug).toContain(`BAH ${BAH_YEAR} kit</h1>`);
+      // The next-year line under the H1 (bahKitNextYearLine; the year flip is tested in bah-kit-unit.spec.ts).
+      const line = bahKitData(s.slug)!.nextYearLine;
+      if (line) {
+        expect(html.split('</h1>')[1], s.slug).toMatch(/^<p[^>]*data-testid="kit-next-year-line"[^>]*>/);
+        expect(html, s.slug).toContain(`>${line.replace(/'/g, '&#x27;')}</p>`); // React escapes the apostrophe
+      } else {
+        expect(html, s.slug).not.toContain('kit-next-year-line');
+      }
     }
   });
 

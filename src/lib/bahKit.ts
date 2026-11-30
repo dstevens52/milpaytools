@@ -21,9 +21,11 @@
  */
 
 import { BAH_EFFECTIVE_NOTICE } from '@/data/bah/current';
+import { BAH_2027_STATUS, type Bah2027Status } from '@/data/bah/2027-status';
 import { formatBahDate, type BahMidYearChange } from '@/data/bah/midYear';
 import { RATE_PROTECTION_RULE } from '@/data/bah/rateProtection';
 import { getLocationDisplayName, getMHARatesForYear, isBahYear } from '@/lib/calculations/bah';
+import { BAH_STATUS_NOTICE_YEAR, bahNoticeMode, type BahYearConfig } from '@/lib/calculations/bahTransition';
 import type { PairedFmr } from '@/lib/calculations/fmr';
 import { hudFmrSourceLabel } from '@/lib/rentCompare';
 import { stationRent } from '@/lib/stationRent';
@@ -98,6 +100,20 @@ export interface BahKitData {
   pageHref: string;
   /** "2-bedroom Fair Market Rent (HUD, FY2026)" when the rent sentence is shown, else null. */
   rentSourceLabel: string | null;
+  /** The line under the H1 while next year's rates are pending (bahKitNextYearLine), else null. */
+  nextYearLine: string | null;
+}
+
+/**
+ * The line under the kit H1 while the year's rates are the active ones and next
+ * year's aren't published: the station pages' 'next-year-status' mode with
+ * BAH_2027_STATUS 'pending'. Null once next year is the active year (transition
+ * included), and in 'released' (DoD has posted; "usually releases" would be stale).
+ */
+export function bahKitNextYearLine(cfg: BahYearConfig, status: Bah2027Status = BAH_2027_STATUS.status): string | null {
+  const next = String(Number(cfg.year) + 1);
+  if (bahNoticeMode(cfg) !== 'next-year-status' || status !== 'pending' || next !== BAH_STATUS_NOTICE_YEAR) return null;
+  return `These are the ${cfg.year} rates. DoD usually releases ${next} BAH in mid-December, and this kit switches to the new rates once they're released.`;
 }
 
 function escapeHtml(s: string): string {
@@ -203,5 +219,6 @@ export function bahKitData(slug: string, source: BahKitSource = LIVE_BAH_KIT_SOU
     credit: { url, linkText, html: `<a href="${escapeHtml(url)}">${escapeHtml(linkText)}</a>` },
     pageHref: `/bah/${slug}`,
     rentSourceLabel,
+    nextYearLine: bahKitNextYearLine({ year, priorYear, effectiveNotice: source.effectiveNotice }),
   };
 }
