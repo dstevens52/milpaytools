@@ -159,8 +159,13 @@ export function renderBahRankingImage(data: RankingImageData): ImageResponse {
               <Section key={s.title} s={s} compact={preview} dense={dense} />
             ))}
           </div>
-          <div style={{ display: 'flex', fontSize: preview ? '22px' : '26px', fontWeight: 700, color: SLATE_MUTED }}>
-            {data.source}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {data.note ? (
+              <div style={{ display: 'flex', fontSize: preview ? '18px' : '20px', fontWeight: 400, color: SLATE_MUTED }}>{data.note}</div>
+            ) : null}
+            <div style={{ display: 'flex', fontSize: preview ? '22px' : '26px', fontWeight: 700, color: SLATE_MUTED }}>
+              {data.source}
+            </div>
           </div>
         </div>
       </div>

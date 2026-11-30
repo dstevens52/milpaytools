@@ -243,13 +243,22 @@ export function bahVsRentScopeLine(d: Pick<BahVsRent, 'year' | 'fmrYear' | 'coun
   return `${d.count} housing areas · E-5 with dependents · ${d.year} BAH vs HUD FY${d.fmrYear} rent · sources DTMO and HUD`;
 }
 
-/** The 2-sentence summary under the H1: top and bottom listed areas, and the count. */
+/** Who the top/bottom lists rank: "the 266 housing areas with full rent data (County Cost Groups excluded)". */
+export function bahVsRentRankedScope(d: Pick<BahVsRent, 'listedCount'>): string {
+  return `the ${d.listedCount} housing areas with full rent data (County Cost Groups excluded)`;
+}
+
+/**
+ * The 2-sentence summary under the H1. Highest/lowest cover only the ranked set
+ * (the top/bottom lists), never every area compared: limited-data areas and
+ * County Cost Groups can sit beyond either end of the full table.
+ */
 export function bahVsRentSummary(d: BahVsRent): string[] {
   const top = d.top[0];
   const bottom = d.bottom[0];
   if (!top || !bottom) return [];
   return [
-    `Across the ${d.count} U.S. military housing areas compared, ${d.year} BAH for an E-5 with dependents is highest relative to the area's median 2-bedroom HUD Fair Market Rent in ${top.name} (${formatRatio(top.ratio)} rent, ${formatGap(top.gap)} a month) and lowest in ${bottom.name} (${formatRatio(bottom.ratio)}, ${formatGap(bottom.gap)} a month).`,
+    `Among ${bahVsRentRankedScope(d)}, ${d.year} BAH for an E-5 with dependents is highest relative to the area's median 2-bedroom HUD Fair Market Rent in ${top.name} (${formatRatio(top.ratio)} rent, ${formatGap(top.gap)} a month) and lowest in ${bottom.name} (${formatRatio(bottom.ratio)}, ${formatGap(bottom.gap)} a month).`,
     `BAH rates are DTMO's ${d.year} rates; rents are HUD's FY${d.fmrYear} Small Area Fair Market Rents, matched to each housing area by ZIP code.`,
   ];
 }

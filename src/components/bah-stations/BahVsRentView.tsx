@@ -14,6 +14,7 @@ import {
   bahVsRentH1,
   bahVsRentListNote,
   bahVsRentMethodology,
+  bahVsRentRankedScope,
   bahVsRentScopeLine,
   bahVsRentSummary,
   formatGap,
@@ -144,7 +145,7 @@ export function BahVsRentView({ d, lastUpdatedLabel }: { d: BahVsRent; lastUpdat
                 {`Top ${d.top.length}: where BAH is highest relative to rent`}
               </h2>
               <p className="text-sm text-zinc-600 mb-3">{`E-5 with dependents, ${d.year} BAH ÷ HUD FY${d.fmrYear} 2-bedroom median. Monthly.`}</p>
-              <TopTable rows={d.top} caption={`Highest ${d.year} BAH relative to HUD 2-bedroom median rent, E-5 with dependents`} testId="vs-rent-top" />
+              <TopTable rows={d.top} caption={`Highest ${d.year} BAH relative to HUD 2-bedroom median rent among ${bahVsRentRankedScope(d)}, E-5 with dependents`} testId="vs-rent-top" />
               <p className="text-xs mt-2">
                 <ImageLink chart="vs-rent-top" year={d.year} label="Download this list as an image (PNG) →" />
               </p>
@@ -154,7 +155,7 @@ export function BahVsRentView({ d, lastUpdatedLabel }: { d: BahVsRent; lastUpdat
                 Where BAH stretches least
               </h2>
               <p className="text-sm text-zinc-600 mb-3">{`E-5 with dependents, ${d.year} BAH ÷ HUD FY${d.fmrYear} 2-bedroom median, lowest first. Monthly.`}</p>
-              <TopTable rows={d.bottom} caption={`Lowest ${d.year} BAH relative to HUD 2-bedroom median rent, E-5 with dependents`} testId="vs-rent-bottom" />
+              <TopTable rows={d.bottom} caption={`Lowest ${d.year} BAH relative to HUD 2-bedroom median rent among ${bahVsRentRankedScope(d)}, E-5 with dependents`} testId="vs-rent-bottom" />
               <p className="text-xs mt-2">
                 <ImageLink chart="vs-rent-bottom" year={d.year} label="Download this list as an image (PNG) →" />
               </p>

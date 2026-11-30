@@ -249,12 +249,42 @@ test.describe('/bah/vs-rent text', () => {
     }
   });
 
-  test('summary names the first of each list and the count', () => {
+  test('summary names the first of each list and scopes highest/lowest to the ranked set', () => {
     const [a, b] = bahVsRentSummary(D);
-    expect(a).toContain(`${D.count} U.S. military housing areas`);
+    expect(a.startsWith(`Among the ${D.listedCount} housing areas with full rent data (County Cost Groups excluded), `)).toBe(true);
+    expect(a).not.toContain(`${D.count}`);
     expect(a).toContain(`${D.top[0].name} (${formatRatio(D.top[0].ratio)}`);
     expect(a).toContain(`${D.bottom[0].name} (${formatRatio(D.bottom[0].ratio)}`);
     expect(b).toContain(`FY${D.fmrYear}`);
+  });
+
+  test("summary's lowest area is the bottom list's #1, not the full table's minimum", () => {
+    const [a] = bahVsRentSummary(D);
+    const lowest = /and lowest in (.+?) \(/.exec(a)?.[1];
+    expect(lowest).toBe(D.bottom[0].name);
+    const highest = /is highest relative to .+? in (.+?) \(/.exec(a)?.[1];
+    expect(highest).toBe(D.top[0].name);
+    const tableMin = D.rows[D.rows.length - 1];
+    if (tableMin.mha !== D.bottom[0].mha) expect(lowest).not.toBe(tableMin.name);
+    if (BAH_YEAR === '2026') {
+      // China Lake (limited data) is the full table's minimum; Monterey heads the bottom list.
+      expect(tableMin.listed).toBe(false);
+      expect(lowest).not.toBe(tableMin.name);
+    }
+  });
+
+  test('vs-rent images state the ranked set; no image text claims every area', () => {
+    for (const chart of ['vs-rent', 'vs-rent-top', 'vs-rent-bottom'] as const) {
+      const data = vsRentImageData(chart, D);
+      expect(data.note, chart).toBe(`Ranked among the ${D.listedCount} housing areas with full HUD rent data; County Cost Groups excluded.`);
+      const text = [data.headline, data.sub, data.note, ...data.sections.map((s) => s.title)].join(' ');
+      expect(text, chart).not.toContain(`${D.count}`);
+      expect(text, chart).not.toMatch(/\b(all|every)\b/i);
+    }
+  });
+
+  test('FAQ answers make no highest/lowest claim', () => {
+    for (const f of bahVsRentFaqs(D)) expect(f.answer, f.question).not.toMatch(/\b(highest|lowest|furthest|least)\b/i);
   });
 
   test('methodology carries the required notes', () => {

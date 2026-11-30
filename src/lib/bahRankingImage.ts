@@ -21,7 +21,7 @@ import type { BahChanges, BahChangeRow } from '@/lib/calculations/bahChanges';
 import { BAH_CHANGES_PATH, formatChangeDollars, formatChangePct } from '@/lib/calculations/bahChanges';
 
 /** Bump when the rendered design changes (social sites cache images by URL). */
-export const BAH_RANKING_IMAGE_VERSION = 1;
+export const BAH_RANKING_IMAGE_VERSION = 2;
 
 export const BAH_RANKING_CHARTS = {
   'vs-rent': { width: 1200, height: 630, layout: 'preview' },
@@ -48,12 +48,19 @@ export interface RankingImageData {
   headline: string;
   sub: string;
   sections: RankingImageSection[];
+  /** Who the lists rank, shown above the source (vs-rent images). */
+  note?: string;
   /** "Source: DTMO and HUD. milpaytools.com/bah/vs-rent" */
   source: string;
 }
 
 const VS_RENT_SOURCE = `Source: DTMO and HUD. milpaytools.com${BAH_VS_RENT_PATH}`;
 const CHANGES_SOURCE = `Source: DTMO. milpaytools.com${BAH_CHANGES_PATH}`;
+
+/** "Ranked among the 266 housing areas with full rent data; County Cost Groups excluded." */
+function vsRentNote(d: BahVsRent): string {
+  return `Ranked among the ${d.listedCount} housing areas with full HUD rent data; County Cost Groups excluded.`;
+}
 
 function vsRentSub(d: BahVsRent): string {
   return `E-5 with dependents · ${d.year} BAH ÷ HUD FY${d.fmrYear} 2BR median rent`;
@@ -77,6 +84,7 @@ export function vsRentImageData(chart: Exclude<BahRankingChart, 'changes'>, d: B
         { title: 'HIGHEST BAH ÷ RENT', columns: ['Ratio'], rows: vsRentRows(d.top.slice(0, 3), false) },
         { title: 'LOWEST BAH ÷ RENT', columns: ['Ratio'], rows: vsRentRows(d.bottom.slice(0, 3), false) },
       ],
+      note: vsRentNote(d),
       source: VS_RENT_SOURCE,
     };
   }
@@ -93,6 +101,7 @@ export function vsRentImageData(chart: Exclude<BahRankingChart, 'changes'>, d: B
         rows: vsRentRows(top ? d.top : d.bottom, true),
       },
     ],
+    note: vsRentNote(d),
     source: VS_RENT_SOURCE,
   };
 }
