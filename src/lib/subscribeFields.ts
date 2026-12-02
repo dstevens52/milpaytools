@@ -8,7 +8,8 @@
  *
  * Station alerts (source `bah-alert-{slug}`) also get `duty_station`, `signup_page`
  * and `signup_placement`, derived here from the allowlisted source, never from the
- * request: the BAH release-day email links to /bah/{{duty_station}}.
+ * request, plus the rate card's `bah_dep` (exactly 'yes' or 'no'). The BAH
+ * release-day email links to /bah/{{duty_station}}?rank={{pay_grade}}&dep={{bah_dep}}.
  *
  * Tested by tests/e2e/subscribe-fields-unit.spec.ts (npm run test:subscribe-fields),
  * which also checks that every signup source the site sends is on the list.
@@ -27,6 +28,8 @@ const GRADES: ReadonlySet<string> = new Set<PayGrade>(ALL_PAY_GRADES);
 const YOS_VALUES: ReadonlySet<string> = new Set(RAISE_YOS_OPTIONS.map(String));
 const PAGES: ReadonlySet<string> = new Set(SIGNUP_PAGES);
 const PLACEMENTS: ReadonlySet<string> = new Set(SIGNUP_PLACEMENTS);
+/** Station alert dependents status: the station page's ?dep= values. */
+const BAH_DEP_VALUES: ReadonlySet<string> = new Set(['yes', 'no']);
 
 // ─── Sources (Beehiiv utm_campaign) ───────────────────────────────────────────
 
@@ -103,6 +106,8 @@ export interface SubscribeExtras {
   years_of_service?: unknown;
   signup_page?: unknown;
   signup_placement?: unknown;
+  /** Station alerts only: the rate card's dependents status, 'yes' | 'no'. */
+  bah_dep?: unknown;
 }
 
 function allowed(value: unknown, list: ReadonlySet<string>): string | null {
@@ -111,9 +116,9 @@ function allowed(value: unknown, list: ReadonlySet<string>): string | null {
 
 /**
  * Beehiiv custom fields from a request: only allowlisted values, only fields that
- * have one. `station` (from stationFieldsFor) adds duty_station and replaces any
- * signup_page / signup_placement from the request. A `duty_station` in the
- * request itself is never read.
+ * have one. `station` (from stationFieldsFor) adds duty_station and bah_dep and
+ * replaces any signup_page / signup_placement from the request. Without a station,
+ * bah_dep is dropped. A `duty_station` in the request itself is never read.
  */
 export function customFieldsFor(
   extras: SubscribeExtras,
@@ -125,6 +130,7 @@ export function customFieldsFor(
     ['signup_page', station ? station.signup_page : allowed(extras.signup_page, PAGES)],
     ['signup_placement', station ? station.signup_placement : allowed(extras.signup_placement, PLACEMENTS)],
     ['duty_station', station ? station.duty_station : null],
+    ['bah_dep', station ? allowed(extras.bah_dep, BAH_DEP_VALUES) : null],
   ];
   return fields.filter((f): f is [string, string] => f[1] !== null).map(([name, value]) => ({ name, value }));
 }

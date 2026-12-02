@@ -43,6 +43,7 @@ export async function POST(req: NextRequest) {
             years_of_service: body.years_of_service,
             signup_page: body.signup_page,
             signup_placement: body.signup_placement,
+            bah_dep: body.bah_dep,
           }),
         ),
       }

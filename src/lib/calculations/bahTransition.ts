@@ -12,7 +12,7 @@
  *    with one line saying the prior year's rate applies until January 1.
  *  - 'none': after January 1 (BAH_EFFECTIVE_NOTICE back to false).
  *
- * Also here (pure, year-agnostic): the station email-alert headline and the
+ * Also here (pure, year-agnostic): the station email-alert copy and the
  * future-tense E-5 FAQ lead used during the transition.
  */
 
@@ -59,21 +59,65 @@ export function bahTransitionText(cfg: BahYearConfig, priorE5WithDeps: number | 
 }
 
 /**
- * Station-page email alert headline. Before the new year loads it names the year
- * it's waiting for; after the switch it carries NO year (a year here once read
- * "2028" in the release-day rehearsal). `released`: DoD has published the
- * next year's rates but they aren't loaded yet (BAH_2027_STATUS.status
- * 'released'); "when … is published" would contradict the notice right above
- * it, so the headline carries no year then either (R2 rehearsal, 2026-11-20).
+ * Is the station email alert in its "next year not out yet" state? Only while
+ * the next year's rates are unpublished: mode 'next-year-status' and DoD hasn't
+ * released them (BAH_2027_STATUS.status 'pending'). Once DoD has published
+ * (status 'released', before our import lands) or the new year is loaded, the
+ * alert carries NO year and no "when … is published" promise (R2 rehearsal,
+ * 2026-11-20: a year here once read "2028").
  */
-export function bahAlertHeadline(
+export function bahAlertPending(mode: BahNoticeMode = bahNoticeMode(), released = false): boolean {
+  return mode === 'next-year-status' && !released;
+}
+
+/** Copy of the station email alert (blue alert card under the rate card). */
+export interface BahStationAlertCopy {
+  /** Amber pill above the heading; null = no pill (and no bell icon). */
+  pill: string | null;
+  heading: string;
+  /** Body = bodyLead + bodyWho (bold) + bodyTail. */
+  bodyLead: string;
+  bodyWho: string;
+  bodyTail: string;
+  button: string;
+  microcopy: string;
+  success: string;
+}
+
+/**
+ * Station alert copy. `grade` and `hasDependents` are the rate card's current
+ * selection; `nextYear` is the year the pending state waits for (from data,
+ * never typed). No figures: the dollar amount stays in the rate card.
+ */
+export function bahStationAlertCopy(
   stationName: string,
-  mode: BahNoticeMode = bahNoticeMode(),
-  released = false,
-): string {
-  return mode === 'next-year-status' && !released
-    ? `Get an email when ${BAH_STATUS_NOTICE_YEAR} BAH for ${stationName} is published`
-    : `Get notified when BAH rates change for ${stationName}`;
+  grade: string,
+  hasDependents: boolean,
+  pending: boolean,
+  nextYear: string = BAH_STATUS_NOTICE_YEAR,
+): BahStationAlertCopy {
+  const bodyWho = `${grade} ${hasDependents ? 'with' : 'without'} dependents at ${stationName}`;
+  return pending
+    ? {
+        pill: `${nextYear} rates not out yet`,
+        heading: `Will your BAH change in ${nextYear}?`,
+        bodyLead: `One email when DoD publishes ${nextYear} rates, with a link to your rate for `,
+        bodyWho,
+        bodyTail: '.',
+        button: `Email me my ${nextYear} rate`,
+        microcopy: 'Saves your station, grade, and dependents so the link opens your numbers. Unsubscribe anytime.',
+        success: `You're on the list. We'll email you when ${nextYear} BAH for ${stationName} is published.`,
+      }
+    : {
+        pill: null,
+        heading: `Get BAH rate alerts for ${stationName}`,
+        bodyLead: 'One email when official rates change, with a link to your rate for ',
+        bodyWho,
+        bodyTail: '.',
+        button: 'Get rate alerts',
+        microcopy: 'Only official rate changes. Unsubscribe anytime.',
+        success: `You're on the list. We'll email you when BAH rates change for ${stationName}.`,
+      };
 }
 
 /** Signup source → Beehiiv utm_campaign, one per station ("bah-alert-fort-hood"). */
