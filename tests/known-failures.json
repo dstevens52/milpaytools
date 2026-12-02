@@ -131,6 +131,19 @@
       "ciOnly": true,
       "reason": "Test bug, not an app bug: the test collects pageerror across two page.goto calls; WebKit reports Next.js _rsc prefetches (header/footer links) cancelled by the second goto as page errors ('… due to access control checks'). Failed 2/10 on main (run 44956505118) and 2/10 on feat/v3b-va-funnel (run 44955764461), webkit --repeat-each=10. Fix queued in docs/audits/FIX_QUEUE.md (CI follow-ups).",
       "section": "CI only"
+    },
+    {
+      "id": "pre-hydration-bah-webkit",
+      "kind": "flaky",
+      "file": "pre-hydration.spec.ts",
+      "line": 450,
+      "title": "Calculators — input made before hydration drives the results (build 1c) › bah: select + text changed before hydration → same results as after",
+      "browsers": [
+        "webkit"
+      ],
+      "ciOnly": true,
+      "reason": "Failed once in CI: PR #109 first run (46919253181 attempt 1), 'bah: the change moves the result' (BAH result still empty after 10 s); PR #109 changed only the /pay/raise signup card. Repeat run (webkit, --repeat-each=10, production build, run 46922819984): 10/10 passed; attempt 2 of the PR run was clean. Cause not investigated.",
+      "section": "CI only"
     }
   ]
 }
