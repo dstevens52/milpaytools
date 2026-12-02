@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { holdClientJs, expectNotHydrated, waitForHydration } from './helpers/hydration';
+import { STATION_ALERT_BUTTON } from './helpers/stationAlert';
 import { getBAH } from './helpers/data';
 import { formatCurrency } from '../../src/lib/utils';
 
@@ -46,7 +47,7 @@ test.describe('EmailSignup — address typed before hydration', () => {
 
     const alert = page.getByTestId('bah-station-alert');
     const input = alert.getByPlaceholder('you@example.com');
-    const button = alert.getByRole('button', { name: 'Notify me' });
+    const button = alert.getByRole('button', { name: STATION_ALERT_BUTTON });
     await expect(input).toBeVisible();
     await expectNotHydrated(input);
     await input.fill('early@example.com');
@@ -58,7 +59,7 @@ test.describe('EmailSignup — address typed before hydration', () => {
     await expect(button).toBeEnabled();
     await button.click();
     await expect(alert).toContainText("You're on the list.");
-    expect(bodies).toEqual([{ email: 'early@example.com', source: 'bah-alert-naval-station-norfolk' }]);
+    expect(bodies).toEqual([{ email: 'early@example.com', source: 'bah-alert-naval-station-norfolk', pay_grade: 'E-5', bah_dep: 'yes' }]);
   });
 
   test('footer signup: typed before hydration survives hydration and is sent', async ({ page }) => {
@@ -89,7 +90,7 @@ test.describe('EmailSignup — address typed before hydration', () => {
 
     const alert = page.getByTestId('bah-station-alert');
     const input = alert.getByPlaceholder('you@example.com');
-    const button = alert.getByRole('button', { name: 'Notify me' });
+    const button = alert.getByRole('button', { name: STATION_ALERT_BUTTON });
     await expect(input).toBeVisible();
     await expectNotHydrated(button);
     await expect(button).toBeDisabled();
@@ -110,7 +111,7 @@ test.describe('EmailSignup — address typed before hydration', () => {
     await waitForHydration(button);
     await button.click();
     await expect(alert).toContainText("You're on the list.");
-    expect(bodies).toEqual([{ email: 'early@example.com', source: 'bah-alert-naval-station-norfolk' }]);
+    expect(bodies).toEqual([{ email: 'early@example.com', source: 'bah-alert-naval-station-norfolk', pay_grade: 'E-5', bah_dep: 'yes' }]);
   });
 });
 
