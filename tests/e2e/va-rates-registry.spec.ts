@@ -18,8 +18,9 @@ import { vaDecemberPaymentDay, vaRatesNotice, vaRatesShortStatus } from '../../s
  * need no edits that day: the typo check below starts running on its own.
  */
 
+// checkedDate pinned so the dated-wording checks don't move with each re-check of the live file.
 const status = (s: VaRates2027StatusConfig['status'], extra: Partial<VaRates2027StatusConfig> = {}) =>
-  ({ ...VA_RATES_2027_STATUS, status: s, ...extra });
+  ({ ...VA_RATES_2027_STATUS, checkedDate: '2026-11-18', status: s, ...extra });
 
 // A stand-in "published" year for the switch logic. Its table is the 2026 table
 // on purpose: these tests check WHICH year is picked, never a 2027 figure.
@@ -145,4 +146,17 @@ test.describe('2027 status wording', () => {
 test('December payment day: last weekday of December (§ 5120(e))', () => {
   expect(vaDecemberPaymentDay('2026-12-01')).toBe('December 31'); // Thursday
   expect(vaDecemberPaymentDay('2028-12-01')).toBe('December 29'); // Dec 31, 2028 is a Sunday
+});
+
+// Live status as of Dec 1, 2026 (Claude Chat): P.L. 119-149 signed Nov 23, 2026; VA tables not yet published.
+test('live status: law enacted (Public Law 119-149), checked 2026-12-01, no 2027 table', () => {
+  expect(VA_RATES_2027_STATUS.status).toBe('law-enacted');
+  expect(VA_RATES_2027_STATUS.lawCitation).toBe('Public Law 119-149');
+  expect(VA_RATES_2027_STATUS.checkedDate).toBe('2026-12-01');
+  expect(vaRates2027()).toBeNull();
+  expect(CURRENT_VA_RATES.year).toBe('2026');
+  const n = vaRatesNotice(VA_RATES_2027_STATUS, VA_RATES_2026, null)!;
+  expect(n.heading).toBe('2027 VA disability rates: COLA enacted, table not yet published (checked December 1, 2026)');
+  expect(n.body).toContain("The annual veterans' COLA law (Public Law 119-149) raises compensation by the Social Security COLA (3.6%), effective December 1, 2026.");
+  expect(`${n.heading} ${n.body}`).not.toContain('$');
 });

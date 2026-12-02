@@ -20,7 +20,13 @@
  * Never put a 2027 dollar figure anywhere until it is copied from VA's own
  * published table. No projections (2026 × COLA), not even as an estimate.
  *
- * Facts checked Nov 18, 2026 (Claude Chat):
+ * Facts checked Dec 1, 2026 (Claude Chat): status 'law-enacted'.
+ *   - H.R. 8552 was signed into law Nov 23, 2026 as Public Law 119-149 (White
+ *     House statement, Nov 23, 2026). It raises compensation by the Social
+ *     Security COLA (3.6%), effective December 1, 2026.
+ *   - VA.gov still shows the rates effective December 1, 2025; no 2027 table is
+ *     published, so no 2027 dollar figure anywhere.
+ * Earlier facts, checked Nov 18, 2026 (Claude Chat):
  *   - H.R. 8552 (Veterans' Compensation Cost-of-Living Adjustment Act of 2026;
  *     Senate companion S. 4487) passed the House and the Senate (~Nov 11, 2026)
  *     and awaits the President's signature. It ties the increase to the Social
@@ -48,11 +54,11 @@ export interface VaRates2027StatusConfig {
 }
 
 export const VA_RATES_2027_STATUS: VaRates2027StatusConfig = {
-  status: 'law-pending',
-  checkedDate: '2026-11-18',
+  status: 'law-enacted',
+  checkedDate: '2026-12-01',
   billCitation: 'H.R. 8552',
   billUrl: 'https://www.congress.gov/bill/119th-congress/house-bill/8552',
   pendingDetail: "has passed the House and the Senate and is awaiting the President's signature",
-  lawCitation: null,
+  lawCitation: 'Public Law 119-149',
   vaTableUrl: 'https://www.va.gov/disability/compensation-rates/veteran-rates/',
 };

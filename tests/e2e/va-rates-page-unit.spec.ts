@@ -25,8 +25,9 @@ import {
  * that per-cell changes are computed. It is never shown on the site.
  */
 
+// checkedDate pinned so the dated-wording checks don't move with each re-check of the live file.
 const status = (s: VaRates2027StatusConfig['status'], extra: Partial<VaRates2027StatusConfig> = {}) =>
-  ({ ...VA_RATES_2027_STATUS, status: s, ...extra });
+  ({ ...VA_RATES_2027_STATUS, checkedDate: '2026-11-18', status: s, ...extra });
 
 const plusOne: VADisabilityTable = Object.fromEntries(
   Object.entries(VA_RATES_2026.table).map(([r, row]) => [

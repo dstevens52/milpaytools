@@ -144,7 +144,7 @@ export const PENDING_JAN_2028_TEXT =
 export const PENDING_JAN_2028_WIDGET = "late December 2027 (DFAS hasn't published the exact date)";
 
 /** Date DFAS's 2027 active-duty page was last checked and found empty. */
-export const DFAS_2027_CHECKED = '2026-11-13';
+export const DFAS_2027_CHECKED = '2026-12-01';
 
 export const PAYDAY_SOURCES = {
   fmr: {
