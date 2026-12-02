@@ -1,6 +1,6 @@
 # 2027 military pay raise status + 2027 retiree COLA — official sources
 
-**Verified by Claude Chat:** 2026-11-13. Re-check weekly while the raise is pending (update `src/data/watch.ts` → `DATA_LAST_CHECKED` on each check).
+**Verified by Claude Chat:** 2026-11-13. **Re-checked 2026-12-01 (Claude Chat): no change** — FY2027 NDAA not enacted; the 7-6-5 alternative pay plan (Aug 26, 2026) takes effect Jan 1, 2027 unless Congress enacts a different raise; Senate version still 3.6%. Re-check weekly while the raise is pending (update `src/data/watch.ts` → `DATA_LAST_CHECKED` on each check).
 
 ## 1. 2027 basic pay raise — status (unchanged from 2026-11-11, re-verified 2026-11-13)
 
@@ -26,3 +26,4 @@
 ## 3. 2027 BAH
 
 - Not released as of 2026-11-13 (DTMO; the 2026 rates came out Dec 11, 2025). So the shared `DATA_LAST_CHECKED` bump to 2026-11-13 is also accurate for the 2027 BAH notice.
+- Still not released as of 2026-12-01 (DTMO BAH Rate Lookup: the year lists and the all-rates download stop at 2026; checked by Claude Code), so the 2026-12-01 bump is accurate for the BAH notice too.

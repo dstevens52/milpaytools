@@ -1,7 +1,7 @@
 /**
  * 2027 military pay calendar — key dates (/pay/raise, /pay, rank pages, /bah, homepage).
  *
- * Source record: docs/sources/calendar-2027.md (verified 2026-11-13). Statuses:
+ * Source record: docs/sources/calendar-2027.md (verified 2026-11-13; re-checked 2026-12-01). Statuses:
  *   official — fixed by law, regulation or an official announcement
  *   expected — a pattern from past years, never a promise (always worded that way)
  *   pending  — waiting on an action; no date or number shown
@@ -59,6 +59,11 @@ export const CALENDAR_SOURCES = {
     name: "H.R. 8552, Veterans' Compensation Cost-of-Living Adjustment Act of 2026",
     url: 'https://www.congress.gov/bill/119th-congress/house-bill/8552',
   },
+  // H.R. 8552 signed into law (verified by Claude Chat, 2026-12-01).
+  pl119149: {
+    name: 'Public Law 119-149 (H.R. 8552), signed November 23, 2026 (White House statement)',
+    url: 'https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/',
+  },
   irs202567: { name: 'IRS Notice 2025-67 (2026 limits, the precedent)', url: 'https://www.irs.gov/pub/irs-drop/n-25-67.pdf' },
   irs202666: { name: 'IRS Notice 2026-66 (2027 limits, announced Nov 12, 2026)', url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf' },
   bah2026Release: {
@@ -78,6 +83,12 @@ export const CALENDAR_SOURCES = {
     url: 'https://www.govinfo.gov/content/pkg/CDOC-119hdoc189/html/CDOC-119hdoc189.htm',
   },
   dfasBas: { name: 'DFAS: Basic Allowance for Subsistence', url: 'https://www.dfas.mil/militarymembers/payentitlements/Pay-Tables/bas/' },
+} as const;
+
+/** The 2026 Veterans' COLA Act as enacted (docs/sources/calendar-2027.md, VA disability COLA row). */
+export const VA_COLA_LAW_2027 = {
+  citation: 'Public Law 119-149',
+  signedDate: '2026-11-23',
 } as const;
 
 /** Fixed calendar dates (literals). */
@@ -172,12 +183,12 @@ export function getCalendar2027(config: PayRaiseConfig = PAY_RAISE_2027): Calend
     },
     {
       id: 'va-cola',
-      dateLabel: `${formatIsoDate(cola.effectiveDate)}, once the law is signed`,
-      isoDate: null,
+      dateLabel: formatIsoDate(cola.effectiveDate),
+      isoDate: cola.effectiveDate,
       title: 'VA disability COLA',
-      body: `VA rates rise by the Social Security COLA (${colaPct}) once the annual VA COLA law is signed; VA then publishes the 2027 rate tables.`,
-      status: 'pending',
-      source: CALENDAR_SOURCES.hr8552,
+      body: `VA disability compensation rises ${colaPct}, the Social Security COLA, effective ${formatIsoDate(cola.effectiveDate)} (${VA_COLA_LAW_2027.citation}, signed ${formatIsoDate(VA_COLA_LAW_2027.signedDate)}). VA hasn't published its 2027 rate tables yet.`,
+      status: 'official',
+      source: CALENDAR_SOURCES.pl119149,
       link: { href: '/va-disability-rates', label: '2027 VA disability rates →' },
     },
     {
@@ -255,8 +266,8 @@ export function rankKeyDatesLine(): string {
   return `Key dates: the raise takes effect ${formatIsoDate(KEY_DATES_2027.ratesEffective)}, and the first payday at 2027 rates is ${weekdayDate(KEY_DATES_2027.firstPayday2027)}. ${bahPart}`;
 }
 
-/** Unique sources across the calendar, for the "Sources" line (plus 10 U.S.C. 1401a for the COLA). */
+/** Unique sources across the calendar, for the "Sources" line (plus 10 U.S.C. 1401a for the COLA and H.R. 8552, the bill behind P.L. 119-149). */
 export function calendarSources(entries: CalendarEntry[] = getCalendar2027()): CalendarSource[] {
-  const all = [...entries.map((e) => e.source), CALENDAR_SOURCES.usc1401a];
+  const all = [...entries.map((e) => e.source), CALENDAR_SOURCES.usc1401a, CALENDAR_SOURCES.hr8552];
   return all.filter((s, i) => all.findIndex((x) => x.url === s.url) === i);
 }
