@@ -7,6 +7,8 @@
  * - campaignFor: the signup source (utm_campaign) is allowlisted; anything else is 'unknown'.
  *   Drift guard: every source the site's forms send is on the list.
  * - send_welcome_email is true for every signup.
+ * - Station alerts (bah-alert-{slug}, CONUS only): duty_station, signup_page and
+ *   signup_placement come from the allowlisted source, never from the request.
  * - fireNewsletterSignup's result-card params (GA4), and the card copy in both raise states.
  *
  * The route itself isn't called: locally .env.local holds real Beehiiv keys (a call
@@ -21,8 +23,11 @@ import {
   beehiivSubscriptionBody,
   campaignFor,
   customFieldsFor,
+  stationFieldsFor,
   SIGNUP_SOURCES,
+  STATION_ALERT_PLACEMENT,
 } from '../../src/lib/subscribeFields';
+import { OCONUS_V2_STATIONS, getRenderableOconusV2 } from '../../src/data/oconus';
 import { ALL_PAY_GRADES } from '../../src/types/military';
 import { DUTY_STATIONS } from '../../src/data/duty-stations/stations';
 import { bahAlertSource } from '../../src/lib/calculations/bahTransition';
@@ -177,6 +182,109 @@ test.describe('campaignFor (source allowlist)', () => {
 
     const missing = [...sent].filter((s) => !SIGNUP_SOURCES.has(s));
     expect(missing, `sources sent by the site but not allowlisted (of ${sent.size})`).toEqual([]);
+  });
+});
+
+test.describe('station alert fields (duty_station, signup_page, signup_placement)', () => {
+  const HOOD = [
+    { name: 'signup_page', value: '/bah/fort-hood' },
+    { name: 'signup_placement', value: 'bah-station-alert' },
+    { name: 'duty_station', value: 'fort-hood' },
+  ];
+
+  test('bah-alert-fort-hood: duty_station, /bah/fort-hood and bah-station-alert', () => {
+    expect(STATION_ALERT_PLACEMENT).toBe('bah-station-alert');
+    expect(stationFieldsFor('bah-alert-fort-hood')).toEqual({
+      duty_station: 'fort-hood',
+      signup_page: '/bah/fort-hood',
+      signup_placement: 'bah-station-alert',
+    });
+    // The station alert posts only { email, source }.
+    expect(beehiivSubscriptionBody('a@b.co', 'bah-alert-fort-hood', {})).toEqual({
+      email: 'a@b.co',
+      utm_source: 'milpaytools',
+      utm_medium: 'website',
+      utm_campaign: 'bah-alert-fort-hood',
+      reactivate_existing: false,
+      send_welcome_email: true,
+      custom_fields: HOOD,
+    });
+  });
+
+  test('unknown slug: campaign "unknown", no station fields', () => {
+    expect(campaignFor('bah-alert-not-a-base')).toBe('unknown');
+    expect(stationFieldsFor('bah-alert-not-a-base')).toBeNull();
+    const body = beehiivSubscriptionBody('a@b.co', 'bah-alert-not-a-base');
+    expect(body.utm_campaign).toBe('unknown');
+    expect(body).not.toHaveProperty('custom_fields');
+    // Only campaignFor's output is looked up: a non-string or padded source gets nothing.
+    for (const bad of ['bah-alert-fort-hood ', 'BAH-ALERT-FORT-HOOD', 'bah-alert-', 'fort-hood', 'unknown', '']) {
+      expect(stationFieldsFor(bad), bad).toBeNull();
+      expect(beehiivSubscriptionBody('a@b.co', bad)).not.toHaveProperty('custom_fields');
+    }
+  });
+
+  test('overseas bah-alert sources stay allowlisted but get no station fields', () => {
+    const oconus = DUTY_STATIONS.filter((s) => s.oconus);
+    expect(oconus.length, 'control: overseas duty stations exist').toBeGreaterThan(0);
+    for (const s of oconus) {
+      expect(campaignFor(bahAlertSource(s.slug))).toBe(bahAlertSource(s.slug));
+      expect(stationFieldsFor(bahAlertSource(s.slug)), s.slug).toBeNull();
+      expect(beehiivSubscriptionBody('a@b.co', bahAlertSource(s.slug))).not.toHaveProperty('custom_fields');
+    }
+  });
+
+  test('a client-posted duty_station is ignored, with and without a station source', () => {
+    const posted = { duty_station: 'fort-bragg' } as Record<string, unknown>;
+    // Station source: the station comes from the source, not the request.
+    expect(beehiivSubscriptionBody('a@b.co', 'bah-alert-fort-hood', posted).custom_fields).toEqual(HOOD);
+    // No station source: nothing at all.
+    for (const source of ['footer', 'pay-raise-result', 'evil']) {
+      expect(beehiivSubscriptionBody('a@b.co', source, posted), source).not.toHaveProperty('custom_fields');
+    }
+    // A request that also carries result-card fields: grade and years pass through
+    // their own allowlists; page and placement are the station's.
+    expect(
+      beehiivSubscriptionBody('a@b.co', 'bah-alert-fort-hood', { ...VALID, duty_station: 'fort-bragg' } as Record<string, unknown>)
+        .custom_fields,
+    ).toEqual([{ name: 'pay_grade', value: 'E-5' }, { name: 'years_of_service', value: '6' }, ...HOOD]);
+  });
+
+  test('pay raise result card: unchanged (no duty_station)', () => {
+    expect(stationFieldsFor('pay-raise-result')).toBeNull();
+    expect(beehiivSubscriptionBody('a@b.co', 'pay-raise-result', VALID).custom_fields).toEqual([
+      { name: 'pay_grade', value: 'E-5' },
+      { name: 'years_of_service', value: '6' },
+      { name: 'signup_page', value: '/pay/raise' },
+      { name: 'signup_placement', value: 'pay-raise-result' },
+    ]);
+  });
+
+  test('every CONUS station gives a signup_page that is a generated station route, not a redirect', () => {
+    // The route set generateStaticParams builds (src/app/bah/[slug]/page.tsx:52-58;
+    // page.tsx can't be imported here: Playwright's own JSX runtime).
+    const conus = DUTY_STATIONS.filter((s) => !s.oconus);
+    const v2 = OCONUS_V2_STATIONS.filter((s) => getRenderableOconusV2(s.slug));
+    const routes = new Set([...conus, ...v2].map((s) => `/bah/${s.slug}`));
+    expect(conus.length, 'control: CONUS stations').toBe(142);
+
+    // /bah/* redirect sources in next.config.ts (old installation names).
+    const config = readFileSync(join(ROOT, 'next.config.ts'), 'utf8');
+    const redirectSources = new Set([...config.matchAll(/source:\s*'(\/bah\/[^']+)'/g)].map((m) => m[1]));
+    expect(redirectSources.size, 'control: /bah redirect sources found').toBeGreaterThan(0);
+
+    const pages: string[] = [];
+    for (const s of conus) {
+      const f = stationFieldsFor(bahAlertSource(s.slug));
+      expect(f, s.slug).not.toBeNull();
+      expect(f!.duty_station).toBe(s.slug);
+      expect(f!.signup_page).toBe(`/bah/${f!.duty_station}`);
+      expect(routes.has(f!.signup_page), f!.signup_page).toBe(true);
+      expect(redirectSources.has(f!.signup_page), f!.signup_page).toBe(false);
+      expect(f!.duty_station).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      pages.push(f!.signup_page);
+    }
+    expect(new Set(pages).size).toBe(142);
   });
 });
 
