@@ -1,0 +1,255 @@
+import { test, expect, type Page } from '@playwright/test';
+import { waitForHydration } from './helpers/hydration';
+import { raiseSignupCopy } from '@/lib/calculations/payRaise';
+
+// The signup card under the /pay/raise result (ResultSignupCard).
+//
+// /api/subscribe is always answered in the browser: locally .env.local holds real
+// Beehiiv keys, so a request that reached the dev server would create a real
+// subscriber. window.gtag is a recorder (as in ga-events.spec.ts); nothing goes to Google.
+//
+// Copy comes from raiseSignupCopy() with the live config, so the tests follow the
+// raise status (pending → personalized hook; final → generic alert).
+
+const STORAGE_KEY = 'milpaytools_result_signup';
+
+type GaCall = [string, string, Record<string, string>];
+
+async function setup(page: Page, opts: { subscribe?: 'ok' | 'fail' } = {}) {
+  const calls: GaCall[] = [];
+  await page.exposeFunction('__recordGa', (args: GaCall) => {
+    calls.push(args);
+  });
+  await page.addInitScript(() => {
+    const w = window as unknown as { gtag: (...a: unknown[]) => void; __recordGa: (a: unknown[]) => void };
+    w.gtag = (...a: unknown[]) => {
+      w.__recordGa(a);
+    };
+  });
+  const bodies: Record<string, unknown>[] = [];
+  await page.route('**/api/subscribe', (route) => {
+    bodies.push(JSON.parse(route.request().postData() ?? '{}'));
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(opts.subscribe === 'fail' ? { success: false, error: 'Test failure' } : { success: true }),
+    });
+  });
+  await page.route('**/api/track-calculation', (route) => route.fulfill({ status: 200, body: '' }));
+  await page.route(/googletagmanager\.com|google-analytics\.com/, (route) => route.abort());
+  const signups = () => calls.filter((c) => c[0] === 'event' && c[1] === 'newsletter_signup').map((c) => c[2]);
+  return { calls, bodies, signups };
+}
+
+async function open(page: Page, url = '/pay/raise') {
+  await page.goto(url);
+  await waitForHydration(page.locator('#raise-grade'));
+}
+
+const card = (page: Page) => page.getByTestId('result-signup-card');
+
+test.describe('/pay/raise result signup card', () => {
+  test('absent on initial load: not in the server HTML, not rendered after hydration', async ({ page, request }) => {
+    // Generous timeout: on `next dev` the first request for the page includes its compile.
+    const html = await (await request.get('/pay/raise', { timeout: 60_000 })).text();
+    expect(html).toContain('data-testid="raise-calculator"'); // control: the calculator is there
+    expect(html).not.toContain('result-signup-card');
+    expect(html).not.toContain(raiseSignupCopy('E-5', '6 years').heading);
+
+    await setup(page);
+    await open(page);
+    await page.waitForTimeout(1000);
+    await expect(card(page)).toHaveCount(0);
+  });
+
+  test('appears after a grade change, with the grade and the years label in the copy', async ({ page }) => {
+    await setup(page);
+    await open(page);
+    await page.locator('#raise-grade').selectOption('E-7');
+    const c = card(page);
+    await expect(c).toBeVisible();
+    const copy = raiseSignupCopy('E-7', '6 years');
+    await expect(c.getByRole('heading', { level: 3 })).toHaveText(copy.heading);
+    await expect(c).toContainText(copy.body);
+    await expect(c).toContainText(copy.microcopy);
+    await expect(c.getByRole('textbox')).toHaveAttribute('placeholder', 'you@example.com');
+    await expect(c.getByRole('button', { name: 'Notify me' })).toBeVisible();
+
+    // Follows later changes: "less than 2 years" is the select's own label, lower case.
+    await page.locator('#raise-yos').selectOption('0');
+    await expect(page.locator('#raise-yos option:checked')).toHaveText('Less than 2 years');
+    await expect(c).toContainText(raiseSignupCopy('E-7', 'less than 2 years').body);
+  });
+
+  test('a years-of-service change alone also shows it', async ({ page }) => {
+    await setup(page);
+    await open(page);
+    await page.locator('#raise-yos').selectOption('12');
+    await expect(card(page)).toContainText(raiseSignupCopy('E-5', '12 years').body);
+  });
+
+  test('sits below the "See my full military pay" card, inside the result', async ({ page }) => {
+    await setup(page);
+    await open(page);
+    await page.locator('#raise-grade').selectOption('O-3');
+    const handoff = page.getByTestId('raise-handoff');
+    await expect(card(page)).toBeVisible();
+    const h = await handoff.boundingBox();
+    const s = await card(page).boundingBox();
+    expect(h).not.toBeNull();
+    expect(s).not.toBeNull();
+    expect(s!.y).toBeGreaterThanOrEqual(h!.y + h!.height);
+    await expect(page.getByTestId('raise-calculator').getByTestId('result-signup-card')).toHaveCount(1);
+  });
+
+  test('hidden on a "Not applicable" result, back once the result is valid', async ({ page }) => {
+    await setup(page);
+    await open(page);
+    await page.locator('#raise-grade').selectOption('E-9');
+    await page.locator('#raise-yos').selectOption('4');
+    await expect(page.getByTestId('raise-not-applicable')).toBeVisible();
+    await expect(card(page)).toHaveCount(0);
+    await page.locator('#raise-yos').selectOption('12');
+    await expect(card(page)).toContainText(raiseSignupCopy('E-9', '12 years').body);
+  });
+
+  test('submit: payload to /api/subscribe, success state, GA4 newsletter_signup without personal data', async ({ page }) => {
+    const ga = await setup(page);
+    await open(page);
+    await page.locator('#raise-grade').selectOption('O-1E');
+    await page.locator('#raise-yos').selectOption('8');
+    const c = card(page);
+    await c.getByRole('textbox').fill('test+raise@example.com');
+    await c.getByRole('button', { name: 'Notify me' }).click();
+
+    await expect(c).toHaveAttribute('data-state', 'success');
+    await expect(c.getByRole('status')).toHaveText(raiseSignupCopy('O-1E', '8 years').success);
+    await expect(c.getByRole('textbox')).toHaveCount(0);
+
+    expect(ga.bodies).toEqual([
+      {
+        email: 'test+raise@example.com',
+        source: 'pay-raise-result',
+        pay_grade: 'O-1E',
+        years_of_service: '8',
+        signup_page: '/pay/raise',
+        signup_placement: 'pay-raise-result',
+      },
+    ]);
+    await page.waitForTimeout(300);
+    expect(ga.signups()).toEqual([
+      { source: 'pay-raise-result', variant: 'card', placement: 'pay-raise-result', page: '/pay/raise', grade: 'o1e' },
+    ]);
+    const json = JSON.stringify(ga.calls);
+    expect(json).not.toContain('@');
+    expect(json).not.toContain('test+raise');
+
+    expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBe('true');
+  });
+
+  test('years "less than 2" is sent as "0" (the calculator value the email link uses)', async ({ page }) => {
+    const ga = await setup(page);
+    await open(page);
+    await page.locator('#raise-yos').selectOption('0');
+    const c = card(page);
+    await c.getByRole('textbox').fill('test@example.com');
+    await c.getByRole('button', { name: 'Notify me' }).click();
+    await expect(c).toHaveAttribute('data-state', 'success');
+    expect(ga.bodies[0]).toMatchObject({ pay_grade: 'E-5', years_of_service: '0' });
+  });
+
+  test('failed subscribe: error shown, form kept, no flag, no GA event', async ({ page }) => {
+    const ga = await setup(page, { subscribe: 'fail' });
+    await open(page);
+    await page.locator('#raise-grade').selectOption('E-4');
+    const c = card(page);
+    await c.getByRole('textbox').fill('test@example.com');
+    await c.getByRole('button', { name: 'Notify me' }).click();
+    await expect(c.getByText('Test failure')).toBeVisible();
+    await expect(c).toHaveAttribute('data-state', 'form');
+    await page.waitForTimeout(300);
+    expect(ga.signups()).toEqual([]);
+    expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBeNull();
+  });
+
+  test('signed up on this device: after reload, a change shows the compact state, not the form', async ({ page }) => {
+    test.slow(); // two full page loads
+    await setup(page);
+    await open(page);
+    await page.locator('#raise-grade').selectOption('E-6');
+    const c = card(page);
+    await c.getByRole('textbox').fill('test@example.com');
+    await c.getByRole('button', { name: 'Notify me' }).click();
+    await expect(c).toHaveAttribute('data-state', 'success');
+
+    await page.reload();
+    await waitForHydration(page.locator('#raise-grade'));
+    await page.waitForTimeout(500);
+    await expect(card(page)).toHaveCount(0); // still not on load
+    await page.locator('#raise-grade').selectOption('E-3');
+    await expect(card(page)).toHaveAttribute('data-state', 'subscribed');
+    await expect(card(page).getByRole('status')).toHaveText(raiseSignupCopy('E-3', '6 years').success);
+    await expect(card(page).getByRole('textbox')).toHaveCount(0);
+  });
+
+  // The exact format the "raise is final" email link uses (grade=E-5, yos=0–40), plus
+  // non-default pairs (E-5/6 are the defaults, so a dropped parameter would pass by accident).
+  for (const [url, grade, yos] of [
+    ['/pay/raise?grade=E-5&yos=6', 'E-5', '6'],
+    ['/pay/raise?grade=O-3&yos=0', 'O-3', '0'],
+    ['/pay/raise?grade=O-1E&yos=12', 'O-1E', '12'],
+  ] as const) {
+    test(`URL prefill ${url}: fills the calculator without showing the card`, async ({ page }) => {
+      await setup(page);
+      await open(page, url);
+      await expect(page.locator('#raise-grade')).toHaveValue(grade);
+      await expect(page.locator('#raise-yos')).toHaveValue(yos);
+      await page.waitForTimeout(800);
+      await expect(card(page)).toHaveCount(0);
+    });
+  }
+
+  for (const url of ['/pay/raise?grade=X-9&yos=99', '/pay/raise?grade=&yos=', '/pay/raise?grade=E-5&yos=under-2']) {
+    test(`invalid URL ${url}: defaults, no error, no card`, async ({ page }) => {
+      await setup(page);
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await open(page, url);
+      await expect(page.locator('#raise-grade')).toHaveValue('E-5');
+      await expect(page.locator('#raise-yos')).toHaveValue('6');
+      await page.waitForTimeout(500);
+      await expect(card(page)).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('in-flow only: the card is neither fixed nor sticky', async ({ page }) => {
+    await setup(page);
+    await open(page);
+    await page.locator('#raise-grade').selectOption('E-2');
+    await expect(card(page)).toBeVisible();
+    const positions = await card(page).evaluate((el) => {
+      const out: string[] = [];
+      for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) out.push(getComputedStyle(n).position);
+      return out;
+    });
+    expect(positions.length).toBeGreaterThan(1);
+    expect(positions.filter((p) => p === 'fixed' || p === 'sticky')).toEqual([]);
+  });
+
+  test('no figures in the card: no $ or % in the form or the success state', async ({ page }) => {
+    await setup(page);
+    await open(page);
+    await page.locator('#raise-grade').selectOption('O-10');
+    await page.locator('#raise-yos').selectOption('30');
+    const c = card(page);
+    await expect(c).toBeVisible();
+    const formText = await c.textContent();
+    expect(formText?.length ?? 0).toBeGreaterThan(50); // control: the copy is there
+    expect(formText).not.toMatch(/[$%]/);
+    await c.getByRole('textbox').fill('test@example.com');
+    await c.getByRole('button', { name: 'Notify me' }).click();
+    await expect(c).toHaveAttribute('data-state', 'success');
+    expect(await c.textContent()).not.toMatch(/[$%]/);
+  });
+});

@@ -261,6 +261,68 @@ function senateScenario(config: PayRaiseConfig) {
   return config.scenarios.find((s) => s.id === 'senate-3-6') ?? config.scenarios[1];
 }
 
+/**
+ * True once the 2027 raise is final: the same rule statusLabel() uses for
+ * "Official" ('official-table', or 'enacted' with the law filled in), so the
+ * result signup card and the status box can never disagree.
+ */
+export function isRaiseFinal(config: PayRaiseConfig = PAY_RAISE_2027): boolean {
+  return config.status === 'official-table' || (config.status === 'enacted' && !!config.enacted);
+}
+
+// ─── Result signup card (/pay/raise) ──────────────────────────────────────────
+
+/**
+ * Years-of-service choices in the /pay/raise calculator: 0 ("Less than 2 years")
+ * to 40. Also the allowlist for the signup's `years_of_service` Beehiiv field, so
+ * the email link /pay/raise?yos={years_of_service} always prefills a real choice.
+ */
+export const RAISE_YOS_MAX = 40;
+export const RAISE_YOS_OPTIONS: readonly number[] = Array.from({ length: RAISE_YOS_MAX + 1 }, (_, i) => i);
+
+/** The YOS select's option label: "Less than 2 years", "1 year", "6 years". */
+export function raiseYosOptionLabel(yos: number): string {
+  return yos === 0 ? 'Less than 2 years' : `${yos} year${yos === 1 ? '' : 's'}`;
+}
+
+export interface RaiseSignupCopy {
+  heading: string;
+  body: string;
+  microcopy: string;
+  success: string;
+}
+
+/**
+ * Wording for the signup card under the /pay/raise result. While the raise is
+ * not final it offers one email the day it is; once final it is a generic
+ * rate-change alert, so it never promises a decision already made.
+ * No figures: no dollar amounts or percentages (the calculator shows those).
+ * `yosLabel` is the YOS select's label in lower case ("6 years", "less than 2 years").
+ */
+export function raiseSignupCopy(
+  grade: PayGrade | undefined,
+  yosLabel: string | undefined,
+  config: PayRaiseConfig = PAY_RAISE_2027,
+): RaiseSignupCopy {
+  const microcopy =
+    "We'll save your grade and years of service so the email can link straight to your numbers. Only official rate changes. Unsubscribe anytime.";
+  if (isRaiseFinal(config)) {
+    return {
+      heading: 'Get rate-change alerts',
+      body: 'One short email when official pay, BAH, or benefit rates change.',
+      microcopy,
+      success: "You're on the list.",
+    };
+  }
+  const who = grade ? (yosLabel ? ` for ${grade}, ${yosLabel}` : ` for ${grade}`) : '';
+  return {
+    heading: 'Which raise will you get?',
+    body: `Get one email the day the 2027 raise is final, with a link to your final base pay${who}.`,
+    microcopy,
+    success: "You're on the list. We'll email you when the 2027 raise is final.",
+  };
+}
+
 /** Short status badge: "Not final", "Official: 7-6-5", "Official DFAS 2027 rates". */
 export function statusLabel(config: PayRaiseConfig = PAY_RAISE_2027): string {
   if (config.status === 'official-table') return 'Official DFAS 2027 rates';
