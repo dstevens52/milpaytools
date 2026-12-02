@@ -193,7 +193,7 @@ test.describe('Station first screen: rate table on phones', () => {
 });
 
 test.describe('Station first screen: order and moved content', () => {
-  test('DOM order: H1, rate card, table, total pay by rank, share, 2027 notice / alert, How This Market Compares', async ({ page }) => {
+  test('DOM order: H1, rate card, email alert, table, total pay by rank, share, notice / changes link, How This Market Compares', async ({ page }) => {
     await page.goto('/bah/fort-bragg');
     const order = await page.evaluate(() => {
       const q = (sel: string) => document.querySelector(sel);
@@ -201,10 +201,11 @@ test.describe('Station first screen: order and moved content', () => {
       const els: [string, Element | null][] = [
         ['h1', q('h1')],
         ['card', q('[data-testid="bah-rate-card"]')],
+        ['alert', q('[data-testid="bah-station-alert"]')], // alert move build: directly under the card
         ['table', q('[data-testid="bah-rate-table"]')],
         ['total-pay', q('[data-testid="station-total-pay"]')], // Build 04b
         ['share', q('[data-testid="bah-station-share"]')],
-        ['notice', q('[data-testid="bah-2027-notice"]') ?? q('[data-testid="bah-station-alert"]')],
+        ['notice', q('[data-testid="bah-2027-notice"]') ?? q('[data-testid="bah-changes-station-link"]')],
         ['compares', compares],
       ];
       const missing = els.filter(([, e]) => !e).map(([n]) => n);

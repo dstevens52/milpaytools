@@ -82,7 +82,8 @@ supplies both), `avgIncreasePct` (e.g. `4.5`; leave `null` if the release doesn'
 `releaseSourceUrl`. Set `DATA_LAST_CHECKED` in `src/data/watch.ts` (it also dates `/pay/raise`,
 `/pay/dates` and the rank pages: see the pay meta guard in the pre-flight). The `/bah` "#2027"
 section then reads "2027 BAH rates are out" with the date (and the percent when it's set); the
-station alert headline drops "when 2027 BAH … is published" (R2 fix); the `/pay` key-dates
+station email alert (under the rate card) switches to its published copy: no pill, no year, "Get
+rate alerts" (R2 fix; `bahAlertPending`); the `/pay` key-dates
 calendar marks 2027 BAH official.
 
 Local checks (Chromium), then a small draft PR:
@@ -198,8 +199,8 @@ What flips by itself: every title (both title-test arms), meta description, H1, 
 OG image title, rate table, YoY ("vs 2026"), the decrease block, `/pay/[rank]` BAH lines, the
 `/calculators` grid, the homepage BAH card (R2 fix), the blog callout default, `/bah/changes`,
 and the ZIP lookup's cache key (`&y=2027`). The "2027 BAH rates: not yet published" notice and
-its "When will…" FAQ disappear, and the station email alert reads "Get notified when BAH rates
-change for {station}" (no year). Station pages and `/bah` show one line instead: "2027 rates
+its "When will…" FAQ disappear, and the station email alert reads "Get BAH rate alerts for
+{station}" (no pill, no year). Station pages and `/bah` show one line instead: "2027 rates
 take effect January 1, 2027. Until then, the 2026 rate applies: $X for an E-5 with dependents."
 The ZIP calculator shows "2026 rate (through Dec 31, 2026): $X" under each result. Station FAQs
 say "Starting January 1, 2027, an E-5 with dependents at {station} will receive $X" while
@@ -332,12 +333,16 @@ Then Search Console "Request Indexing" for `/bah` and the top station pages.
 
 **Alert email (Dan, after the release-day PR merges and production shows 2027 rates).** Station
 pages collect signups with `utm_campaign` = `bah-alert-{station slug}` (Beehiiv, via
-`/api/subscribe`). Send **one** email from Beehiiv:
+`/api/subscribe`). Since PR #111 a station-alert signup also stores `duty_station`, and since the
+alert-move build `pay_grade` and `bah_dep` (`yes`/`no`), so one email can link each subscriber to
+their own rate: `https://www.milpaytools.com/bah/{{duty_station}}?rank={{pay_grade}}&dep={{bah_dep}}`.
+Empty fields (older signups) fall back to `/bah/` (redirects to the hub) and the E-5 with-dependents
+default. Send **one** email from Beehiiv:
 - **Audience:** subscribers whose UTM campaign starts with `bah-alert-`. If the Beehiiv plan
   can't segment by UTM campaign, send it to the whole list.
 - **Content:** 2027 BAH rates are published and every station page on the site shows them; link
-  to `https://www.milpaytools.com/bah`. One email for everyone: don't promise or send
-  per-station emails.
+  with the merge-tag link above (it falls back to the `/bah` hub). One email for everyone: don't
+  promise or send separate per-station emails.
 
 ## 6. Same week (≈1–2 h)
 

@@ -160,9 +160,13 @@ test.describe('campaignFor (source allowlist)', () => {
     }
     expect(sent.size, 'found literal sources (control)').toBeGreaterThan(2);
 
-    // The only computed sources: station alerts and CalculatorEmailSignup's own.
+    // The only computed EmailSignup source: CalculatorEmailSignup's own.
     // A new computed source must be added to SIGNUP_SOURCES and to this list.
-    expect([...dynamic].sort()).toEqual(['bahAlertSource(station.slug)', 'source']);
+    expect([...dynamic].sort()).toEqual(['source']);
+    // Station alerts are BahStationAlert (not EmailSignup), source bah-alert-{slug}.
+    const alertSrc = readFileSync(join(ROOT, 'src', 'components', 'bah-stations', 'BahStationAlert.tsx'), 'utf8');
+    expect(alertSrc).toMatch(/const source = bahAlertSource\(stationSlug\);/);
+    expect(alertSrc).toMatch(/JSON\.stringify\(\{ email, source, pay_grade: grade, bah_dep: hasDependents \? 'yes' : 'no' \}\)/);
 
     // The /calculators layout renders CalculatorEmailSignup on every calculator and the index.
     const calcLayout = readFileSync(join(ROOT, 'src', 'app', 'calculators', 'layout.tsx'), 'utf8');
@@ -199,7 +203,7 @@ test.describe('station alert fields (duty_station, signup_page, signup_placement
       signup_page: '/bah/fort-hood',
       signup_placement: 'bah-station-alert',
     });
-    // The station alert posts only { email, source }.
+    // Source only (no grade or dependents sent): the three station fields.
     expect(beehiivSubscriptionBody('a@b.co', 'bah-alert-fort-hood', {})).toEqual({
       email: 'a@b.co',
       utm_source: 'milpaytools',
@@ -250,9 +254,54 @@ test.describe('station alert fields (duty_station, signup_page, signup_placement
     ).toEqual([{ name: 'pay_grade', value: 'E-5' }, { name: 'years_of_service', value: '6' }, ...HOOD]);
   });
 
-  test('pay raise result card: unchanged (no duty_station)', () => {
+  test('station alert with the rate card selection: all five fields stored (+ pay_grade, bah_dep)', () => {
+    // What BahStationAlert posts: { email, source, pay_grade, bah_dep }.
+    expect(beehiivSubscriptionBody('a@b.co', 'bah-alert-fort-hood', { pay_grade: 'E-5', bah_dep: 'yes' })).toEqual({
+      email: 'a@b.co',
+      utm_source: 'milpaytools',
+      utm_medium: 'website',
+      utm_campaign: 'bah-alert-fort-hood',
+      reactivate_existing: false,
+      send_welcome_email: true,
+      custom_fields: [{ name: 'pay_grade', value: 'E-5' }, ...HOOD, { name: 'bah_dep', value: 'yes' }],
+    });
+    expect(beehiivSubscriptionBody('a@b.co', 'bah-alert-fort-hood', { pay_grade: 'O-3', bah_dep: 'no' }).custom_fields).toEqual([
+      { name: 'pay_grade', value: 'O-3' },
+      ...HOOD,
+      { name: 'bah_dep', value: 'no' },
+    ]);
+  });
+
+  test('station alert: invalid bah_dep / pay_grade dropped, the signup still gets the station fields', () => {
+    expect(beehiivSubscriptionBody('a@b.co', 'bah-alert-fort-hood', { pay_grade: 'Z-9', bah_dep: 'maybe' }).custom_fields).toEqual(HOOD);
+    for (const bad of ['maybe', 'Yes', 'YES', 'true', 'with', '1', ' yes', 'no ', '', true, false, 1, null, ['yes'], { v: 'yes' }]) {
+      expect(customFieldsFor({ bah_dep: bad }, stationFieldsFor('bah-alert-fort-hood')).map((f) => f.name), JSON.stringify(bad)).toEqual([
+        'signup_page',
+        'signup_placement',
+        'duty_station',
+      ]);
+    }
+    // Every grade the station rate card offers is on the pay_grade allowlist.
+    const BAH_CARD_GRADES = [
+      'E-1', 'E-2', 'E-3', 'E-4', 'E-5', 'E-6', 'E-7', 'E-8', 'E-9',
+      'W-1', 'W-2', 'W-3', 'W-4', 'W-5',
+      'O-1E', 'O-2E', 'O-3E',
+      'O-1', 'O-2', 'O-3', 'O-4', 'O-5', 'O-6', 'O-7',
+    ];
+    for (const g of BAH_CARD_GRADES) {
+      expect(customFieldsFor({ pay_grade: g }, stationFieldsFor('bah-alert-fort-hood'))[0], g).toEqual({ name: 'pay_grade', value: g });
+    }
+  });
+
+  test('bah_dep is stored only for a CONUS station alert', () => {
+    for (const source of ['footer', 'pay-raise-result', 'evil', 'bah-alert-not-a-base', 'bah-alert-ramstein-air-base']) {
+      expect(beehiivSubscriptionBody('a@b.co', source, { bah_dep: 'yes' }), source).not.toHaveProperty('custom_fields');
+    }
+  });
+
+  test('pay raise result card: unchanged (no duty_station, no bah_dep)', () => {
     expect(stationFieldsFor('pay-raise-result')).toBeNull();
-    expect(beehiivSubscriptionBody('a@b.co', 'pay-raise-result', VALID).custom_fields).toEqual([
+    expect(beehiivSubscriptionBody('a@b.co', 'pay-raise-result', { ...VALID, bah_dep: 'yes' }).custom_fields).toEqual([
       { name: 'pay_grade', value: 'E-5' },
       { name: 'years_of_service', value: '6' },
       { name: 'signup_page', value: '/pay/raise' },
@@ -302,6 +351,14 @@ test.describe('newsletter_signup (GA4) result-card params', () => {
     fireNewsletterSignup('pay-raise-result', 'card', { placement: 'pay-raise-result', page: '/pay/raise', grade: 'O-1E' });
     expect(calls).toEqual([
       ['event', 'newsletter_signup', { source: 'pay-raise-result', variant: 'card', placement: 'pay-raise-result', page: '/pay/raise', grade: 'o1e' }],
+    ]);
+  });
+
+  test('station alert: station and short-form grade; never an email', () => {
+    const calls = recordGa();
+    fireNewsletterSignup('bah-alert-fort-hood', 'card', { grade: 'O-3' });
+    expect(calls).toEqual([
+      ['event', 'newsletter_signup', { source: 'bah-alert-fort-hood', variant: 'card', station: 'fort-hood', grade: 'o3' }],
     ]);
   });
 

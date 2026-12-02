@@ -26,8 +26,9 @@ import { BAH_MID_YEAR_CHANGES_BY_YEAR, BAH_RATES_BY_YEAR } from '@/data/bah/regi
 import { BAH_YEAR } from '@/data/bah/current';
 import { hasDecreaseBetween } from '@/lib/calculations/bahStats';
 import {
-  bahAlertHeadline,
+  bahAlertPending,
   bahAlertSource,
+  bahStationAlertCopy,
   bahDecreaseNotice,
   bahE5RateFaqAnswer,
   bahE5RateLead,
@@ -38,6 +39,7 @@ import {
 import { temporaryIncreasePendingText } from '@/data/bah/midYear';
 import { RATE_PROTECTION_RULE } from '@/data/bah/rateProtection';
 import { waitForHydration } from './helpers/hydration';
+import { STATION_ALERT_BUTTON } from './helpers/stationAlert';
 
 // Temporary-increase exception (approved wording, Nov 13, 2026).
 const NEXT_YEAR_REPLACES = "so when a temporary increase ends, the next year's published rate replaces it.";
@@ -199,24 +201,30 @@ test.describe('Transition tense and alert headline (unit)', () => {
     expect(bahE5RateLead(CFG_AFTER_JAN1, 'Dyess AFB')).toBe('For 2027, an E-5 with dependents at Dyess AFB receives');
   });
 
-  test('alert headline: names 2027 while pending, NO year after the flip', () => {
-    expect(bahAlertHeadline('Fort Hood', 'next-year-status')).toBe('Get an email when 2027 BAH for Fort Hood is published');
+  test('station alert: names 2027 while pending, NO year after the flip', () => {
+    expect(bahAlertPending('next-year-status')).toBe(true);
+    const pending = bahStationAlertCopy('Fort Hood', 'E-5', true, bahAlertPending('next-year-status'));
+    expect(pending.pill).toBe('2027 rates not out yet');
+    expect(pending.success).toBe("You're on the list. We'll email you when 2027 BAH for Fort Hood is published.");
     for (const mode of ['transition', 'none'] as const) {
-      const h = bahAlertHeadline('Fort Hood', mode);
-      expect(h).toBe('Get notified when BAH rates change for Fort Hood');
-      expect(h).not.toMatch(/\b20\d\d\b/);
+      expect(bahAlertPending(mode)).toBe(false);
+      const c = bahStationAlertCopy('Fort Hood', 'E-5', true, bahAlertPending(mode));
+      expect(c.heading).toBe('Get BAH rate alerts for Fort Hood');
+      expect(c.pill).toBeNull();
+      expect(Object.values(c).join(' ')).not.toMatch(/\b20\d\d\b/);
     }
     expect(bahAlertSource('fort-hood')).toBe('bah-alert-fort-hood');
   });
 
-  test('alert headline: DoD has published but the import is not live (status released) → no "is published" promise', () => {
-    // R2 rehearsal: under "DoD published 2027 BAH rates on …" the headline still said
+  test('station alert: DoD has published but the import is not live (status released) → no "is published" promise', () => {
+    // R2 rehearsal: under "DoD published 2027 BAH rates on …" the alert still said
     // "Get an email when 2027 BAH for Fort Hood is published".
-    const h = bahAlertHeadline('Fort Hood', 'next-year-status', true);
-    expect(h).toBe('Get notified when BAH rates change for Fort Hood');
-    expect(h).not.toContain('is published');
+    expect(bahAlertPending('next-year-status', true)).toBe(false);
+    const all = Object.values(bahStationAlertCopy('Fort Hood', 'E-5', true, bahAlertPending('next-year-status', true))).join(' ');
+    expect(all).not.toContain('is published');
+    expect(all).not.toMatch(/\b20\d\d\b/);
     // Pending is unchanged (today's page).
-    expect(bahAlertHeadline('Fort Hood', 'next-year-status', false)).toBe('Get an email when 2027 BAH for Fort Hood is published');
+    expect(bahAlertPending('next-year-status', false)).toBe(true);
   });
 
   test('station "When will…" FAQ cites the 2024 release as December 14, 2023', () => {
@@ -283,17 +291,16 @@ test.describe('Station pages (rendered)', () => {
     await expect(t.locator('a[href*="3167951"]')).toHaveCount(1);
   });
 
-  test('/bah/fort-hood: one alert signup, under the 2027 notice, source bah-alert-fort-hood; no dark-box signup', async ({ page }) => {
+  test('/bah/fort-hood: one alert signup, under the rate card, source bah-alert-fort-hood; no dark-box signup', async ({ page }) => {
     await page.goto('/bah/fort-hood');
     const alert = page.getByTestId('bah-station-alert');
     await expect(alert).toHaveCount(1);
     const noticeMode = bahNoticeMode();
-    await expect(alert).toContainText(bahAlertHeadline('Fort Hood', noticeMode, BAH_2027_STATUS.status === 'released'));
+    const copy = bahStationAlertCopy('Fort Hood', 'E-5', true, bahAlertPending(noticeMode, BAH_2027_STATUS.status === 'released'));
+    await expect(alert.getByRole('heading')).toHaveText(copy.heading);
     await expect(page.locator('main').getByText(/Get notified when 20\d\d BAH rates update/)).toHaveCount(0);
-    if (noticeMode === 'next-year-status') {
-      // Directly after the 2027 notice.
-      await expect(page.locator('[data-testid="bah-2027-notice"] ~ [data-testid="bah-station-alert"]')).toHaveCount(1);
-    }
+    // Directly after the rate card (alert move build).
+    await expect(page.locator('[data-testid="bah-rate-card"] + [data-testid="bah-station-alert"]')).toHaveCount(1);
     if (noticeMode === 'next-year-status' && BAH_2027_STATUS.status === 'pending') {
       // The station "When will…" FAQ cites the corrected 2024 release date.
       await expect(page.getByText(/the 2024 rates, December 14, 2023/).first()).toBeVisible();
@@ -311,12 +318,14 @@ test.describe('Station pages (rendered)', () => {
     // until then. Typing before hydration is covered by pre-hydration.spec.ts (build 1b).
     const alert = page.getByTestId('bah-station-alert');
     const input = alert.getByPlaceholder('you@example.com');
-    await waitForHydration(alert.getByRole('button', { name: 'Notify me' }));
+    const button = alert.getByRole('button', { name: STATION_ALERT_BUTTON });
+    await waitForHydration(button);
     await input.fill('test@example.com');
     await expect(input).toHaveValue('test@example.com');
-    await alert.getByRole('button', { name: 'Notify me' }).click();
+    await button.click();
     await expect(alert).toContainText("You're on the list.");
-    expect(body).toEqual({ email: 'test@example.com', source: 'bah-alert-naval-station-norfolk' });
+    // Source unchanged (PR #111 derives the station from it), plus the rate card's default selection.
+    expect(body).toEqual({ email: 'test@example.com', source: 'bah-alert-naval-station-norfolk', pay_grade: 'E-5', bah_dep: 'yes' });
   });
 
   test('OCONUS station page has no station alert', async ({ page }) => {
