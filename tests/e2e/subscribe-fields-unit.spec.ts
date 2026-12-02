@@ -29,6 +29,7 @@ import { bahAlertSource } from '../../src/lib/calculations/bahTransition';
 import {
   RAISE_YOS_OPTIONS,
   raiseSignupCopy,
+  raiseSignupBodyText,
   isRaiseFinal,
   raiseYosOptionLabel,
 } from '../../src/lib/calculations/payRaise';
@@ -224,27 +225,59 @@ test.describe('raiseSignupCopy', () => {
     expect(isRaiseFinal(official)).toBe(true);
   });
 
-  test('pending: personalized hook with grade and the select label', () => {
+  test('pending: personalized hook with grade and the select label, personal part separate (bold)', () => {
     expect(raiseSignupCopy('E-5', raiseYosOptionLabel(6).toLowerCase(), pending)).toEqual({
+      pill: 'Not final yet',
       heading: 'Which raise will you get?',
-      body: 'Get one email the day the 2027 raise is final, with a link to your final base pay for E-5, 6 years.',
-      microcopy:
-        "We'll save your grade and years of service so the email can link straight to your numbers. Only official rate changes. Unsubscribe anytime.",
+      bodyLead: 'One email the day Congress decides, with a link to your final base pay for ',
+      bodyWho: 'E-5, 6 years',
+      bodyTail: '.',
+      button: "Email me when it's final",
+      microcopy: 'Saves your grade and years so the link opens your numbers. Unsubscribe anytime.',
       success: "You're on the list. We'll email you when the 2027 raise is final.",
     });
-    expect(raiseSignupCopy('O-3', raiseYosOptionLabel(0).toLowerCase(), pending).body).toBe(
-      'Get one email the day the 2027 raise is final, with a link to your final base pay for O-3, less than 2 years.',
+    const under2 = raiseSignupCopy('O-3', raiseYosOptionLabel(0).toLowerCase(), pending);
+    expect(under2.bodyWho).toBe('O-3, less than 2 years');
+    expect(raiseSignupBodyText(under2)).toBe(
+      'One email the day Congress decides, with a link to your final base pay for O-3, less than 2 years.',
     );
   });
 
-  test('final (enacted or official table): generic, no future promise', () => {
+  test('pending without a years label (rank pages): grade alone, grade-only microcopy', () => {
+    const c = raiseSignupCopy('E-7', undefined, pending);
+    expect(c.bodyWho).toBe('E-7');
+    expect(raiseSignupBodyText(c)).toBe('One email the day Congress decides, with a link to your final base pay for E-7.');
+    expect(c.microcopy).toBe('Saves your grade so the link opens your numbers. Unsubscribe anytime.');
+    expect(c.pill).toBe('Not final yet');
+    expect(c.button).toBe("Email me when it's final");
+  });
+
+  test('pending without a grade: no personal part', () => {
+    const c = raiseSignupCopy(undefined, undefined, pending);
+    expect(c.bodyWho).toBeNull();
+    expect(raiseSignupBodyText(c)).toBe('One email the day Congress decides, with a link to your final base pay.');
+    expect(c.microcopy).toBe('Only official rate changes. Unsubscribe anytime.');
+    expect(c.microcopy).not.toMatch(/grade|years/);
+  });
+
+  test('final (enacted or official table): generic, no pill, no future promise', () => {
     for (const cfg of [enacted, official]) {
       const c = raiseSignupCopy('E-5', '6 years', cfg);
-      expect(c.heading).toBe('Get rate-change alerts');
-      expect(c.body).toBe('One short email when official pay, BAH, or benefit rates change.');
-      expect(c.success).toBe("You're on the list.");
-      expect(JSON.stringify(c)).not.toMatch(/will be final|when the 2027 raise is final/);
+      expect(c).toEqual({
+        pill: null,
+        heading: 'Get rate-change alerts',
+        bodyLead: 'One short email when official pay, BAH, or benefit rates change.',
+        bodyWho: null,
+        bodyTail: '',
+        button: 'Get rate alerts',
+        microcopy: 'Only official rate changes. Unsubscribe anytime.',
+        success: "You're on the list.",
+      });
+      expect(raiseSignupBodyText(c)).toBe('One short email when official pay, BAH, or benefit rates change.');
+      expect(JSON.stringify(c)).not.toMatch(/will be final|when the 2027 raise is final|Congress decides/);
     }
+    // 'enacted' without the law filled in is still "Not final" (statusLabel rule).
+    expect(raiseSignupCopy('E-5', '6 years', enactedNoLaw).pill).toBe('Not final yet');
   });
 
   test('no figures in any state: no $ or %', () => {
