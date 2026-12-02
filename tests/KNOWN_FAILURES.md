@@ -207,7 +207,7 @@ Seen in the CI gate (`.github/workflows/e2e.yml`: production build in the
 `mcr.microsoft.com/playwright:v1.59.1-noble` container, `--workers=2`, `--retries=0`) and not in
 local runs. Marked `ciOnly: true` in `tests/known-failures.json`. Shakedown runs on PR #41:
 run 1 = 44294712122 (plain runner), run 2 = 44299164032 and run 3 = 44301157082 (container).
-**Currently one** (added 2026-11-22, PR #85):
+**Currently two** (added 2026-11-22, PR #85; 2026-12-02, after PR #109):
 
 - `healthcare-comparison.spec.ts:130` — "malformed share link loads with defaults" — **webkit**,
   flaky. A test bug, not an app bug: the test collects `pageerror` across two `page.goto` calls,
@@ -218,6 +218,13 @@ run 1 = 44294712122 (plain runner), run 2 = 44299164032 and run 3 = 44301157082 
   failed** (44956505118), feat/v3b-va-funnel 2/10 (44955764461). Fix queued in
   `docs/audits/FIX_QUEUE.md` (CI follow-ups); remove this entry after a clean repeat run plus a
   clean PR run.
+- `pre-hydration.spec.ts:450` — "Calculators — input made before hydration drives the results
+  (build 1c) › bah: select + text changed before hydration → same results as after" — **webkit**,
+  flaky. Failed once in CI: PR #109's first run (46919253181, attempt 1), with `bah: the change
+  moves the result` (the BAH result was still empty after 10 s). PR #109 changed only the
+  /pay/raise signup card, not the BAH calculator. Repeat run on that branch (webkit,
+  `--repeat-each=10`, production build, run 46922819984): **10/10 passed**; the PR run's
+  attempt 2 on the same commit was clean. Cause not investigated.
 
 The three entries below were removed on 2026-11-18 (build 1b, PR #43) after
 10/10 local WebKit runs each (production build, `--workers=1`) and a clean PR CI run (44332346443:
