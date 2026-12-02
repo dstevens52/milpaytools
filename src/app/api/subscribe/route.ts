@@ -1,18 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { beehiivSubscriptionBody, type SubscribeExtras } from '@/lib/subscribeFields';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
-  let body: { email?: string; source?: string };
+  let body: { email?: unknown; source?: unknown } & SubscribeExtras;
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ success: false, error: 'Invalid request body' }, { status: 400 });
   }
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ success: false, error: 'Invalid request body' }, { status: 400 });
+  }
 
   const { email, source } = body;
 
-  if (!email || !EMAIL_RE.test(email)) {
+  if (typeof email !== 'string' || !EMAIL_RE.test(email)) {
     return NextResponse.json({ success: false, error: 'Valid email address required' }, { status: 400 });
   }
 
@@ -32,19 +36,27 @@ export async function POST(req: NextRequest) {
           Authorization: `Bearer ${apiKey}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          email,
-          utm_source: 'milpaytools',
-          utm_medium: 'website',
-          utm_campaign: source ?? 'unknown',
-          reactivate_existing: false,
-          send_welcome_email: true,
-        }),
+        // Source and custom fields are allowlisted in src/lib/subscribeFields.ts.
+        body: JSON.stringify(
+          beehiivSubscriptionBody(email, source, {
+            pay_grade: body.pay_grade,
+            years_of_service: body.years_of_service,
+            signup_page: body.signup_page,
+            signup_placement: body.signup_placement,
+          }),
+        ),
       }
     );
 
     // Beehiiv returns 200/201 for both new and existing subscribers
     if (res.ok) {
+      // Beehiiv drops a custom field it doesn't know (a name not created in the
+      // dashboard) and reports it in `warnings` instead of failing. Log it so a
+      // misnamed field shows in the Vercel logs. Never log the email.
+      const data = (await res.json().catch(() => null)) as { warnings?: unknown } | null;
+      if (Array.isArray(data?.warnings) && data.warnings.length > 0) {
+        console.warn('[subscribe] Beehiiv warnings:', JSON.stringify(data.warnings));
+      }
       return NextResponse.json({ success: true });
     }
 

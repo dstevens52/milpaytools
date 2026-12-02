@@ -2,6 +2,8 @@
 
 import type { PayGrade } from '@/types/military';
 import { gradeToParam } from '@/lib/urlParams';
+// Types only: subscribeFields is server-side (it holds the full station list).
+import type { SignupPage, SignupPlacement } from '@/lib/subscribeFields';
 
 /**
  * GA4 measurement ID. Also used by the inline gtag loader in src/app/layout.tsx.
@@ -263,10 +265,19 @@ const STATION_ALERT_PREFIX = 'bah-alert-';
  * newsletter_signup — call only after /api/subscribe reports success.
  * `station` is the station slug, taken from a `bah-alert-{slug}` source
  * (CONUS station pages); omitted for every other source.
+ * Result signup cards (ResultSignupCard) add `placement`, `page` and `grade`
+ * (short form, e5, as in calc_deeplink_click). Never the email.
  */
-export function fireNewsletterSignup(source: string, variant: 'inline' | 'card'): void {
+export function fireNewsletterSignup(
+  source: string,
+  variant: 'inline' | 'card',
+  extra: { placement?: SignupPlacement; page?: SignupPage; grade?: PayGrade } = {},
+): void {
   const params: Record<string, string> = { source, variant };
   if (source.startsWith(STATION_ALERT_PREFIX)) params.station = source.slice(STATION_ALERT_PREFIX.length);
+  if (extra.placement) params.placement = extra.placement;
+  if (extra.page) params.page = extra.page;
+  if (extra.grade) params.grade = gradeToParam(extra.grade);
   sendGaEvent('newsletter_signup', params);
 }
 

@@ -36,6 +36,7 @@
     "test:bah-share": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/bah-share-image-unit.spec.ts --project=chromium",
     "test:bah-kit": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/bah-kit-unit.spec.ts --project=chromium",
     "test:bah-vs-rent": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/bah-vs-rent-unit.spec.ts --project=chromium",
+    "test:subscribe-fields": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/subscribe-fields-unit.spec.ts --project=chromium",
     "check:bah-images": "tsx scripts/check-bah-images.ts"
   },
   "dependencies": {

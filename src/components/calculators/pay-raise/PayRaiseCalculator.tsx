@@ -19,7 +19,11 @@ import {
   isAssumedTier,
   CAP_NOTE_PENDING,
   ESTIMATE_NOTE,
+  RAISE_YOS_MAX,
+  RAISE_YOS_OPTIONS,
+  raiseYosOptionLabel,
 } from '@/lib/calculations/payRaise';
+import { ResultSignupCard } from '@/components/ResultSignupCard';
 import { parseGrade, gradeToParam } from '@/lib/urlParams';
 import { formatCurrency } from '@/lib/utils';
 import { fireCalculatorEvent, fireDeepLinkEvent } from '@/lib/analytics';
@@ -41,8 +45,9 @@ function parseGradeParam(raw: string | null): PayGrade | null {
   return parseGrade(raw ? raw.replace(/-/g, '') : null);
 }
 
+/** The YOS select's label in lower case: "less than 2 years", "1 year", "6 years". */
 function yosText(y: number) {
-  return y === 0 ? 'less than 2 years' : `${y} year${y === 1 ? '' : 's'}`;
+  return raiseYosOptionLabel(y).toLowerCase();
 }
 
 /** "an E-5", "an O-3", "a W-2": E and O are read with a vowel sound, W ("double-u") isn't. */
@@ -63,7 +68,7 @@ function parsePrefill(search: string): { grade: PayGrade | null; yos: number | n
   const n = parseInt(params.get('yos') ?? '', 10);
   return {
     grade: parseGradeParam(params.get('grade')),
-    yos: !isNaN(n) && n >= 0 && n <= 40 ? n : null,
+    yos: !isNaN(n) && n >= 0 && n <= RAISE_YOS_MAX ? n : null,
   };
 }
 
@@ -76,6 +81,9 @@ export function PayRaiseCalculator() {
   const [userYos, setUserYos] = useState<number | null>(null);
   const grade = userGrade ?? prefill.grade ?? 'E-5';
   const yos = userYos ?? prefill.yos ?? 6;
+  // The visitor has picked a grade or years themselves (defaults and ?grade=/?yos=
+  // never set these). Gates the result signup card: never on load, never from a link.
+  const userChanged = userGrade !== null || userYos !== null;
 
   // Analytics: user changes only (not the URL prefill), debounced.
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -136,9 +144,9 @@ export function PayRaiseCalculator() {
             Years of Service
           </label>
           <select id="raise-yos" value={yos} onChange={(e) => setYos(Number(e.target.value))} className={selectClass}>
-            {Array.from({ length: 41 }, (_, i) => i).map((y) => (
+            {RAISE_YOS_OPTIONS.map((y) => (
               <option key={y} value={y}>
-                {y === 0 ? 'Less than 2 years' : `${y} year${y !== 1 ? 's' : ''}`}
+                {raiseYosOptionLabel(y)}
               </option>
             ))}
           </select>
@@ -233,6 +241,19 @@ export function PayRaiseCalculator() {
               See my full military pay →
             </Link>
           </div>
+
+          {/* Result signup: below the P1 handoff (keeps its Dec 20 read-out clean), only
+              after the visitor's own change, never on a "Not applicable" result. */}
+          {userChanged && (
+            <ResultSignupCard
+              hookVariant="pay-raise"
+              grade={grade}
+              yos={yos}
+              yosLabel={yosText(yos)}
+              placement="pay-raise-result"
+              page="/pay/raise"
+            />
+          )}
         </div>
       )}
     </div>
