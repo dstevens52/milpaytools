@@ -34,7 +34,7 @@ test.describe('/pay/dates', () => {
 
   test('active duty 2027 table: 24 rows, one pending, label, no LES column', async ({ page }) => {
     await page.goto('/pay/dates');
-    await expect(page.getByTestId('ad-label')).toContainText("DFAS hasn't posted its 2027 active-duty payday table (checked November 13, 2026).");
+    await expect(page.getByTestId('ad-label')).toContainText("DFAS hasn't posted its 2027 active-duty payday table (checked December 1, 2026).");
     const table = page.getByTestId('ad-2027-table');
     await expect(table.locator('thead th')).toHaveText(['Pay period', 'Scheduled', 'Paid', 'Why it moved']);
     await expect(table.getByTestId('ad-row')).toHaveCount(24);

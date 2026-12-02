@@ -1,5 +1,7 @@
 # Military pay dates 2027 — official sources (verified by Claude Chat, Nov 13, 2026)
 
+**Re-checked 2026-12-01 (Claude Code):** DFAS still has no 2027 active-duty paydays page (the 2026 page, updated Aug 25, 2026, is the latest); `DFAS_2027_CHECKED` = 2026-12-01.
+
 ## Active-duty payday rule
 DoD FMR Vol. 7A, ch. 1 (https://comptroller.war.gov/Portals/45/documents/fmr/current/07a/07a_01.pdf):
 - 010701: "The payday is the first calendar day of the month after the month in which the entitlement was earned."

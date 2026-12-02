@@ -222,7 +222,7 @@ test.describe('page content', () => {
       'Retired pay and VA compensation are paid once a month, for the month before.',
     ]);
     expect(activeDutyLabel()).toBe(
-      "DFAS hasn't posted its 2027 active-duty payday table (checked November 13, 2026). These dates apply the DoD payday rule (FMR Vol. 7A, ch. 1, 010701–010702) to OPM's 2027 federal holidays. The same rule reproduces DFAS's 2026 table exactly.",
+      "DFAS hasn't posted its 2027 active-duty payday table (checked December 1, 2026). These dates apply the DoD payday rule (FMR Vol. 7A, ch. 1, 010701–010702) to OPM's 2027 federal holidays. The same rule reproduces DFAS's 2026 table exactly.",
     );
     expect(retireeColaLine()).toBe(
       'The 3.6% retiree COLA (effective December 1, 2026) first appears in the December 2026 retired pay, paid December 31, 2026 (annuitants: January 4, 2027).',
