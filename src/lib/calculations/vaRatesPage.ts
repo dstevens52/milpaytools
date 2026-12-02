@@ -67,7 +67,7 @@ export function vaRatesStatusBox(config: VaRates2027StatusConfig = VA_RATES_2027
   const enacted = config.status !== 'law-pending';
   const official = [
     `The 2026 rates in the table below: effective ${formatVaDate(VA_RATES_2026.effectiveDate)} (${VA_RATES_2026.colaPercent}% COLA), as published by VA.`,
-    `The Social Security COLA for 2027: ${ssa}, announced ${formatVaDate(RETIREE_COLA_2027.announcedDate)}. The veterans' COLA bill ties VA's increase to it.`,
+    `The Social Security COLA for 2027: ${ssa}, announced ${formatVaDate(RETIREE_COLA_2027.announcedDate)}. The veterans' COLA ${enacted ? 'law' : 'bill'} ties VA's increase to it.`,
   ];
   if (enacted) {
     official.push(`The annual veterans' COLA law${config.lawCitation ? ` (${config.lawCitation})` : ''} is enacted.`);
