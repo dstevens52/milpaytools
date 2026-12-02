@@ -6,6 +6,10 @@
  * Server side only (it pulls in the full duty-station list and BAH code). Client
  * code must not import it at all, not even types: use src/lib/signupPlacements.ts.
  *
+ * Station alerts (source `bah-alert-{slug}`) also get `duty_station`, `signup_page`
+ * and `signup_placement`, derived here from the allowlisted source, never from the
+ * request: the BAH release-day email links to /bah/{{duty_station}}.
+ *
  * Tested by tests/e2e/subscribe-fields-unit.spec.ts (npm run test:subscribe-fields),
  * which also checks that every signup source the site sends is on the list.
  */
@@ -58,6 +62,39 @@ export function campaignFor(source: unknown): string {
   return typeof source === 'string' && SIGNUP_SOURCES.has(source) ? source : 'unknown';
 }
 
+// ─── Station alerts (CONUS station pages) ────────────────────────────────────
+
+/** Beehiiv `signup_placement` of the station email alert. Server-side only. */
+export const STATION_ALERT_PLACEMENT = 'bah-station-alert';
+
+/**
+ * Station-alert campaign → station slug, for the 142 CONUS stations: the pages
+ * that render the alert (same filter as generateStaticParams in
+ * src/app/bah/[slug]/page.tsx). Overseas `bah-alert-*` sources stay on
+ * SIGNUP_SOURCES but get no station fields.
+ */
+const STATION_ALERT_SLUG_BY_CAMPAIGN: ReadonlyMap<string, string> = new Map(
+  DUTY_STATIONS.filter((s) => !s.oconus).map((s) => [bahAlertSource(s.slug), s.slug]),
+);
+
+/** The station fields a station-alert signup stores in Beehiiv. */
+export interface StationFields {
+  duty_station: string;
+  signup_page: string;
+  signup_placement: typeof STATION_ALERT_PLACEMENT;
+}
+
+/**
+ * Station fields for a campaign (the output of campaignFor, so only an
+ * allowlisted source can produce them), or null when it isn't a CONUS station alert.
+ */
+export function stationFieldsFor(campaign: string): StationFields | null {
+  const slug = STATION_ALERT_SLUG_BY_CAMPAIGN.get(campaign);
+  return slug
+    ? { duty_station: slug, signup_page: `/bah/${slug}`, signup_placement: STATION_ALERT_PLACEMENT }
+    : null;
+}
+
 // ─── Request body ─────────────────────────────────────────────────────────────
 
 /** The optional fields /api/subscribe accepts besides `email` and `source`. */
@@ -72,13 +109,22 @@ function allowed(value: unknown, list: ReadonlySet<string>): string | null {
   return typeof value === 'string' && list.has(value) ? value : null;
 }
 
-/** Beehiiv custom fields from a request: only allowlisted values, only fields that have one. */
-export function customFieldsFor(extras: SubscribeExtras): { name: string; value: string }[] {
+/**
+ * Beehiiv custom fields from a request: only allowlisted values, only fields that
+ * have one. `station` (from stationFieldsFor) adds duty_station and replaces any
+ * signup_page / signup_placement from the request. A `duty_station` in the
+ * request itself is never read.
+ */
+export function customFieldsFor(
+  extras: SubscribeExtras,
+  station: StationFields | null = null,
+): { name: string; value: string }[] {
   const fields: [string, string | null][] = [
     ['pay_grade', allowed(extras.pay_grade, GRADES)],
     ['years_of_service', allowed(extras.years_of_service, YOS_VALUES)],
-    ['signup_page', allowed(extras.signup_page, PAGES)],
-    ['signup_placement', allowed(extras.signup_placement, PLACEMENTS)],
+    ['signup_page', station ? station.signup_page : allowed(extras.signup_page, PAGES)],
+    ['signup_placement', station ? station.signup_placement : allowed(extras.signup_placement, PLACEMENTS)],
+    ['duty_station', station ? station.duty_station : null],
   ];
   return fields.filter((f): f is [string, string] => f[1] !== null).map(([name, value]) => ({ name, value }));
 }
@@ -88,12 +134,13 @@ export function customFieldsFor(extras: SubscribeExtras): { name: string; value:
  * `email` must already be validated by the caller.
  */
 export function beehiivSubscriptionBody(email: string, source: unknown, extras: SubscribeExtras = {}) {
-  const customFields = customFieldsFor(extras);
+  const campaign = campaignFor(source);
+  const customFields = customFieldsFor(extras, stationFieldsFor(campaign));
   return {
     email,
     utm_source: 'milpaytools',
     utm_medium: 'website',
-    utm_campaign: campaignFor(source),
+    utm_campaign: campaign,
     reactivate_existing: false,
     send_welcome_email: true,
     ...(customFields.length > 0 ? { custom_fields: customFields } : {}),
