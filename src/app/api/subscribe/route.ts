@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
           utm_medium: 'website',
           utm_campaign: source ?? 'unknown',
           reactivate_existing: false,
-          send_welcome_email: false,
+          send_welcome_email: true,
         }),
       }
     );
