@@ -63,6 +63,7 @@ test.describe('/va-disability-rates — pending mode', () => {
   test('status box: official, pending, effective date, checked date', () => {
     const box = vaRatesStatusBox(status('law-pending'));
     expect(box.official.join(' ')).toContain('effective December 1, 2025 (2.8% COLA)');
+    expect(box.official.join(' ')).toContain("The veterans' COLA bill ties VA's increase to it.");
     expect(box.pending.join(' ')).toContain('H.R. 8552');
     expect(box.pending.join(' ')).toContain('not published as of November 18, 2026');
     expect(box.effective).toBe('The 2027 rates take effect December 1, 2026.');
@@ -73,6 +74,8 @@ test.describe('/va-disability-rates — pending mode', () => {
     // Enacted: the law moves to "official" and the "if signed" condition drops.
     const enacted = vaRatesStatusBox(status('law-enacted', { lawCitation: 'Pub. L. 119-00' }));
     expect(enacted.official.join(' ')).toContain('Pub. L. 119-00');
+    expect(enacted.official.join(' ')).toContain("The veterans' COLA law ties VA's increase to it.");
+    expect(enacted.official.join(' ')).not.toMatch(/\bbill\b/);
     expect(enacted.pending.join(' ')).not.toContain('H.R. 8552');
     expect(enacted.payment.startsWith('The first payment')).toBe(true);
   });
