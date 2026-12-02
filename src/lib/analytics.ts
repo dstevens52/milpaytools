@@ -2,8 +2,8 @@
 
 import type { PayGrade } from '@/types/military';
 import { gradeToParam } from '@/lib/urlParams';
-// Types only: subscribeFields is server-side (it holds the full station list).
-import type { SignupPage, SignupPlacement } from '@/lib/subscribeFields';
+// Never import subscribeFields here (server-only; see signupPlacements.ts).
+import type { SignupPage, SignupPlacement } from '@/lib/signupPlacements';
 
 /**
  * GA4 measurement ID. Also used by the inline gtag loader in src/app/layout.tsx.

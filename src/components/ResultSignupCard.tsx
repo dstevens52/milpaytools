@@ -2,8 +2,8 @@
 
 import { useId, useRef, useState } from 'react';
 import type { PayGrade } from '@/types/military';
-// Types only: subscribeFields is server-side (it holds the full station list).
-import type { SignupPage, SignupPlacement } from '@/lib/subscribeFields';
+// Never import subscribeFields here (server-only; see signupPlacements.ts).
+import type { SignupPage, SignupPlacement } from '@/lib/signupPlacements';
 import { fireNewsletterSignup } from '@/lib/analytics';
 import { raiseSignupCopy, type RaiseSignupCopy } from '@/lib/calculations/payRaise';
 

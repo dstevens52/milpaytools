@@ -3,8 +3,8 @@
  * against a fixed list here, and anything not on it is dropped: no free text
  * from a request ever reaches Beehiiv.
  *
- * Server side only (it pulls in the full duty-station list). Client code may
- * `import type` from here, never a value.
+ * Server side only (it pulls in the full duty-station list and BAH code). Client
+ * code must not import it at all, not even types: use src/lib/signupPlacements.ts.
  *
  * Tested by tests/e2e/subscribe-fields-unit.spec.ts (npm run test:subscribe-fields),
  * which also checks that every signup source the site sends is on the list.
@@ -15,19 +15,9 @@ import { DUTY_STATIONS } from '@/data/duty-stations/stations';
 import { CALCULATOR_URL_PARAMS } from '@/data/calculatorUrlParams';
 import { RAISE_YOS_OPTIONS } from '@/lib/calculations/payRaise';
 import { bahAlertSource } from '@/lib/calculations/bahTransition';
+import { SIGNUP_PAGES, SIGNUP_PLACEMENTS } from '@/lib/signupPlacements';
 
 // ─── Custom fields (must exist in Beehiiv with these exact names) ────────────
-
-/** Pages a result signup card can sit on (Beehiiv `signup_page`). */
-export const SIGNUP_PAGES = ['/pay/raise'] as const;
-export type SignupPage = (typeof SIGNUP_PAGES)[number];
-
-/**
- * Where on the page (Beehiiv `signup_placement`, GA4 `placement`). A result
- * signup card also sends its placement as its `source` (Beehiiv utm_campaign).
- */
-export const SIGNUP_PLACEMENTS = ['pay-raise-result'] as const;
-export type SignupPlacement = (typeof SIGNUP_PLACEMENTS)[number];
 
 const GRADES: ReadonlySet<string> = new Set<PayGrade>(ALL_PAY_GRADES);
 const YOS_VALUES: ReadonlySet<string> = new Set(RAISE_YOS_OPTIONS.map(String));

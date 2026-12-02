@@ -50,7 +50,8 @@ const card = (page: Page) => page.getByTestId('result-signup-card');
 
 test.describe('/pay/raise result signup card', () => {
   test('absent on initial load: not in the server HTML, not rendered after hydration', async ({ page, request }) => {
-    const html = await (await request.get('/pay/raise')).text();
+    // Generous timeout: on `next dev` the first request for the page includes its compile.
+    const html = await (await request.get('/pay/raise', { timeout: 60_000 })).text();
     expect(html).toContain('data-testid="raise-calculator"'); // control: the calculator is there
     expect(html).not.toContain('result-signup-card');
     expect(html).not.toContain(raiseSignupCopy('E-5', '6 years').heading);
@@ -172,6 +173,7 @@ test.describe('/pay/raise result signup card', () => {
   });
 
   test('signed up on this device: after reload, a change shows the compact state, not the form', async ({ page }) => {
+    test.slow(); // two full page loads
     await setup(page);
     await open(page);
     await page.locator('#raise-grade').selectOption('E-6');
@@ -190,36 +192,36 @@ test.describe('/pay/raise result signup card', () => {
     await expect(card(page).getByRole('textbox')).toHaveCount(0);
   });
 
-  test('URL prefill: ?grade=E-5&yos=6 and other forms fill the calculator without showing the card', async ({ page }) => {
-    await setup(page);
-    // The exact merge-tag format the "raise is final" email uses, plus a non-default pair
-    // (E-5/6 are the defaults, so a dropped parameter would pass by accident).
-    for (const [url, grade, yos] of [
-      ['/pay/raise?grade=E-5&yos=6', 'E-5', '6'],
-      ['/pay/raise?grade=O-3&yos=0', 'O-3', '0'],
-      ['/pay/raise?grade=O-1E&yos=12', 'O-1E', '12'],
-    ] as const) {
+  // The exact format the "raise is final" email link uses (grade=E-5, yos=0–40), plus
+  // non-default pairs (E-5/6 are the defaults, so a dropped parameter would pass by accident).
+  for (const [url, grade, yos] of [
+    ['/pay/raise?grade=E-5&yos=6', 'E-5', '6'],
+    ['/pay/raise?grade=O-3&yos=0', 'O-3', '0'],
+    ['/pay/raise?grade=O-1E&yos=12', 'O-1E', '12'],
+  ] as const) {
+    test(`URL prefill ${url}: fills the calculator without showing the card`, async ({ page }) => {
+      await setup(page);
       await open(page, url);
       await expect(page.locator('#raise-grade')).toHaveValue(grade);
       await expect(page.locator('#raise-yos')).toHaveValue(yos);
       await page.waitForTimeout(800);
-      await expect(card(page), url).toHaveCount(0);
-    }
-  });
+      await expect(card(page)).toHaveCount(0);
+    });
+  }
 
-  test('invalid URL values fall back to the defaults with no error and no card', async ({ page }) => {
-    await setup(page);
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-    for (const url of ['/pay/raise?grade=X-9&yos=99', '/pay/raise?grade=&yos=', '/pay/raise?grade=E-5&yos=under-2']) {
+  for (const url of ['/pay/raise?grade=X-9&yos=99', '/pay/raise?grade=&yos=', '/pay/raise?grade=E-5&yos=under-2']) {
+    test(`invalid URL ${url}: defaults, no error, no card`, async ({ page }) => {
+      await setup(page);
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
       await open(page, url);
       await expect(page.locator('#raise-grade')).toHaveValue('E-5');
       await expect(page.locator('#raise-yos')).toHaveValue('6');
       await page.waitForTimeout(500);
-      await expect(card(page), url).toHaveCount(0);
-    }
-    expect(errors).toEqual([]);
-  });
+      await expect(card(page)).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  }
 
   test('in-flow only: the card is neither fixed nor sticky', async ({ page }) => {
     await setup(page);
