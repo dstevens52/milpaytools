@@ -232,6 +232,8 @@ test.describe('page content', () => {
       expect(vaColaLine()).toBe(
         "VA's 2027 rates (the Social Security COLA, 3.6%) apply once the annual VA COLA law is signed and VA publishes its rate tables.",
       );
+    } else {
+      expect(vaColaLine()).toBe("VA's 2027 rates (the Social Security COLA, 3.6%) take effect December 1, 2026.");
     }
   });
 

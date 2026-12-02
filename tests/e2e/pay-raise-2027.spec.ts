@@ -43,7 +43,7 @@ import {
   formatPercent,
   type RaiseResult,
 } from '@/lib/calculations/payRaise';
-import { getCalendar2027, weekdayDate, calendarLastChecked, rankKeyDatesLine, bah2027Calendar } from '@/data/calendar-2027';
+import { getCalendar2027, weekdayDate, calendarLastChecked, calendarSources, rankKeyDatesLine, bah2027Calendar } from '@/data/calendar-2027';
 import { BAH_2027_STATUS } from '@/data/bah/2027-status';
 import { BAH_RELEASE_HISTORY } from '@/data/bah/releaseHistory';
 
@@ -420,7 +420,7 @@ test.describe('2027 key dates — calendar data', () => {
     expect(Object.fromEntries(Object.entries(byId).map(([k, e]) => [k, e.status]))).toEqual({
       'final-raise': 'pending',
       'retiree-cola': 'official',
-      'va-cola': 'pending',
+      'va-cola': 'official',
       'tsp-limits': 'official',
       bah: BAH_OUT ? 'official' : 'expected',
       'dec31-payday': 'official',
@@ -436,7 +436,21 @@ test.describe('2027 key dates — calendar data', () => {
     );
     expect(byId['tsp-limits'].source.url).toBe('https://www.irs.gov/pub/irs-drop/n-26-66.pdf');
     expect(byId['retiree-cola'].title).toContain(formatPercent(RETIREE_COLA_2027.percent));
-    expect(byId['va-cola'].body).toContain(`Social Security COLA (${formatPercent(RETIREE_COLA_2027.percent)})`);
+    // VA COLA: official since Public Law 119-149 (signed Nov 23, 2026; Claude Chat, 2026-12-01). Literals, not lib output.
+    expect(byId['va-cola'].isoDate).toBe('2026-12-01');
+    expect(byId['va-cola'].dateLabel).toBe('December 1, 2026');
+    expect(byId['va-cola'].body).toBe(
+      "VA disability compensation rises 3.6%, the Social Security COLA, effective December 1, 2026 (Public Law 119-149, signed November 23, 2026). VA hasn't published its 2027 rate tables yet.",
+    );
+    expect(byId['va-cola'].source.url).toBe(
+      'https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/',
+    );
+    expect(calendarSources().map((s) => s.url)).toEqual(
+      expect.arrayContaining([
+        'https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/',
+        'https://www.congress.gov/bill/119th-congress/house-bill/8552',
+      ]),
+    );
     expect(byId.bah.body).toBe(
       BAH_OUT
         ? `DoD published 2027 BAH rates on ${formatIsoDate(BAH_OUT)}, effective January 1, 2027.`
