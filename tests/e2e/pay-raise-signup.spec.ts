@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { waitForHydration } from './helpers/hydration';
-import { raiseSignupCopy } from '@/lib/calculations/payRaise';
+import { raiseSignupCopy, raiseSignupBodyText } from '@/lib/calculations/payRaise';
 
 // The signup card under the /pay/raise result (ResultSignupCard).
 //
@@ -9,9 +9,16 @@ import { raiseSignupCopy } from '@/lib/calculations/payRaise';
 // subscriber. window.gtag is a recorder (as in ga-events.spec.ts); nothing goes to Google.
 //
 // Copy comes from raiseSignupCopy() with the live config, so the tests follow the
-// raise status (pending → personalized hook; final → generic alert).
+// raise status (pending → personalized hook; final → generic alert). The exact
+// strings of both variants are pinned in subscribe-fields-unit.spec.ts.
 
 const STORAGE_KEY = 'milpaytools_result_signup';
+
+/** The card's submit button ("Email me when it's final" while the raise is pending). */
+const BUTTON = raiseSignupCopy('E-5', '6 years').button;
+/** The card body as plain text for a grade and years label. */
+const bodyText = (grade: Parameters<typeof raiseSignupCopy>[0], yosLabel?: string) =>
+  raiseSignupBodyText(raiseSignupCopy(grade, yosLabel));
 
 type GaCall = [string, string, Record<string, string>];
 
@@ -70,22 +77,65 @@ test.describe('/pay/raise result signup card', () => {
     await expect(c).toBeVisible();
     const copy = raiseSignupCopy('E-7', '6 years');
     await expect(c.getByRole('heading', { level: 3 })).toHaveText(copy.heading);
-    await expect(c).toContainText(copy.body);
+    await expect(c).toContainText(raiseSignupBodyText(copy));
     await expect(c).toContainText(copy.microcopy);
     await expect(c.getByRole('textbox')).toHaveAttribute('placeholder', 'you@example.com');
-    await expect(c.getByRole('button', { name: 'Notify me' })).toBeVisible();
+    await expect(c.getByRole('button', { name: copy.button })).toBeVisible();
+
+    // Alert style: the status pill while the raise is pending (none once final).
+    const pill = c.getByTestId('result-signup-pill');
+    if (copy.pill) await expect(pill).toHaveText(copy.pill);
+    else await expect(pill).toHaveCount(0);
+
+    // The personal part (grade, years) is set in bold.
+    if (copy.bodyWho) {
+      await expect(c.locator('strong')).toHaveText(copy.bodyWho);
+      const weight = await c.locator('strong').evaluate((el) => Number(getComputedStyle(el).fontWeight));
+      expect(weight).toBeGreaterThanOrEqual(600);
+    }
 
     // Follows later changes: "less than 2 years" is the select's own label, lower case.
     await page.locator('#raise-yos').selectOption('0');
     await expect(page.locator('#raise-yos option:checked')).toHaveText('Less than 2 years');
-    await expect(c).toContainText(raiseSignupCopy('E-7', 'less than 2 years').body);
+    await expect(c).toContainText(bodyText('E-7', 'less than 2 years'));
+    const under2 = raiseSignupCopy('E-7', 'less than 2 years');
+    if (under2.bodyWho) await expect(c.locator('strong')).toHaveText(under2.bodyWho);
+  });
+
+  test('375px: form stacked, button full width; from sm up: input and button on one row', async ({ page }) => {
+    test.slow(); // two full page loads
+    await setup(page);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await open(page);
+    await page.locator('#raise-grade').selectOption('E-4');
+    const c = card(page);
+    const button = c.getByRole('button', { name: BUTTON });
+    await expect(button).toBeVisible();
+    const inner = await c.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    });
+    const b = await button.boundingBox();
+    const i = await c.getByRole('textbox').boundingBox();
+    expect(inner).toBeGreaterThan(200); // control
+    expect(b!.width).toBeGreaterThanOrEqual(0.9 * inner);
+    expect(i!.width).toBeGreaterThanOrEqual(0.9 * inner);
+    expect(b!.y).toBeGreaterThanOrEqual(i!.y + i!.height); // stacked: button under the input
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await open(page);
+    await page.locator('#raise-grade').selectOption('E-4');
+    const b2 = await card(page).getByRole('button', { name: BUTTON }).boundingBox();
+    const i2 = await card(page).getByRole('textbox').boundingBox();
+    expect(Math.abs(b2!.y - i2!.y)).toBeLessThan(4); // same row
+    expect(b2!.x).toBeGreaterThan(i2!.x + i2!.width - 1);
   });
 
   test('a years-of-service change alone also shows it', async ({ page }) => {
     await setup(page);
     await open(page);
     await page.locator('#raise-yos').selectOption('12');
-    await expect(card(page)).toContainText(raiseSignupCopy('E-5', '12 years').body);
+    await expect(card(page)).toContainText(bodyText('E-5', '12 years'));
   });
 
   test('sits below the "See my full military pay" card, inside the result', async ({ page }) => {
@@ -110,7 +160,7 @@ test.describe('/pay/raise result signup card', () => {
     await expect(page.getByTestId('raise-not-applicable')).toBeVisible();
     await expect(card(page)).toHaveCount(0);
     await page.locator('#raise-yos').selectOption('12');
-    await expect(card(page)).toContainText(raiseSignupCopy('E-9', '12 years').body);
+    await expect(card(page)).toContainText(bodyText('E-9', '12 years'));
   });
 
   test('submit: payload to /api/subscribe, success state, GA4 newsletter_signup without personal data', async ({ page }) => {
@@ -120,7 +170,7 @@ test.describe('/pay/raise result signup card', () => {
     await page.locator('#raise-yos').selectOption('8');
     const c = card(page);
     await c.getByRole('textbox').fill('test+raise@example.com');
-    await c.getByRole('button', { name: 'Notify me' }).click();
+    await c.getByRole('button', { name: BUTTON }).click();
 
     await expect(c).toHaveAttribute('data-state', 'success');
     await expect(c.getByRole('status')).toHaveText(raiseSignupCopy('O-1E', '8 years').success);
@@ -153,7 +203,7 @@ test.describe('/pay/raise result signup card', () => {
     await page.locator('#raise-yos').selectOption('0');
     const c = card(page);
     await c.getByRole('textbox').fill('test@example.com');
-    await c.getByRole('button', { name: 'Notify me' }).click();
+    await c.getByRole('button', { name: BUTTON }).click();
     await expect(c).toHaveAttribute('data-state', 'success');
     expect(ga.bodies[0]).toMatchObject({ pay_grade: 'E-5', years_of_service: '0' });
   });
@@ -164,7 +214,7 @@ test.describe('/pay/raise result signup card', () => {
     await page.locator('#raise-grade').selectOption('E-4');
     const c = card(page);
     await c.getByRole('textbox').fill('test@example.com');
-    await c.getByRole('button', { name: 'Notify me' }).click();
+    await c.getByRole('button', { name: BUTTON }).click();
     await expect(c.getByText('Test failure')).toBeVisible();
     await expect(c).toHaveAttribute('data-state', 'form');
     await page.waitForTimeout(300);
@@ -179,7 +229,7 @@ test.describe('/pay/raise result signup card', () => {
     await page.locator('#raise-grade').selectOption('E-6');
     const c = card(page);
     await c.getByRole('textbox').fill('test@example.com');
-    await c.getByRole('button', { name: 'Notify me' }).click();
+    await c.getByRole('button', { name: BUTTON }).click();
     await expect(c).toHaveAttribute('data-state', 'success');
 
     await page.reload();
@@ -248,7 +298,7 @@ test.describe('/pay/raise result signup card', () => {
     expect(formText?.length ?? 0).toBeGreaterThan(50); // control: the copy is there
     expect(formText).not.toMatch(/[$%]/);
     await c.getByRole('textbox').fill('test@example.com');
-    await c.getByRole('button', { name: 'Notify me' }).click();
+    await c.getByRole('button', { name: BUTTON }).click();
     await expect(c).toHaveAttribute('data-state', 'success');
     expect(await c.textContent()).not.toMatch(/[$%]/);
   });

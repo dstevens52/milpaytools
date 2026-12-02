@@ -286,8 +286,17 @@ export function raiseYosOptionLabel(yos: number): string {
 }
 
 export interface RaiseSignupCopy {
+  /** Status pill above the heading ("Not final yet"); null once the raise is final. */
+  pill: string | null;
   heading: string;
-  body: string;
+  /**
+   * The body in three parts, so the card can set the personal part in bold:
+   * bodyLead + bodyWho (bold, may be null) + bodyTail. See raiseSignupBodyText().
+   */
+  bodyLead: string;
+  bodyWho: string | null;
+  bodyTail: string;
+  button: string;
   microcopy: string;
   success: string;
 }
@@ -298,29 +307,48 @@ export interface RaiseSignupCopy {
  * rate-change alert, so it never promises a decision already made.
  * No figures: no dollar amounts or percentages (the calculator shows those).
  * `yosLabel` is the YOS select's label in lower case ("6 years", "less than 2 years").
+ * Without a YOS label (rank pages, later) the personal part is the grade alone;
+ * without a grade there is no personal part.
  */
 export function raiseSignupCopy(
   grade: PayGrade | undefined,
   yosLabel: string | undefined,
   config: PayRaiseConfig = PAY_RAISE_2027,
 ): RaiseSignupCopy {
-  const microcopy =
-    "We'll save your grade and years of service so the email can link straight to your numbers. Only official rate changes. Unsubscribe anytime.";
+  const generalMicrocopy = 'Only official rate changes. Unsubscribe anytime.';
   if (isRaiseFinal(config)) {
     return {
+      pill: null,
       heading: 'Get rate-change alerts',
-      body: 'One short email when official pay, BAH, or benefit rates change.',
-      microcopy,
+      bodyLead: 'One short email when official pay, BAH, or benefit rates change.',
+      bodyWho: null,
+      bodyTail: '',
+      button: 'Get rate alerts',
+      microcopy: generalMicrocopy,
       success: "You're on the list.",
     };
   }
-  const who = grade ? (yosLabel ? ` for ${grade}, ${yosLabel}` : ` for ${grade}`) : '';
+  const bodyWho = grade ? (yosLabel ? `${grade}, ${yosLabel}` : grade) : null;
+  const lead = 'One email the day Congress decides, with a link to your final base pay';
   return {
+    pill: 'Not final yet',
     heading: 'Which raise will you get?',
-    body: `Get one email the day the 2027 raise is final, with a link to your final base pay${who}.`,
-    microcopy,
+    bodyLead: bodyWho ? `${lead} for ` : lead,
+    bodyWho,
+    bodyTail: '.',
+    button: "Email me when it's final",
+    microcopy: !grade
+      ? generalMicrocopy
+      : yosLabel
+        ? 'Saves your grade and years so the link opens your numbers. Unsubscribe anytime.'
+        : 'Saves your grade so the link opens your numbers. Unsubscribe anytime.',
     success: "You're on the list. We'll email you when the 2027 raise is final.",
   };
+}
+
+/** The card body as plain text: bodyLead + bodyWho + bodyTail. */
+export function raiseSignupBodyText(copy: RaiseSignupCopy): string {
+  return `${copy.bodyLead}${copy.bodyWho ?? ''}${copy.bodyTail}`;
 }
 
 /** Short status badge: "Not final", "Official: 7-6-5", "Official DFAS 2027 rates". */
