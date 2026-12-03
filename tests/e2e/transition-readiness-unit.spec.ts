@@ -311,7 +311,9 @@ test.describe('Transition readiness — D.C. and Vermont', () => {
   });
 
   test(`2. Vermont, ${fmtAgi(vtLow.agi)} (well under $125,000): fully excluded`, () => {
-    expect(vtLow.agi).toBe(60_000);
+    // Close, not exact: the fixture solves for the AGI in floating point (59,999.99999999999 with the
+    // 2027 VA cents). The boundary cases below stay exact.
+    expect(vtLow.agi).toBeCloseTo(60_000, 6);
     expect(vtLow.taxableRP).toBeGreaterThan(0);
     expect(vtLow.r.stateExclusionShare).toBe(1);
     expect(vtLow.r.stateRetiredPayTaxedMonthly).toBe(0);
