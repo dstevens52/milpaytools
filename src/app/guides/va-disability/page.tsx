@@ -5,6 +5,7 @@ import { JsonLdScript } from '@/components/JsonLdScript';
 import { articleSchema, faqPageSchema } from '@/lib/schema';
 import { AuthorBio } from '@/components/blog/AuthorBio';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
+import { CURRENT_VA_RATES } from '@/data/va-rates/registry';
 
 const TITLE = 'VA Disability Guide: Ratings, VA Math & Rates';
 const DESC =
@@ -589,7 +590,7 @@ export default function VADisabilityGuidePage() {
               <rect x="3" y="11" width="18" height="11" rx="2" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
-            No account. No personal info. Uses official 2026 VA compensation rates.
+            {`No account. No personal info. Uses official ${CURRENT_VA_RATES.year} VA compensation rates.`}
           </p>
         </div>
       </section>
