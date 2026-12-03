@@ -14,8 +14,8 @@ import { vaDecemberPaymentDay, vaRatesNotice, vaRatesShortStatus } from '../../s
 /**
  * The VA rate-year registry and the 2027 status file. Data-only: no browser.
  *
- * Loading 2027 is a data-only change (2027.ts + the status flip). These tests
- * need no edits that day: the typo check below starts running on its own.
+ * Loading 2027 was a data-only change (2027.ts + the status flip, Dec 3, 2026). The
+ * typo check runs against VA's table; known VA exceptions are listed below.
  */
 
 // checkedDate pinned so the dated-wording checks don't move with each re-check of the live file.
@@ -25,6 +25,17 @@ const status = (s: VaRates2027StatusConfig['status'], extra: Partial<VaRates2027
 // A stand-in "published" year for the switch logic. Its table is the 2026 table
 // on purpose: these tests check WHICH year is picked, never a 2027 figure.
 const fake2027: VaRatesYear = { ...VA_RATES_2026, year: '2027', effectiveDate: VA_2027_EFFECTIVE_DATE, colaPercent: 9.9 };
+
+/**
+ * 2027 cells kept as VA publishes them although they break the table's pattern.
+ * 80% with 1 parent: VA.gov shows $2,383.83 (Claude Chat, read from the page's table
+ * markup, 2026-12-03). Every other 80% parent step is +$146.00, which would give
+ * $2,323.83, so it looks like a VA typo. We show VA's figure; never "correct" it.
+ * Watch item in docs/audits/FIX_QUEUE.md: recheck VA.gov and update if VA corrects it.
+ */
+const VA_2027_EXCEPTIONS = [
+  { rating: 80, col: 'with1Parent', published: 2383.83, pattern: 2323.83, checked: '2026-12-03' },
+] as const;
 
 test.describe('VA rate-year registry', () => {
   test('2027 takes effect December 1, 2026', () => {
@@ -72,8 +83,10 @@ test.describe('VA rate-year registry', () => {
     }
   });
 
-  // Typo check ONLY: every published 2027 cell should be close to the 2026 cell
-  // × (1 + COLA). A miss means stop and compare with VA.gov — never change a
+  // Typo check ONLY (Claude Chat, 2026-12-03). VA rounds the dependent add-ons to
+  // whole dollars, so dependent cells sit up to ~$2.62 off the straight 2026 ×
+  // (1 + COLA) product; the 10% and 20% veteran-alone rates carry cents and track
+  // it exactly. A miss means stop and compare with VA.gov — never change a
   // published figure to fit the formula. Skips until 2027.ts holds VA's table.
   test('2027 table typo check against 2026 × (1 + COLA)', () => {
     test.skip(rates2027 === null || meta2027.colaPercent === null, '2027 table not published yet');
@@ -85,17 +98,64 @@ test.describe('VA rate-year registry', () => {
       expect(row27, `2027 row ${rating}%`).toBeDefined();
       for (const [col, v26] of Object.entries(row26)) {
         const v27 = (row27 as unknown as Record<string, number>)[col];
-        // Base rates carry cents; VA's added dependent amounts are whole dollars at
-        // most ratings (e.g. 30% spouse +$65), and the combination cells are base +
-        // those amounts, so a correct cell can sit up to about a dollar off the
-        // straight product. A typo (a transposed or dropped digit) misses by far more.
-        const tolerance = 1.1;
+        const exception = VA_2027_EXCEPTIONS.find((e) => e.rating === Number(rating) && e.col === col);
+        if (exception) continue; // checked exactly in the next test
+        const flat = (rating === '10' || rating === '20') && col === 'veteranAlone';
+        const tolerance = flat ? 0.01 : 3.0;
         if (typeof v27 !== 'number' || Math.abs(v27 - v26 * f) > tolerance) {
-          misses.push(`${rating}%/${col}: 2027 ${v27} vs 2026 ${v26} × ${f.toFixed(3)} = ${(v26 * f).toFixed(2)}`);
+          misses.push(`${rating}%/${col}: 2027 ${v27} vs 2026 ${v26} × ${f.toFixed(3)} = ${(v26 * f).toFixed(2)} (tolerance ${tolerance})`);
         }
       }
     }
     expect(misses, 'cells to compare against VA.gov (do not "fix" them to the formula)').toEqual([]);
+  });
+
+  // VA's cells as published, kept even where they break the table's own pattern.
+  // If VA corrects its table, update 2027.ts from VA.gov AND this list (with the new
+  // check date); this test fails if either changes without the other.
+  test('2027 known VA exceptions: kept exactly as VA publishes them', () => {
+    test.skip(rates2027 === null, '2027 table not published yet');
+    for (const e of VA_2027_EXCEPTIONS) {
+      const v = (rates2027![e.rating] as unknown as Record<string, number>)[e.col];
+      expect(v, `${e.rating}%/${e.col}: VA.gov value (checked ${e.checked}) changed in 2027.ts; recheck VA.gov and update this exception`).toBe(e.published);
+    }
+  });
+
+  // Internal consistency: at each rating from 30%, adding a dependent parent adds
+  // the same amount everywhere (alone, spouse, 1 child, spouse + 1 child; first and
+  // second parent). A known VA exception cell is left out of the steps it touches.
+  test('2027 table: the parent step is the same in every column', () => {
+    test.skip(rates2027 === null, '2027 table not published yet');
+    const bases = [
+      ['veteranAlone', 'with1Parent', 'with2Parents'],
+      ['withSpouse', 'withSpouseAnd1Parent', 'withSpouseAnd2Parents'],
+      ['with1Child', 'with1ChildAnd1Parent', 'with1ChildAnd2Parents'],
+      ['withSpouseAnd1Child', 'withSpouseAnd1ChildAnd1Parent', 'withSpouseAnd1ChildAnd2Parents'],
+    ] as const;
+    const bad: string[] = [];
+    for (const rating of [30, 40, 50, 60, 70, 80, 90, 100]) {
+      const row = rates2027![rating] as unknown as Record<string, number>;
+      const isException = (col: string) => VA_2027_EXCEPTIONS.some((e) => e.rating === rating && e.col === col);
+      const steps: string[] = [];
+      for (const [none, one, two] of bases) {
+        if (isException(one)) {
+          steps.push(`${two}:${((row[two] - row[none]) / 2).toFixed(2)}`); // two parents = two steps
+        } else {
+          steps.push(`${one}:${(row[one] - row[none]).toFixed(2)}`, `${two}:${(row[two] - row[one]).toFixed(2)}`);
+        }
+      }
+      const values = new Set(steps.map((x) => x.split(':')[1]));
+      if (values.size !== 1) bad.push(`${rating}%: ${steps.join(' ')}`);
+    }
+    expect(bad, 'unequal parent steps: compare with VA.gov (do not "fix" them)').toEqual([]);
+  });
+
+  test('2027 known VA exception: the 80% pattern value is veteran alone + the 80% parent step', () => {
+    test.skip(rates2027 === null, '2027 table not published yet');
+    const row = rates2027![80];
+    const step = row.withSpouseAnd1Parent - row.withSpouse; // the step everywhere else at 80%
+    expect(step).toBeCloseTo(146, 2);
+    expect(row.veteranAlone + step).toBeCloseTo(VA_2027_EXCEPTIONS[0].pattern, 2);
   });
 });
 
@@ -148,15 +208,24 @@ test('December payment day: last weekday of December (§ 5120(e))', () => {
   expect(vaDecemberPaymentDay('2028-12-01')).toBe('December 29'); // Dec 31, 2028 is a Sunday
 });
 
-// Live status as of Dec 1, 2026 (Claude Chat): P.L. 119-149 signed Nov 23, 2026; VA tables not yet published.
-test('live status: law enacted (Public Law 119-149), checked 2026-12-01, no 2027 table', () => {
-  expect(VA_RATES_2027_STATUS.status).toBe('law-enacted');
+// Live status as of Dec 3, 2026 (Claude Chat): VA.gov shows the 2027 tables, effective
+// December 1, 2026 (3.6% COLA, Public Law 119-149). Anchors are VA.gov's own cells.
+test('live status: published, checked 2026-12-03, 2027 table current', () => {
+  expect(VA_RATES_2027_STATUS.status).toBe('published');
   expect(VA_RATES_2027_STATUS.lawCitation).toBe('Public Law 119-149');
-  expect(VA_RATES_2027_STATUS.checkedDate).toBe('2026-12-01');
-  expect(vaRates2027()).toBeNull();
-  expect(CURRENT_VA_RATES.year).toBe('2026');
-  const n = vaRatesNotice(VA_RATES_2027_STATUS, VA_RATES_2026, null)!;
-  expect(n.heading).toBe('2027 VA disability rates: COLA enacted, table not yet published (checked December 1, 2026)');
-  expect(n.body).toContain("The annual veterans' COLA law (Public Law 119-149) raises compensation by the Social Security COLA (3.6%), effective December 1, 2026.");
+  expect(VA_RATES_2027_STATUS.checkedDate).toBe('2026-12-03');
+  const y = vaRates2027()!;
+  expect(y.year).toBe('2027');
+  expect(y.colaPercent).toBe(3.6);
+  expect(y.effectiveDate).toBe('2026-12-01');
+  expect(meta2027.fetchedDate).toBe('2026-12-03');
+  expect(y.table[10].veteranAlone).toBe(186.92);
+  expect(y.table[100].veteranAlone).toBe(4080.37);
+  expect(CURRENT_VA_RATES.year).toBe('2027'); // builds from Dec 1, 2026 on
+  expect(vaRatesNotice()).toBeNull();
+  expect(vaRatesShortStatus()).toBeNull();
+  // A build dated before Dec 1 would have shown the dated "published" notice instead.
+  const n = vaRatesNotice(VA_RATES_2027_STATUS, VA_RATES_2026, y)!;
+  expect(n.heading).toBe('2027 VA disability rates: published, effective December 1, 2026');
   expect(`${n.heading} ${n.body}`).not.toContain('$');
 });

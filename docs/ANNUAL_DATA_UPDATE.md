@@ -70,8 +70,17 @@ sometimes a revised file later.
 - [ ] When VA.gov shows the new tables: copy every cell into `src/data/va-rates/{YYYY}.ts`
   (header: URL + date fetched; `colaPercent`; `fetchedDate`) and set the status to
   `'published'`. Data-only — no component edits. `tests/e2e/va-rates-registry.spec.ts` then
-  runs its typo check (each cell vs. the prior cell × (1 + COLA), about a dollar of tolerance):
-  a miss means compare with VA.gov, never adjust the figure.
+  runs its typo check (each cell vs. the prior cell × (1 + COLA): within $0.01 for the 10% and
+  20% veteran-alone rates, within $3.00 elsewhere, because VA rounds the dependent add-ons to
+  whole dollars) and checks that the parent step is equal in every column at each rating.
+  A miss means compare with VA.gov, never adjust the figure. A cell VA publishes off-pattern
+  goes in `VA_2027_EXCEPTIONS` in that spec with the date checked (2027: 80% with 1 parent,
+  $2,383.83 as published; pattern $2,323.83) and a watch item in `docs/audits/FIX_QUEUE.md`.
+- [ ] Before merging, grep for typed years next to VA figures (`git grep -nE "20[0-9]{2} VA"`):
+  a typed year beside a figure that reads `CURRENT_VA_RATES` becomes wrong on the switch (2027:
+  the /calculators data-sources line, the retirement disclaimer, the VA guide's calculator line,
+  the transition-readiness badge and the key-dates VA COLA line now read the registry/status).
+  Posts and tables that type both the year and the prior-year figures stay accurate, only stale.
 - [ ] `src/data/va-rates/registry.ts` switches the calculator, retirement, transition readiness
   and the rate table on the effective date, using the BUILD date (`BUILD_DATE` in
   `next.config.ts`). If the data lands before December 1, redeploy production on December 1.

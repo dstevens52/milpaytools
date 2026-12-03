@@ -121,7 +121,7 @@ test.describe('Retirement — VA waiver vs. CRDP (lib)', () => {
   test('40% VA: total = pension, VA portion broken out (waiver)', () => {
     const r = high3E7At20(40);
     const va40 = vaRates[40].veteranAlone;
-    expect(va40).toBeCloseTo(795.84, 2); // audit figure; derived from the VA table
+    expect(va40).toBeCloseTo(824.49, 2); // VA.gov 2027 40% veteran alone (effective Dec 1, 2026); derived from the VA table
     expect(r.waiverApplied).toBe(true);
     expect(r.crdpEligible).toBe(false);
     expect(r.totalMonthlyIncome).toBeCloseTo(r.monthlyPension, 6);
@@ -132,7 +132,7 @@ test.describe('Retirement — VA waiver vs. CRDP (lib)', () => {
   });
 
   test('40% VA: civilian equivalent uses the waiver split (VA part grossed up for income tax + FICA)', () => {
-    // RET-02: same total as 0% VA, but $795.84 of it is VA (excluded from income), so a
+    // RET-02: same total as 0% VA, but $824.49 of it is VA (excluded from income), so a
     // civilian needs more wages to match it than to match the same amount of retired pay.
     const r = high3E7At20(40);
     const t = r.civilianMarginalRatePct / 100;

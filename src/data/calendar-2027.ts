@@ -21,6 +21,7 @@ import { BAH_RELEASE_HISTORY, type BahRelease } from '@/data/bah/releaseHistory'
 import { DATA_LAST_CHECKED } from '@/data/watch';
 import { formatIsoDate, formatPercent, raiseCalendarEntry, retireeColaTiming } from '@/lib/calculations/payRaise';
 import { TSP_CONSTANTS_2027, TSP_LIMITS_2027_ANNOUNCED, TSP_LIMITS_2027_NOTICE } from '@/data/tsp/2027/constants';
+import { vaRates2027 } from '@/data/va-rates/registry';
 
 /** "$25,500" — whole dollars, for the one calendar entry that states official limits. */
 function dollars(n: number): string {
@@ -186,7 +187,10 @@ export function getCalendar2027(config: PayRaiseConfig = PAY_RAISE_2027): Calend
       dateLabel: formatIsoDate(cola.effectiveDate),
       isoDate: cola.effectiveDate,
       title: 'VA disability COLA',
-      body: `VA disability compensation rises ${colaPct}, the Social Security COLA, effective ${formatIsoDate(cola.effectiveDate)} (${VA_COLA_LAW_2027.citation}, signed ${formatIsoDate(VA_COLA_LAW_2027.signedDate)}). VA hasn't published its 2027 rate tables yet.`,
+      body: `VA disability compensation rises ${colaPct}, the Social Security COLA, effective ${formatIsoDate(cola.effectiveDate)} (${VA_COLA_LAW_2027.citation}, signed ${formatIsoDate(VA_COLA_LAW_2027.signedDate)}). ${
+        // Status from src/data/va-rates/2027-status.ts (published Dec 3, 2026).
+        vaRates2027() ? 'VA has published its 2027 rate tables.' : "VA hasn't published its 2027 rate tables yet."
+      }`,
       status: 'official',
       source: CALENDAR_SOURCES.pl119149,
       link: { href: '/va-disability-rates', label: '2027 VA disability rates →' },
