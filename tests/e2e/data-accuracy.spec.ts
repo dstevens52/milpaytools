@@ -17,49 +17,50 @@ import { BAH_EXPECTED as BX } from './fixtures/bah-expected';
 
 // ─── 1. VA Disability ─────────────────────────────────────────────────────────
 
+// VA.gov 2027 table, effective December 1, 2026 (copied by Claude Chat 2026-12-03; src/data/va-rates/2027.ts).
 test.describe('VA Disability — known answers', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/calculators/va-disability');
   });
 
-  test('VA: 50% veteran alone = $1,132.90/mo', async ({ page }) => {
+  test('VA: 50% veteran alone = $1,173.68/mo', async ({ page }) => {
     await page.getByRole('button', { name: '50%', exact: true }).click();
     await page.getByRole('button', { name: '+ Add Rating' }).click();
-    await expect(page.locator('p.text-4xl').filter({ hasText: vaAmount(1132.90) })).toBeVisible();
+    await expect(page.locator('p.text-4xl').filter({ hasText: vaAmount(1173.68) })).toBeVisible();
   });
 
   // Combined rating: 50% → 30% of remaining → 10% of remaining = 68.5% → rounds to 70%
-  test('VA: 50%+30%+10% veteran alone = 70% combined = $1,808.45/mo', async ({ page }) => {
+  test('VA: 50%+30%+10% veteran alone = 70% combined = $1,873.55/mo', async ({ page }) => {
     for (const pct of ['50%', '30%', '10%'] as const) {
       await page.getByRole('button', { name: pct, exact: true }).click();
       await page.getByRole('button', { name: '+ Add Rating' }).click();
     }
     await expect(page.locator('p.text-6xl')).toContainText('70');
-    await expect(page.locator('p.text-4xl').filter({ hasText: vaAmount(1808.45) })).toBeVisible();
+    await expect(page.locator('p.text-4xl').filter({ hasText: vaAmount(1873.55) })).toBeVisible();
   });
 
-  test('VA: 40% with spouse = $882.84/mo', async ({ page }) => {
+  test('VA: 40% with spouse = $915.49/mo', async ({ page }) => {
     await page.getByRole('button', { name: '40%', exact: true }).click();
     await page.getByRole('button', { name: '+ Add Rating' }).click();
     await page.getByRole('button', { name: 'Yes', exact: true }).click();
-    await expect(page.locator('p.text-4xl').filter({ hasText: vaAmount(882.84) })).toBeVisible();
+    await expect(page.locator('p.text-4xl').filter({ hasText: vaAmount(915.49) })).toBeVisible();
   });
 
-  // Direct lookup from VA Table B: withSpouseAnd1Child at 70% = $2,074.45
-  test('VA: 70% with spouse + 1 child = $2,074.45/mo', async ({ page }) => {
+  // Direct lookup from VA Table B: withSpouseAnd1Child at 70% = $2,148.55
+  test('VA: 70% with spouse + 1 child = $2,148.55/mo', async ({ page }) => {
     await page.getByRole('button', { name: '70%', exact: true }).click();
     await page.getByRole('button', { name: '+ Add Rating' }).click();
     await page.getByRole('button', { name: 'Yes', exact: true }).click();
     await page.getByRole('button', { name: 'Increase Children under 18' }).click();
-    await expect(page.locator('p.text-4xl').filter({ hasText: vaAmount(2074.45) })).toBeVisible();
+    await expect(page.locator('p.text-4xl').filter({ hasText: vaAmount(2148.55) })).toBeVisible();
   });
 
   // 10% and 20% ratings have no dependent additions — all columns are flat (VA.gov confirmed)
-  test('VA: 10% with spouse = $180.42/mo (dependent additions do not apply below 30%)', async ({ page }) => {
+  test('VA: 10% with spouse = $186.92/mo (dependent additions do not apply below 30%)', async ({ page }) => {
     await page.getByRole('button', { name: '10%', exact: true }).click();
     await page.getByRole('button', { name: '+ Add Rating' }).click();
     await page.getByRole('button', { name: 'Yes', exact: true }).click();
-    await expect(page.locator('p.text-4xl').filter({ hasText: vaAmount(180.42) })).toBeVisible();
+    await expect(page.locator('p.text-4xl').filter({ hasText: vaAmount(186.92) })).toBeVisible();
   });
 });
 

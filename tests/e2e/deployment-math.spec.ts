@@ -254,7 +254,10 @@ test.describe('Deployment math — SDP simple interest (DEP-07)', () => {
 // counted in whole months), TR-05 (retiree Select Group A fee; VA-with-dependents flag) and three new
 // output fields. With those four behaviors reverted and the new fields dropped, the branch reproduced
 // the previous golden (ecdfd438…), so nothing else in transition readiness changed.
-const TR_GOLDEN_SHA256 = '71bc6f267b99565296ea7b9da825b469194a90708366997f19103a36ea3fc7ec';
+// Updated in the VA 2027 publish (PR #114): the registry now serves VA's 2027 table. With VA pinned
+// to 2026 (BUILD_DATE=2026-11-30) the branch reproduced the previous golden (71bc6f26…), so the VA
+// rates are the only change.
+const TR_GOLDEN_SHA256 = 'acedc0f78523489b0ad26c23d384965bffc42c83b7fea3ab7097c738b0fad27c';
 
 function transitionSnapshot(): string {
   const out: unknown[] = [TR.FILING_STATUS_LABEL];
