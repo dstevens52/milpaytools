@@ -166,7 +166,15 @@ export default function PayRaisePage() {
           { name: '2027 Pay Raise', url: '/pay/raise' },
         ])}
       />
-      <JsonLdScript schema={webApplicationSchema({ name: '2027 Military Pay Raise Calculator', description: DESC, url: '/pay/raise' })} />
+      {/* dateModified = the same "last checked" date the page shows (src/data/watch.ts) */}
+      <JsonLdScript
+        schema={webApplicationSchema({
+          name: '2027 Military Pay Raise Calculator',
+          description: DESC,
+          url: '/pay/raise',
+          dateModified: config.lastChecked,
+        })}
+      />
       <JsonLdScript schema={faqPageSchema(faqs)} />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
