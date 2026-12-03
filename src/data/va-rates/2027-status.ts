@@ -20,7 +20,9 @@
  * Never put a 2027 dollar figure anywhere until it is copied from VA's own
  * published table. No projections (2026 × COLA), not even as an estimate.
  *
- * Facts checked Dec 1, 2026 (Claude Chat): status 'law-enacted'.
+ * Facts checked Dec 3, 2026 (Claude Chat): VA.gov shows the 2027 tables, effective
+ *   December 1, 2026; copied cell by cell into 2027.ts. Status 'published'.
+ * Earlier facts, checked Dec 1, 2026 (Claude Chat): status 'law-enacted'.
  *   - H.R. 8552 was signed into law Nov 23, 2026 as Public Law 119-149 (White
  *     House statement, Nov 23, 2026). It raises compensation by the Social
  *     Security COLA (3.6%), effective December 1, 2026.
@@ -54,8 +56,8 @@ export interface VaRates2027StatusConfig {
 }
 
 export const VA_RATES_2027_STATUS: VaRates2027StatusConfig = {
-  status: 'law-enacted',
-  checkedDate: '2026-12-01',
+  status: 'published',
+  checkedDate: '2026-12-03',
   billCitation: 'H.R. 8552',
   billUrl: 'https://www.congress.gov/bill/119th-congress/house-bill/8552',
   pendingDetail: "has passed the House and the Senate and is awaiting the President's signature",

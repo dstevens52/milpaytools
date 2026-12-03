@@ -27,16 +27,16 @@
 /** Keyed by the /calculators/<slug> path segment. */
 export const CALCULATOR_LAST_REVIEWED = {
   'total-compensation': '2026-11-18', // C1: "excluded from federal taxable income"
-  'va-disability': '2026-11-21',
+  'va-disability': '2026-12-03', // VA 2027 publish: 2027 rate table (effective Dec 1, 2026)
   tsp: '2026-11-18', // S8: title, H1, meta
-  retirement: '2026-11-18', // C1: BRS "on or after January 1, 2018"
+  retirement: '2026-12-03', // VA 2027 publish: CRDP/VA figures at 2027 VA rates
   pcs: '2026-11-18',
   'guard-reserve': '2026-11-19', // GR-26: BRS contributions stop after 26 years
   education: '2026-11-13',
   cola: '2026-11-12',
   'dual-military-bah': '2026-11-18',
   compare: '2026-11-12',
-  'transition-readiness': '2026-11-25', // S8: healthcare card from the KFF employer average (OS27) + TAMP_DAYS
+  'transition-readiness': '2026-12-03', // VA 2027 publish: VA income at 2027 VA rates
   'separation-timeline': '2026-11-21', // 10b: final-move line (separation pay → 3-year window)
   'healthcare-comparison': '2026-11-20', // 10a: TAMP list, no ACA subsidy model, retiree TRICARE path
   'va-loan': '2026-11-21',
@@ -56,7 +56,7 @@ export const PAGE_LAST_REVIEWED = {
   '/partners': '2026-11-18',
   '/pay/raise': '2026-12-09', // layout: chart sooner, "What happens next" (merge date; sitemap also takes PAY_RAISE_LAST_CHECKED if newer)
   '/pay/dates': '2026-11-13',
-  '/va-disability-rates': '2026-11-18',
+  '/va-disability-rates': '2026-12-03', // VA 2027 publish: published mode (2027 table)
   '/bah/changes': '2026-11-18',
   '/bah/vs-rent': '2026-11-30', // W4: new page (merge date)
 } as const satisfies Record<string, string>;
