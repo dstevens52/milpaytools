@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DATA_LAST_CHECKED } from '@/data/watch';
 import { formatIsoDate } from '@/lib/calculations/payRaise';
+import { toChicagoMidnight } from '@/lib/schema';
 
 // /pay/raise — the 2027 pay raise calculator page (figures locked separately
 // by the data-only pay-raise-2027.spec.ts).
@@ -19,6 +20,22 @@ test.describe('/pay/raise page', () => {
     const box = await status.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.y + box!.height).toBeLessThan(800);
+  });
+
+  test('WebApplication JSON-LD dateModified is the shown last-checked date', async ({ page }) => {
+    await page.goto('/pay/raise');
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const apps = blocks.filter((b) => b['@type'] === 'WebApplication');
+    expect(apps).toHaveLength(1);
+    expect(apps[0].dateModified).toBe(toChicagoMidnight(DATA_LAST_CHECKED));
+  });
+
+  test('toChicagoMidnight uses the America/Chicago offset in effect at midnight', () => {
+    expect(toChicagoMidnight('2026-12-01')).toBe('2026-12-01T00:00:00-06:00');
+    expect(toChicagoMidnight('2026-07-04')).toBe('2026-07-04T00:00:00-05:00');
+    // DST change days: midnight is still on the old offset.
+    expect(toChicagoMidnight('2026-03-08')).toBe('2026-03-08T00:00:00-06:00');
+    expect(toChicagoMidnight('2026-11-01')).toBe('2026-11-01T00:00:00-05:00');
   });
 
   test('prefills from ?grade=E-5&yos=6 and shows both scenarios', async ({ page }) => {

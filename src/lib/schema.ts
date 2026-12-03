@@ -6,6 +6,22 @@ function toISODateTime(dateStr: string): string {
   return `${dateStr}T00:00:00-05:00`;
 }
 
+/**
+ * Midnight America/Chicago on an ISO date, with that day's real offset
+ * (-06:00 CST, -05:00 CDT). Sampled at 06:00Z — local midnight or 1 a.m.,
+ * before the 2 a.m. switch on DST change days — so the offset is the one in
+ * effect at midnight.
+ */
+export function toChicagoMidnight(dateStr: string): string {
+  if (dateStr.includes('T')) return dateStr;
+  const zone = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', timeZoneName: 'longOffset' })
+    .formatToParts(new Date(`${dateStr}T06:00:00Z`))
+    .find((p) => p.type === 'timeZoneName')?.value; // e.g. "GMT-06:00"
+  const offset = zone?.replace('GMT', '');
+  if (!offset || !/^[+-]\d{2}:\d{2}$/.test(offset)) throw new Error(`No America/Chicago offset for ${dateStr}`);
+  return `${dateStr}T00:00:00${offset}`;
+}
+
 const PUBLISHER = {
   '@type': 'Organization' as const,
   name: 'MilPayTools',
@@ -54,10 +70,13 @@ export function webApplicationSchema({
   name,
   description,
   url,
+  dateModified,
 }: {
   name: string;
   description: string;
   url: string;
+  /** ISO date; emitted as midnight America/Chicago. Omitted from the output when not given. */
+  dateModified?: string;
 }) {
   return {
     '@context': 'https://schema.org',
@@ -65,6 +84,7 @@ export function webApplicationSchema({
     name,
     description,
     url: `${BASE_URL}${url}`,
+    ...(dateModified ? { dateModified: toChicagoMidnight(dateModified) } : {}),
     applicationCategory: 'FinanceApplication',
     operatingSystem: 'All',
     offers: {
