@@ -10,6 +10,7 @@ import { webApplicationSchema } from '@/lib/schema';
 import { calculateRetirement } from '@/lib/calculations/retirement';
 import { RETIREMENT_EXAMPLE_INPUT, RETIREMENT_HERO_INPUT, retirementHeroStrip } from '@/components/calculators/retirement/examples';
 import { formatCurrency } from '@/lib/utils';
+import { CURRENT_VA_RATES } from '@/data/va-rates/registry';
 
 export const metadata: Metadata = {
   title: { absolute: 'Military Retirement Calculator 2026' },
@@ -265,7 +266,7 @@ export default function RetirementCalculatorPage() {
                 retirement rank — it does not account for actual pay history, mid-career promotions, or future
                 pay table adjustments. TSP projections assume a constant contribution rate and a fixed annual
                 return, and hold pay flat at your current rank and years of service; actual returns will vary.
-                The civilian equivalent is federal only, for a single filer. VA disability compensation amounts are from official 2026 VA
+                The civilian equivalent is federal only, for a single filer.{` VA disability compensation amounts are from official ${CURRENT_VA_RATES.year} VA `}
                 rate tables (veteran alone, no dependents). CRDP eligibility requires 20+ years of qualifying
                 service and a VA disability rating of 50% or higher — eligibility determinations are made by
                 DFAS, not this calculator. This is not financial, tax, or legal advice. Verify all estimates
