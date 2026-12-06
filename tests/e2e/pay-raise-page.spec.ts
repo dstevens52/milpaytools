@@ -1,7 +1,18 @@
 import { test, expect } from '@playwright/test';
-import { DATA_LAST_CHECKED } from '@/data/watch';
-import { formatIsoDate } from '@/lib/calculations/payRaise';
+import { DATA_LAST_CHECKED, PAY_RAISE_LAST_CHECKED } from '@/data/watch';
+import { PAY_RAISE_2027, PAY_RAISE_2027_PAGE } from '@/data/pay-raise/2027';
+import { formatIsoDate, raiseFaqs } from '@/lib/calculations/payRaise';
 import { toChicagoMidnight } from '@/lib/schema';
+
+// /pay/raise shows its own last-checked date (PAY_RAISE_LAST_CHECKED); /pay and
+// /pay/[rank] keep the shared DATA_LAST_CHECKED.
+const PAGE_CHECKED = formatIsoDate(PAY_RAISE_LAST_CHECKED);
+const SHARED_CHECKED = formatIsoDate(DATA_LAST_CHECKED);
+
+// The first FAQ answer, word for word: only the date may differ from the copy
+// shipped before the page got its own date.
+const FIRST_FAQ_ANSWER = (checked: string) =>
+  `The raise becomes final when Congress enacts the FY2027 National Defense Authorization Act (NDAA) with a pay raise in it, or on January 1, 2027, when the current plan takes effect if Congress has not enacted a different raise. Not final as of ${checked}. The current plan (7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above) takes effect January 1, 2027 unless Congress enacts a different raise. The Senate's version would set 3.6% for everyone.`;
 
 // /pay/raise — the 2027 pay raise calculator page (figures locked separately
 // by the data-only pay-raise-2027.spec.ts).
@@ -13,8 +24,8 @@ test.describe('/pay/raise page', () => {
     await expect(page.locator('h1')).toHaveText('2027 Military Pay Raise Calculator: 7-6-5 Plan vs 3.6%');
     const status = page.getByTestId('raise-status');
     await expect(status).toBeVisible();
-    // Same shared last-checked date as the BAH 2027 notice (src/data/watch.ts).
-    await expect(status).toContainText(`Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}.`);
+    // The page's own last-checked date (src/data/watch.ts → PAY_RAISE_LAST_CHECKED).
+    await expect(status).toContainText(`Not final as of ${PAGE_CHECKED}.`);
     await expect(status).toContainText('Your 2026 pay is the only guaranteed figure.');
     // Above the fold at the default 1280×800 viewport.
     const box = await status.boundingBox();
@@ -27,7 +38,59 @@ test.describe('/pay/raise page', () => {
     const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
     const apps = blocks.filter((b) => b['@type'] === 'WebApplication');
     expect(apps).toHaveLength(1);
-    expect(apps[0].dateModified).toBe(toChicagoMidnight(DATA_LAST_CHECKED));
+    expect(apps[0].dateModified).toBe(toChicagoMidnight(PAY_RAISE_LAST_CHECKED));
+  });
+
+  test('PAY_RAISE_LAST_CHECKED is an ISO date never earlier than DATA_LAST_CHECKED', () => {
+    for (const d of [PAY_RAISE_LAST_CHECKED, DATA_LAST_CHECKED]) {
+      expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10)).toBe(d);
+    }
+    // Same-format ISO dates compare correctly as strings.
+    expect(PAY_RAISE_LAST_CHECKED >= DATA_LAST_CHECKED).toBe(true);
+  });
+
+  test('the page config differs from PAY_RAISE_2027 only in lastChecked', () => {
+    expect(PAY_RAISE_2027.lastChecked).toBe(DATA_LAST_CHECKED);
+    expect(PAY_RAISE_2027_PAGE.lastChecked).toBe(PAY_RAISE_LAST_CHECKED);
+    expect({ ...PAY_RAISE_2027_PAGE, lastChecked: null }).toEqual({ ...PAY_RAISE_2027, lastChecked: null });
+  });
+
+  test('first FAQ answer: only the date differs; the other answers are unchanged', () => {
+    const shared = raiseFaqs(PAY_RAISE_2027);
+    const page = raiseFaqs(PAY_RAISE_2027_PAGE);
+    expect(shared[0].answer).toBe(FIRST_FAQ_ANSWER(SHARED_CHECKED));
+    expect(page[0].answer).toBe(FIRST_FAQ_ANSWER(PAGE_CHECKED));
+    expect(page.map((f) => f.question)).toEqual(shared.map((f) => f.question));
+    expect(page.slice(1)).toEqual(shared.slice(1));
+  });
+
+  test('every dated line on the page shows the page date', async ({ page }) => {
+    await page.goto('/pay/raise');
+    const expected = raiseFaqs(PAY_RAISE_2027_PAGE).map((f) => f.answer);
+    expected[0] = FIRST_FAQ_ANSWER(PAGE_CHECKED);
+    // FAQPage JSON-LD and the visible FAQ carry the same answers.
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const faq = blocks.find((b) => b['@type'] === 'FAQPage');
+    expect(faq.mainEntity.map((q: { acceptedAnswer: { text: string } }) => q.acceptedAnswer.text)).toEqual(expected);
+    const visible = await page.locator('[data-faq-question] p').allTextContents();
+    expect(visible.map((t) => t.trim())).toEqual(expected);
+    await expect(page.getByTestId('raise-summary')).toContainText(`2027 military pay raise, last checked ${PAGE_CHECKED}:`);
+    await expect(page.getByTestId('key-dates-footer')).toContainText(`Last checked ${PAGE_CHECKED}.`);
+    await expect(page.getByTestId('raise-sources')).toContainText(`Last checked ${PAGE_CHECKED}.`);
+  });
+
+  test('/pay and /pay/[rank] keep the shared last-checked date', async ({ page }) => {
+    await page.goto('/pay');
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const faq = blocks.find((b) => b['@type'] === 'FAQPage');
+    const raiseQ = faq.mainEntity.find((q: { name: string }) => q.name === 'What will the 2027 military pay raise be?');
+    expect(raiseQ.acceptedAnswer.text).toContain(`Not final as of ${SHARED_CHECKED}.`);
+    await page.goto('/pay/e5');
+    await expect(page.getByTestId('rank-raise-2027')).toContainText(`Not final as of ${SHARED_CHECKED}.`);
+    if (PAGE_CHECKED !== SHARED_CHECKED) {
+      await expect(page.getByTestId('rank-raise-2027')).not.toContainText(PAGE_CHECKED);
+    }
   });
 
   test('toChicagoMidnight uses the America/Chicago offset in effect at midnight', () => {

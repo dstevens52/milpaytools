@@ -26,7 +26,7 @@
 
 import type { PayGrade } from '@/types/military';
 import type { PayTable } from '@/data/types';
-import { DATA_LAST_CHECKED } from '@/data/watch';
+import { DATA_LAST_CHECKED, PAY_RAISE_LAST_CHECKED } from '@/data/watch';
 
 export type RaiseTier = 'E1-E5' | 'E6-O3' | 'O4-up';
 export type PercentByTier = Record<RaiseTier, number>;
@@ -126,7 +126,7 @@ export const SOURCES = {
 
 export const PAY_RAISE_2027: PayRaiseConfig = {
   status: 'pending',
-  lastChecked: DATA_LAST_CHECKED, // shared with the BAH 2027 notice — edit src/data/watch.ts
+  lastChecked: DATA_LAST_CHECKED, // /pay and /pay/[rank]; shared with the BAH 2027 notice — edit src/data/watch.ts
   scenarios: [
     {
       id: 'current-plan',
@@ -149,4 +149,13 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
   enacted: null,
   caps: { levelII: 18999.90, levelV: 15408.30, capYear: 2026, pending: true },
   officialTable: null,
+};
+
+/**
+ * The config /pay/raise renders: PAY_RAISE_2027 with the page's own last-checked
+ * date (src/data/watch.ts → PAY_RAISE_LAST_CHECKED). Nothing else differs.
+ */
+export const PAY_RAISE_2027_PAGE: PayRaiseConfig = {
+  ...PAY_RAISE_2027,
+  lastChecked: PAY_RAISE_LAST_CHECKED,
 };
