@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
-  PAY_RAISE_2027,
+  PAY_RAISE_2027_PAGE,
   SOURCES,
   TIER_ASSUMPTION_NOTE,
 } from '@/data/pay-raise/2027';
@@ -44,7 +44,8 @@ import { RaiseChartTabs } from '@/components/calculators/pay-raise/RaiseChartTab
 // Static route: takes precedence over /pay/[rank] (dynamicParams = false there),
 // so /pay/raise never reaches that page's notFound().
 
-const config = PAY_RAISE_2027;
+// The page's own last-checked date (src/data/watch.ts → PAY_RAISE_LAST_CHECKED).
+const config = PAY_RAISE_2027_PAGE;
 const TITLE = pageTitle(config);
 const DESC = pageDescription(config);
 const OG = ogImage({
@@ -166,7 +167,7 @@ export default function PayRaisePage() {
           { name: '2027 Pay Raise', url: '/pay/raise' },
         ])}
       />
-      {/* dateModified = the same "last checked" date the page shows (src/data/watch.ts) */}
+      {/* dateModified = the same "last checked" date the page shows (src/data/watch.ts → PAY_RAISE_LAST_CHECKED) */}
       <JsonLdScript
         schema={webApplicationSchema({
           name: '2027 Military Pay Raise Calculator',
@@ -238,7 +239,7 @@ export default function PayRaisePage() {
           <h2 id="key-dates-h" className="text-xl font-semibold text-zinc-900 mb-3">
             2027 military pay calendar: key dates
           </h2>
-          <KeyDates2027 variant="full" />
+          <KeyDates2027 variant="full" lastChecked={config.lastChecked} />
         </section>
 
         <CalculatorEmailSignup headline="Get an email when the 2027 raise is final and when 2027 BAH rates are out" />

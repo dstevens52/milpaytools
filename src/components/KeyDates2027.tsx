@@ -36,7 +36,14 @@ function StatusChip({ status }: { status: CalendarStatus }) {
   );
 }
 
-export function KeyDates2027({ variant }: { variant: 'full' | 'compact' }) {
+export function KeyDates2027({
+  variant,
+  lastChecked = calendarLastChecked(),
+}: {
+  variant: 'full' | 'compact';
+  /** Footer date (full variant). /pay/raise passes its own; default is the shared watch date. */
+  lastChecked?: string;
+}) {
   const all = getCalendar2027();
 
   if (variant === 'compact') {
@@ -92,7 +99,7 @@ export function KeyDates2027({ variant }: { variant: 'full' | 'compact' }) {
         ))}
       </ol>
       <p className="text-xs text-zinc-500 mt-2 leading-relaxed" data-testid="key-dates-footer">
-        {`Last checked ${formatIsoDate(calendarLastChecked())}. Official means set by law, regulation or an official announcement; expected dates follow past years and can change.`}
+        {`Last checked ${formatIsoDate(lastChecked)}. Official means set by law, regulation or an official announcement; expected dates follow past years and can change.`}
       </p>
       <p className="text-xs text-zinc-500 mt-1 leading-relaxed" data-testid="key-dates-sources">
         Sources:{' '}
