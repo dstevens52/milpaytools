@@ -31,7 +31,7 @@ Untouched: /pay/raise `<title>`, meta description, H1, canonical and structured 
 
 ## Break: /pay/raise layout change (branch ux/pay-raise-layout)
 
-- **Break date: the day the ux/pay-raise-layout PR merges ({fill in at merge}).** The test window splits there.
+- **Break date: December 9, 2026 (PR #118 merged).** The test window splits there: up to Dec 8 = before, Dec 10 on = after; Dec 9 itself is mixed, so leave it out of both.
 - **What moved:** the top of the page got shorter (one compact status block replaces the news line and status box; jump links added), so the calculator sits higher. Measured on `next dev` with the default E-5 / 6 years result: the "Your 2027 base pay" heading moved from 805 to 587 px on mobile (375 × 667, now on the first screen) and from 595 to 461 px on desktop (1280 × 800); **this block moved from 1,629 to 1,475 px on mobile (154 px higher) and from 1,192 to 1,082 px on desktop (110 px higher)**. It moved less than the heading because the same build adds a one-line "At the full 6%, that's $…/month less than the 7%…" line to the result for E-1 to E-5. (The recon estimate of ~290 px was too high.) The block itself and its event are unchanged.
 - **Read-out:** compare the click rate (`calc_deeplink_click` from `pay-raise` ÷ /pay/raise views) **before and after the break separately**; don't pool the two periods into one rate.
 - **Mid-page signup** (`source: calculator-raise`, the "Get an email when the 2027 raise is final…" card): its position changed too (now after the key-dates calendar, below the chart and "What happens next"), so **no before/after comparison** of its signups. The result signup card (`pay-raise-result`) didn't move within the calculator.
