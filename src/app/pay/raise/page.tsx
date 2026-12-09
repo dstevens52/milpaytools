@@ -16,11 +16,15 @@ import {
   statusText,
   summaryText,
   pageTitle,
+  pageH1,
   pageDescription,
+  ogSubtitle,
+  newsLine,
+  chartIntroText,
   raiseFaqs,
-  shortPercentLabel,
   formatIsoDate,
   CAP_NOTE_PENDING,
+  CEILING_TABLE_NOTE,
   ESTIMATE_NOTE,
 } from '@/lib/calculations/payRaise';
 import {
@@ -47,14 +51,12 @@ import { RaiseChartTabs } from '@/components/calculators/pay-raise/RaiseChartTab
 // The page's own last-checked date (src/data/watch.ts → PAY_RAISE_LAST_CHECKED).
 const config = PAY_RAISE_2027_PAGE;
 const TITLE = pageTitle(config);
+const H1 = pageH1(config);
 const DESC = pageDescription(config);
 const OG = ogImage({
   type: 'calculator',
   title: '2027 Military Pay Raise Calculator',
-  sub:
-    config.status === 'pending'
-      ? `${shortPercentLabel(config.scenarios[0].percentByTier)} plan vs ${shortPercentLabel(config.scenarios[1].percentByTier)}, by grade and years of service`
-      : 'Official 2027 basic pay by grade and years of service',
+  sub: ogSubtitle(config),
 });
 
 export const metadata: Metadata = {
@@ -89,64 +91,76 @@ const KEY_YEARS = new Set([0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 26, 30]);
 const yosLabel = (y: number) => (y === 0 ? '2 or less' : `Over ${y}`);
 const money = (n: number) => formatCurrency(n, true);
 
+/** Lead column (the NDAA deal) bold; earlier proposals muted. */
+const headClass = (lead: boolean) =>
+  `px-3 py-2.5 text-right ${lead ? 'font-bold text-zinc-900' : 'font-medium text-zinc-500'}`;
+const cellClass = (lead: boolean) =>
+  `px-3 py-1.5 text-right tabular-nums ${lead ? 'font-semibold text-zinc-900' : 'text-zinc-500'}`;
+
 function ChartTable({ yos }: { yos: number }) {
   const columns = getColumns(config);
   const showTier = config.status !== 'official-table';
+  const hasCeiling = columns.some((c) => c.ceiling);
   return (
-    <div className="overflow-x-auto rounded-lg border border-zinc-200">
-      <table className="w-full text-sm">
-        <caption className="sr-only">{`2027 monthly basic pay, ${yosLabel(yos).toLowerCase()} years of service`}</caption>
-        <thead>
-          <tr className="bg-zinc-50 border-b border-zinc-200 text-left">
-            <th scope="col" className="px-3 py-2.5 font-semibold text-zinc-700">Grade</th>
-            <th scope="col" className="px-3 py-2.5 font-semibold text-zinc-700 text-right">2026 official</th>
-            {columns.map((c) => (
-              <th key={c.id} scope="col" className="px-3 py-2.5 font-semibold text-zinc-700 text-right">
-                {c.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        {GRADE_GROUPS.map((group) => (
-          <tbody key={group.label}>
-            <tr className="bg-zinc-50/60">
-              <th colSpan={2 + columns.length} scope="colgroup" className="px-3 py-1.5 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wide">
-                {group.label}
-              </th>
+    <>
+      {hasCeiling && (
+        <p className="text-xs text-zinc-600 mb-2" data-testid="ceiling-table-note">{CEILING_TABLE_NOTE}</p>
+      )}
+      <div className="overflow-x-auto rounded-lg border border-zinc-200">
+        <table className="w-full text-sm">
+          <caption className="sr-only">{`2027 monthly basic pay, ${yosLabel(yos).toLowerCase()} years of service`}</caption>
+          <thead>
+            <tr className="bg-zinc-50 border-b border-zinc-200 text-left">
+              <th scope="col" className="px-3 py-2.5 font-semibold text-zinc-700">Grade</th>
+              <th scope="col" className="px-3 py-2.5 font-semibold text-zinc-700 text-right">2026 official</th>
+              {columns.map((c) => (
+                <th key={c.id} scope="col" className={headClass(c.lead)}>
+                  {c.label}
+                </th>
+              ))}
             </tr>
-            {group.grades.map((grade) => {
-              const base = pay2026(grade, yos);
-              return (
-                <tr key={grade} className="border-b border-zinc-100">
-                  <th scope="row" className="px-3 py-1.5 text-left font-medium text-zinc-800 whitespace-nowrap">
-                    {grade}
-                    {showTier && isAssumedTier(grade) && <span className="text-zinc-400">*</span>}
-                  </th>
-                  <td className="px-3 py-1.5 text-right tabular-nums text-zinc-700">
-                    {base === null ? <span className="text-zinc-300">—</span> : money(base)}
-                  </td>
-                  {columns.map((c) => {
-                    const r = resultFor(c, grade, yos, config);
-                    return (
-                      <td key={c.id} className="px-3 py-1.5 text-right tabular-nums text-zinc-900">
-                        {r.applicable ? (
-                          <>
-                            {money(r.projected)}
-                            {r.capped && <span className="text-amber-700">†</span>}
-                          </>
-                        ) : (
-                          <span className="text-zinc-300">—</span>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        ))}
-      </table>
-    </div>
+          </thead>
+          {GRADE_GROUPS.map((group) => (
+            <tbody key={group.label}>
+              <tr className="bg-zinc-50/60">
+                <th colSpan={2 + columns.length} scope="colgroup" className="px-3 py-1.5 text-left text-[11px] font-semibold text-zinc-500 uppercase tracking-wide">
+                  {group.label}
+                </th>
+              </tr>
+              {group.grades.map((grade) => {
+                const base = pay2026(grade, yos);
+                return (
+                  <tr key={grade} className="border-b border-zinc-100">
+                    <th scope="row" className="px-3 py-1.5 text-left font-medium text-zinc-800 whitespace-nowrap">
+                      {grade}
+                      {showTier && isAssumedTier(grade) && <span className="text-zinc-400">*</span>}
+                    </th>
+                    <td className="px-3 py-1.5 text-right tabular-nums text-zinc-700">
+                      {base === null ? <span className="text-zinc-300">—</span> : money(base)}
+                    </td>
+                    {columns.map((c) => {
+                      const r = resultFor(c, grade, yos, config);
+                      return (
+                        <td key={c.id} className={cellClass(c.lead)}>
+                          {r.applicable ? (
+                            <>
+                              {money(r.projected)}
+                              {r.capped && <span className="text-amber-700">†</span>}
+                            </>
+                          ) : (
+                            <span className="text-zinc-300">—</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          ))}
+        </table>
+      </div>
+    </>
   );
 }
 
@@ -157,6 +171,7 @@ export default function PayRaisePage() {
   const isPending = config.status === 'pending';
   const estimateCols = columns.some((c) => c.kind !== 'official-table');
   const cola = retireeColaSectionCopy();
+  const news = newsLine(config);
 
   return (
     <>
@@ -191,8 +206,15 @@ export default function PayRaisePage() {
             </span>
           </div>
           <h1 className="text-[28px] sm:text-[36px] font-extrabold text-zinc-900 leading-tight tracking-tight mb-3">
-            {TITLE}
+            {H1}
           </h1>
+
+          {/* ── News line (src/data/pay-raise/2027.ts → news) ──────────────── */}
+          {news && (
+            <p className="text-sm sm:text-base text-zinc-800 leading-relaxed mb-3" data-testid="raise-news">
+              <strong>{news.label}</strong> {news.text}
+            </p>
+          )}
 
           {/* ── Status box ─────────────────────────────────────────────── */}
           <div
@@ -218,7 +240,7 @@ export default function PayRaisePage() {
           </h2>
           <p className="text-sm text-zinc-600 mb-4">
             {isPending
-              ? 'Pick your grade and years of service. Each scenario still in play is shown side by side, next to your official 2026 pay.'
+              ? 'Pick your grade and years of service to see your 2027 pay at the full NDAA-deal raise, next to your official 2026 pay. Earlier proposals are below it.'
               : 'Pick your grade and years of service to see 2027 basic pay next to your 2026 pay.'}
           </p>
           <PayRaiseCalculator />
@@ -250,7 +272,7 @@ export default function PayRaisePage() {
             2027 military pay chart by grade: Army, Navy, Air Force, Marine Corps, Space Force and Coast Guard
           </h2>
           <p className="text-sm text-zinc-600 mb-4">
-            {`Monthly basic pay for every grade: 2026 official vs ${columns.map((c) => c.label).join(' vs ')}. Pick a years-of-service column; "Full chart" shows all of them.`}
+            {chartIntroText(config)}
           </p>
           <RaiseChartTabs
             panels={YOS_BREAKPOINTS.map((y) => ({ yos: y, label: yosLabel(y), key: KEY_YEARS.has(y) }))}
@@ -332,6 +354,7 @@ export default function PayRaisePage() {
           <p className="text-xs text-zinc-500 leading-relaxed">
             <strong>Sources:</strong>{' '}
             {[
+              { name: SOURCES.ndaa.name, url: SOURCES.ndaa.url },
               { name: SOURCES.plan.name, url: SOURCES.plan.url },
               { name: SOURCES.crs.name, url: SOURCES.crs.url },
               ...(config.enacted ? [{ name: config.enacted.lawName, url: config.enacted.sourceUrl }] : []),

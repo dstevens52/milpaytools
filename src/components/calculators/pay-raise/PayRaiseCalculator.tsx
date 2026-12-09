@@ -15,7 +15,9 @@ import {
   getColumns,
   resultFor,
   resultLabel,
+  formatPercent,
   pay2026,
+  type RaiseColumn,
   isAssumedTier,
   CAP_NOTE_PENDING,
   ESTIMATE_NOTE,
@@ -106,6 +108,48 @@ export function PayRaiseCalculator() {
   const base = pay2026(grade, yos);
   const showTierNote = isAssumedTier(grade) && config.status !== 'official-table';
 
+  // One result card. The lead (the NDAA deal) is full size; earlier proposals sit in
+  // "Compare earlier proposals" below it. A ceiling column reads "Up to …" / "At the full …%".
+  const renderCard = (col: RaiseColumn) => {
+    const r = resultFor(col, grade, yos, config);
+    return (
+      <div
+        key={col.id}
+        className={`rounded-lg border p-4 ${col.lead ? 'border-zinc-300 bg-white' : 'border-zinc-200 bg-white'}`}
+        data-testid={`raise-col-${col.id}`}
+      >
+        <p className="text-xs font-semibold text-zinc-600 uppercase tracking-wide mb-1">
+          {resultLabel(col, grade)}
+        </p>
+        {r.applicable ? (
+          <>
+            <p className={`${col.lead ? 'text-2xl' : 'text-xl'} font-extrabold text-zinc-900 tabular-nums`}>
+              {col.ceiling ? `Up to ${money(r.projected)}` : money(r.projected)}
+              <span className="text-sm font-normal text-zinc-500 ml-1">/month in 2027</span>
+            </p>
+            <p className="text-sm text-zinc-700 mt-1 tabular-nums">
+              {col.ceiling && r.percent !== null && `At the full ${formatPercent(r.percent)}: `}
+              {`+${money(r.monthlyIncrease)}/month · +${money(r.annualIncrease)}/year`}
+              {r.capped && config.caps.pending && ` at the ${config.caps.capYear} cap`}
+            </p>
+            {r.capped && (
+              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-2" data-testid="raise-cap-note">
+                {`${config.caps.pending ? CAP_NOTE_PENDING : 'Held at the 2027 pay cap.'} Without the cap: ${money(r.uncappedAmount)}.`}
+              </p>
+            )}
+            {r.estimate && <p className="text-xs text-zinc-500 mt-2">{ESTIMATE_NOTE}</p>}
+            {col.kind === 'enacted' && (
+              <p className="text-xs text-zinc-500 mt-1">Calculated from the law until DFAS publishes the 2027 table.</p>
+            )}
+          </>
+        ) : (
+          <p className="text-sm text-zinc-600">Not applicable</p>
+        )}
+      </div>
+    );
+  };
+  const [leadColumn, ...earlierColumns] = columns;
+
   const selectClass =
     'w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500';
 
@@ -176,41 +220,15 @@ export function PayRaiseCalculator() {
             <p className="text-xs text-zinc-500 mt-1">DFAS 2026 basic pay table. The only guaranteed figure.</p>
           </div>
 
-          <div className={`grid grid-cols-1 gap-4 ${columns.length > 1 ? 'sm:grid-cols-2' : ''}`}>
-            {columns.map((col) => {
-              const r = resultFor(col, grade, yos, config);
-              return (
-                <div key={col.id} className="rounded-lg border border-zinc-300 bg-white p-4" data-testid={`raise-col-${col.id}`}>
-                  <p className="text-xs font-semibold text-zinc-600 uppercase tracking-wide mb-1">
-                    {resultLabel(col, grade)}
-                  </p>
-                  {r.applicable ? (
-                    <>
-                      <p className="text-2xl font-extrabold text-zinc-900 tabular-nums">
-                        {money(r.projected)}
-                        <span className="text-sm font-normal text-zinc-500 ml-1">/month in 2027</span>
-                      </p>
-                      <p className="text-sm text-zinc-700 mt-1 tabular-nums">
-                        {`+${money(r.monthlyIncrease)}/month · +${money(r.annualIncrease)}/year`}
-                        {r.capped && config.caps.pending && ` at the ${config.caps.capYear} cap`}
-                      </p>
-                      {r.capped && (
-                        <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-2" data-testid="raise-cap-note">
-                          {`${config.caps.pending ? CAP_NOTE_PENDING : 'Held at the 2027 pay cap.'} Without the cap: ${money(r.uncappedAmount)}.`}
-                        </p>
-                      )}
-                      {r.estimate && <p className="text-xs text-zinc-500 mt-2">{ESTIMATE_NOTE}</p>}
-                      {col.kind === 'enacted' && (
-                        <p className="text-xs text-zinc-500 mt-1">Calculated from the law until DFAS publishes the 2027 table.</p>
-                      )}
-                    </>
-                  ) : (
-                    <p className="text-sm text-zinc-600">Not applicable</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          {renderCard(leadColumn)}
+          {earlierColumns.length > 0 && (
+            <details className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3" data-testid="raise-earlier">
+              <summary className="cursor-pointer text-sm font-semibold text-zinc-700">Compare earlier proposals</summary>
+              <div className={`grid grid-cols-1 gap-4 mt-3 ${earlierColumns.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+                {earlierColumns.map(renderCard)}
+              </div>
+            </details>
+          )}
 
           {showTierNote && (
             <p className="text-xs text-zinc-600 bg-zinc-50 border border-zinc-200 rounded px-3 py-2" data-testid="raise-tier-note">

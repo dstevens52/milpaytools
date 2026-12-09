@@ -8,6 +8,12 @@
  * The page title, status box, FAQ, /pay hub FAQ, rank-page links and the blog
  * callout all read their wording from here through src/lib/calculations/payRaise.ts.
  *
+ * Dec 9, 2026 (source record §1a): the negotiated FY2027 NDAA, H.R. 11244, was
+ * released Dec 8. Sec. 601 lets the President raise basic pay by "not more than"
+ * 5.0% for commissioned officers in pay grade O-4 or higher and 6.0% for all other
+ * members of the uniformed services, equal by pay grade. A ceiling, not a rate
+ * (scenario 'ndaa-deal', ceiling: true). Not law: neither chamber has voted.
+ *
  * Facts verified Nov 13, 2026 (source record: docs/sources/pay-raise-cola-2027.md):
  *   - Alternative pay plan, 37 U.S.C. 1009(e), sent Aug 26, 2026 (H. Doc. 119-189):
  *     7.0% E-1–E-5, 6.0% E-6–O-3, 5.0% O-4 and above, "subject to the caps
@@ -44,6 +50,26 @@ export interface RaiseScenario {
    * the pending-mode "every branch" FAQ.
    */
   otherUniformedServicesPercent?: number;
+  /**
+   * True when the percents are a legal limit, not a rate (the law says the raise
+   * may be "not more than" them). Every figure from the scenario reads "up to …"
+   * or "at the full …%".
+   */
+  ceiling?: boolean;
+}
+
+/** The dated news line at the top of /pay/raise (pending mode). */
+export interface RaiseNews {
+  /** ISO date of the update, shown as "Updated December 9, 2026". */
+  updated: string;
+  /** ISO date the bill text was released. */
+  released: string;
+  billName: string;
+  /**
+   * Where the bill stands, as one clause. Change this one line after a floor vote;
+   * the news line, status sentence, short status and Summary all read it.
+   */
+  voteStatus: string;
 }
 
 export interface EnactedRaise {
@@ -68,8 +94,14 @@ export interface PayRaiseConfig {
   status: PayRaiseStatus;
   /** ISO date the law's status was last checked. Shown on the page. Live value comes from src/data/watch.ts. */
   lastChecked: string;
-  /** Used while status is 'pending'. */
+  /**
+   * Used while status is 'pending'. The first scenario leads everywhere (calculator
+   * default, first table column, status, title); the rest are earlier proposals,
+   * read by id ('current-plan', 'senate-3-6').
+   */
   scenarios: RaiseScenario[];
+  /** News line at the top of /pay/raise; pending mode only. */
+  news: RaiseNews | null;
   enacted: EnactedRaise | null;
   caps: PayCaps;
   /** DFAS 2027 table (src/data/pay-tables/2027.ts). Required for 'official-table'. */
@@ -95,13 +127,19 @@ export const ASSUMED_TIER_GRADES: readonly PayGrade[] = [
   'W-1', 'W-2', 'W-3', 'W-4', 'W-5', 'O-1E', 'O-2E', 'O-3E',
 ];
 
+// Plan only: Sec. 601 of the NDAA deal limits only commissioned officers in pay grade
+// O-4 or higher to 5%, so warrant officers and O-1E to O-3E are in its 6% group.
 export const TIER_ASSUMPTION_NOTE =
-  'The plan names grades E-6 to O-3 and does not list warrant officer grades; this assumes the 6% tier.';
+  "The President's plan names grades E-6 to O-3 and does not list warrant officer grades; for that plan this page assumes the 6% tier.";
 
 /** Grades capped at Executive Schedule Level II; all others use Level V. */
 export const LEVEL_II_GRADES: readonly PayGrade[] = ['O-7', 'O-8', 'O-9', 'O-10'];
 
 export const SOURCES = {
+  ndaa: {
+    name: 'H.R. 11244, Sec. 601 (negotiated FY2027 NDAA text, Dec. 8, 2026)',
+    url: 'https://rules.house.gov/bill/119/NDAA-FY-27',
+  },
   plan: {
     name: 'H. Doc. 119-189, alternative pay plan (Aug 26, 2026)',
     url: 'https://www.govinfo.gov/content/pkg/CDOC-119hdoc189/html/CDOC-119hdoc189.htm',
@@ -129,8 +167,18 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
   lastChecked: DATA_LAST_CHECKED, // /pay and /pay/[rank]; shared with the BAH 2027 notice — edit src/data/watch.ts
   scenarios: [
     {
+      // Sec. 601: "by not more than 5.0 percent" (commissioned officers in pay grade
+      // O-4 or higher) / "6.0 percent" (all other members) — a ceiling.
+      id: 'ndaa-deal',
+      label: 'NDAA deal (up to 6% / 5%)',
+      percentByTier: { 'E1-E5': 6.0, 'E6-O3': 6.0, 'O4-up': 5.0 },
+      sourceName: SOURCES.ndaa.name,
+      sourceUrl: SOURCES.ndaa.url,
+      ceiling: true,
+    },
+    {
       id: 'current-plan',
-      label: 'Current plan (7-6-5)',
+      label: "Jan. 1 default if Congress doesn't act (7-6-5)",
       percentByTier: { 'E1-E5': 7.0, 'E6-O3': 6.0, 'O4-up': 5.0 },
       sourceName: SOURCES.plan.name,
       sourceUrl: SOURCES.plan.url,
@@ -140,12 +188,18 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
     },
     {
       id: 'senate-3-6',
-      label: 'Senate version (3.6%)',
+      label: 'Earlier Senate version (3.6%)',
       percentByTier: { 'E1-E5': 3.6, 'E6-O3': 3.6, 'O4-up': 3.6 },
       sourceName: SOURCES.crs.name,
       sourceUrl: SOURCES.crs.url,
     },
   ],
+  news: {
+    updated: '2026-12-09',
+    released: '2026-12-08',
+    billName: 'H.R. 11244',
+    voteStatus: "Congress hasn't voted yet",
+  },
   enacted: null,
   caps: { levelII: 18999.90, levelV: 15408.30, capYear: 2026, pending: true },
   officialTable: null,

@@ -8,9 +8,24 @@ The "2027 pay raise" section and the 2027 raise FAQ on every `/pay/[rank]` page,
 "same in every branch" and retiree COLA FAQs on `/pay/raise`, also flip with the `2027.ts`
 status — no page edits are needed on release day.
 
+**Read first (Dec 9, 2026): the NDAA deal sets a ceiling, not a rate.** H.R. 11244 Sec. 601 says the
+President "may increase" basic pay by "not more than" 6.0% (5.0% for commissioned officers in pay grade
+O-4 or higher); verbatim text in `docs/sources/pay-raise-cola-2027.md` §1a. So signing the NDAA does
+**not** make the raise final:
+- **On signing:** the status becomes "law signed: up to 6% / 5%" and the title becomes
+  "… Raise Signed into Law". Today's `'enacted'` mode would say "Official: 6-6-5" and "Final as of …",
+  which would be wrong for a ceiling: it needs a small build first (a signed-ceiling wording, or
+  `enacted` with a ceiling flag), with the scenario figures still read as "up to". No "(Final)"
+  title and no raise-final Beehiiv email at this step.
+- **"Final" only** when an official source states the actual January 1, 2027 rate: the law itself,
+  an executive order, or the DFAS 2027 pay tables. Only then the "(Final)" title and the raise-final
+  Beehiiv email.
+- After a floor vote with no signing yet, change only `news.voteStatus` in `2027.ts` (one line; the
+  news line, status, short status and Summary read it).
+
 1. **Edit `src/data/pay-raise/2027.ts`.** Set `DATA_LAST_CHECKED` in `src/data/watch.ts` to today
    (`lastChecked` reads from it; the same date also shows on the BAH 2027 notice). Then either:
-   - **Law signed, no DFAS table yet:** `status: 'enacted'` and fill `enacted`:
+   - **Law signed that states the rate (not a ceiling), no DFAS table yet:** `status: 'enacted'` and fill `enacted`:
      `{ percentByTier, lawName, signedDate, sourceUrl }`. If the 2027 Executive Schedule is out,
      update `caps` (`levelII`, `levelV`, `capYear: 2027`, `pending: false`).
    - **DFAS 2027 table published:** add `src/data/pay-tables/2027.ts` from the DFAS pages, import

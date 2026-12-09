@@ -65,8 +65,10 @@ zip-to-CI-result: 22 min. Release day adds the human review in steps 2, 4 and 5 
 - [ ] `gh pr list` / `gh run list --branch main -L 3`: no CI run pending on main, no open PR
       touching `src/data/bah/`, `src/lib/calculations/bah*.ts`, `src/app/bah/` or the specs
       listed in step 4.
-- [ ] Station title test: has the Dec 9 read-out decided `SERP_TEST_MODE`? If not, ask Dan
-      before step 3 (see "Both title-test arms", step 5).
+- [x] Station title test: the Dec 9 read-out decided **B** (R = 1.35, ΔB − ΔA = −0.41; record in
+      `docs/seo/2026-11-station-serp-test.md`). In the release-day PR, set
+      `SERP_TEST_MODE = 'all-b'` in `src/data/bah/serpTest.ts` **before** flipping the year (step 3;
+      see "Both title-test arms", step 5).
 - [ ] Pay meta guard (`/pay` pages frozen until ~Dec 10): if release day is before it lifts, the
       BAH release changes `/pay`, `/pay/raise`, `/pay/dates` and every `/pay/[rank]` key-dates
       line. That's the guard's "official event" exception: tell Dan in the PR.
@@ -151,6 +153,10 @@ tolerance unless Claude Chat confirms the change is real; `--zip-tolerance` / `-
 print a loud warning into the report.
 
 ## 3. Flip the switch (≈5 min)
+
+- **First, the station title test (decided Dec 9):** set `SERP_TEST_MODE = 'all-b'` in
+  `src/data/bah/serpTest.ts`. Then flip the year below. `station-serp.spec.ts` /
+  `station-serp-data.spec.ts` expectations move to all-B in the same PR (step 4).
 
 - `src/data/bah/registry.ts`:
   - import `./2027/mhaRates` into `BAH_RATES_BY_YEAR` (`'2027': rates2027`); drop `'2025'` and

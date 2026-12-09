@@ -13,6 +13,33 @@
 - **House:** H.R. 8800 passed Jul 22, 2026; supports 7-6-5.
 - **Status 2026-11-13:** Senate cloture on the motion to proceed to S. 4784 failed 50-46 on Jul 14, 2026. No Senate passage, no conference report and no enacted FY2027 NDAA as of 2026-11-13 (CRS IN12704 status tracker; no newer floor action found). **Status stays `pending`.**
 
+### 1a. Negotiated FY2027 NDAA — H.R. 11244, Sec. 601 (checked Dec 9, 2026)
+
+- **Bill:** H.R. 11244, the Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027 (the compromise House–Senate text), released Dec 8, 2026.
+  - Rules Committee page: https://rules.house.gov/bill/119/NDAA-FY-27 (page title "H.R. 11244 - Mike Rogers NDAA"; Rules Committee meeting Wednesday, December 9, 2026, 12:00 p.m. ET).
+  - Bill text (PDF): https://rules.house.gov/sites/evo-subsites/republicans-rules.house.gov/files/documents/ndaa27_hr_xml.pdf (stamped "December 8, 2026 (5:30 p.m.)"; the PDF's cover shows the number as a blank, "H. R. ll"; the number comes from the Rules Committee page).
+- **Sec. 601, verbatim** (PDF pp. 531–532; line numbers and page headers removed, the hyphen in "O-4" restored where the PDF breaks the line):
+
+  > SEC. 601. MODIFICATION OF AUTHORITY TO INCREASE BASIC PAY FOR FISCAL YEAR 2027.
+  >
+  > (a) IN GENERAL.—Notwithstanding subsection (e) of section 1009 of title 37, United States Code, and any plan for alternative pay adjustments submitted under such subsection for the year that begins on January 1, 2027, but subject to subsection (b), the President may increase the rates of monthly basic pay under such section for such year—
+  >
+  > (1) for commissioned officers in pay grade O-4 or higher, by not more than 5.0 percent; and
+  >
+  > (2) for members of the uniformed services other than commissioned officers described in paragraph (1), by not more than 6.0 percent.
+  >
+  > (b) EQUAL PERCENTAGE ACROSS UNIFORMED SERVICES.—Any increase under subsection (a) shall apply equally to all members of the uniformed services in the same pay grade.
+
+- **What it means for the page:**
+  - A ceiling, not a rate ("may increase … by not more than"). Page wording: "up to".
+  - 5% group: "commissioned officers in pay grade O-4 or higher". Every other member of the uniformed services, which includes all warrant officers (W-1 to W-5) and O-1E to O-3E, is in the 6% group. No tier assumption is needed under the deal.
+  - Covers "members of the uniformed services", so NOAA Corps and Public Health Service officers too (subsection (b): equal by pay grade across the uniformed services). The plan's 3.6% for those two services stays a plan-only line.
+  - For E-1 to E-5 the deal's limit (6%) is below the plan's 7%.
+  - No other section of the bill touches 37 U.S.C. 1009 or the basic pay raise (text search of the PDF, Dec 9, 2026).
+- **Status:** neither chamber has voted. Not law. **Status stays `pending`.**
+- Checked Dec 9, 2026 (Claude Chat; Sec. 601 text copied from the PDF by Claude Code the same day).
+- Still not posted as of Dec 9, 2026: 2027 BAH, 2027 BAS, the DFAS 2027 basic pay tables.
+
 ## 2. 2027 retiree COLA (military retired pay)
 
 - **Percent: 3.6%.** SSA announced the 2027 COLA on Oct 14, 2026: "Social Security benefits will increase by 3.6 percent beginning with the December 2026 benefits, which are payable in January 2027" (https://www.ssa.gov/oact/cola/latestCOLA.html; fact sheet https://www.ssa.gov/news/en/cola/factsheets/2027.html). It's based on the CPI-W increase from Q3 2025 to Q3 2026.
@@ -27,3 +54,4 @@
 
 - Not released as of 2026-11-13 (DTMO; the 2026 rates came out Dec 11, 2025). So the shared `DATA_LAST_CHECKED` bump to 2026-11-13 is also accurate for the 2027 BAH notice.
 - Still not released as of 2026-12-01 (DTMO BAH Rate Lookup: the year lists and the all-rates download stop at 2026; checked by Claude Code), so the 2026-12-01 bump is accurate for the BAH notice too.
+- Still not released as of 2026-12-09 (checked by Claude Chat), so the 2026-12-09 bump of `DATA_LAST_CHECKED` is accurate for the BAH notice too.

@@ -29,6 +29,7 @@ import {
   rankRaiseHeading,
   rankRaiseSentence,
   rankRaiseFaq,
+  CEILING_TABLE_NOTE,
   ESTIMATE_NOTE,
   CAP_NOTE_PENDING,
 } from '@/lib/calculations/payRaise';
@@ -549,6 +550,9 @@ export default async function RankPayPage({
             {rankRaiseHeading(rank.grade, raiseConfig)}
           </h2>
           <p className="text-sm text-zinc-600 leading-relaxed mb-4">{statusText(raiseConfig)}</p>
+          {raiseColumns.some((c) => c.ceiling) && (
+            <p className="text-xs text-zinc-600 mb-2" data-testid="ceiling-table-note">{CEILING_TABLE_NOTE}</p>
+          )}
           <div className="overflow-x-auto rounded-lg border border-zinc-200">
             <table className="w-full text-sm">
               <thead>
@@ -556,7 +560,7 @@ export default async function RankPayPage({
                   <th className="px-4 py-2.5 font-semibold text-zinc-700">Years of service</th>
                   <th className="px-4 py-2.5 font-semibold text-zinc-700 text-right">2026 official</th>
                   {raiseColumns.map((c) => (
-                    <th key={c.id} className="px-4 py-2.5 font-semibold text-zinc-700 text-right">
+                    <th key={c.id} className={`px-4 py-2.5 text-right ${c.lead ? 'font-bold text-zinc-900' : 'font-medium text-zinc-500'}`}>
                       {c.label}
                     </th>
                   ))}
@@ -574,7 +578,7 @@ export default async function RankPayPage({
                         {row.monthly !== null ? formatCurrency(row.monthly, true) : <span className="text-zinc-300">—</span>}
                       </td>
                       {results.map((r, i) => (
-                        <td key={raiseColumns[i].id} className="px-4 py-2 text-right font-medium text-zinc-900 tabular-nums">
+                        <td key={raiseColumns[i].id} className={`px-4 py-2 text-right tabular-nums ${raiseColumns[i].lead ? 'font-semibold text-zinc-900' : 'text-zinc-500'}`}>
                           {r.applicable ? (
                             <>
                               {formatCurrency(r.projected, true)}
