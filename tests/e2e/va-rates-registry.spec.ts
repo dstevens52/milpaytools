@@ -208,17 +208,18 @@ test('December payment day: last weekday of December (§ 5120(e))', () => {
   expect(vaDecemberPaymentDay('2028-12-01')).toBe('December 29'); // Dec 31, 2028 is a Sunday
 });
 
-// Live status as of Dec 3, 2026 (Claude Chat): VA.gov shows the 2027 tables, effective
-// December 1, 2026 (3.6% COLA, Public Law 119-149). Anchors are VA.gov's own cells.
-test('live status: published, checked 2026-12-03, 2027 table current', () => {
+// Live status as of Dec 9, 2026 (Claude Chat; first published Dec 3): VA.gov shows the 2027
+// tables, effective December 1, 2026 (3.6% COLA, Public Law 119-149), "Last updated December 2,
+// 2026". Anchors are VA.gov's own cells.
+test('live status: published, checked 2026-12-09, 2027 table current', () => {
   expect(VA_RATES_2027_STATUS.status).toBe('published');
   expect(VA_RATES_2027_STATUS.lawCitation).toBe('Public Law 119-149');
-  expect(VA_RATES_2027_STATUS.checkedDate).toBe('2026-12-03');
+  expect(VA_RATES_2027_STATUS.checkedDate).toBe('2026-12-09');
   const y = vaRates2027()!;
   expect(y.year).toBe('2027');
   expect(y.colaPercent).toBe(3.6);
   expect(y.effectiveDate).toBe('2026-12-01');
-  expect(meta2027.fetchedDate).toBe('2026-12-03');
+  expect(meta2027.fetchedDate).toBe('2026-12-09');
   expect(y.table[10].veteranAlone).toBe(186.92);
   expect(y.table[100].veteranAlone).toBe(4080.37);
   expect(CURRENT_VA_RATES.year).toBe('2027'); // builds from Dec 1, 2026 on

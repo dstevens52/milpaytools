@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { vaRates2027, VA_RATES_2026 } from '../../src/data/va-rates/registry';
+import { vaRateCellNote } from '../../src/lib/calculations/vaRateNotes';
 import {
   ADDED_COLUMNS,
   DEPENDENT_RATINGS,
@@ -66,7 +67,9 @@ test.describe('/va-disability-rates', () => {
     const expected = (r: number, key: RateColumn['key']) => {
       const amount = y27!.table[r][key];
       const change = Math.round((amount - VA_RATES_2026.table[r][key]) * 100) / 100;
-      return `${money(amount)}${change >= 0 ? '+' : '−'}${money(Math.abs(change))}`;
+      // A cell with a note (vaRateNotes.ts) carries a "*" marker after the amount.
+      const marker = vaRateCellNote(y27!, r, key) ? '*' : '';
+      return `${money(amount)}${marker}${change >= 0 ? '+' : '−'}${money(Math.abs(change))}`;
     };
     const missing: string[] = [];
     for (const r of [10, 20]) if (!cells.has(expected(r, 'veteranAlone'))) missing.push(`${r}%`);

@@ -84,7 +84,7 @@ test.describe('/va-disability-rates — pending mode', () => {
     expect(vaRatesPageYear(null).year).toBe('2026');
     for (const r of DEPENDENT_RATINGS) {
       for (const c of [...NO_CHILD_COLUMNS, ...WITH_CHILD_COLUMNS, ...ADDED_COLUMNS]) {
-        expect(rateCell(r, c.key, null)).toEqual({ amount: VA_RATES_2026.table[r][c.key], change: null });
+        expect(rateCell(r, c.key, null)).toEqual({ amount: VA_RATES_2026.table[r][c.key], change: null, note: null });
       }
     }
   });
@@ -98,7 +98,7 @@ test.describe('/va-disability-rates — the status field flips everything', () =
     expect(vaRatesPageH1('published')).toBe('VA Disability Compensation Rates 2027');
     expect(vaRatesPageDescription('published', FIXTURE_2027)).toContain('effective December 1, 2026 (9.9% COLA)');
     expect(vaRatesPageYear(FIXTURE_2027).year).toBe('2027');
-    expect(rateCell(70, 'withSpouse', FIXTURE_2027)).toEqual({ amount: plusOne[70].withSpouse, change: 1 });
+    expect(rateCell(70, 'withSpouse', FIXTURE_2027)).toEqual({ amount: plusOne[70].withSpouse, change: 1, note: null });
     const pendingFaqs = vaRatesPageFaqs(status('law-pending'), null);
     const publishedFaqs = vaRatesPageFaqs(status('published', { lawCitation: 'Pub. L. 119-00' }), FIXTURE_2027);
     expect(publishedFaqs.map((f) => f.question)).toEqual(pendingFaqs.map((f) => f.question));
