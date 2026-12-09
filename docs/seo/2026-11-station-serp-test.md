@@ -220,6 +220,23 @@ Expect about 150 clicks per arm over three weeks at today's CTR, so small differ
 - `/bah/minot-afb`
 - `/bah/schriever-sfb`
 
+## Read-out (Dec 9, 2026)
+
+- **Data:** GSC via OpenSEO, `sc-domain:milpaytools.com`, pulled Dec 9, 2026 (Claude Chat). Arm regexes as above.
+- **Windows:** post Nov 16 – Dec 6, 2026 (21 days); pre Oct 26 – Nov 15, 2026 (21 days).
+
+| Arm | Window | Clicks | Impressions | CTR | Avg. pos. (impr.-weighted) |
+|---|---|---|---|---|---|
+| A (69) | pre | 108 | 23,545 | 0.459% | 8.03 |
+| A (69) | post | 136 | 28,096 | 0.484% | 7.63 |
+| B (68) | pre | 76 | 22,000 | 0.345% | 8.53 |
+| B (68) | post | 154 | 31,411 | 0.490% | 7.71 |
+
+- **R = 1.35** (recomputed from the table: (0.490 ÷ 0.345) ÷ (0.484 ÷ 0.459) = 1.35). Robustness: 1.37 without Naval Station San Diego; 1.21 without San Diego, Fort Hood and Hurlburt Field. R > 0.9, so B ships.
+- **Position:** ΔA = −0.40, ΔB = −0.81, so ΔB − ΔA = −0.41. Not ranking-confounded (the flag is ΔB − ΔA > +1.0), though part of B's gain may come from its better position.
+- About 150 clicks per arm, as planned, so the exact size of R is noisy; the direction holds without the top stations.
+- **Decision: ship B (`SERP_TEST_MODE = 'all-b'`) on BAH release day.** Not changed on Dec 9: the mode stays `'split'` until then. The step is in `docs/RELEASE_DAY_BAH_2027.md` (pre-flight + step 3).
+
 ## Turning it off
 
 One line in `src/data/bah/serpTest.ts`:

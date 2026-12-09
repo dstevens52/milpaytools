@@ -6,16 +6,17 @@ import { test, expect } from '@playwright/test';
 const RANKS = ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'o1', 'o2', 'o3', 'o4', 'o5', 'o6'];
 
 test.describe('/pay/[rank] 2027 pay raise section', () => {
-  test('E-5: over-6 row shows $4,397.70 and $4,258.00; sentence +$287.70', async ({ page }) => {
+  test('E-5: over-6 row shows the deal first ($4,356.60), then $4,397.70 and $4,258.00', async ({ page }) => {
     await page.goto('/pay/e5');
     const section = page.getByTestId('rank-raise-2027');
     await expect(section.locator('h2')).toHaveText('2027 pay raise for an E-5 (not final)');
     const row = section.locator('[data-raise-row="6"]');
-    await expect(row).toContainText('$4,110.00');
-    await expect(row).toContainText('$4,397.70');
-    await expect(row).toContainText('$4,258.00');
+    await expect(row.locator('td')).toHaveText(['Over 6 years', '$4,110.00', '$4,356.60', '$4,397.70', '$4,258.00']);
+    await expect(section.getByTestId('ceiling-table-note')).toHaveText(
+      "NDAA deal column = the full amount allowed; the final raise can't be higher.",
+    );
     await expect(page.getByTestId('rank-raise-sentence')).toHaveText(
-      'An E-5 with over 6 years of service would get $4,397.70 a month under the current plan (+$287.70) or $4,258.00 under the Senate version (+$148.00).',
+      'E-5: up to 6% under the NDAA deal, compared with 7% under the January 1 default plan. An E-5 with over 6 years of service would get up to $4,356.60 a month at the full NDAA-deal raise (+$246.60). Under the January 1 default plan (7%) it would be $4,397.70 (+$287.70); under the earlier Senate version (3.6%), $4,258.00 (+$148.00).',
     );
     await expect(section.getByRole('link', { name: 'Compare every grade and year on the 2027 pay raise calculator →' })).toHaveAttribute(
       'href',
@@ -38,6 +39,7 @@ test.describe('/pay/[rank] 2027 pay raise section', () => {
     const rows = page.getByTestId('rank-raise-2027').locator('tbody tr');
     await expect(rows).toHaveCount(1);
     await expect(rows.first()).toContainText('$2,407.20');
+    await expect(rows.first()).toContainText('$2,551.60');
     await expect(rows.first()).toContainText('$2,575.70');
     await expect(rows.first()).toContainText('$2,493.90');
   });

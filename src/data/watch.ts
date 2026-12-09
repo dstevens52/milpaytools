@@ -10,7 +10,7 @@
  *   - /pay/dates ("Last checked" and dateModified)
  * /pay/raise has its own date, PAY_RAISE_LAST_CHECKED, below.
  */
-export const DATA_LAST_CHECKED = '2026-12-01';
+export const DATA_LAST_CHECKED = '2026-12-09';
 
 /**
  * The "last checked" date on /pay/raise only: status box, Summary, the first
@@ -21,4 +21,4 @@ export const DATA_LAST_CHECKED = '2026-12-01';
  * It must never be earlier than DATA_LAST_CHECKED (tests/e2e/pay-raise-page.spec.ts
  * enforces it): when DATA_LAST_CHECKED moves past it, move this to the same date.
  */
-export const PAY_RAISE_LAST_CHECKED = '2026-12-06';
+export const PAY_RAISE_LAST_CHECKED = '2026-12-09';

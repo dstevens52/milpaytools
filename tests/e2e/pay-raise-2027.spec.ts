@@ -41,8 +41,19 @@ import {
   rankRaiseFaq,
   homeStripText,
   formatPercent,
+  leadScenario,
+  ceilingBelowPlan,
+  newsLine,
+  raiseStatusShort,
+  summaryText,
+  calloutText,
+  pageH1,
+  ogSubtitle,
+  chartIntroText,
+  raiseCardText,
   type RaiseResult,
 } from '@/lib/calculations/payRaise';
+import { PAY_PAGE_RANKS } from '@/data/pay-pages/ranks';
 import { getCalendar2027, weekdayDate, calendarLastChecked, calendarSources, rankKeyDatesLine, bah2027Calendar } from '@/data/calendar-2027';
 import { BAH_2027_STATUS } from '@/data/bah/2027-status';
 import { BAH_RELEASE_HISTORY } from '@/data/bah/releaseHistory';
@@ -55,6 +66,7 @@ import { RANK_TITLE_YEARS, type RankTitleYears } from '@/data/pay-pages/titleMod
 import { rankTitle, payRange, gradeMinMax } from '@/lib/pay-pages/rankTitle';
 
 const cents = (d: number) => Math.round(d * 100);
+const deal = PAY_RAISE_2027.scenarios.find((s) => s.id === 'ndaa-deal')!;
 const plan = PAY_RAISE_2027.scenarios.find((s) => s.id === 'current-plan')!;
 const senate = PAY_RAISE_2027.scenarios.find((s) => s.id === 'senate-3-6')!;
 const caps = PAY_RAISE_2027.caps;
@@ -197,22 +209,99 @@ const OFFICIAL_FIXTURE: PayRaiseConfig = {
 };
 
 test.describe('2027 pay raise — status modes', () => {
-  test('pending (live config): two scenarios, dated "not final" wording', () => {
+  test('pending (live config): NDAA deal leads, two earlier proposals, dated "not final" wording', () => {
     expect(PAY_RAISE_2027.status).toBe('pending');
     expect(PAY_RAISE_2027.enacted).toBeNull();
     expect(statusLabel()).toBe('Not final');
-    expect(pageTitle()).toBe('2027 Military Pay Raise Calculator: 7-6-5 Plan vs 3.6%');
+    // Dec 9, 2026 (H.R. 11244 Sec. 601): title (b) approved by Dan.
+    expect(pageTitle()).toBe('2027 Military Pay Raise Calculator: Up to 6% in NDAA Deal');
+    expect(pageH1()).toBe('2027 Military Pay Chart and Raise Calculator: Up to 6% in the NDAA Deal');
     expect(pageDescription()).toBe(
-      "See your 2027 base pay under the current 7-6-5 plan and the Senate's 3.6% version, by grade and years of service. Not final yet; updated as Congress acts.",
+      'The Dec. 8 NDAA deal would allow up to a 6% raise (5% for O-4+) on Jan. 1, 2027. See your 2027 base pay by rank and years of service. Not final yet.',
     );
+    expect(ogSubtitle()).toBe('Up to 6% (5% for O-4+) in the NDAA deal, by grade and years of service');
+    // /pay hub card: same wording, long-form dates (body text).
+    expect(raiseCardText()).toBe(
+      'The December 8 NDAA deal would allow up to a 6% raise (5% for O-4 and above) on January 1, 2027. See your 2027 base pay by rank and years of service. Not final yet.',
+    );
+    expect(raiseCardText(ENACTED_FIXTURE)).toBe(pageDescription(ENACTED_FIXTURE));
     // lastChecked comes from the shared watch date (updated weekly), not a literal.
     expect(PAY_RAISE_2027.lastChecked).toBe(DATA_LAST_CHECKED);
     expect(formatIsoDate('2026-11-11')).toBe('November 11, 2026');
     expect(statusText()).toBe(
-      `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. The current plan (7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above) takes effect January 1, 2027 unless Congress enacts a different raise. The Senate's version would set 3.6% for everyone.`,
+      `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would let the President raise basic pay by up to 6% on January 1, 2027 (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. Congress hasn't voted yet. Until a different raise is enacted, the January 1 default is the President's plan: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above.`,
     );
-    expect(getColumns().map((c) => c.label)).toEqual(['Current plan (7-6-5)', 'Senate version (3.6%)']);
-    expect(rankPageLinkText()).toBe("2027 raise: see what you'd make under each plan →");
+    expect(getColumns().map((c) => c.label)).toEqual([
+      'NDAA deal (up to 6% / 5%)',
+      "Jan. 1 default if Congress doesn't act (7-6-5)",
+      'Earlier Senate version (3.6%)',
+    ]);
+    expect(getColumns().map((c) => [c.lead, c.ceiling])).toEqual([[true, true], [false, false], [false, false]]);
+    expect(rankPageLinkText()).toBe("2027 raise: see what you'd make under the NDAA deal →");
+  });
+
+  test('pending: the NDAA deal is the default; E-4 and O-3 at up to 6%, O-4 at up to 5%', () => {
+    expect(leadScenario().id).toBe('ndaa-deal');
+    expect(deal.ceiling).toBe(true);
+    expect(deal.percentByTier).toEqual({ 'E1-E5': 6.0, 'E6-O3': 6.0, 'O4-up': 5.0 });
+    const lead = getColumns()[0];
+    expect(lead.id).toBe('ndaa-deal');
+    // Hand-computed: 2026 × 1.06 / 1.05, nearest $0.10 (docs/sources/dfas-2026-basic-pay.csv).
+    for (const [grade, yos, pct, v] of [
+      ['E-4', 4, 6, 3878.0],
+      ['O-3', 6, 6, 8201.2],
+      ['O-4', 10, 5, 9891.0],
+      ['W-2', 8, 6, 6414.1],
+    ] as [PayGrade, number, number, number][]) {
+      const r = applicable(resultFor(lead, grade, yos));
+      expect(r.percent).toBe(pct);
+      expect(cents(r.projected)).toBe(cents(v));
+    }
+    // Earlier proposals still selectable, numbers unchanged.
+    const byId = Object.fromEntries(getColumns().map((c) => [c.id, c]));
+    expect(cents(applicable(resultFor(byId['current-plan'], 'E-5', 6)).projected)).toBe(cents(4397.7));
+    expect(cents(applicable(resultFor(byId['senate-3-6'], 'E-5', 6)).projected)).toBe(cents(4258.0));
+  });
+
+  test('pending: news line, short status and the E-1 to E-5 comparison come from the data', () => {
+    expect(newsLine()).toEqual({
+      label: 'Updated December 9, 2026:',
+      text: "On December 8, House and Senate negotiators released their compromise NDAA text (H.R. 11244). It would allow a raise of up to 6% (up to 5% for O-4 and above) on January 1, 2027. Congress hasn't voted yet, so the raise isn't final.",
+    });
+    expect(PAY_RAISE_2027.news?.voteStatus).toBe("Congress hasn't voted yet");
+    expect(raiseStatusShort()).toBe(
+      "The 2027 raise isn't final. The NDAA deal would allow up to 6% (up to 5% for O-4 and above); Congress hasn't voted yet.",
+    );
+    expect(ceilingBelowPlan()).toEqual([{ tier: 'E1-E5', ceiling: 6, plan: 7 }]);
+    // The comparison line is E-1 to E-5 only; E-6 and up have 6% vs 6% / 5% vs 5%.
+    for (const { grade } of PAY_PAGE_RANKS) {
+      const sentence = rankRaiseSentence(grade, 6) ?? '';
+      if (GRADE_TIERS[grade] === 'E1-E5') expect(sentence).toContain(`${grade}: up to 6% under the NDAA deal, compared with 7% under the January 1 default plan.`);
+      else expect(sentence).not.toContain('compared with');
+    }
+    expect(newsLine(ENACTED_FIXTURE)).toBeNull();
+    expect(raiseStatusShort(ENACTED_FIXTURE)).toBeNull();
+  });
+
+  test('pending: title ≤ 60 keeps the raise-calculator lead; the H1 carries "2027 Military Pay Chart"', () => {
+    expect(pageTitle().length).toBeLessThanOrEqual(60);
+    expect(pageTitle()).toContain('2027 Military Pay Raise Calculator');
+    expect(pageH1()).toContain('2027 Military Pay Chart');
+    expect(pageH1(ENACTED_FIXTURE)).toBe(pageTitle(ENACTED_FIXTURE));
+  });
+
+  test('raise copy never predicts: no "likely" or "expected"', () => {
+    const faqs = raiseFaqs().filter((f) => f.question !== 'Does the raise affect BAH?'); // BAH dates are "expected" by design
+    const copy = [
+      pageTitle(), pageH1(), pageDescription(), raiseCardText(), ogSubtitle(), statusText(), summaryText(), calloutText(),
+      raiseStatusShort() ?? '', chartIntroText(), rankPageLinkText(), homeStripText(),
+      newsLine()?.text ?? '', getCalendar2027()[0].body,
+      ...getColumns().map((c) => c.label),
+      ...faqs.flatMap((f) => [f.question, f.answer]),
+      ...PAY_PAGE_RANKS.flatMap(({ grade }) => [rankRaiseSentence(grade, 20) ?? '', rankRaiseFaq(grade, 20).answer]), // 20 years: every rank page grade has a rate
+    ];
+    expect(copy.filter((t) => t.length === 0)).toEqual([]);
+    for (const t of copy) expect(t).not.toMatch(/\b(likely|unlikely|expected|expect|probably|predict)/i);
   });
 
   test('enacted: "Official: X%" per grade, calculated from the law', () => {
@@ -255,23 +344,27 @@ test.describe('2027 pay raise — status modes', () => {
 // nearest $0.10, then the 2026 Level V cap $15,408.30). Literals, not lib output.
 
 test.describe('2027 pay raise — rank pages and new FAQs', () => {
-  const GOLDEN: [PayGrade, number, number, number, number, boolean][] = [
-    // grade, yos, 2026, current plan, senate 3.6%, capped
-    ['E-5', 6, 4110.0, 4397.7, 4258.0, false],
-    ['E-1', 0, 2407.2, 2575.7, 2493.9, false],
-    ['O-3', 6, 7737.0, 8201.2, 8015.5, false],
-    ['O-6', 24, 14479.2, 15203.2, 15000.5, false],
-    ['O-6', 26, 15188.7, 15408.3, 15408.3, true],
+  const GOLDEN: [PayGrade, number, number, number, number, number, boolean][] = [
+    // grade, yos, 2026, NDAA deal at the full amount, current plan, senate 3.6%, capped
+    ['E-5', 6, 4110.0, 4356.6, 4397.7, 4258.0, false],
+    ['E-1', 0, 2407.2, 2551.6, 2575.7, 2493.9, false],
+    ['O-3', 6, 7737.0, 8201.2, 8201.2, 8015.5, false],
+    ['O-6', 24, 14479.2, 15203.2, 15203.2, 15000.5, false],
+    ['O-6', 26, 15188.7, 15408.3, 15408.3, 15408.3, true],
   ];
 
-  for (const [grade, yos, v26, plan, senate, capped] of GOLDEN) {
-    test(`golden ${grade} over ${yos}: 2026 ${v26} / plan ${plan} / senate ${senate}${capped ? ' (capped)' : ''}`, () => {
-      const [cPlan, cSenate] = getColumns();
-      const p = applicable(resultFor(cPlan, grade, yos));
-      const s = applicable(resultFor(cSenate, grade, yos));
+  for (const [grade, yos, v26, ndaa, plan, senate, capped] of GOLDEN) {
+    test(`golden ${grade} over ${yos}: 2026 ${v26} / deal ${ndaa} / plan ${plan} / senate ${senate}${capped ? ' (capped)' : ''}`, () => {
+      // By id, never by position: the deal leads (Dec 9, 2026).
+      const byId = Object.fromEntries(getColumns().map((c) => [c.id, c]));
+      const d = applicable(resultFor(byId['ndaa-deal'], grade, yos));
+      const p = applicable(resultFor(byId['current-plan'], grade, yos));
+      const s = applicable(resultFor(byId['senate-3-6'], grade, yos));
       expect(cents(p.pay2026)).toBe(cents(v26));
+      expect(cents(d.projected)).toBe(cents(ndaa));
       expect(cents(p.projected)).toBe(cents(plan));
       expect(cents(s.projected)).toBe(cents(senate));
+      expect(d.capped).toBe(capped);
       expect(p.capped).toBe(capped);
       expect(s.capped).toBe(capped);
     });
@@ -313,18 +406,20 @@ test.describe('2027 pay raise — rank pages and new FAQs', () => {
     const a = branchFaq().answer;
     expect(a).toContain('Coast Guard');
     expect(a).toContain('NOAA Corps');
-    expect(a).toContain('would get 3.6% under the plan');
+    expect(a).toContain("Under the President's plan, the NOAA Corps and Public Health Service would get 3.6%.");
+    // Sec. 601(b): the deal applies equally across the uniformed services.
+    expect(a).toContain('all members of the uniformed services in the same pay grade');
   });
 
   test('pending: E-5 rank heading, sentence and FAQ', () => {
     expect(rankRaiseHeading('E-5')).toBe('2027 pay raise for an E-5 (not final)');
     expect(rankRaiseSentence('E-5', 6)).toBe(
-      'An E-5 with over 6 years of service would get $4,397.70 a month under the current plan (+$287.70) or $4,258.00 under the Senate version (+$148.00).',
+      'E-5: up to 6% under the NDAA deal, compared with 7% under the January 1 default plan. An E-5 with over 6 years of service would get up to $4,356.60 a month at the full NDAA-deal raise (+$246.60). Under the January 1 default plan (7%) it would be $4,397.70 (+$287.70); under the earlier Senate version (3.6%), $4,258.00 (+$148.00).',
     );
     const f = rankRaiseFaq('E-5', 6);
     expect(f.question).toBe('What will the 2027 pay raise be for an E-5?');
     expect(f.answer).toBe(
-      `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. Under the current plan, E-5s get 7%: an E-5 with over 6 years of service would go from $4,110.00 to $4,397.70 a month. Under the Senate version (3.6%), it would be $4,258.00. The raise takes effect January 1, 2027.`,
+      `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. The NDAA deal would allow E-5s up to 6%: an E-5 with over 6 years of service would go from $4,110.00 to up to $4,356.60 a month. If no different raise is enacted, the President's plan gives E-5s 7% ($4,397.70); the earlier Senate version, 3.6% ($4,258.00). The raise takes effect January 1, 2027.`,
     );
   });
 
@@ -405,7 +500,7 @@ test.describe('2027 key dates — calendar data', () => {
     const pending = getCalendar2027()[0];
     expect(pending.status).toBe('pending');
     expect(pending.body).toBe(
-      "Not final. If Congress doesn't set a different raise, the current plan (7-6-5) takes effect January 1, 2027.",
+      "Not final. The negotiated NDAA would allow up to 6% (up to 5% for O-4 and above). If no different raise is enacted, the President's plan (7-6-5) takes effect January 1, 2027.",
     );
     const enacted = getCalendar2027(ENACTED_FIXTURE)[0];
     expect(enacted.status).toBe('official');
@@ -440,7 +535,7 @@ test.describe('2027 key dates — calendar data', () => {
     expect(byId['va-cola'].isoDate).toBe('2026-12-01');
     expect(byId['va-cola'].dateLabel).toBe('December 1, 2026');
     expect(byId['va-cola'].body).toBe(
-      "VA disability compensation rises 3.6%, the Social Security COLA, effective December 1, 2026 (Public Law 119-149, signed November 23, 2026). VA hasn't published its 2027 rate tables yet.",
+      "VA disability compensation rises 3.6%, the Social Security COLA, effective December 1, 2026 (Public Law 119-149, signed November 23, 2026).",
     );
     expect(byId['va-cola'].source.url).toBe(
       'https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/',

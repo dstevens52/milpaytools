@@ -9,7 +9,7 @@ import { breadcrumbListSchema, webApplicationSchema, faqPageSchema } from '@/lib
 import { ogImage } from '@/lib/og';
 import { PayChartsClient } from '@/components/calculators/pay-charts/PayChartsClient';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
-import { statusText, pageDescription } from '@/lib/calculations/payRaise';
+import { statusText, raiseCardText } from '@/lib/calculations/payRaise';
 import { KeyDates2027 } from '@/components/KeyDates2027';
 
 // Same dated wording as the /pay/raise status box — one source in payRaise.ts.
@@ -114,7 +114,7 @@ export default function PayHubPage() {
           data-testid="pay-raise-card"
         >
           <p className="text-xs font-semibold text-red-700 uppercase tracking-wide mb-1">2027 Pay Raise Calculator</p>
-          <p className="text-sm text-zinc-700 leading-relaxed">{pageDescription()}</p>
+          <p className="text-sm text-zinc-700 leading-relaxed">{raiseCardText()}</p>
           <p className="text-sm font-semibold text-red-700 mt-2">See your 2027 base pay →</p>
         </Link>
         <div className="mt-4">
