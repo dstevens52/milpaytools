@@ -106,7 +106,8 @@ export function bah2027FaqAnswer(stationName: string, config: Bah2027StatusConfi
 
 /** Status-aware cross-link to /pay/raise shown under the notice. */
 export function bahPayRaiseCrossLinkText(): string {
-  return PAY_RAISE_2027.status === 'pending'
+  // 'law-ceiling' is still not final (a signed ceiling is not a rate).
+  return PAY_RAISE_2027.status === 'pending' || PAY_RAISE_2027.status === 'law-ceiling'
     ? 'Also changing January 1: the 2027 base pay raise →'
     : 'Also changing January 1: your official 2027 base pay →';
 }

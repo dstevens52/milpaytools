@@ -21,10 +21,12 @@ import {
   ogSubtitle,
   newsLine,
   chartIntroText,
+  calculatorIntroText,
+  ceilingTableNote,
+  isRaiseFinal,
   raiseFaqs,
   formatIsoDate,
   CAP_NOTE_PENDING,
-  CEILING_TABLE_NOTE,
   ESTIMATE_NOTE,
 } from '@/lib/calculations/payRaise';
 import {
@@ -104,7 +106,7 @@ function ChartTable({ yos }: { yos: number }) {
   return (
     <>
       {hasCeiling && (
-        <p className="text-xs text-zinc-600 mb-2" data-testid="ceiling-table-note">{CEILING_TABLE_NOTE}</p>
+        <p className="text-xs text-zinc-600 mb-2" data-testid="ceiling-table-note">{ceilingTableNote(config)}</p>
       )}
       <div className="overflow-x-auto rounded-lg border border-zinc-200">
         <table className="w-full text-sm">
@@ -168,7 +170,8 @@ export default function PayRaisePage() {
   const columns = getColumns(config);
   const faqs = raiseFaqs(config);
   const checked = formatIsoDate(config.lastChecked);
-  const isPending = config.status === 'pending';
+  // Amber "not final" box in 'pending' and 'law-ceiling' (a signed ceiling is not a rate).
+  const isPending = !isRaiseFinal(config);
   const estimateCols = columns.some((c) => c.kind !== 'official-table');
   const cola = retireeColaSectionCopy();
   const news = newsLine(config);
@@ -238,11 +241,7 @@ export default function PayRaisePage() {
           <h2 id="raise-calc-h" className="text-xl font-semibold text-zinc-900 mb-1">
             Your 2027 base pay
           </h2>
-          <p className="text-sm text-zinc-600 mb-4">
-            {isPending
-              ? 'Pick your grade and years of service to see your 2027 pay at the full NDAA-deal raise, next to your official 2026 pay. Earlier proposals are below it.'
-              : 'Pick your grade and years of service to see 2027 basic pay next to your 2026 pay.'}
-          </p>
+          <p className="text-sm text-zinc-600 mb-4">{calculatorIntroText(config)}</p>
           <PayRaiseCalculator />
         </section>
 
@@ -357,20 +356,27 @@ export default function PayRaisePage() {
               { name: SOURCES.ndaa.name, url: SOURCES.ndaa.url },
               { name: SOURCES.plan.name, url: SOURCES.plan.url },
               { name: SOURCES.crs.name, url: SOURCES.crs.url },
-              ...(config.enacted ? [{ name: config.enacted.lawName, url: config.enacted.sourceUrl }] : []),
+              ...(config.lawCeiling ? [{ name: `${config.lawCeiling.publicLaw}, Sec. 601 (FY2027 NDAA)`, url: config.lawCeiling.url }] : []),
+              ...(config.enacted ? [{ name: config.enacted.sourceName, url: config.enacted.sourceUrl }] : []),
+              ...(config.officialTableSource
+                ? [{ name: config.officialTableSource.sourceName, url: config.officialTableSource.sourceUrl }]
+                : []),
               { name: `${SOURCES.usc1009.name} (annual pay adjustment)`, url: SOURCES.usc1009.url },
               { name: `${SOURCES.usc203.name} (pay caps)`, url: SOURCES.usc203.url },
               { name: 'DFAS 2026 basic pay tables', url: SOURCES.dfas.url },
               // Retiree COLA FAQ
               ...RETIREE_COLA_2027.sources,
-            ].map((s, i, arr) => (
-              <span key={s.url}>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
-                  {s.name}
-                </a>
-                {i < arr.length - 1 ? '; ' : '. '}
-              </span>
-            ))}
+            ]
+              // One entry per URL (the law, the order and DFAS can share a link).
+              .filter((s, i, arr) => arr.findIndex((x) => x.url === s.url) === i)
+              .map((s, i, arr) => (
+                <span key={s.url}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
+                    {s.name}
+                  </a>
+                  {i < arr.length - 1 ? '; ' : '. '}
+                </span>
+              ))}
             {`${config.caps.capYear} pay caps (Executive Schedule Level II ${money(config.caps.levelII)}, Level V ${money(config.caps.levelV)}) from the DFAS officer table notes. Basic pay is taxable income; BAH and BAS are excluded from federal taxable income. Last checked ${checked}.`}
           </p>
         </div>
