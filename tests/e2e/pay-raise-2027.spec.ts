@@ -12,6 +12,7 @@ import {
   PAY_RAISE_2027,
   GRADE_TIERS,
   ASSUMED_TIER_GRADES,
+  TIER_ASSUMPTION_NOTE,
   type LawCeiling,
   type PayRaiseConfig,
   type RaiseTier,
@@ -57,6 +58,7 @@ import {
   isRaiseFinal,
   ceilingTableNote,
   calculatorIntroText,
+  tierAssumptionNote,
   CEILING_TABLE_NOTE,
   type RaiseResult,
 } from '@/lib/calculations/payRaise';
@@ -895,11 +897,23 @@ test.describe('2027 pay raise — law-ceiling (signed, rate not set)', () => {
       "Under the signed NDAA, commissioned officers in pay grade O-4 or higher can get up to 5% and every other member of the uniformed services up to 6%; any increase must apply equally to everyone in the same pay grade. For E-1 to E-5, the law's limit (up to 6%) is lower than the 7% in the President's earlier plan. The President's earlier plan used three tiers: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above. The earlier Senate version used one rate, 3.6%, for every grade, the Employment Cost Index figure under 37 U.S.C. 1009(c).",
     );
     expect(faqs['Do warrant officers get 6%?']).toBe(
-      "Under the signed NDAA, they can get up to 6%: the 5% limit applies only to commissioned officers in pay grade O-4 or higher. The President's plan names grades E-6 to O-3 and does not list warrant officer grades, so for that plan this page assumes the 6% tier. O-1E to O-3E are handled the same way. Under the earlier Senate version, every grade would have gotten 3.6%.",
+      "Under the signed NDAA, they can get up to 6%: the 5% limit applies only to commissioned officers in pay grade O-4 or higher. The President's earlier plan names grades E-6 to O-3 and does not list warrant officer grades, so for that plan this page assumes the 6% tier. O-1E to O-3E are handled the same way. Under the earlier Senate version, every grade would have gotten 3.6%.",
     );
     expect(faqs['Why might senior officers see a smaller raise?']).toBe(
       "Two reasons. O-4 and above are in the lowest group under both the signed NDAA (up to 5%) and the President's earlier plan (5%). And basic pay is capped by 37 U.S.C. 203: O-7 to O-10 at Executive Schedule Level II, every other grade at Level V. In 2026 those caps are $18,999.90 and $15,408.30 a month. The 2027 Executive Schedule rates are not yet published, so this page uses the 2026 caps. At the full amounts the signed NDAA allows, 41 grade and years-of-service amounts would be held at those caps: O-6 at over 26 years and up, O-8 at over 20 years and up, O-9 and O-10 at every year of service. Those figures may be limited by the pay cap; 2027 cap not yet published.",
     );
+  });
+
+  test('tier-assumption note says "earlier plan" in law-ceiling only (chart footnote, calculator, FAQ)', () => {
+    expect(tierAssumptionNote(cfg)).toBe(
+      "The President's earlier plan names grades E-6 to O-3 and does not list warrant officer grades; for that plan this page assumes the 6% tier.",
+    );
+    expect(tierAssumptionNote()).toBe(TIER_ASSUMPTION_NOTE); // pending unchanged
+    expect(tierAssumptionNote()).toBe(
+      "The President's plan names grades E-6 to O-3 and does not list warrant officer grades; for that plan this page assumes the 6% tier.",
+    );
+    expect(raiseFaqs()[5].answer).toContain("The President's plan names grades E-6 to O-3"); // pending FAQ unchanged
+    for (const t of raiseCopy(cfg).concat(tierAssumptionNote(cfg))) expect(t, t).not.toMatch(/The President's plan\b/);
   });
 
   test('the plan is no longer "the January 1 default" anywhere in this mode', () => {

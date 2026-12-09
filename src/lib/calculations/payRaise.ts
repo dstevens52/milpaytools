@@ -11,6 +11,7 @@ import {
   PAY_RAISE_2027,
   GRADE_TIERS,
   ASSUMED_TIER_GRADES,
+  TIER_ASSUMPTION_NOTE,
   LEVEL_II_GRADES,
   type LawCeiling,
   type OfficialSource,
@@ -258,6 +259,16 @@ export function shortPercentLabel(pbt: PercentByTier): string {
 export function describePercents(pbt: PercentByTier): string {
   if (isFlat(pbt)) return `${formatPercent(pbt['E1-E5'])} for all grades`;
   return `${formatPercent(pbt['E1-E5'])} E-1 to E-5, ${formatPercent(pbt['E6-O3'])} E-6 to O-3, ${formatPercent(pbt['O4-up'])} O-4 and above`;
+}
+
+/** In 'law-ceiling' the plan is history: "The President's plan" → "The President's earlier plan". */
+function planNoteForMode(note: string, config: PayRaiseConfig): string {
+  return config.status === 'law-ceiling' ? note.replace(/^The President's plan\b/, "The President's earlier plan") : note;
+}
+
+/** The tier-assumption note (chart * footnote, calculator note), worded for the mode. */
+export function tierAssumptionNote(config: PayRaiseConfig = PAY_RAISE_2027): string {
+  return planNoteForMode(TIER_ASSUMPTION_NOTE, config);
 }
 
 /** "6% / 5%" when E-1 to O-3 share a rate, "3.6%" flat, else "7-6-5". */
@@ -835,7 +846,7 @@ export function raiseFaqs(config: PayRaiseConfig = PAY_RAISE_2027): { question: 
       },
       {
         question: 'Do warrant officers get 6%?',
-        answer: `Under the signed NDAA, they can get ${u}${formatPercent(lead.percentByTier['E6-O3'])}: the ${formatPercent(lead.percentByTier['O4-up'])} limit applies only to commissioned officers in pay grade O-4 or higher. ${TIER_NOTE_FOR_FAQ} O-1E to O-3E are handled the same way. Under the earlier Senate version, every grade would have gotten ${shortPercentLabel(senate.percentByTier)}.`,
+        answer: `Under the signed NDAA, they can get ${u}${formatPercent(lead.percentByTier['E6-O3'])}: the ${formatPercent(lead.percentByTier['O4-up'])} limit applies only to commissioned officers in pay grade O-4 or higher. ${planNoteForMode(TIER_NOTE_FOR_FAQ, config)} O-1E to O-3E are handled the same way. Under the earlier Senate version, every grade would have gotten ${shortPercentLabel(senate.percentByTier)}.`,
       },
       {
         question: 'Why might senior officers see a smaller raise?',

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import {
   PAY_RAISE_2027_PAGE,
   SOURCES,
-  TIER_ASSUMPTION_NOTE,
 } from '@/data/pay-raise/2027';
 import { RETIREE_COLA_2027 } from '@/data/retiree-cola/2027';
 import { retireeColaSectionCopy, RETIREE_COLA_SECTION_ID } from '@/lib/calculations/retireeColaSection';
@@ -24,6 +23,7 @@ import {
   calculatorIntroText,
   ceilingTableNote,
   isRaiseFinal,
+  tierAssumptionNote,
   raiseFaqs,
   formatIsoDate,
   CAP_NOTE_PENDING,
@@ -284,7 +284,7 @@ export default function PayRaisePage() {
             <p>— DFAS publishes no rate for that grade at that many years of service.</p>
             {estimateCols && <p>{`2027 figures: ${ESTIMATE_NOTE}`}</p>}
             {config.caps.pending && <p>{`† ${CAP_NOTE_PENDING} Shown at the ${config.caps.capYear} cap.`}</p>}
-            {config.status !== 'official-table' && <p>{`* ${TIER_ASSUMPTION_NOTE}`}</p>}
+            {config.status !== 'official-table' && <p>{`* ${tierAssumptionNote(config)}`}</p>}
           </div>
         </section>
 

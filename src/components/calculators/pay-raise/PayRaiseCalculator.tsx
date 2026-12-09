@@ -10,7 +10,7 @@ import {
   RANK_DISPLAY,
   type PayGrade,
 } from '@/types/military';
-import { PAY_RAISE_2027, TIER_ASSUMPTION_NOTE } from '@/data/pay-raise/2027';
+import { PAY_RAISE_2027 } from '@/data/pay-raise/2027';
 import {
   getColumns,
   resultFor,
@@ -19,6 +19,7 @@ import {
   pay2026,
   type RaiseColumn,
   isAssumedTier,
+  tierAssumptionNote,
   CAP_NOTE_PENDING,
   ESTIMATE_NOTE,
   RAISE_YOS_MAX,
@@ -232,7 +233,7 @@ export function PayRaiseCalculator() {
 
           {showTierNote && (
             <p className="text-xs text-zinc-600 bg-zinc-50 border border-zinc-200 rounded px-3 py-2" data-testid="raise-tier-note">
-              {TIER_ASSUMPTION_NOTE}
+              {tierAssumptionNote(config)}
             </p>
           )}
           <p className="text-xs text-zinc-500">
