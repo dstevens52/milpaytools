@@ -13,6 +13,7 @@ import {
   ASSUMED_TIER_GRADES,
   TIER_ASSUMPTION_NOTE,
   LEVEL_II_GRADES,
+  PRIOR_PAY_ORDER,
   type LawCeiling,
   type OfficialSource,
   type PayRaiseConfig,
@@ -444,13 +445,23 @@ export function chartIntroText(config: PayRaiseConfig = PAY_RAISE_2027): string 
   const lead = leadScenario(config);
   const pct = slashPercentLabel(lead.percentByTier);
   const earlier = columns.length - 1;
-  const earlierText = earlier === 0 ? '' : `, and ${earlier === 1 ? 'one earlier proposal' : earlier === 2 ? 'two earlier proposals' : `${earlier} earlier proposals`}`;
+  // The earlier columns are behind the chart's "Compare earlier proposals" checkbox.
+  const earlierText =
+    earlier === 0
+      ? ''
+      : ` "${COMPARE_EARLIER_LABEL}" adds ${earlier === 1 ? 'one earlier proposal' : earlier === 2 ? 'two earlier proposals' : `${earlier} earlier proposals`}.`;
   const name = config.status === 'law-ceiling' ? 'the signed NDAA' : 'the NDAA deal';
-  return `Monthly basic pay for every grade: 2026 official, ${name} at its full amount (${upTo(lead)}${pct})${earlierText}. ${tail}`;
+  return `Monthly basic pay for every grade: 2026 official and ${name} at its full amount (${upTo(lead)}${pct}).${earlierText} ${tail}`;
 }
 
-/** Caption above every table with a ceiling column (pending mode; see ceilingTableNote()). */
-export const CEILING_TABLE_NOTE = "NDAA deal column = the full amount allowed; the final raise can't be higher.";
+/** The chart's checkbox (and the calculator's <details>) that shows the earlier proposals. */
+export const COMPARE_EARLIER_LABEL = 'Compare earlier proposals';
+
+/**
+ * Caption above every table with a ceiling column (pending mode; see ceilingTableNote()).
+ * Not "can't be higher": if the bill doesn't become law, the 7% plan applies to E-1 to E-5.
+ */
+export const CEILING_TABLE_NOTE = 'NDAA deal column = the most the bill would allow if it becomes law.';
 
 /** Caption above every table with a ceiling column, by mode. */
 export function ceilingTableNote(config: PayRaiseConfig = PAY_RAISE_2027): string {
@@ -636,6 +647,124 @@ export function newsLine(config: PayRaiseConfig = PAY_RAISE_2027): { label: stri
     label: `Updated ${formatIsoDate(news.updated)}:`,
     text: `On ${monthDay(news.released)}, House and Senate negotiators released their compromise NDAA text (${news.billName}). It would allow a raise of ${scenarioPercentPhrase(leadScenario(config))} on ${formatIsoDate(KEY_DATES_2027.ratesEffective)}. ${news.voteStatus}, so the raise isn't final.`,
   };
+}
+
+// ─── /pay/raise top block, "What happens next", difference line ─────────────
+
+/** Line 3 of the compact status block. */
+export const GUARANTEED_LINE = 'Your 2026 pay is the only guaranteed figure.';
+
+export interface CompactStatus {
+  /** Bold line 1: "Updated December 9, 2026: the NDAA deal would allow up to 6% (…). Not final." */
+  headline: string;
+  /** Line 2: where the bill stands and how the limit compares with the plan. */
+  detail: string;
+  /** Line 3 link: "H.R. 11244, Sec. 601". */
+  source: { name: string; url: string };
+}
+
+/**
+ * The amber block under the /pay/raise H1 while the raise isn't final ('pending'
+ * and 'law-ceiling'), else null (the final modes keep the green status box).
+ * The full statusText() sits below the chart, in "What happens next".
+ */
+export function compactStatus(config: PayRaiseConfig = PAY_RAISE_2027): CompactStatus | null {
+  if (!notFinalMode(config)) return null;
+  const lead = leadScenario(config);
+  const pct = scenarioPercentPhrase(lead);
+  const news = config.news;
+  const label = news ? `Updated ${formatIsoDate(news.updated)}:` : `As of ${formatIsoDate(config.lastChecked)}:`;
+  if (config.status === 'law-ceiling') {
+    const law = lawCeilingOf(config);
+    return {
+      headline: `${label} the signed NDAA (${law.publicLaw}) allows ${pct}. Not final.`,
+      detail: "The exact rate isn't set until an executive order or DFAS's 2027 pay tables state it.",
+      source: { name: `${law.publicLaw}, Sec. 601`, url: law.url },
+    };
+  }
+  const below = ceilingBelowPlan(config)
+    .map((c) => `For ${TIER_NAMES[c.tier]}, that's below the ${formatPercent(c.plan)} in the ${effectiveDay()} default plan.`)
+    .join(' ');
+  return {
+    headline: `${label} the NDAA deal would allow ${pct}. Not final.`,
+    detail: [news ? `${news.voteStatus}.` : '', below].filter(Boolean).join(' '),
+    source: { name: news ? `${news.billName}, Sec. 601` : lead.sourceName, url: lead.sourceUrl },
+  };
+}
+
+export type NextStepState = 'done' | 'current' | 'upcoming';
+
+export interface NextStep {
+  id: 'vote' | 'sign' | 'rate' | 'tables';
+  /** Bold lead-in: "Congress votes on the bill." */
+  title: string;
+  text: string;
+  state: NextStepState;
+}
+
+/**
+ * "What happens next" on /pay/raise: four steps with the current one marked, plus
+ * the January 1 default line (pending only). Null once the raise is final
+ * ('enacted', 'official-table'): the section and its jump link are hidden.
+ */
+export function nextSteps(
+  config: PayRaiseConfig = PAY_RAISE_2027,
+): { steps: NextStep[]; defaultLine: string | null } | null {
+  if (!notFinalMode(config)) return null;
+  const signed = config.status === 'law-ceiling';
+  const lead = leadScenario(config);
+  const limit = `${upTo(lead)}${slashPercentLabel(lead.percentByTier)}`;
+  const ratesYear = KEY_DATES_2027.ratesEffective.slice(0, 4);
+  const current = signed ? 2 : config.news?.passedCongress ? 1 : 0;
+  const steps: Omit<NextStep, 'state'>[] = [
+    {
+      id: 'vote',
+      title: 'Congress votes on the bill.',
+      text: signed ? 'Both chambers passed it.' : config.news ? `${config.news.voteStatus}.` : '',
+    },
+    {
+      id: 'sign',
+      title: 'The President signs it.',
+      text: signed
+        ? `Signed ${formatIsoDate(lawCeilingOf(config).signedDate)} (${lawCeilingOf(config).publicLaw}): a limit of ${limit}, not a rate.`
+        : `It then sets a limit of ${limit}, not a rate.`,
+    },
+    {
+      id: 'rate',
+      title: 'The exact rate is set:',
+      text: `the President's pay executive order (last year's came ${monthDay(PRIOR_PAY_ORDER.sourceDate)}) states the ${ratesYear} rates.`,
+    },
+    {
+      id: 'tables',
+      title: `DFAS posts the ${ratesYear} pay tables.`,
+      text: `The first paycheck at ${ratesYear} rates is ${formatIsoDate(KEY_DATES_2027.firstPayday2027)}.`,
+    },
+  ];
+  return {
+    steps: steps.map((s, i) => ({ ...s, state: i < current ? 'done' : i === current ? 'current' : 'upcoming' })),
+    defaultLine: signed
+      ? null
+      : `If no different raise is enacted, the President's plan (${shortPercentLabel(planScenario(config).percentByTier)}) takes effect ${formatIsoDate(KEY_DATES_2027.ratesEffective)}.`,
+  };
+}
+
+/**
+ * Under the calculator's NDAA-deal figure, pending mode only, for grades whose
+ * limit is below the January 1 default plan (E-1 to E-5 today):
+ * "At the full 6%, that's $41.10/month less than the 7% in the January 1 default plan."
+ * Null otherwise (E-6 and up, where the two are equal).
+ */
+export function planGapLine(grade: PayGrade, yos: number, config: PayRaiseConfig = PAY_RAISE_2027): string | null {
+  if (config.status !== 'pending') return null;
+  const tier = GRADE_TIERS[grade];
+  const gap = ceilingBelowPlan(config).find((c) => c.tier === tier);
+  if (!gap) return null;
+  const deal = projectRaise(grade, yos, leadScenario(config).percentByTier, config.caps);
+  const plan = projectRaise(grade, yos, planScenario(config).percentByTier, config.caps);
+  if (!deal.applicable || !plan.applicable) return null;
+  const diffCents = Math.round(plan.projected * 100) - Math.round(deal.projected * 100);
+  if (diffCents <= 0) return null;
+  return `At the full ${formatPercent(gap.ceiling)}, that's ${money2(diffCents / 100)}/month less than the ${formatPercent(gap.plan)} in the ${effectiveDay()} default plan.`;
 }
 
 /**

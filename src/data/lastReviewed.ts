@@ -14,7 +14,9 @@
  * - BAH station pages: DoD's release date for the current BAH year
  *   (BAH_RELEASE_HISTORY), or that MHA's mid-year change if later; OCONUS v2
  *   stations: their own `lastReviewed`.
- * - /pay/[rank]: PAY_PAGES_LAST_UPDATED (src/data/pay-pages/ranks.ts).
+ * - /pay/[rank]: the newer of PAY_PAGES_LAST_UPDATED (src/data/pay-pages/ranks.ts)
+ *   and DATA_LAST_CHECKED (their 2027 raise section shows it).
+ * - /pay/raise: the newer of its date below and PAY_RAISE_LAST_CHECKED.
  * - Blog posts: frontmatter `updated`, else `date`. Guides: GUIDE_PAGES `date`.
  * - Hubs (/, /calculators, /bah, /pay, /blog, /guides): the newest date among
  *   their children.
@@ -52,7 +54,7 @@ export const PAGE_LAST_REVIEWED = {
   '/privacy': '2026-05-31',
   '/terms': '2026-05-30',
   '/partners': '2026-11-18',
-  '/pay/raise': '2026-11-18', // S8: retiree COLA section
+  '/pay/raise': '2026-12-09', // layout: chart sooner, "What happens next" (merge date; sitemap also takes PAY_RAISE_LAST_CHECKED if newer)
   '/pay/dates': '2026-11-13',
   '/va-disability-rates': '2026-11-18',
   '/bah/changes': '2026-11-18',

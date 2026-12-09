@@ -8,6 +8,7 @@ import { BAH_YEAR } from '@/data/bah/current';
 import { bahReleasedDateFor } from '@/lib/bahReleaseDate';
 import { getMHACode, getBahMidYearChange } from '@/lib/calculations/bah';
 import { CALCULATOR_LAST_REVIEWED, PAGE_LAST_REVIEWED, type CalculatorSlug } from '@/data/lastReviewed';
+import { DATA_LAST_CHECKED, PAY_RAISE_LAST_CHECKED } from '@/data/watch';
 
 const BASE_URL = 'https://www.milpaytools.com';
 
@@ -115,7 +116,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // Rank pages: pay tables change each January — yearly is accurate, not optimistic.
-  const rankDate = isoFromLongDate(PAY_PAGES_LAST_UPDATED);
+  // Each page's 2027 raise section shows "Not final as of {DATA_LAST_CHECKED}", so
+  // the page changes when that date moves: the newer of the two.
+  const rankDate = newest([isoFromLongDate(PAY_PAGES_LAST_UPDATED), DATA_LAST_CHECKED]);
   const rankPages: Entry[] = PAY_PAGE_RANKS.map((r) => ({
     url: `${BASE_URL}/pay/${r.slug}`,
     lastModified: rankDate,
@@ -123,7 +126,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const raise = page('/pay/raise', 'weekly', 0.9);
+  // /pay/raise shows its own last-checked date (status, Summary, FAQ 1): the newer of
+  // that and its review date.
+  const raise: Entry = {
+    ...page('/pay/raise', 'weekly', 0.9),
+    lastModified: newest([PAGE_LAST_REVIEWED['/pay/raise'], PAY_RAISE_LAST_CHECKED]),
+  };
   // Same priority as /pay/raise (Fable SEO Spec 5B).
   const bahChanges = page('/bah/changes', 'weekly', 0.9);
   const bahVsRent = page('/bah/vs-rent', 'monthly', 0.8);
