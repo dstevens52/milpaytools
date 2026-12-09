@@ -13,7 +13,7 @@ test.describe('/pay/[rank] 2027 pay raise section', () => {
     const row = section.locator('[data-raise-row="6"]');
     await expect(row.locator('td')).toHaveText(['Over 6 years', '$4,110.00', '$4,356.60', '$4,397.70', '$4,258.00']);
     await expect(section.getByTestId('ceiling-table-note')).toHaveText(
-      "NDAA deal column = the full amount allowed; the final raise can't be higher.",
+      'NDAA deal column = the most the bill would allow if it becomes law.',
     );
     await expect(page.getByTestId('rank-raise-sentence')).toHaveText(
       'E-5: up to 6% under the NDAA deal, compared with 7% under the January 1 default plan. An E-5 with over 6 years of service would get up to $4,356.60 a month at the full NDAA-deal raise (+$246.60). Under the January 1 default plan (7%) it would be $4,397.70 (+$287.70); under the earlier Senate version (3.6%), $4,258.00 (+$148.00).',

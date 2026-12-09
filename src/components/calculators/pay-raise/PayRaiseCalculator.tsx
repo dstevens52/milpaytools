@@ -25,6 +25,8 @@ import {
   RAISE_YOS_MAX,
   RAISE_YOS_OPTIONS,
   raiseYosOptionLabel,
+  planGapLine,
+  COMPARE_EARLIER_LABEL,
 } from '@/lib/calculations/payRaise';
 import { ResultSignupCard } from '@/components/ResultSignupCard';
 import { parseGrade, gradeToParam } from '@/lib/urlParams';
@@ -108,6 +110,8 @@ export function PayRaiseCalculator() {
   const columns = getColumns(config);
   const base = pay2026(grade, yos);
   const showTierNote = isAssumedTier(grade) && config.status !== 'official-table';
+  // Pending only, E-1 to E-5 today: the deal's limit vs the January 1 default plan.
+  const gapLine = planGapLine(grade, yos, config);
 
   // One result card. The lead (the NDAA deal) is full size; earlier proposals sit in
   // "Compare earlier proposals" below it. A ceiling column reads "Up to …" / "At the full …%".
@@ -133,6 +137,11 @@ export function PayRaiseCalculator() {
               {`+${money(r.monthlyIncrease)}/month · +${money(r.annualIncrease)}/year`}
               {r.capped && config.caps.pending && ` at the ${config.caps.capYear} cap`}
             </p>
+            {col.lead && gapLine && (
+              <p className="text-sm text-zinc-700 mt-1 tabular-nums" data-testid="raise-plan-gap">
+                {gapLine}
+              </p>
+            )}
             {r.capped && (
               <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-2" data-testid="raise-cap-note">
                 {`${config.caps.pending ? CAP_NOTE_PENDING : 'Held at the 2027 pay cap.'} Without the cap: ${money(r.uncappedAmount)}.`}
@@ -224,7 +233,7 @@ export function PayRaiseCalculator() {
           {renderCard(leadColumn)}
           {earlierColumns.length > 0 && (
             <details className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3" data-testid="raise-earlier">
-              <summary className="cursor-pointer text-sm font-semibold text-zinc-700">Compare earlier proposals</summary>
+              <summary className="cursor-pointer text-sm font-semibold text-zinc-700">{COMPARE_EARLIER_LABEL}</summary>
               <div className={`grid grid-cols-1 gap-4 mt-3 ${earlierColumns.length > 1 ? 'sm:grid-cols-2' : ''}`}>
                 {earlierColumns.map(renderCard)}
               </div>

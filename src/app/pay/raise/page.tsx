@@ -18,16 +18,19 @@ import {
   pageH1,
   pageDescription,
   ogSubtitle,
-  newsLine,
   chartIntroText,
   calculatorIntroText,
   ceilingTableNote,
-  isRaiseFinal,
   tierAssumptionNote,
   raiseFaqs,
   formatIsoDate,
+  compactStatus,
+  nextSteps,
+  GUARANTEED_LINE,
+  COMPARE_EARLIER_LABEL,
   CAP_NOTE_PENDING,
   ESTIMATE_NOTE,
+  type NextStep,
 } from '@/lib/calculations/payRaise';
 import {
   ENLISTED_GRADES,
@@ -103,6 +106,9 @@ function ChartTable({ yos }: { yos: number }) {
   const columns = getColumns(config);
   const showTier = config.status !== 'official-table';
   const hasCeiling = columns.some((c) => c.ceiling);
+  // Earlier proposals (and the plan-only * on warrant/O-E grades) show only when the
+  // "Compare earlier proposals" checkbox is on: CSS only, every cell stays in the HTML.
+  const hasEarlier = columns.length > 1;
   return (
     <>
       {hasCeiling && (
@@ -116,7 +122,7 @@ function ChartTable({ yos }: { yos: number }) {
               <th scope="col" className="px-3 py-2.5 font-semibold text-zinc-700">Grade</th>
               <th scope="col" className="px-3 py-2.5 font-semibold text-zinc-700 text-right">2026 official</th>
               {columns.map((c) => (
-                <th key={c.id} scope="col" className={headClass(c.lead)}>
+                <th key={c.id} scope="col" className={headClass(c.lead)} data-earlier={c.lead ? undefined : ''}>
                   {c.label}
                 </th>
               ))}
@@ -135,7 +141,9 @@ function ChartTable({ yos }: { yos: number }) {
                   <tr key={grade} className="border-b border-zinc-100">
                     <th scope="row" className="px-3 py-1.5 text-left font-medium text-zinc-800 whitespace-nowrap">
                       {grade}
-                      {showTier && isAssumedTier(grade) && <span className="text-zinc-400">*</span>}
+                      {showTier && isAssumedTier(grade) && (
+                        <span className="text-zinc-400" data-earlier={hasEarlier ? '' : undefined}>*</span>
+                      )}
                     </th>
                     <td className="px-3 py-1.5 text-right tabular-nums text-zinc-700">
                       {base === null ? <span className="text-zinc-300">—</span> : money(base)}
@@ -143,7 +151,7 @@ function ChartTable({ yos }: { yos: number }) {
                     {columns.map((c) => {
                       const r = resultFor(c, grade, yos, config);
                       return (
-                        <td key={c.id} className={cellClass(c.lead)}>
+                        <td key={c.id} className={cellClass(c.lead)} data-earlier={c.lead ? undefined : ''}>
                           {r.applicable ? (
                             <>
                               {money(r.projected)}
@@ -166,15 +174,51 @@ function ChartTable({ yos }: { yos: number }) {
   );
 }
 
+/** "What happens next" step marker: ✓ when done, the step number otherwise. */
+function StepItem({ step, n }: { step: NextStep; n: number }) {
+  const current = step.state === 'current';
+  const done = step.state === 'done';
+  return (
+    <li
+      className={`flex gap-3 rounded-lg border px-4 py-3 ${current ? 'border-amber-300 bg-amber-50' : 'border-zinc-200 bg-white'}`}
+      data-testid="raise-next-step"
+      data-step={step.id}
+      data-state={step.state}
+      aria-current={current ? 'step' : undefined}
+    >
+      <span
+        className={`flex-none w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+          current ? 'bg-amber-600 text-white' : done ? 'bg-zinc-200 text-zinc-600' : 'bg-zinc-100 text-zinc-500'
+        }`}
+        aria-hidden="true"
+      >
+        {done ? '✓' : n}
+      </span>
+      <p className={`text-sm leading-relaxed ${done ? 'text-zinc-500' : 'text-zinc-800'}`}>
+        <strong className={done ? 'font-semibold' : 'font-semibold text-zinc-900'}>{step.title}</strong> {step.text}
+      </p>
+    </li>
+  );
+}
+
 export default function PayRaisePage() {
   const columns = getColumns(config);
   const faqs = raiseFaqs(config);
   const checked = formatIsoDate(config.lastChecked);
-  // Amber "not final" box in 'pending' and 'law-ceiling' (a signed ceiling is not a rate).
-  const isPending = !isRaiseFinal(config);
   const estimateCols = columns.some((c) => c.kind !== 'official-table');
   const cola = retireeColaSectionCopy();
-  const news = newsLine(config);
+  // Not final ('pending', 'law-ceiling'): compact amber block on top, the full status
+  // below the chart in "What happens next". Final: the green status box, no steps.
+  const compact = compactStatus(config);
+  const next = nextSteps(config);
+  const hasEarlier = columns.length > 1;
+  const jumpLinks = [
+    { href: '#your-2027-base-pay', label: 'Calculator' },
+    { href: '#pay-chart', label: 'Pay chart' },
+    ...(next ? [{ href: '#what-happens-next', label: 'What happens next' }] : []),
+    { href: '#key-dates', label: 'Pay dates' },
+    { href: '#faq', label: 'FAQ' },
+  ];
 
   return (
     <>
@@ -212,26 +256,40 @@ export default function PayRaisePage() {
             {H1}
           </h1>
 
-          {/* ── News line (src/data/pay-raise/2027.ts → news) ──────────────── */}
-          {news && (
-            <p className="text-sm sm:text-base text-zinc-800 leading-relaxed mb-3" data-testid="raise-news">
-              <strong>{news.label}</strong> {news.text}
-            </p>
+          {/* ── Status (src/data/pay-raise/2027.ts through compactStatus()) ── */}
+          {compact ? (
+            <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 space-y-1.5" data-testid="raise-status">
+              <p className="text-sm sm:text-base font-bold text-zinc-900 leading-snug" data-testid="raise-status-headline">
+                {compact.headline}
+              </p>
+              <p className="text-sm sm:text-base text-zinc-800 leading-relaxed" data-testid="raise-status-detail">
+                {compact.detail}
+              </p>
+              <p className="text-xs text-zinc-600 leading-relaxed" data-testid="raise-status-source">
+                {`${GUARANTEED_LINE} Source: `}
+                <a href={compact.source.url} target="_blank" rel="noopener noreferrer" className="underline">
+                  {`${compact.source.name} →`}
+                </a>
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-lg border border-green-300 bg-green-50 p-4" data-testid="raise-status">
+              <p className="text-xs font-bold uppercase tracking-wide mb-1 text-green-800">{statusLabel(config)}</p>
+              <p className="text-sm sm:text-base text-zinc-800 leading-relaxed">{statusText(config)}</p>
+            </div>
           )}
 
-          {/* ── Status box ─────────────────────────────────────────────── */}
-          <div
-            className={`rounded-lg border p-4 ${isPending ? 'border-amber-300 bg-amber-50' : 'border-green-300 bg-green-50'}`}
-            data-testid="raise-status"
-          >
-            <p className={`text-xs font-bold uppercase tracking-wide mb-1 ${isPending ? 'text-amber-800' : 'text-green-800'}`}>
-              {statusLabel(config)}
-            </p>
-            <p className="text-sm sm:text-base text-zinc-800 leading-relaxed">{statusText(config)}</p>
-            {isPending && (
-              <p className="text-sm text-zinc-700 mt-2 font-medium">Your 2026 pay is the only guaranteed figure.</p>
-            )}
-          </div>
+          {/* ── Jump links (plain anchors, no sticky bar) ──────────────────── */}
+          <nav aria-label="On this page" className="mt-3 text-sm" data-testid="raise-jump-links">
+            {jumpLinks.map((l, i) => (
+              <span key={l.href}>
+                {i > 0 && <span className="text-zinc-400" aria-hidden="true">{' · '}</span>}
+                <a href={l.href} className="whitespace-nowrap font-medium text-red-700 underline-offset-2 hover:underline">
+                  {l.label}
+                </a>
+              </span>
+            ))}
+          </nav>
         </div>
       </section>
 
@@ -244,6 +302,62 @@ export default function PayRaisePage() {
           <p className="text-sm text-zinc-600 mb-4">{calculatorIntroText(config)}</p>
           <PayRaiseCalculator />
         </section>
+
+        {/* ── Full chart. "Compare earlier proposals" is CSS only (globals.css → .raise-chart) ── */}
+        <section id="pay-chart" className="raise-chart scroll-mt-20" aria-labelledby="raise-chart-h">
+          <h2 id="raise-chart-h" className="text-xl font-semibold text-zinc-900 mb-1">
+            2027 military pay chart by grade: Army, Navy, Air Force, Marine Corps, Space Force and Coast Guard
+          </h2>
+          <p className="text-sm text-zinc-600 mb-4">
+            {chartIntroText(config)}
+          </p>
+          {hasEarlier && (
+            <label className="inline-flex items-center gap-2 mb-3 text-sm font-semibold text-zinc-700 cursor-pointer">
+              <input
+                id="raise-compare"
+                type="checkbox"
+                className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
+                data-testid="raise-compare"
+              />
+              {COMPARE_EARLIER_LABEL}
+            </label>
+          )}
+          <RaiseChartTabs
+            panels={YOS_BREAKPOINTS.map((y) => ({ yos: y, label: yosLabel(y), key: KEY_YEARS.has(y) }))}
+          >
+            {YOS_BREAKPOINTS.map((y) => (
+              <ChartTable key={y} yos={y} />
+            ))}
+          </RaiseChartTabs>
+          <div className="text-xs text-zinc-500 mt-2 space-y-1 leading-relaxed">
+            <p>— DFAS publishes no rate for that grade at that many years of service.</p>
+            {estimateCols && <p>{`2027 figures: ${ESTIMATE_NOTE}`}</p>}
+            {config.caps.pending && <p>{`† ${CAP_NOTE_PENDING} Shown at the ${config.caps.capYear} cap.`}</p>}
+            {config.status !== 'official-table' && (
+              <p data-earlier={hasEarlier ? '' : undefined} data-testid="raise-tier-footnote">{`* ${tierAssumptionNote(config)}`}</p>
+            )}
+          </div>
+        </section>
+
+        {/* ── What happens next (not final only; src/lib/calculations/payRaise.ts → nextSteps) ── */}
+        {next && (
+          <section id="what-happens-next" className="scroll-mt-20" aria-labelledby="raise-next-h">
+            <h2 id="raise-next-h" className="text-xl font-semibold text-zinc-900 mb-3">
+              What happens next
+            </h2>
+            <ol className="space-y-2">
+              {next.steps.map((s, i) => (
+                <StepItem key={s.id} step={s} n={i + 1} />
+              ))}
+            </ol>
+            {next.defaultLine && (
+              <p className="text-sm text-zinc-700 mt-3" data-testid="raise-next-default">{next.defaultLine}</p>
+            )}
+            <p className="text-sm text-zinc-700 leading-relaxed mt-3" data-testid="raise-status-full">
+              {statusText(config)}
+            </p>
+          </section>
+        )}
 
         {/* ── Summary (quotable plain text for search engines and AI) ─── */}
         <section aria-labelledby="raise-summary-h" className="border-l-4 border-zinc-300 pl-4">
@@ -264,29 +378,6 @@ export default function PayRaisePage() {
         </section>
 
         <CalculatorEmailSignup headline="Get an email when the 2027 raise is final and when 2027 BAH rates are out" />
-
-        {/* ── Full chart ──────────────────────────────────────────────── */}
-        <section aria-labelledby="raise-chart-h">
-          <h2 id="raise-chart-h" className="text-xl font-semibold text-zinc-900 mb-1">
-            2027 military pay chart by grade: Army, Navy, Air Force, Marine Corps, Space Force and Coast Guard
-          </h2>
-          <p className="text-sm text-zinc-600 mb-4">
-            {chartIntroText(config)}
-          </p>
-          <RaiseChartTabs
-            panels={YOS_BREAKPOINTS.map((y) => ({ yos: y, label: yosLabel(y), key: KEY_YEARS.has(y) }))}
-          >
-            {YOS_BREAKPOINTS.map((y) => (
-              <ChartTable key={y} yos={y} />
-            ))}
-          </RaiseChartTabs>
-          <div className="text-xs text-zinc-500 mt-2 space-y-1 leading-relaxed">
-            <p>— DFAS publishes no rate for that grade at that many years of service.</p>
-            {estimateCols && <p>{`2027 figures: ${ESTIMATE_NOTE}`}</p>}
-            {config.caps.pending && <p>{`† ${CAP_NOTE_PENDING} Shown at the ${config.caps.capYear} cap.`}</p>}
-            {config.status !== 'official-table' && <p>{`* ${tierAssumptionNote(config)}`}</p>}
-          </div>
-        </section>
 
         {/* ── Retiree COLA (DFAS/SSA figures only: src/data/retiree-cola/2027.ts) ── */}
         <section id={RETIREE_COLA_SECTION_ID} className="scroll-mt-20" aria-labelledby="retiree-cola-h" data-testid="retiree-cola-section">
@@ -312,7 +403,7 @@ export default function PayRaisePage() {
         </section>
 
         {/* ── FAQ ─────────────────────────────────────────────────────── */}
-        <section className="space-y-4" aria-labelledby="raise-faq-h">
+        <section id="faq" className="space-y-4 scroll-mt-20" aria-labelledby="raise-faq-h">
           <h2 id="raise-faq-h" className="text-xl font-semibold text-zinc-900">
             Frequently asked questions
           </h2>

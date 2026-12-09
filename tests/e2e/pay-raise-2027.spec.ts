@@ -60,6 +60,9 @@ import {
   calculatorIntroText,
   tierAssumptionNote,
   CEILING_TABLE_NOTE,
+  compactStatus,
+  nextSteps,
+  planGapLine,
   type RaiseResult,
 } from '@/lib/calculations/payRaise';
 import { faqPageSchema } from '@/lib/schema';
@@ -315,6 +318,7 @@ test.describe('2027 pay raise — status modes', () => {
       pageTitle(), pageH1(), pageDescription(), raiseCardText(), ogSubtitle(), statusText(), summaryText(), calloutText(),
       raiseStatusShort() ?? '', chartIntroText(), rankPageLinkText(), homeStripText(),
       newsLine()?.text ?? '', getCalendar2027()[0].body,
+      ...layoutCopy(PAY_RAISE_2027),
       ...getColumns().map((c) => c.label),
       ...faqs.flatMap((f) => [f.question, f.answer]),
       ...PAY_PAGE_RANKS.flatMap(({ grade }) => [rankRaiseSentence(grade, 20) ?? '', rankRaiseFaq(grade, 20).answer]), // 20 years: every rank page grade has a rate
@@ -710,21 +714,21 @@ const LAW: LawCeiling = {
   url: 'https://www.congress.gov/bill/119th-congress/house-bill/11244',
 };
 
-const voteStage = (voteStatus: string, updated: string): PayRaiseConfig => ({
+const voteStage = (voteStatus: string, updated: string, passedCongress = false): PayRaiseConfig => ({
   ...PAY_RAISE_2027,
   lastChecked: updated,
-  news: { ...PAY_RAISE_2027.news!, updated, voteStatus },
+  news: { ...PAY_RAISE_2027.news!, updated, voteStatus, passedCongress },
 });
 
 const VOTE_STAGES: [string, PayRaiseConfig][] = [
   ['not voted', voteStage("Congress hasn't voted yet", '2026-12-09')],
   ['House passed', voteStage("The House passed the bill on December 10; the Senate hasn't voted yet", '2026-12-10')],
   ['Senate passed', voteStage("The Senate passed the bill on December 10; the House hasn't voted yet", '2026-12-10')],
-  ['both passed', voteStage("Both chambers passed the bill; it awaits the President's signature", '2026-12-12')],
+  ['both passed', voteStage("Both chambers passed the bill; it awaits the President's signature", '2026-12-12', true)],
 ];
 
 const LAW_CEILING_FIXTURE: PayRaiseConfig = {
-  ...voteStage("Both chambers passed the bill; it awaits the President's signature", '2026-12-18'),
+  ...voteStage("Both chambers passed the bill; it awaits the President's signature", '2026-12-18', true),
   status: 'law-ceiling',
   lawCeiling: LAW,
 };
@@ -762,6 +766,17 @@ const OFFICIAL_FROM_EO: PayRaiseConfig = {
 };
 
 /** Every piece of raise copy a mode renders (page, hub, rank pages, calendar row, signup card). */
+/** The /pay/raise layout copy (compact block, "What happens next", difference line) for a mode. */
+function layoutCopy(cfg: PayRaiseConfig): string[] {
+  const c = compactStatus(cfg);
+  const next = nextSteps(cfg);
+  return [
+    ...(c ? [c.headline, c.detail, c.source.name] : []),
+    ...(next ? [...next.steps.flatMap((st) => [st.title, st.text]), next.defaultLine ?? ''] : []),
+    ...(['E-1', 'E-5', 'E-6', 'O-4'] as const).map((g) => planGapLine(g, 6, cfg) ?? ''),
+  ].filter((t) => t.length > 0);
+}
+
 function raiseCopy(cfg: PayRaiseConfig): string[] {
   const signup = raiseSignupCopy('E-5', '6 years', cfg);
   const row = getCalendar2027(cfg)[0];
@@ -775,6 +790,7 @@ function raiseCopy(cfg: PayRaiseConfig): string[] {
     ...raiseFaqs(cfg).flatMap((f) => [f.question, f.answer]),
     ...PAY_PAGE_RANKS.flatMap(({ grade }) => [rankRaiseHeading(grade, cfg), rankRaiseSentence(grade, 20, cfg) ?? '', rankRaiseFaq(grade, 20, cfg).answer]),
     signup.pill ?? '', signup.heading, raiseSignupBodyText(signup), signup.button, signup.microcopy, signup.success,
+    ...layoutCopy(cfg),
   ].filter((t) => t.length > 0);
 }
 
@@ -856,7 +872,7 @@ test.describe('2027 pay raise — law-ceiling (signed, rate not set)', () => {
       'Pick your grade and years of service to see your 2027 pay at the full amount the signed NDAA allows, next to your official 2026 pay. Earlier proposals are below it.',
     );
     expect(chartIntroText(cfg)).toBe(
-      'Monthly basic pay for every grade: 2026 official, the signed NDAA at its full amount (up to 6% / 5%), and two earlier proposals. Pick a years-of-service column; "Full chart" shows all of them.',
+      'Monthly basic pay for every grade: 2026 official and the signed NDAA at its full amount (up to 6% / 5%). "Compare earlier proposals" adds two earlier proposals. Pick a years-of-service column; "Full chart" shows all of them.',
     );
   });
 
@@ -1048,4 +1064,90 @@ test.describe('2027 pay raise — every mode: title, description, FAQ schema', (
       }
     });
   }
+});
+
+// ─── /pay/raise layout (ux/pay-raise-layout): compact block, steps, difference line ──
+
+test.describe('2027 pay raise — compact status block, "What happens next", difference line', () => {
+  test('pending, live data: the three compact lines', () => {
+    const c = compactStatus(PAY_RAISE_2027)!;
+    expect(c.headline).toBe(
+      `Updated ${formatIsoDate(PAY_RAISE_2027.news!.updated)}: the NDAA deal would allow up to 6% (up to 5% for O-4 and above). Not final.`,
+    );
+    expect(c.detail).toBe("Congress hasn't voted yet. For E-1 to E-5, that's below the 7% in the January 1 default plan.");
+    expect(c.source).toEqual({ name: 'H.R. 11244, Sec. 601', url: 'https://rules.house.gov/bill/119/NDAA-FY-27' });
+  });
+
+  for (const [name, cfg] of VOTE_STAGES) {
+    test(`${name}: compact block carries the vote clause; the right step is current`, () => {
+      const vote = cfg.news!.voteStatus;
+      const c = compactStatus(cfg)!;
+      expect(c.headline).toBe(
+        `Updated ${formatIsoDate(cfg.news!.updated)}: the NDAA deal would allow up to 6% (up to 5% for O-4 and above). Not final.`,
+      );
+      expect(c.detail).toBe(`${vote}. For E-1 to E-5, that's below the 7% in the January 1 default plan.`);
+      expect(c.detail).not.toMatch(/; (The|Both|Congress) /);
+      const next = nextSteps(cfg)!;
+      expect(next.steps.map((st) => st.id)).toEqual(['vote', 'sign', 'rate', 'tables']);
+      expect(next.steps.map((st) => st.state)).toEqual(
+        cfg.news!.passedCongress ? ['done', 'current', 'upcoming', 'upcoming'] : ['current', 'upcoming', 'upcoming', 'upcoming'],
+      );
+      expect(next.steps.map((st) => `${st.title} ${st.text}`)).toEqual([
+        `Congress votes on the bill. ${vote}.`,
+        'The President signs it. It then sets a limit of up to 6% / 5%, not a rate.',
+        "The exact rate is set: the President's pay executive order (last year's came December 18) states the 2027 rates.",
+        'DFAS posts the 2027 pay tables. The first paycheck at 2027 rates is January 15, 2027.',
+      ]);
+      expect(next.defaultLine).toBe("If no different raise is enacted, the President's plan (7-6-5) takes effect January 1, 2027.");
+    });
+  }
+
+  test('law-ceiling: signed compact block; steps 1–2 done, 3 current; no default line', () => {
+    const cfg = LAW_CEILING_FIXTURE;
+    const c = compactStatus(cfg)!;
+    expect(c.headline).toBe(
+      `Updated ${formatIsoDate(cfg.news!.updated)}: the signed NDAA (Public Law 119-999) allows up to 6% (up to 5% for O-4 and above). Not final.`,
+    );
+    expect(c.detail).toBe("The exact rate isn't set until an executive order or DFAS's 2027 pay tables state it.");
+    expect(c.source).toEqual({ name: 'Public Law 119-999, Sec. 601', url: LAW.url });
+    const next = nextSteps(cfg)!;
+    expect(next.steps.map((st) => st.state)).toEqual(['done', 'done', 'current', 'upcoming']);
+    expect(next.steps[1].text).toBe('Signed December 18, 2026 (Public Law 119-999): a limit of up to 6% / 5%, not a rate.');
+    expect(next.defaultLine).toBeNull();
+    // The plan no longer applies once signed: no difference line.
+    expect(planGapLine('E-5', 6, cfg)).toBeNull();
+  });
+
+  test('final modes: no compact block, no steps, no difference line', () => {
+    for (const cfg of [ENACTED_BELOW_CEILING, ENACTED_AT_CEILING, ENACTED_FIXTURE, OFFICIAL_FIXTURE, OFFICIAL_FROM_EO]) {
+      expect(compactStatus(cfg)).toBeNull();
+      expect(nextSteps(cfg)).toBeNull();
+      expect(planGapLine('E-5', 6, cfg)).toBeNull();
+    }
+  });
+
+  test('difference line: E-1 to E-5 only, computed (E-5 over 6: $4,397.70 − $4,356.60 = $41.10)', () => {
+    expect(planGapLine('E-5', 6)).toBe("At the full 6%, that's $41.10/month less than the 7% in the January 1 default plan.");
+    expect(planGapLine('E-1', 0)).toBe("At the full 6%, that's $24.10/month less than the 7% in the January 1 default plan.");
+    expect(planGapLine('E-5', 10)).toBe("At the full 6%, that's $44.00/month less than the 7% in the January 1 default plan.");
+    for (const g of ['E-1', 'E-2', 'E-3', 'E-4', 'E-5'] as const) {
+      const deal = applicable(projectRaise(g, 6, leadScenario().percentByTier, PAY_RAISE_2027.caps));
+      const plan = applicable(projectRaise(g, 6, PAY_RAISE_2027.scenarios[1].percentByTier, PAY_RAISE_2027.caps));
+      const diff = (cents(plan.projected) - cents(deal.projected)) / 100;
+      expect(diff).toBeGreaterThan(0);
+      expect(planGapLine(g, 6)).toContain(`$${diff.toFixed(2)}/month less`);
+    }
+    for (const g of ['E-6', 'E-9', 'W-2', 'O-1E', 'O-3', 'O-4', 'O-8'] as const) expect(planGapLine(g, 20), g).toBeNull();
+    // No 2026 rate, no line.
+    expect(planGapLine('E-9', 5)).toBeNull();
+  });
+
+  test("chart caption: pending names the bill's limit; law-ceiling keeps its note", () => {
+    expect(CEILING_TABLE_NOTE).toBe('NDAA deal column = the most the bill would allow if it becomes law.');
+    expect(ceilingTableNote()).toBe(CEILING_TABLE_NOTE);
+    expect(ceilingTableNote(LAW_CEILING_FIXTURE)).toBe("Signed NDAA column = the full amount the law allows; the final raise can't be higher.");
+    expect(chartIntroText()).toBe(
+      'Monthly basic pay for every grade: 2026 official and the NDAA deal at its full amount (up to 6% / 5%). "Compare earlier proposals" adds two earlier proposals. Pick a years-of-service column; "Full chart" shows all of them.',
+    );
+  });
 });

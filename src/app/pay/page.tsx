@@ -301,7 +301,7 @@ export default function PayHubPage() {
             >
               DFAS Military Pay Charts
             </a>
-            . Last reviewed: {PAY_LAST_REVIEWED}.
+            . 2026 tables last checked against DFAS: {PAY_LAST_REVIEWED}.
           </p>
         </div>
 

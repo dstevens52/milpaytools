@@ -87,6 +87,12 @@ export interface RaiseNews {
    *   "Both chambers passed the bill; it awaits the President's signature"
    */
   voteStatus: string;
+  /**
+   * True once both chambers have passed the bill. Moves the highlighted step in
+   * "What happens next" on /pay/raise from "Congress votes" to "The President signs it".
+   * Set it with the voteStatus "Both chambers passed the bill; …".
+   */
+  passedCongress: boolean;
 }
 
 /** The signed NDAA ('law-ceiling' onward). Percents stay in the 'ndaa-deal' scenario. */
@@ -199,6 +205,18 @@ export const SOURCES = {
   },
 } as const;
 
+/**
+ * Last year's annual pay executive order ("Adjustments of Certain Rates of Pay"),
+ * which set the 2026 rates: shown as "last year's came December 18" in "What
+ * happens next" on /pay/raise. Verified by Claude Chat, Dec 9, 2026 (govinfo
+ * DCPD-202501208). Replace with the 2027 order's date when that year's page is built.
+ */
+export const PRIOR_PAY_ORDER: OfficialSource = {
+  sourceName: 'Executive Order 14368',
+  sourceDate: '2025-12-18',
+  sourceUrl: 'https://www.govinfo.gov/content/pkg/DCPD-202501208/html/DCPD-202501208.htm',
+};
+
 export const PAY_RAISE_2027: PayRaiseConfig = {
   status: 'pending',
   lastChecked: DATA_LAST_CHECKED, // /pay and /pay/[rank]; shared with the BAH 2027 notice — edit src/data/watch.ts
@@ -236,6 +254,7 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
     released: '2026-12-08',
     billName: 'H.R. 11244',
     voteStatus: "Congress hasn't voted yet",
+    passedCongress: false,
   },
   lawCeiling: null,
   enacted: null,

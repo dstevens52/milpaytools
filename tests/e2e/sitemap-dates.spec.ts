@@ -7,6 +7,7 @@ import { bahRelease } from '../../src/data/bah/releaseHistory';
 import { DUTY_STATIONS } from '../../src/data/duty-stations/stations';
 import { PAY_PAGE_RANKS } from '../../src/data/pay-pages/ranks';
 import { CALCULATOR_LAST_REVIEWED, PAGE_LAST_REVIEWED } from '../../src/data/lastReviewed';
+import { DATA_LAST_CHECKED, PAY_RAISE_LAST_CHECKED } from '../../src/data/watch';
 import { getMHACode, getBahMidYearChange } from '../../src/lib/calculations/bah';
 
 /**
@@ -62,13 +63,22 @@ test.describe('sitemap dates', () => {
     }
   });
 
-  test('rank pages use PAY_PAGES_LAST_UPDATED; calculators and pages use their reviewed dates', () => {
+  test('rank pages use the newer of PAY_PAGES_LAST_UPDATED and DATA_LAST_CHECKED; calculators and pages use their reviewed dates', () => {
     const dates = byUrl();
-    for (const r of PAY_PAGE_RANKS) expect(dates.get(`${BASE}/pay/${r.slug}`), r.slug).toBe('2026-07-30');
+    // Each rank page's 2027 raise section shows "Not final as of {DATA_LAST_CHECKED}".
+    const rankExpected = DATA_LAST_CHECKED > '2026-07-30' ? DATA_LAST_CHECKED : '2026-07-30';
+    for (const r of PAY_PAGE_RANKS) expect(dates.get(`${BASE}/pay/${r.slug}`), r.slug).toBe(rankExpected);
+    // /pay/raise: the newer of its review date and PAY_RAISE_LAST_CHECKED (never older than the date it shows).
+    const raise = dates.get(`${BASE}/pay/raise`)!;
+    expect(raise >= PAY_RAISE_LAST_CHECKED).toBe(true);
+    expect(raise >= PAGE_LAST_REVIEWED['/pay/raise']).toBe(true);
     const calcs = Object.entries(CALCULATOR_LAST_REVIEWED);
     expect(calcs.length).toBe(17); // control: all 17 calculators (V2 added va-entitlement)
     for (const [slug, date] of calcs) expect(dates.get(`${BASE}/calculators/${slug}`), slug).toBe(date);
-    for (const [p, date] of Object.entries(PAGE_LAST_REVIEWED)) expect(dates.get(`${BASE}${p}`), p).toBe(date);
+    for (const [p, date] of Object.entries(PAGE_LAST_REVIEWED)) {
+      if (p === '/pay/raise') continue; // checked above
+      expect(dates.get(`${BASE}${p}`), p).toBe(date);
+    }
   });
 
   test('hubs carry the newest date among their children', () => {

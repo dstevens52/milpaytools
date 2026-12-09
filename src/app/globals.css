@@ -121,3 +121,15 @@ body {
     padding-left: 0 !important;
   }
 }
+
+/* ─── /pay/raise chart: "Compare earlier proposals" ──────────────────────────
+   The earlier-proposal columns, the plan-only * on warrant/O-E grades and its
+   footnote carry [data-earlier]. They show only while the #raise-compare
+   checkbox is checked: CSS only, so it works without JavaScript, and every
+   cell stays in the HTML for crawlers. */
+.raise-chart [data-earlier] {
+  display: none;
+}
+.raise-chart:has(#raise-compare:checked) [data-earlier] {
+  display: revert;
+}

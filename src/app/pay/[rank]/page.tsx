@@ -829,7 +829,7 @@ export default async function RankPayPage({
             >
               myPay
             </a>
-            {`. Last updated ${PAY_PAGES_LAST_UPDATED}.`}
+            {`. 2026 figures on this page last updated: ${PAY_PAGES_LAST_UPDATED}.`}
           </p>
         </div>
       </div>

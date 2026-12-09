@@ -39,7 +39,10 @@ too when those pages change). Then the local checks, a PR, and after merge the I
    - "The Senate passed the bill on December {d}; the House hasn't voted yet"
    - "Both chambers passed the bill; it awaits the President's signature"
 
-   The news line, status box, /pay/dates sentence and Summary read it. IndexNow `/pay/raise`.
+   With that last one, also set `news.passedCongress: true`: it moves the highlighted step in
+   /pay/raise's "What happens next" from "Congress votes on the bill" to "The President signs it".
+   The compact status block, "What happens next", the full status sentence, /pay/dates sentence
+   and Summary read it. IndexNow `/pay/raise`.
 2. **NDAA signed:** `status: 'law-ceiling'` and fill
    `lawCeiling: { publicLaw, signedDate, url }` (public law number and signing date from
    congress.gov or the White House; record them in `docs/sources/pay-raise-cola-2027.md` first).
