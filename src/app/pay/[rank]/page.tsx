@@ -29,7 +29,7 @@ import {
   rankRaiseHeading,
   rankRaiseSentence,
   rankRaiseFaq,
-  CEILING_TABLE_NOTE,
+  ceilingTableNote,
   ESTIMATE_NOTE,
   CAP_NOTE_PENDING,
 } from '@/lib/calculations/payRaise';
@@ -551,7 +551,7 @@ export default async function RankPayPage({
           </h2>
           <p className="text-sm text-zinc-600 leading-relaxed mb-4">{statusText(raiseConfig)}</p>
           {raiseColumns.some((c) => c.ceiling) && (
-            <p className="text-xs text-zinc-600 mb-2" data-testid="ceiling-table-note">{CEILING_TABLE_NOTE}</p>
+            <p className="text-xs text-zinc-600 mb-2" data-testid="ceiling-table-note">{ceilingTableNote(raiseConfig)}</p>
           )}
           <div className="overflow-x-auto rounded-lg border border-zinc-200">
             <table className="w-full text-sm">

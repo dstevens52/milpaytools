@@ -320,7 +320,7 @@ test.describe('raiseSignupCopy', () => {
   const enacted: PayRaiseConfig = {
     ...PAY_RAISE_2027,
     status: 'enacted',
-    enacted: { percentByTier: { 'E1-E5': 7, 'E6-O3': 6, 'O4-up': 5 }, lawName: 'Test Act', signedDate: '2026-12-18', sourceUrl: 'https://example.gov' },
+    enacted: { percentByTier: { 'E1-E5': 7, 'E6-O3': 6, 'O4-up': 5 }, sourceName: 'Test Act', sourceDate: '2026-12-18', sourceUrl: 'https://example.gov' },
   };
   const official: PayRaiseConfig = { ...enacted, status: 'official-table' };
   const enactedNoLaw: PayRaiseConfig = { ...PAY_RAISE_2027, status: 'enacted', enacted: null };

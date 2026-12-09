@@ -12,6 +12,8 @@ import {
   PAY_RAISE_2027,
   GRADE_TIERS,
   ASSUMED_TIER_GRADES,
+  TIER_ASSUMPTION_NOTE,
+  type LawCeiling,
   type PayRaiseConfig,
   type RaiseTier,
 } from '@/data/pay-raise/2027';
@@ -51,8 +53,17 @@ import {
   ogSubtitle,
   chartIntroText,
   raiseCardText,
+  raiseSignupCopy,
+  raiseSignupBodyText,
+  isRaiseFinal,
+  ceilingTableNote,
+  calculatorIntroText,
+  tierAssumptionNote,
+  CEILING_TABLE_NOTE,
   type RaiseResult,
 } from '@/lib/calculations/payRaise';
+import { faqPageSchema } from '@/lib/schema';
+import { gluedHits } from './helpers/glued-text';
 import { PAY_PAGE_RANKS } from '@/data/pay-pages/ranks';
 import { getCalendar2027, weekdayDate, calendarLastChecked, calendarSources, rankKeyDatesLine, bah2027Calendar } from '@/data/calendar-2027';
 import { BAH_2027_STATUS } from '@/data/bah/2027-status';
@@ -186,10 +197,12 @@ const ENACTED_FIXTURE: PayRaiseConfig = {
   ...PAY_RAISE_2027,
   status: 'enacted',
   lastChecked: '2026-12-20',
+  // A stated rate (not a ceiling). 7-6-5 keeps the golden values below; the
+  // realistic signed-law fixtures are in pay-raise-modes.spec.ts.
   enacted: {
     percentByTier: { 'E1-E5': 7, 'E6-O3': 6, 'O4-up': 5 },
-    lawName: 'FY2027 National Defense Authorization Act',
-    signedDate: '2026-12-18',
+    sourceName: 'FY2027 National Defense Authorization Act',
+    sourceDate: '2026-12-18',
     sourceUrl: 'https://www.congress.gov/',
   },
 };
@@ -206,6 +219,11 @@ const OFFICIAL_FIXTURE: PayRaiseConfig = {
   ...ENACTED_FIXTURE,
   status: 'official-table',
   officialTable: STUB_2027,
+  officialTableSource: {
+    sourceName: 'DFAS 2027 basic pay tables',
+    sourceDate: '2027-01-02',
+    sourceUrl: 'https://www.dfas.mil/Military-Members/payentitlements/Pay-Tables/Basic-Pay/',
+  },
 };
 
 test.describe('2027 pay raise — status modes', () => {
@@ -270,7 +288,7 @@ test.describe('2027 pay raise — status modes', () => {
     });
     expect(PAY_RAISE_2027.news?.voteStatus).toBe("Congress hasn't voted yet");
     expect(raiseStatusShort()).toBe(
-      "The 2027 raise isn't final. The NDAA deal would allow up to 6% (up to 5% for O-4 and above); Congress hasn't voted yet.",
+      "The 2027 raise isn't final. The NDAA deal would allow up to 6% (up to 5% for O-4 and above). Congress hasn't voted yet.",
     );
     expect(ceilingBelowPlan()).toEqual([{ tier: 'E1-E5', ceiling: 6, plan: 7 }]);
     // The comparison line is E-1 to E-5 only; E-6 and up have 6% vs 6% / 5% vs 5%.
@@ -287,7 +305,8 @@ test.describe('2027 pay raise — status modes', () => {
     expect(pageTitle().length).toBeLessThanOrEqual(60);
     expect(pageTitle()).toContain('2027 Military Pay Raise Calculator');
     expect(pageH1()).toContain('2027 Military Pay Chart');
-    expect(pageH1(ENACTED_FIXTURE)).toBe(pageTitle(ENACTED_FIXTURE));
+    expect(pageH1(ENACTED_FIXTURE)).toBe('2027 Military Pay Chart and Raise Calculator: 7-6-5 Raise (Final)');
+    expect(pageH1(OFFICIAL_FIXTURE)).toBe(pageTitle(OFFICIAL_FIXTURE));
   });
 
   test('raise copy never predicts: no "likely" or "expected"', () => {
@@ -304,11 +323,12 @@ test.describe('2027 pay raise — status modes', () => {
     for (const t of copy) expect(t).not.toMatch(/\b(likely|unlikely|expected|expect|probably|predict)/i);
   });
 
-  test('enacted: "Official: X%" per grade, calculated from the law', () => {
+  test('enacted: "Official: X%" per grade, calculated from the stated rate', () => {
     expect(statusLabel(ENACTED_FIXTURE)).toBe('Official: 7-6-5');
-    expect(pageTitle(ENACTED_FIXTURE)).toBe('2027 Military Pay Raise Calculator: Official 7-6-5 Raise');
-    expect(statusText(ENACTED_FIXTURE)).toContain('signed December 18, 2026');
-    expect(statusText(ENACTED_FIXTURE)).toContain('calculated from the law until DFAS publishes the 2027 table');
+    expect(pageTitle(ENACTED_FIXTURE)).toBe('2027 Military Pay Raise Calculator: 7-6-5 Raise (Final)');
+    expect(statusText(ENACTED_FIXTURE)).toBe(
+      'Final as of December 20, 2026. FY2027 National Defense Authorization Act, dated December 18, 2026, sets the 2027 raise at 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above, effective January 1, 2027.',
+    );
     const cols = getColumns(ENACTED_FIXTURE);
     expect(cols).toHaveLength(1);
     expect(resultLabel(cols[0], 'E-5')).toBe('Official: 7%');
@@ -320,11 +340,15 @@ test.describe('2027 pay raise — status modes', () => {
     expect(rankPageLinkText(ENACTED_FIXTURE)).toBe('2027 raise: see your official 2027 pay →');
   });
 
-  test('official-table: DFAS values, no scenario math', () => {
-    expect(statusLabel(OFFICIAL_FIXTURE)).toBe('Official DFAS 2027 rates');
-    expect(pageTitle(OFFICIAL_FIXTURE)).toBe('2027 Military Pay Raise Calculator: Official DFAS 2027 Rates');
+  test('official-table: table values, no scenario math; the source is named (DFAS or the pay executive order)', () => {
+    expect(statusLabel(OFFICIAL_FIXTURE)).toBe('Official 2027 rates');
+    expect(pageTitle(OFFICIAL_FIXTURE)).toBe('2027 Military Pay Raise Calculator: Official 2027 Rates');
+    expect(statusText(OFFICIAL_FIXTURE)).toBe(
+      'Official 2027 rates, effective January 1, 2027. Source: DFAS 2027 basic pay tables, January 2, 2027. Last checked December 20, 2026.',
+    );
     const cols = getColumns(OFFICIAL_FIXTURE);
-    expect(cols.map((c) => c.label)).toEqual(['Official DFAS 2027 rates']);
+    expect(cols.map((c) => c.label)).toEqual(['Official 2027 rates']);
+    expect(cols[0].sourceName).toBe('DFAS 2027 basic pay tables');
     const r = applicable(resultFor(cols[0], 'E-5', 6, OFFICIAL_FIXTURE));
     expect(cents(r.projected)).toBe(cents(4210.0)); // stub = 4,110.00 + 100
     expect(r.estimate).toBe(false);
@@ -336,6 +360,8 @@ test.describe('2027 pay raise — status modes', () => {
   test('misconfigured modes fail loudly', () => {
     expect(() => getColumns({ ...PAY_RAISE_2027, status: 'enacted' })).toThrow();
     expect(() => getColumns({ ...PAY_RAISE_2027, status: 'official-table' })).toThrow();
+    expect(() => getColumns({ ...PAY_RAISE_2027, status: 'law-ceiling' })).toThrow('requires lawCeiling');
+    expect(() => getColumns({ ...OFFICIAL_FIXTURE, officialTableSource: null })).toThrow('requires officialTableSource');
   });
 });
 
@@ -499,6 +525,8 @@ test.describe('2027 key dates — calendar data', () => {
   test('NDAA entry: pending in pending mode, official in the enacted fixture', () => {
     const pending = getCalendar2027()[0];
     expect(pending.status).toBe('pending');
+    // Final only when an official source states the rate (build raise-ceiling-modes).
+    expect(pending.dateLabel).toBe('When the 2027 rate is official');
     expect(pending.body).toBe(
       "Not final. The negotiated NDAA would allow up to 6% (up to 5% for O-4 and above). If no different raise is enacted, the President's plan (7-6-5) takes effect January 1, 2027.",
     );
@@ -668,4 +696,356 @@ test.describe('2027 key dates — rank-title switch (off)', () => {
     expect(() => titleFor('E-5', '2027', ENACTED_FIXTURE)).toThrow('not ready: needs the DFAS 2027 table');
     expect(titleFor('E-5', '2027', OFFICIAL_FIXTURE)).toBe('E-5 Pay 2027: $3,443–$4,522/Month, All Branches');
   });
+});
+
+// ─── Raise ceiling modes (build raise-ceiling-modes, Dec 9, 2026) ────────────
+// Sec. 601 of the FY2027 NDAA is a ceiling ("may increase … by not more than"),
+// so signing it is 'law-ceiling', not final. Only 'enacted' (an official source
+// states the rate) and 'official-table' (the pay executive order's schedule or
+// DFAS) are final. Fixtures only: the live config stays 'pending'.
+
+const LAW: LawCeiling = {
+  publicLaw: 'Public Law 119-999',
+  signedDate: '2026-12-18',
+  url: 'https://www.congress.gov/bill/119th-congress/house-bill/11244',
+};
+
+const voteStage = (voteStatus: string, updated: string): PayRaiseConfig => ({
+  ...PAY_RAISE_2027,
+  lastChecked: updated,
+  news: { ...PAY_RAISE_2027.news!, updated, voteStatus },
+});
+
+const VOTE_STAGES: [string, PayRaiseConfig][] = [
+  ['not voted', voteStage("Congress hasn't voted yet", '2026-12-09')],
+  ['House passed', voteStage("The House passed the bill on December 10; the Senate hasn't voted yet", '2026-12-10')],
+  ['Senate passed', voteStage("The Senate passed the bill on December 10; the House hasn't voted yet", '2026-12-10')],
+  ['both passed', voteStage("Both chambers passed the bill; it awaits the President's signature", '2026-12-12')],
+];
+
+const LAW_CEILING_FIXTURE: PayRaiseConfig = {
+  ...voteStage("Both chambers passed the bill; it awaits the President's signature", '2026-12-18'),
+  status: 'law-ceiling',
+  lawCeiling: LAW,
+};
+
+// An executive order states a rate below the ceiling (5.5% / 4.5%).
+const ENACTED_BELOW_CEILING: PayRaiseConfig = {
+  ...LAW_CEILING_FIXTURE,
+  status: 'enacted',
+  lastChecked: '2026-12-22',
+  enacted: {
+    percentByTier: { 'E1-E5': 5.5, 'E6-O3': 5.5, 'O4-up': 4.5 },
+    sourceName: 'Executive Order 14999',
+    sourceDate: '2026-12-22',
+    sourceUrl: 'https://www.federalregister.gov/',
+  },
+};
+
+// The stated rate equals the ceiling (6% / 5%).
+const ENACTED_AT_CEILING: PayRaiseConfig = {
+  ...ENACTED_BELOW_CEILING,
+  enacted: { ...ENACTED_BELOW_CEILING.enacted!, percentByTier: { 'E1-E5': 6, 'E6-O3': 6, 'O4-up': 5 } },
+};
+
+// 'official-table' from the pay executive order's schedule (before DFAS posts).
+const OFFICIAL_FROM_EO: PayRaiseConfig = {
+  ...LAW_CEILING_FIXTURE,
+  status: 'official-table',
+  lastChecked: '2026-12-22',
+  officialTable: STUB_2027,
+  officialTableSource: {
+    sourceName: 'Executive Order 14999 (uniformed services basic pay schedule)',
+    sourceDate: '2026-12-22',
+    sourceUrl: 'https://www.federalregister.gov/',
+  },
+};
+
+/** Every piece of raise copy a mode renders (page, hub, rank pages, calendar row, signup card). */
+function raiseCopy(cfg: PayRaiseConfig): string[] {
+  const signup = raiseSignupCopy('E-5', '6 years', cfg);
+  const row = getCalendar2027(cfg)[0];
+  return [
+    statusLabel(cfg), statusText(cfg), pageTitle(cfg), pageH1(cfg), pageDescription(cfg), ogSubtitle(cfg),
+    raiseCardText(cfg), rankPageLinkText(cfg), homeStripText(cfg), calloutText(cfg), summaryText(cfg),
+    chartIntroText(cfg), ceilingTableNote(cfg), calculatorIntroText(cfg),
+    newsLine(cfg)?.text ?? '', raiseStatusShort(cfg) ?? '',
+    row.dateLabel, row.body,
+    ...getColumns(cfg).flatMap((c) => [c.label, resultLabel(c, 'E-5'), resultLabel(c, 'O-4')]),
+    ...raiseFaqs(cfg).flatMap((f) => [f.question, f.answer]),
+    ...PAY_PAGE_RANKS.flatMap(({ grade }) => [rankRaiseHeading(grade, cfg), rankRaiseSentence(grade, 20, cfg) ?? '', rankRaiseFaq(grade, 20, cfg).answer]),
+    signup.pill ?? '', signup.heading, raiseSignupBodyText(signup), signup.button, signup.microcopy, signup.success,
+  ].filter((t) => t.length > 0);
+}
+
+test.describe('2027 pay raise — vote stages (pending; data only)', () => {
+  for (const [name, cfg] of VOTE_STAGES) {
+    test(`${name}: news line, status box, short status and Summary read naturally`, () => {
+      const vote = cfg.news!.voteStatus;
+      expect(statusLabel(cfg)).toBe('Not final');
+      expect(pageTitle(cfg)).toBe(pageTitle()); // a vote doesn't change the title
+      expect(newsLine(cfg)!.label).toBe(`Updated ${formatIsoDate(cfg.news!.updated)}:`);
+      expect(newsLine(cfg)!.text).toBe(
+        `On December 8, House and Senate negotiators released their compromise NDAA text (H.R. 11244). It would allow a raise of up to 6% (up to 5% for O-4 and above) on January 1, 2027. ${vote}, so the raise isn't final.`,
+      );
+      expect(statusText(cfg)).toContain(
+        `in the January 1 default plan. ${vote}. Until a different raise is enacted, the January 1 default is the President's plan`,
+      );
+      // Its own sentence, so a capitalized clause never follows a semicolon.
+      expect(raiseStatusShort(cfg)).toBe(
+        `The 2027 raise isn't final. The NDAA deal would allow up to 6% (up to 5% for O-4 and above). ${vote}.`,
+      );
+      expect(summaryText(cfg)).toContain(`${vote}, so it is not law.`);
+      // A vote clause after a semicolon ("; The House …") would be a broken join.
+      for (const t of [newsLine(cfg)!.text, statusText(cfg), raiseStatusShort(cfg)!, summaryText(cfg)]) {
+        expect(t, t).not.toMatch(/; (The|Both|Congress) /);
+      }
+      for (const t of raiseCopy(cfg)) expect(gluedHits(t), t).toEqual([]);
+    });
+  }
+});
+
+test.describe('2027 pay raise — law-ceiling (signed, rate not set)', () => {
+  const cfg = LAW_CEILING_FIXTURE;
+
+  test('status label and box, title (≤ 60), H1, news line', () => {
+    expect(statusLabel(cfg)).toBe('Signed: rate not set');
+    expect(statusText(cfg)).toBe(
+      "Not final as of December 18, 2026. Signed into law December 18, 2026 (Public Law 119-999): the President may raise basic pay by up to 6% (up to 5% for O-4 and above) on January 1, 2027. The exact rate isn't official until an executive order or DFAS's 2027 pay tables state it. For E-1 to E-5, the law's limit (up to 6%) is lower than the 7% in the President's earlier plan.",
+    );
+    expect(pageTitle(cfg)).toBe('2027 Military Pay Raise Calculator: Up to 6% Signed into Law');
+    expect(pageTitle(cfg).length).toBe(60);
+    expect(pageH1(cfg)).toBe('2027 Military Pay Chart and Raise Calculator: Up to 6% Signed into Law');
+    expect(newsLine(cfg)).toEqual({
+      label: 'Updated December 18, 2026:',
+      text: "The FY2027 NDAA (Public Law 119-999) was signed on December 18, 2026. It allows a raise of up to 6% (up to 5% for O-4 and above) on January 1, 2027. The exact rate isn't official yet.",
+    });
+  });
+
+  test('description, OG, /pay card, /pay/dates, callout, links', () => {
+    expect(pageDescription(cfg)).toBe(
+      'The NDAA signed Dec. 18 allows up to a 6% raise (5% for O-4+) on Jan. 1, 2027. See your 2027 base pay by rank and years of service. Not final yet.',
+    );
+    expect(ogSubtitle(cfg)).toBe('Up to 6% (5% for O-4+) under the signed NDAA, by grade and years of service');
+    expect(raiseCardText(cfg)).toBe(
+      'The FY2027 NDAA, signed December 18, 2026, allows up to a 6% raise (5% for O-4 and above) on January 1, 2027. See your 2027 base pay by rank and years of service. Not final yet.',
+    );
+    expect(raiseStatusShort(cfg)).toBe(
+      "The 2027 raise isn't final. The signed NDAA allows up to 6% (up to 5% for O-4 and above); the exact rate isn't set yet.",
+    );
+    expect(calloutText(cfg)).toBe(
+      "The 2027 raise isn't final yet. See your 2027 base pay at the full amount the signed NDAA allows (up to 6%, 5% for O-4 and above), next to your official 2026 pay.",
+    );
+    expect(rankPageLinkText(cfg)).toBe("2027 raise: see what you'd make under the signed NDAA →");
+    expect(homeStripText(cfg)).toBe(homeStripText()); // pending wording; never "is final"
+  });
+
+  test('calculator and tables keep "up to"; earlier proposals relabeled', () => {
+    const cols = getColumns(cfg);
+    expect(cols.map((c) => c.label)).toEqual([
+      'Signed NDAA (up to 6% / 5%)',
+      "President's earlier plan (7-6-5)",
+      'Earlier Senate version (3.6%)',
+    ]);
+    expect(cols.map((c) => [c.lead, c.ceiling])).toEqual([[true, true], [false, false], [false, false]]);
+    // Same figures as pending: the ceiling is unchanged by signing.
+    expect(cents(applicable(resultFor(cols[0], 'E-5', 6, cfg)).projected)).toBe(cents(4356.6));
+    expect(ceilingTableNote(cfg)).toBe("Signed NDAA column = the full amount the law allows; the final raise can't be higher.");
+    expect(ceilingTableNote()).toBe(CEILING_TABLE_NOTE);
+    expect(calculatorIntroText(cfg)).toBe(
+      'Pick your grade and years of service to see your 2027 pay at the full amount the signed NDAA allows, next to your official 2026 pay. Earlier proposals are below it.',
+    );
+    expect(chartIntroText(cfg)).toBe(
+      'Monthly basic pay for every grade: 2026 official, the signed NDAA at its full amount (up to 6% / 5%), and two earlier proposals. Pick a years-of-service column; "Full chart" shows all of them.',
+    );
+  });
+
+  test('FAQ 1, key-dates row, rank pages, branch FAQ', () => {
+    expect(raiseFaqs(cfg)[0].answer).toBe(
+      `The raise is final once an official source states the actual January 1, 2027 rate: an executive order or DFAS's 2027 pay tables. The NDAA signed December 18, 2026 sets a limit, not a rate: the President may raise basic pay by up to the amounts in Section 601. ${statusText(cfg)}`,
+    );
+    const row = getCalendar2027(cfg)[0];
+    expect(row).toMatchObject({
+      dateLabel: 'Signed December 18, 2026: rate not set',
+      isoDate: null,
+      status: 'pending',
+      body: "Not final. The FY2027 NDAA (Public Law 119-999) lets the President raise basic pay by up to 6% (up to 5% for O-4 and above). The raise is final when an executive order or DFAS's 2027 pay tables state the rate.",
+      source: { name: 'Public Law 119-999', url: LAW.url },
+    });
+    expect(rankRaiseHeading('E-5', cfg)).toBe('2027 pay raise for an E-5 (not final)');
+    expect(rankRaiseSentence('E-5', 6, cfg)).toBe(
+      "E-5: up to 6% under the signed NDAA, compared with 7% in the President's earlier plan. An E-5 with over 6 years of service would get up to $4,356.60 a month at the full raise the signed NDAA allows (+$246.60). Under the President's earlier plan (7%) it would have been $4,397.70 (+$287.70); under the earlier Senate version (3.6%), $4,258.00 (+$148.00).",
+    );
+    expect(rankRaiseSentence('O-4', 10, cfg)).toMatch(/^O-4: up to 5% under the signed NDAA\. /);
+    expect(rankRaiseFaq('E-5', 6, cfg).answer).toBe(
+      "Not final as of December 18, 2026. The FY2027 NDAA (Public Law 119-999), signed December 18, 2026, lets the President raise E-5 pay by up to 6%: an E-5 with over 6 years of service would go from $4,110.00 to up to $4,356.60 a month. The exact rate is final when an executive order or DFAS's 2027 pay tables state it. The President's earlier plan had 7% ($4,397.70); the earlier Senate version, 3.6% ($4,258.00). The raise takes effect January 1, 2027.",
+    );
+    const branch = branchFaq(cfg).answer;
+    expect(branch).toContain('Under the signed NDAA, any increase applies equally to all members of the uniformed services in the same pay grade');
+    expect(branch).not.toContain('3.6%'); // the plan's NOAA/PHS line: Sec. 601 applies notwithstanding the plan
+  });
+
+  test('Summary and the four law-ceiling FAQ answers (branch, by rank, warrant officers, senior officers)', () => {
+    expect(summaryText(cfg)).toBe(
+      "2027 military pay raise, last checked December 18, 2026: The FY2027 National Defense Authorization Act (Public Law 119-999) was signed into law on December 18, 2026. Section 601 lets the President raise basic pay on January 1, 2027 by up to 6% for members of the uniformed services other than commissioned officers in pay grade O-4 or higher, who may get up to 5%; any increase must apply equally to all members of the uniformed services in the same pay grade. The law sets a limit, not a rate: the exact rate isn't official until an executive order or DFAS's 2027 pay tables state it. Section 601 applies notwithstanding the President's alternative pay plan under 37 U.S.C. 1009(e) (House Document 119-189, August 26, 2026), which had set 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above. The Senate Armed Services Committee's earlier version set 3.6% for all grades. 2026 pay is the only official figure. Sources: Public Law 119-999, Sec. 601; H. Doc. 119-189; CRS Insight IN12706 (July 14, 2026); DFAS 2026 basic pay tables.",
+    );
+    const faqs = Object.fromEntries(raiseFaqs(cfg).map((f) => [f.question, f.answer]));
+    expect(faqs['Is the 2027 raise the same in every branch?']).toBe(
+      'Yes. The Army, Navy, Marine Corps, Air Force, Space Force and Coast Guard all use the same basic pay table, so a Coast Guard E-5 gets the same raise as an Army E-5. Only the rank titles differ. Under the signed NDAA, any increase applies equally to all members of the uniformed services in the same pay grade, including the NOAA Corps and Public Health Service.',
+    );
+    expect(faqs['Why is the raise different by rank?']).toBe(
+      "Under the signed NDAA, commissioned officers in pay grade O-4 or higher can get up to 5% and every other member of the uniformed services up to 6%; any increase must apply equally to everyone in the same pay grade. For E-1 to E-5, the law's limit (up to 6%) is lower than the 7% in the President's earlier plan. The President's earlier plan used three tiers: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above. The earlier Senate version used one rate, 3.6%, for every grade, the Employment Cost Index figure under 37 U.S.C. 1009(c).",
+    );
+    expect(faqs['Do warrant officers get 6%?']).toBe(
+      "Under the signed NDAA, they can get up to 6%: the 5% limit applies only to commissioned officers in pay grade O-4 or higher. The President's earlier plan names grades E-6 to O-3 and does not list warrant officer grades, so for that plan this page assumes the 6% tier. O-1E to O-3E are handled the same way. Under the earlier Senate version, every grade would have gotten 3.6%.",
+    );
+    expect(faqs['Why might senior officers see a smaller raise?']).toBe(
+      "Two reasons. O-4 and above are in the lowest group under both the signed NDAA (up to 5%) and the President's earlier plan (5%). And basic pay is capped by 37 U.S.C. 203: O-7 to O-10 at Executive Schedule Level II, every other grade at Level V. In 2026 those caps are $18,999.90 and $15,408.30 a month. The 2027 Executive Schedule rates are not yet published, so this page uses the 2026 caps. At the full amounts the signed NDAA allows, 41 grade and years-of-service amounts would be held at those caps: O-6 at over 26 years and up, O-8 at over 20 years and up, O-9 and O-10 at every year of service. Those figures may be limited by the pay cap; 2027 cap not yet published.",
+    );
+  });
+
+  test('tier-assumption note says "earlier plan" in law-ceiling only (chart footnote, calculator, FAQ)', () => {
+    expect(tierAssumptionNote(cfg)).toBe(
+      "The President's earlier plan names grades E-6 to O-3 and does not list warrant officer grades; for that plan this page assumes the 6% tier.",
+    );
+    expect(tierAssumptionNote()).toBe(TIER_ASSUMPTION_NOTE); // pending unchanged
+    expect(tierAssumptionNote()).toBe(
+      "The President's plan names grades E-6 to O-3 and does not list warrant officer grades; for that plan this page assumes the 6% tier.",
+    );
+    expect(raiseFaqs()[5].answer).toContain("The President's plan names grades E-6 to O-3"); // pending FAQ unchanged
+    for (const t of raiseCopy(cfg).concat(tierAssumptionNote(cfg))) expect(t, t).not.toMatch(/The President's plan\b/);
+  });
+
+  test('the plan is no longer "the January 1 default" anywhere in this mode', () => {
+    for (const t of raiseCopy(cfg)) {
+      expect(t, t).not.toMatch(/January 1 default|Jan\. 1 default|default plan|If no different raise is enacted|Until a different raise is enacted/);
+      expect(gluedHits(t), t).toEqual([]);
+    }
+  });
+
+  test('signup card: still the pending variant, with the "rate is official" body', () => {
+    expect(isRaiseFinal(cfg)).toBe(false);
+    const c = raiseSignupCopy('E-5', '6 years', cfg);
+    expect(c.pill).toBe('Not final yet');
+    expect(c.heading).toBe('Which raise will you get?');
+    expect(c.button).toBe("Email me when it's final");
+    expect(raiseSignupBodyText(c)).toBe(
+      'One email the day the 2027 rate is official, with a link to your final base pay for E-5, 6 years.',
+    );
+    // Pending body unchanged.
+    expect(raiseSignupBodyText(raiseSignupCopy('E-5', '6 years'))).toBe(
+      'One email the day Congress decides, with a link to your final base pay for E-5, 6 years.',
+    );
+  });
+});
+
+test.describe('2027 pay raise — "Final" only once the rate is stated', () => {
+  const NOT_FINAL: [string, PayRaiseConfig][] = [...VOTE_STAGES, ['law-ceiling', LAW_CEILING_FIXTURE]];
+
+  for (const [name, cfg] of NOT_FINAL) {
+    test(`${name}: no "Final" or "Official" in raise copy; calendar row not official`, () => {
+      for (const t of raiseCopy(cfg)) {
+        // Case-sensitive on the claim words; lowercase "official source" / "isn't official" are fine.
+        expect(t, t).not.toMatch(/\bFinal\b|\bOfficial\b|(?<!Not )final as of|is final:/);
+      }
+      expect(getCalendar2027(cfg)[0].status).not.toBe('official');
+      expect(isRaiseFinal(cfg)).toBe(false);
+    });
+  }
+
+  test('isRaiseFinal: false pending / law-ceiling, true enacted / official-table', () => {
+    expect(VOTE_STAGES.map(([, c]) => isRaiseFinal(c))).toEqual([false, false, false, false]);
+    expect(isRaiseFinal(LAW_CEILING_FIXTURE)).toBe(false);
+    for (const c of [ENACTED_BELOW_CEILING, ENACTED_AT_CEILING, ENACTED_FIXTURE, OFFICIAL_FIXTURE, OFFICIAL_FROM_EO]) {
+      expect(isRaiseFinal(c)).toBe(true);
+    }
+  });
+
+  test('enacted: a stated rate below the ceiling replaces the "up to" figures', () => {
+    const cfg = ENACTED_BELOW_CEILING;
+    const cols = getColumns(cfg);
+    expect(cols).toHaveLength(1);
+    expect(cols[0]).toMatchObject({ label: 'Official raise (5.5% / 4.5%)', kind: 'enacted', ceiling: false, sourceName: 'Executive Order 14999' });
+    expect(resultLabel(cols[0], 'E-5')).toBe('Official: 5.5%');
+    expect(resultLabel(cols[0], 'O-4')).toBe('Official: 4.5%');
+    const stated = { 'E1-E5': 5.5, 'E6-O3': 5.5, 'O4-up': 4.5 } as const;
+    for (const [grade, yos] of [['E-5', 6], ['W-2', 8], ['O-4', 10]] as [PayGrade, number][]) {
+      const r = applicable(resultFor(cols[0], grade, yos, cfg));
+      const s = applicable(projectRaise(grade, yos, stated, cfg.caps));
+      const ceil = applicable(projectRaise(grade, yos, leadScenario(cfg).percentByTier, cfg.caps));
+      expect(cents(r.projected)).toBe(cents(s.projected));
+      expect(r.projected).toBeLessThan(ceil.projected);
+    }
+    expect(statusLabel(cfg)).toBe('Official: 5.5% / 4.5%');
+    expect(statusText(cfg)).toBe(
+      'Final as of December 22, 2026. Executive Order 14999, dated December 22, 2026, sets the 2027 raise at 5.5% (4.5% for O-4 and above), effective January 1, 2027. The FY2027 NDAA (Public Law 119-999) allowed up to 6% (up to 5% for O-4 and above).',
+    );
+    // 61 characters with " Raise": the title drops it to stay ≤ 60.
+    expect(pageTitle(cfg)).toBe('2027 Military Pay Raise Calculator: 5.5% / 4.5% (Final)');
+    expect(pageH1(cfg)).toBe('2027 Military Pay Chart and Raise Calculator: 5.5% / 4.5% Raise (Final)');
+    expect(rankRaiseFaq('E-5', 6, cfg).answer).toContain('Executive Order 14999 sets the 2027 raise for E-5s at 5.5%');
+    const row = getCalendar2027(cfg)[0];
+    expect(row).toMatchObject({ status: 'official', isoDate: '2026-12-22', dateLabel: 'December 22, 2026' });
+    expect(row.body).toBe('Final. Executive Order 14999 sets the 2027 raise at 5.5% (4.5% for O-4 and above), effective January 1, 2027.');
+    // No ceiling wording on the stated rate.
+    for (const t of [cols[0].label, resultLabel(cols[0], 'E-5'), pageTitle(cfg), pageH1(cfg), pageDescription(cfg)]) {
+      expect(t.toLowerCase()).not.toContain('up to');
+    }
+    expect(raiseSignupCopy('E-5', '6 years', cfg).pill).toBeNull();
+  });
+
+  test('enacted at the ceiling: "6% / 5% Raise (Final)", no "allowed up to" line', () => {
+    expect(pageTitle(ENACTED_AT_CEILING)).toBe('2027 Military Pay Raise Calculator: 6% / 5% Raise (Final)');
+    expect(pageH1(ENACTED_AT_CEILING)).toBe('2027 Military Pay Chart and Raise Calculator: 6% / 5% Raise (Final)');
+    expect(statusLabel(ENACTED_AT_CEILING)).toBe('Official: 6% / 5%');
+    expect(statusText(ENACTED_AT_CEILING)).not.toContain('allowed');
+    expect(pageDescription(ENACTED_AT_CEILING)).toBe(
+      'See your 2027 base pay under the official 6% raise (5% for O-4+), by grade and years of service, next to 2026 pay. Estimates until DFAS posts 2027 tables.',
+    );
+  });
+
+  test('official-table from the pay executive order: source named, table values', () => {
+    const cfg = OFFICIAL_FROM_EO;
+    expect(statusLabel(cfg)).toBe('Official 2027 rates');
+    expect(statusText(cfg)).toBe(
+      'Official 2027 rates, effective January 1, 2027. Source: Executive Order 14999 (uniformed services basic pay schedule), December 22, 2026. Last checked December 22, 2026.',
+    );
+    const cols = getColumns(cfg);
+    expect(cols[0].sourceName).toBe('Executive Order 14999 (uniformed services basic pay schedule)');
+    expect(cents(applicable(resultFor(cols[0], 'E-5', 6, cfg)).projected)).toBe(cents(4210.0));
+    expect(getCalendar2027(cfg)[0]).toMatchObject({
+      status: 'official',
+      isoDate: '2026-12-22',
+      body: 'Final. Official 2027 basic pay rates, effective January 1, 2027. Source: Executive Order 14999 (uniformed services basic pay schedule).',
+    });
+    expect(raiseFaqs(cfg)[5].answer).toContain('Executive Order 14999');
+  });
+});
+
+test.describe('2027 pay raise — every mode: title, description, FAQ schema', () => {
+  const ALL: [string, PayRaiseConfig][] = [
+    ...VOTE_STAGES,
+    ['law-ceiling', LAW_CEILING_FIXTURE],
+    ['enacted below ceiling', ENACTED_BELOW_CEILING],
+    ['enacted at ceiling', ENACTED_AT_CEILING],
+    ['enacted 7-6-5', ENACTED_FIXTURE],
+    ['official-table (DFAS)', OFFICIAL_FIXTURE],
+    ['official-table (executive order)', OFFICIAL_FROM_EO],
+  ];
+  for (const [name, cfg] of ALL) {
+    test(`${name}: title ≤ 60, description ≤ 160, 8 FAQs match the FAQPage schema`, () => {
+      expect(pageTitle(cfg).length, pageTitle(cfg)).toBeLessThanOrEqual(60);
+      expect(pageTitle(cfg)).toContain('2027 Military Pay Raise Calculator');
+      expect(pageH1(cfg)).toMatch(/^2027 Military Pay (Chart and )?Raise Calculator/);
+      expect(pageDescription(cfg).length, pageDescription(cfg)).toBeLessThanOrEqual(160);
+      const faqs = raiseFaqs(cfg);
+      expect(faqs).toHaveLength(8);
+      const schema = faqPageSchema(faqs);
+      expect(schema.mainEntity.map((q) => [q.name, q.acceptedAnswer.text])).toEqual(faqs.map((f) => [f.question, f.answer]));
+      for (const f of faqs) {
+        expect(f.answer.length, f.question).toBeGreaterThan(0);
+        expect(gluedHits(f.answer), f.question).toEqual([]);
+      }
+    });
+  }
 });

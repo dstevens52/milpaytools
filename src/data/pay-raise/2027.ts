@@ -2,9 +2,13 @@
  * 2027 military basic pay raise — the single control file for /pay/raise.
  *
  * Release day means editing THIS FILE ONLY (runbook: docs/RELEASE_DAY_2027_PAY.md):
- *   - Law signed, DFAS table not out yet → status: 'enacted', fill `enacted`.
- *   - DFAS publishes the 2027 table → add src/data/pay-tables/2027.ts, import it
- *     below, set `officialTable`, status: 'official-table'.
+ *   - Floor vote → change `news.voteStatus` (+ `news.updated`).
+ *   - NDAA signed → status: 'law-ceiling', fill `lawCeiling`. Sec. 601 sets a
+ *     ceiling ("not more than"), not a rate, so the raise is still not final.
+ *   - An official source states a percent, no table yet → status: 'enacted', fill `enacted`.
+ *   - The 2027 basic pay schedule is published (the annual pay executive order or
+ *     DFAS) → add src/data/pay-tables/2027.ts, import it below, set
+ *     `officialTable` + `officialTableSource`, status: 'official-table'.
  * The page title, status box, FAQ, /pay hub FAQ, rank-page links and the blog
  * callout all read their wording from here through src/lib/calculations/payRaise.ts.
  *
@@ -36,7 +40,15 @@ import { DATA_LAST_CHECKED, PAY_RAISE_LAST_CHECKED } from '@/data/watch';
 
 export type RaiseTier = 'E1-E5' | 'E6-O3' | 'O4-up';
 export type PercentByTier = Record<RaiseTier, number>;
-export type PayRaiseStatus = 'pending' | 'enacted' | 'official-table';
+/**
+ * 'pending'        — the NDAA isn't law (vote stages via news.voteStatus).
+ * 'law-ceiling'    — the NDAA is signed; Sec. 601 sets "not more than" limits; no
+ *                    official source has stated the rate. Not final.
+ * 'enacted'        — an official source (executive order or law) states the percent; no table yet.
+ * 'official-table' — the 2027 basic pay schedule is published (pay executive order or DFAS).
+ * Only 'enacted' and 'official-table' are final (isRaiseFinal()).
+ */
+export type PayRaiseStatus = 'pending' | 'law-ceiling' | 'enacted' | 'official-table';
 
 export interface RaiseScenario {
   id: string;
@@ -58,7 +70,7 @@ export interface RaiseScenario {
   ceiling?: boolean;
 }
 
-/** The dated news line at the top of /pay/raise (pending mode). */
+/** The dated news line at the top of /pay/raise ('pending' and 'law-ceiling'). */
 export interface RaiseNews {
   /** ISO date of the update, shown as "Updated December 9, 2026". */
   updated: string;
@@ -67,17 +79,37 @@ export interface RaiseNews {
   billName: string;
   /**
    * Where the bill stands, as one clause. Change this one line after a floor vote;
-   * the news line, status sentence, short status and Summary all read it.
+   * the news line, status sentence, short status and Summary all read it. Say
+   * "the bill", not "it" (the clause follows a sentence about the plan):
+   *   "Congress hasn't voted yet"
+   *   "The House passed the bill on December 10; the Senate hasn't voted yet"
+   *   "The Senate passed the bill on December 10; the House hasn't voted yet"
+   *   "Both chambers passed the bill; it awaits the President's signature"
    */
   voteStatus: string;
 }
 
-export interface EnactedRaise {
-  percentByTier: PercentByTier;
-  lawName: string;
-  /** ISO date the law was signed, e.g. '2026-12-18'. */
+/** The signed NDAA ('law-ceiling' onward). Percents stay in the 'ndaa-deal' scenario. */
+export interface LawCeiling {
+  /** e.g. 'Public Law 119-xxx'. */
+  publicLaw: string;
+  /** ISO date the President signed it. */
   signedDate: string;
+  url: string;
+}
+
+/** An official source for the 2027 rate: the executive order, the law, or DFAS. */
+export interface OfficialSource {
+  /** Sentence-start safe, e.g. 'Executive Order 14xxx' or 'DFAS 2027 basic pay tables'. */
+  sourceName: string;
+  /** ISO date the source was signed or published. */
+  sourceDate: string;
   sourceUrl: string;
+}
+
+/** 'enacted': the percent an official source states (not a ceiling). */
+export interface EnactedRaise extends OfficialSource {
+  percentByTier: PercentByTier;
 }
 
 export interface PayCaps {
@@ -100,12 +132,17 @@ export interface PayRaiseConfig {
    * read by id ('current-plan', 'senate-3-6').
    */
   scenarios: RaiseScenario[];
-  /** News line at the top of /pay/raise; pending mode only. */
+  /** News line at the top of /pay/raise; 'pending' and 'law-ceiling'. */
   news: RaiseNews | null;
+  /** The signed NDAA. Required for 'law-ceiling'; kept afterwards ("allowed up to …"). */
+  lawCeiling: LawCeiling | null;
+  /** Required for 'enacted'. */
   enacted: EnactedRaise | null;
   caps: PayCaps;
-  /** DFAS 2027 table (src/data/pay-tables/2027.ts). Required for 'official-table'. */
+  /** 2027 basic pay table (src/data/pay-tables/2027.ts). Required for 'official-table'. */
   officialTable: PayTable | null;
+  /** Where officialTable comes from: the pay executive order's schedule, or DFAS. Required for 'official-table'. */
+  officialTableSource: OfficialSource | null;
 }
 
 /** Which tier of the raise each grade falls in. */
@@ -200,9 +237,11 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
     billName: 'H.R. 11244',
     voteStatus: "Congress hasn't voted yet",
   },
+  lawCeiling: null,
   enacted: null,
   caps: { levelII: 18999.90, levelV: 15408.30, capYear: 2026, pending: true },
   officialTable: null,
+  officialTableSource: null,
 };
 
 /**
