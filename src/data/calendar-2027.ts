@@ -186,7 +186,7 @@ export function getCalendar2027(config: PayRaiseConfig = PAY_RAISE_2027): Calend
       dateLabel: formatIsoDate(cola.effectiveDate),
       isoDate: cola.effectiveDate,
       title: 'VA disability COLA',
-      body: `VA disability compensation rises ${colaPct}, the Social Security COLA, effective ${formatIsoDate(cola.effectiveDate)} (${VA_COLA_LAW_2027.citation}, signed ${formatIsoDate(VA_COLA_LAW_2027.signedDate)}). VA hasn't published its 2027 rate tables yet.`,
+      body: `VA disability compensation rises ${colaPct}, the Social Security COLA, effective ${formatIsoDate(cola.effectiveDate)} (${VA_COLA_LAW_2027.citation}, signed ${formatIsoDate(VA_COLA_LAW_2027.signedDate)}).`,
       status: 'official',
       source: CALENDAR_SOURCES.pl119149,
       link: { href: '/va-disability-rates', label: '2027 VA disability rates →' },

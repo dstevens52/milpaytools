@@ -535,7 +535,7 @@ test.describe('2027 key dates — calendar data', () => {
     expect(byId['va-cola'].isoDate).toBe('2026-12-01');
     expect(byId['va-cola'].dateLabel).toBe('December 1, 2026');
     expect(byId['va-cola'].body).toBe(
-      "VA disability compensation rises 3.6%, the Social Security COLA, effective December 1, 2026 (Public Law 119-149, signed November 23, 2026). VA hasn't published its 2027 rate tables yet.",
+      "VA disability compensation rises 3.6%, the Social Security COLA, effective December 1, 2026 (Public Law 119-149, signed November 23, 2026).",
     );
     expect(byId['va-cola'].source.url).toBe(
       'https://www.whitehouse.gov/briefings-statements/2026/11/congressional-bills-h-r-1550-h-r-4930-and-h-r-8552-signed-into-law/',
