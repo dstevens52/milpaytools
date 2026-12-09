@@ -17,9 +17,9 @@
  * scripts) the date falls back to today.
  */
 
-import type { VADisabilityTable } from '@/data/types';
+import type { VADisabilityTable, VaRateCellNote } from '@/data/types';
 import { vaRates as rates2026, VA_RATES_META as meta2026 } from './2026';
-import { vaRates as rates2027, VA_RATES_META as meta2027 } from './2027';
+import { vaRates as rates2027, VA_RATES_META as meta2027, VA_RATE_CELL_NOTES as notes2027 } from './2027';
 import { VA_RATES_2027_STATUS, type VaRates2027StatusConfig } from './2027-status';
 
 export interface VaRatesYear {
@@ -31,6 +31,8 @@ export interface VaRatesYear {
   colaPercent: number;
   /** VA.gov page the table was copied from. */
   sourceUrl: string;
+  /** Published cells that break VA's own pattern (note shown where they render). */
+  cellNotes?: VaRateCellNote[];
 }
 
 export const VA_RATES_2026: VaRatesYear = {
@@ -52,6 +54,7 @@ export function vaRates2027(
   status: VaRates2027StatusConfig = VA_RATES_2027_STATUS,
   table: VADisabilityTable | null = rates2027,
   meta: typeof meta2027 = meta2027,
+  cellNotes: VaRateCellNote[] = notes2027,
 ): VaRatesYear | null {
   if (status.status !== 'published' || !table || meta.colaPercent === null) return null;
   return {
@@ -60,6 +63,7 @@ export function vaRates2027(
     effectiveDate: meta.effectiveDate,
     colaPercent: meta.colaPercent,
     sourceUrl: meta.sourceUrl,
+    cellNotes,
   };
 }
 

@@ -131,8 +131,9 @@ export default function VADisabilityPage() {
           <div className="inline-flex items-center gap-2.5 rounded-full bg-zinc-900 px-4 py-1.5 mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 flex-none" aria-hidden="true" />
             <span className="text-[11px] font-semibold text-white uppercase tracking-wide">
-              {/* One string: the JSX form rendered "2026DoD" (the space after {YEAR} was dropped). */}
-              {`Free · No Account · No Personal Info · Official ${YEAR} DoD & VA Data`}
+              {/* One string (JSX drops the space before an expression). VA data only: this calculator
+                  uses no DoD pay data, so the pill names only the VA rate year from the registry. */}
+              {`Free · No Account · No Personal Info · Official ${YEAR} VA Rates`}
             </span>
           </div>
           <div className="hidden md:block"><DataCurrencyBadge source={`Official VA rates effective ${EFFECTIVE} (${RATES.colaPercent}% COLA)`} /></div>

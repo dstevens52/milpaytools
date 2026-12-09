@@ -2,14 +2,18 @@
  * FY2027 VA Disability Compensation Rates (monthly)
  *
  * Source: https://www.va.gov/disability/compensation-rates/veteran-rates/
- * Effective: December 1, 2026 (paid starting January 2027)
+ * Effective: December 1, 2026 (the first payment at these rates is December 2026's,
+ *   which VA pays December 31, 2026; see vaFirstPaymentText in vaRatesStatus.ts)
  * COLA: 3.6% (Public Law 119-149 ties it to the Social Security COLA; SSA announced 3.6% Oct 14, 2026).
  * Fetched: 2026-12-03 by Claude Chat, read from the VA.gov page tables (DOM), every cell copied as published.
+ * Re-fetched 2026-12-09 (Claude Code, the page HTML; VA.gov "Last updated" December 2, 2026,
+ *   "Effective December 1, 2026"): all 122 published cells match this file exactly.
+ * Source record: docs/sources/va-disability-rates-2027.md.
  *
  * Same structure and notes as 2026.ts. Never "correct" a cell to the formula.
  */
 
-import type { VADisabilityTable } from '@/data/types';
+import type { VADisabilityTable, VaRateCellNote } from '@/data/types';
 
 export const DATA_YEAR = '2027';
 
@@ -237,6 +241,16 @@ export const VA_RATES_META = {
   /** COLA percent (Social Security COLA, per Public Law 119-149). */
   colaPercent: 3.6 as number | null,
   sourceUrl: 'https://www.va.gov/disability/compensation-rates/veteran-rates/',
-  /** ISO date the table was copied from VA.gov. */
-  fetchedDate: '2026-12-03' as string | null,
+  /** ISO date the table was last read from VA.gov (copied Dec 3, re-checked Dec 9). */
+  fetchedDate: '2026-12-09' as string | null,
 };
+
+/**
+ * Published cells that break the pattern of VA's other amounts. Each one keeps
+ * VA's figure above and shows a generated note wherever it renders (the
+ * /va-disability-rates table and the calculator result). One line per cell:
+ * if VA corrects the cell, copy VA's new figure above and delete its line here.
+ */
+export const VA_RATE_CELL_NOTES: VaRateCellNote[] = [
+  { rating: 80, column: 'with1Parent', checkedDate: '2026-12-09' }, // VA.gov $2,383.83; other 80% parent steps give $2,323.83
+];

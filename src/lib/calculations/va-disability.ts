@@ -28,8 +28,10 @@
  * Rates: the current-year table from src/data/va-rates/registry.ts.
  */
 
+import type { VADependentRates } from '@/data/types';
 import { CURRENT_VA_RATES, type VaRatesYear } from '@/data/va-rates/registry';
 import { combinePair } from './va-combined-table';
+import { vaRateCellNote } from './vaRateNotes';
 
 // ─── Public Types ──────────────────────────────────────────────────────────
 
@@ -103,6 +105,8 @@ export interface CompensationResult {
   dataYear: string;
   breakdown: CompensationBreakdownLine[];
   hasDependents: boolean;
+  /** Note on the base cell when VA's published figure breaks its own pattern (vaRateNotes.ts); else null. */
+  baseNote: string | null;
 }
 
 // ─── Core Math ─────────────────────────────────────────────────────────────
@@ -424,7 +428,7 @@ export function getCompensation(
 ): CompensationResult {
   const entry = rates.table[roundedRating];
   const empty: CompensationResult = {
-    monthly: 0, annual: 0, dataYear: rates.year, breakdown: [], hasDependents: false,
+    monthly: 0, annual: 0, dataYear: rates.year, breakdown: [], hasDependents: false, baseNote: null,
   };
   if (!entry) return empty;
 
@@ -439,38 +443,39 @@ export function getCompensation(
 
   // Direct lookup from Table A (no children) or Table B (with 1 child).
   // VA publishes these combination rates — do NOT compute by addition.
-  let baseRate: number;
+  let baseColumn: keyof VADependentRates;
   let baseLabel: string;
 
   if (!dependentsApply || (!deps.hasSpouse && !hasUnder18Child && parents === 0)) {
-    baseRate = entry.veteranAlone;
+    baseColumn = 'veteranAlone';
     baseLabel = 'Veteran alone';
   } else if (deps.hasSpouse && hasUnder18Child) {
-    baseRate = parents === 2 ? entry.withSpouseAnd1ChildAnd2Parents
-             : parents === 1 ? entry.withSpouseAnd1ChildAnd1Parent
-             : entry.withSpouseAnd1Child;
+    baseColumn = parents === 2 ? 'withSpouseAnd1ChildAnd2Parents'
+               : parents === 1 ? 'withSpouseAnd1ChildAnd1Parent'
+               : 'withSpouseAnd1Child';
     baseLabel = parents > 0
       ? `Veteran + spouse + 1 child + ${parents} parent${parents > 1 ? 's' : ''}`
       : 'Veteran + spouse + 1 child';
   } else if (deps.hasSpouse) {
-    baseRate = parents === 2 ? entry.withSpouseAnd2Parents
-             : parents === 1 ? entry.withSpouseAnd1Parent
-             : entry.withSpouse;
+    baseColumn = parents === 2 ? 'withSpouseAnd2Parents'
+               : parents === 1 ? 'withSpouseAnd1Parent'
+               : 'withSpouse';
     baseLabel = parents > 0
       ? `Veteran + spouse + ${parents} parent${parents > 1 ? 's' : ''}`
       : 'Veteran + spouse';
   } else if (hasUnder18Child) {
-    baseRate = parents === 2 ? entry.with1ChildAnd2Parents
-             : parents === 1 ? entry.with1ChildAnd1Parent
-             : entry.with1Child;
+    baseColumn = parents === 2 ? 'with1ChildAnd2Parents'
+               : parents === 1 ? 'with1ChildAnd1Parent'
+               : 'with1Child';
     baseLabel = parents > 0
       ? `Veteran + 1 child + ${parents} parent${parents > 1 ? 's' : ''}`
       : 'Veteran + 1 child';
   } else {
     // Parents only, no spouse, no children
-    baseRate = parents === 2 ? entry.with2Parents : entry.with1Parent;
+    baseColumn = parents === 2 ? 'with2Parents' : 'with1Parent';
     baseLabel = `Veteran + ${parents} parent${parents > 1 ? 's' : ''}`;
   }
+  const baseRate = entry[baseColumn];
 
   breakdown.push({ label: baseLabel, amount: baseRate });
   let monthly = baseRate;
@@ -519,6 +524,7 @@ export function getCompensation(
     dataYear: rates.year,
     breakdown,
     hasDependents,
+    baseNote: vaRateCellNote(rates, roundedRating, baseColumn),
   };
 }
 

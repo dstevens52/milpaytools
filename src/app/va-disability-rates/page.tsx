@@ -19,6 +19,7 @@ import {
   VA_RATES_PAGE_PATH,
   WITH_CHILD_COLUMNS,
   rateCell,
+  rateNoteId,
   vaRatesPageDescription,
   vaRatesPageFaqs,
   vaRatesPageH1,
@@ -71,6 +72,11 @@ function Cell({ rating, col }: { rating: number; col: RateColumn['key'] }) {
   return (
     <td className="px-3 py-2 text-right tabular-nums text-zinc-800 whitespace-nowrap">
       {money(c.amount)}
+      {c.note && (
+        <sup className="ml-0.5">
+          <a href={`#${rateNoteId(rating, col)}`} className="text-amber-700 no-underline" aria-label="See the note on this amount">*</a>
+        </sup>
+      )}
       {c.change !== null && (
         <span className="block text-[11px] text-green-700">{`${c.change >= 0 ? '+' : '−'}${money(Math.abs(c.change))}`}</span>
       )}
@@ -91,8 +97,26 @@ function SourceLine() {
   );
 }
 
+/** Notes under a table for any cell whose published figure breaks VA's own pattern. */
+function CellNotes({ columns }: { columns: RateColumn[] }) {
+  const notes = DEPENDENT_RATINGS.flatMap((r) =>
+    columns.map((c) => ({ id: rateNoteId(r, c.key), rating: r, label: c.label, note: rateCell(r, c.key, PUBLISHED).note })),
+  ).filter((n) => n.note);
+  if (notes.length === 0) return null;
+  return (
+    <>
+      {notes.map((n) => (
+        <p key={n.id} id={n.id} className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 mt-2" data-testid="va-rate-note">
+          {`* ${n.rating}%, ${n.label.toLowerCase()}: ${n.note}`}
+        </p>
+      ))}
+    </>
+  );
+}
+
 function DependentTable({ caption, columns }: { caption: string; columns: RateColumn[] }) {
   return (
+    <>
     <div className="overflow-x-auto rounded-lg border border-zinc-200">
       <table className="w-full text-sm">
         <caption className="sr-only">{caption}</caption>
@@ -118,6 +142,8 @@ function DependentTable({ caption, columns }: { caption: string; columns: RateCo
         </tbody>
       </table>
     </div>
+    <CellNotes columns={columns} />
+    </>
   );
 }
 

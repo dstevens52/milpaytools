@@ -19,6 +19,7 @@ import { VA_RATES_2027_STATUS, type VaRates2027StatusConfig } from '@/data/va-ra
 import { VA_2027_EFFECTIVE_DATE, VA_RATES_2026, vaRates2027, type VaRatesYear } from '@/data/va-rates/registry';
 import { RETIREE_COLA_2027 } from '@/data/retiree-cola/2027';
 import { formatVaDate, vaFirstPaymentText } from '@/lib/calculations/vaRatesStatus';
+import { vaRateCellNote } from '@/lib/calculations/vaRateNotes';
 
 export type VaRatesPageMode = 'pending' | 'published';
 
@@ -129,6 +130,13 @@ export interface RateCell {
   amount: number;
   /** Change from the prior year's cell; null in pending mode. */
   change: number | null;
+  /** Note when VA's published figure breaks its own pattern (vaRateNotes.ts); else null. */
+  note: string | null;
+}
+
+/** Anchor id of a cell's note, e.g. "va-rate-note-80-with1Parent". */
+export function rateNoteId(rating: number, col: Col): string {
+  return `va-rate-note-${rating}-${col}`;
 }
 
 /** The rate year the page's tables show. */
@@ -140,7 +148,7 @@ export function rateCell(rating: number, col: Col, published2027: VaRatesYear | 
   const year = vaRatesPageYear(published2027);
   const amount = year.table[rating][col];
   const change = published2027 ? Math.round((amount - VA_RATES_2026.table[rating][col]) * 100) / 100 : null;
-  return { amount, change };
+  return { amount, change, note: vaRateCellNote(year, rating, col) };
 }
 
 // ─── FAQ ─────────────────────────────────────────────────────────────────────

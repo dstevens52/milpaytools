@@ -71,3 +71,16 @@ export interface VADependentRates {
  * Keyed by disability rating percentage (0, 10, 20 ... 100).
  */
 export type VADisabilityTable = Record<number, VADependentRates>;
+
+/**
+ * A cell VA publishes that breaks the pattern of VA's other amounts at the same
+ * rating (e.g. a possible typo in VA's table). The cell keeps VA's figure; the
+ * note is generated from the table (src/lib/calculations/vaRateNotes.ts) and
+ * shown wherever the cell renders. Delete the entry if VA corrects the cell.
+ */
+export interface VaRateCellNote {
+  rating: number;
+  column: keyof VADependentRates;
+  /** ISO date the cell was last re-checked on VA.gov. */
+  checkedDate: string;
+}
