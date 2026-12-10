@@ -24,11 +24,10 @@ import { Bah2027Notice } from '@/components/bah-stations/Bah2027Notice';
 import { BahTransitionNotice } from '@/components/bah-stations/BahTransitionNotice';
 import { formatBahDate, temporaryIncreaseEndingText, temporaryIncreasePendingText } from '@/data/bah/midYear';
 import { RATE_PROTECTION_RULE, TEMPORARY_INCREASE_SOURCES } from '@/data/bah/rateProtection';
-import { EmailSignup } from '@/components/EmailSignup';
 import { BAH_EFFECTIVE_DATE_LABEL } from '@/data/bah/current';
 import {
-  bahAlertHeadline,
-  bahAlertSource,
+  bahAlertPending,
+  BAH_STATUS_NOTICE_YEAR,
   bahDecreaseNotice,
   bahE5RateFaqAnswer,
   bahNoticeMode,
@@ -434,17 +433,15 @@ export default async function StationPage({
                 </Link>
               </p>
             )}
-            {/* Station email alert: CONUS station pages only (this template), one per page. */}
-            <div className="mt-3" data-testid="bah-station-alert">
-              <EmailSignup
-                variant="card"
-                headline={bahAlertHeadline(station.name, noticeMode, BAH_2027_STATUS.status === 'released')}
-                source={bahAlertSource(station.slug)}
-              />
-            </div>
           </>
         }
         totalPay={totalPay}
+        // Station email alert: CONUS station pages only (this template), one per
+        // page, directly under the rate card. Pending until DoD publishes next year's rates.
+        alert={{
+          pending: bahAlertPending(noticeMode, BAH_2027_STATUS.status === 'released'),
+          nextYear: BAH_STATUS_NOTICE_YEAR,
+        }}
         ratesEffectiveLabel={
           midYearChange
             ? `${formatBahDate(midYearChange.effective)} (DTMO mid-year change)`

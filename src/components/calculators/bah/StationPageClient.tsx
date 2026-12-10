@@ -23,6 +23,7 @@ import { gradeToParam } from '@/lib/urlParams';
 import { COLA_SOURCE, DATA_YEAR as COLA_YEAR } from '@/data/cola/2026/constants';
 import { BAH_YEAR, BAH_PRIOR_YEAR, BAH_EFFECTIVE_DATE_LABEL } from '@/data/bah/current';
 import { rateProtectionCardNote } from '@/data/bah/rateProtection';
+import { BahStationAlert } from '@/components/bah-stations/BahStationAlert';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -77,6 +78,11 @@ export interface StationPageClientProps {
   faqs?: { question: string; answer: string }[];
   /** Server-rendered dated notice slot (2027 BAH status), shown under the rate summary. */
   notice?: ReactNode;
+  /**
+   * Station email alert under the rate card (CONUS station pages; null = none).
+   * Decided on the server: `pending` = bahAlertPending(), `nextYear` = the year it waits for.
+   */
+  alert?: { pending: boolean; nextYear: string } | null;
   /** Effective date of the rates shown; differs from January 1 after a DTMO mid-year change. */
   ratesEffectiveLabel?: string;
   /** Build 04b: basic pay + BAH + BAS by rank, computed on the server (24 rows). */
@@ -384,6 +390,7 @@ export function StationPageClient({
   siblings = [],
   faqs = [],
   notice = null,
+  alert = null,
   ratesEffectiveLabel = BAH_EFFECTIVE_DATE_LABEL,
   totalPay = null,
 }: StationPageClientProps) {
@@ -649,7 +656,7 @@ export function StationPageClient({
                 How much does an E-5 really make in 2026? →
               </Link>
             </div>
-            {/* The station email alert lives under the dated notice (page.tsx), one per page. */}
+            {/* The station email alert lives under the rate card, one per page. */}
           </div>
 
           {/* Nearby Stations */}
@@ -739,67 +746,80 @@ export function StationPageClient({
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
 
           {/* "Your {year} BAH at {name}" rate card — the page's answer, right under
-              the heading. The E-5 with-dependents default is server-rendered. */}
+              the heading. The E-5 with-dependents default is server-rendered. The
+              station email alert sits directly under it and reads its selection. */}
           {hasRates && (
-            <section
-              aria-labelledby="bah-rate-card-heading"
-              data-testid="bah-rate-card"
-              className="bg-white rounded-lg border border-zinc-200 shadow-sm p-5 sm:p-6 space-y-5"
-            >
-              <h2 id="bah-rate-card-heading" className="text-lg font-semibold text-zinc-900">
-                {`Your ${currentYear} BAH at ${station.name}`}
-              </h2>
-              <RankSelector
-                availableGrades={availableGrades}
-                selectedGrade={selectedGrade}
-                hasDependents={hasDependents}
-                onGradeChange={handleGradeChange}
-                onDepChange={handleDepChange}
-                selectRef={gradeSelectRef}
-              />
-              <div>
-                <p className="text-4xl sm:text-5xl font-extrabold text-zinc-900 tabular-nums leading-none" data-testid="bah-rate-card-amount">
-                  {fmt(selectedBAH)}
-                  <span className="text-lg sm:text-xl font-semibold text-zinc-500">/month</span>
-                </p>
-                <p className="text-sm text-zinc-600 mt-2">
-                  {selectedGrade} {hasDependents ? 'with dependents' : 'without dependents'} · {mhaDisplay} MHA
-                </p>
-                {selectedBAH > 0 && selectedPrevBAH !== undefined && (
-                  <p className="text-sm text-zinc-500 mt-1" data-testid="bah-rate-card-yoy">
-                    Year over year:{' '}
-                    <YoYDelta
-                      curr={selectedBAH}
-                      prev={selectedPrevBAH}
-                      currentYear={currentYear}
-                      priorYear={priorYear}
-                      className="font-semibold"
-                    />
+            <div className="space-y-4">
+              <section
+                aria-labelledby="bah-rate-card-heading"
+                data-testid="bah-rate-card"
+                className="bg-white rounded-lg border border-zinc-200 shadow-sm p-5 sm:p-6 space-y-5"
+              >
+                <h2 id="bah-rate-card-heading" className="text-lg font-semibold text-zinc-900">
+                  {`Your ${currentYear} BAH at ${station.name}`}
+                </h2>
+                <RankSelector
+                  availableGrades={availableGrades}
+                  selectedGrade={selectedGrade}
+                  hasDependents={hasDependents}
+                  onGradeChange={handleGradeChange}
+                  onDepChange={handleDepChange}
+                  selectRef={gradeSelectRef}
+                />
+                <div>
+                  <p className="text-4xl sm:text-5xl font-extrabold text-zinc-900 tabular-nums leading-none" data-testid="bah-rate-card-amount">
+                    {fmt(selectedBAH)}
+                    <span className="text-lg sm:text-xl font-semibold text-zinc-500">/month</span>
+                  </p>
+                  <p className="text-sm text-zinc-600 mt-2">
+                    {selectedGrade} {hasDependents ? 'with dependents' : 'without dependents'} · {mhaDisplay} MHA
+                  </p>
+                  {selectedBAH > 0 && selectedPrevBAH !== undefined && (
+                    <p className="text-sm text-zinc-500 mt-1" data-testid="bah-rate-card-yoy">
+                      Year over year:{' '}
+                      <YoYDelta
+                        curr={selectedBAH}
+                        prev={selectedPrevBAH}
+                        currentYear={currentYear}
+                        priorYear={priorYear}
+                        className="font-semibold"
+                      />
+                    </p>
+                  )}
+                </div>
+                {showProtectionNote && (
+                  <p className="rounded-md bg-amber-50 border border-amber-100 px-3 py-2 text-sm text-zinc-700" data-testid="bah-rate-card-protection">
+                    {rateProtectionCardNote(priorYear)}
                   </p>
                 )}
-              </div>
-              {showProtectionNote && (
-                <p className="rounded-md bg-amber-50 border border-amber-100 px-3 py-2 text-sm text-zinc-700" data-testid="bah-rate-card-protection">
-                  {rateProtectionCardNote(priorYear)}
+                <Link
+                  href={totalPayHref}
+                  onClick={() =>
+                    fireDeepLinkEvent('bah-station', 'total-compensation', {
+                      grade: selectedGrade,
+                      station: station.slug,
+                      placement: 'rate-card',
+                    })
+                  }
+                  className="flex w-full items-center justify-center rounded-lg bg-red-700 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+                >
+                  {`See total pay at ${station.name}: base pay + BAH + BAS →`}
+                </Link>
+                <p className="text-xs text-zinc-400">
+                  {`BAH is excluded from federal taxable income. Source: DTMO ${currentYear} BAH rates.`}
                 </p>
+              </section>
+              {alert && (
+                <BahStationAlert
+                  stationSlug={station.slug}
+                  stationName={station.name}
+                  grade={selectedGrade}
+                  hasDependents={hasDependents}
+                  pending={alert.pending}
+                  nextYear={alert.nextYear}
+                />
               )}
-              <Link
-                href={totalPayHref}
-                onClick={() =>
-                  fireDeepLinkEvent('bah-station', 'total-compensation', {
-                    grade: selectedGrade,
-                    station: station.slug,
-                    placement: 'rate-card',
-                  })
-                }
-                className="flex w-full items-center justify-center rounded-lg bg-red-700 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-red-800 transition-colors"
-              >
-                {`See total pay at ${station.name}: base pay + BAH + BAS →`}
-              </Link>
-              <p className="text-xs text-zinc-400">
-                {`BAH is excluded from federal taxable income. Source: DTMO ${currentYear} BAH rates.`}
-              </p>
-            </section>
+            </div>
           )}
 
           {/* Full rate table, open, then total pay by rank (Build 04b), then the share button */}
@@ -834,7 +854,7 @@ export function StationPageClient({
             </div>
           </div>
 
-          {/* Dated next-year notice (2027 BAH status) and the station email alert */}
+          {/* Dated next-year notice (2027 BAH status) */}
           {hasRates && notice}
 
           {/* Quick Facts — for stations WITHOUT rich data */}

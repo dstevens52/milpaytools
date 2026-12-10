@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { waitForHydration } from './helpers/hydration';
+import { STATION_ALERT_BUTTON } from './helpers/stationAlert';
 
 // GA4 event payloads, recorded in the browser.
 //
@@ -62,13 +63,13 @@ test.describe('newsletter_signup', () => {
     const ga = await recordGa(page);
     await page.goto('/bah/fort-bragg');
     const card = page.getByTestId('bah-station-alert');
-    await waitForHydration(card.getByRole('button', { name: 'Notify me' }));
+    await waitForHydration(card.getByRole('button', { name: STATION_ALERT_BUTTON }));
     await card.getByRole('textbox').fill('test@example.com');
-    await card.getByRole('button', { name: 'Notify me' }).click();
+    await card.getByRole('button', { name: STATION_ALERT_BUTTON }).click();
     await expect(card.getByText(/on the list/)).toBeVisible();
     await settle(page);
     expect(ga.events('newsletter_signup')).toEqual([
-      { source: 'bah-alert-fort-bragg', variant: 'card', station: 'fort-bragg' },
+      { source: 'bah-alert-fort-bragg', variant: 'card', station: 'fort-bragg', grade: 'e5' },
     ]);
     expect(ga.subscribeBodies).toHaveLength(1); // answered in the browser, never sent to Beehiiv
     expectNoPersonalData(ga.calls);
@@ -91,9 +92,9 @@ test.describe('newsletter_signup', () => {
     const ga = await recordGa(page, { subscribe: 'fail' });
     await page.goto('/bah/fort-bragg');
     const card = page.getByTestId('bah-station-alert');
-    await waitForHydration(card.getByRole('button', { name: 'Notify me' }));
+    await waitForHydration(card.getByRole('button', { name: STATION_ALERT_BUTTON }));
     await card.getByRole('textbox').fill('test@example.com');
-    await card.getByRole('button', { name: 'Notify me' }).click();
+    await card.getByRole('button', { name: STATION_ALERT_BUTTON }).click();
     await expect(card.getByText('Test failure')).toBeVisible();
     await settle(page);
     expect(ga.events('newsletter_signup')).toEqual([]);
@@ -469,7 +470,7 @@ test.describe('opt-out (/internal/disable-analytics)', () => {
     await page.getByRole('combobox').selectOption('E-7');
     const card = page.getByTestId('bah-station-alert');
     await card.getByRole('textbox').fill('test@example.com');
-    await card.getByRole('button', { name: 'Notify me' }).click();
+    await card.getByRole('button', { name: STATION_ALERT_BUTTON }).click();
     await expect(card.getByText(/on the list/)).toBeVisible();
     await page.getByRole('link', { name: /Calculate your total compensation/ }).click();
     await expect(page).toHaveURL(/total-compensation/);
