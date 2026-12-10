@@ -33,7 +33,7 @@ import {
   ESTIMATE_NOTE,
   CAP_NOTE_PENDING,
 } from '@/lib/calculations/payRaise';
-import { PAY_RAISE_2027 } from '@/data/pay-raise/2027';
+import { PAY_RAISE_2027, PAY_RAISE_2027_PAGE } from '@/data/pay-raise/2027';
 import { gradeToParam } from '@/lib/urlParams';
 import { KEY_DATES_HREF, PAY_DATES_HREF, rankKeyDatesLine } from '@/data/calendar-2027';
 import { payRange, rankTitle } from '@/lib/pay-pages/rankTitle';
@@ -402,7 +402,8 @@ export default async function RankPayPage({
       answer: `Basic pay is subject to federal income tax and, in most states, state income tax. BAH and BAS are excluded from federal taxable income, which is why the real value of an ${rank.title}'s package is higher than the base-pay number alone suggests. In designated combat zones, ${isEnlisted ? 'enlisted pay is excluded from federal income tax under the Combat Zone Tax Exclusion' : 'the Combat Zone Tax Exclusion applies to officers as well, capped at the highest enlisted pay rate'}.`,
     },
     // 2027 raise FAQ — appended last so every existing entry stays byte-identical.
-    rankRaiseFaq(rank.grade, exampleBracket),
+    // Dated like the raise status paragraph: PAY_RAISE_LAST_CHECKED (PAY_RAISE_2027_PAGE).
+    rankRaiseFaq(rank.grade, exampleBracket, PAY_RAISE_2027_PAGE),
   ];
 
   // ── 2027 pay raise section: same rows as the 2026 table, one column per
@@ -549,7 +550,8 @@ export default async function RankPayPage({
           <h2 className="text-xl font-semibold text-zinc-900 mb-1">
             {rankRaiseHeading(rank.grade, raiseConfig)}
           </h2>
-          <p className="text-sm text-zinc-600 leading-relaxed mb-4">{statusText(raiseConfig)}</p>
+          {/* The raise status sentence carries /pay/raise's own date (PAY_RAISE_LAST_CHECKED). */}
+          <p className="text-sm text-zinc-600 leading-relaxed mb-4">{statusText(PAY_RAISE_2027_PAGE)}</p>
           {raiseColumns.some((c) => c.ceiling) && (
             <p className="text-xs text-zinc-600 mb-2" data-testid="ceiling-table-note">{ceilingTableNote(raiseConfig)}</p>
           )}

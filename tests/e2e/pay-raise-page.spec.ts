@@ -14,16 +14,19 @@ import {
   CEILING_TABLE_NOTE,
 } from '@/lib/calculations/payRaise';
 import { toChicagoMidnight } from '@/lib/schema';
+import { BAH_2027_STATUS } from '@/data/bah/2027-status';
+import { bahNoticeMode } from '@/lib/calculations/bahTransition';
 
-// /pay/raise shows its own last-checked date (PAY_RAISE_LAST_CHECKED); /pay and
-// /pay/[rank] keep the shared DATA_LAST_CHECKED.
+// /pay/raise shows its own last-checked date (PAY_RAISE_LAST_CHECKED), and so does the
+// raise status sentence on /pay and /pay/[rank]; everything else (BAH notices included)
+// keeps the shared DATA_LAST_CHECKED.
 const PAGE_CHECKED = formatIsoDate(PAY_RAISE_LAST_CHECKED);
 const SHARED_CHECKED = formatIsoDate(DATA_LAST_CHECKED);
 
 // The first FAQ answer, word for word (Dec 9, 2026 NDAA-deal copy); only the date
 // differs between /pay/raise and the shared config.
 const FIRST_FAQ_ANSWER = (checked: string) =>
-  `The raise is final once an official source states the actual January 1, 2027 rate: the enacted law, an executive order, or DFAS's 2027 pay tables. The negotiated NDAA would set a ceiling, not a rate: if it becomes law, the President may raise pay by up to the amounts in Section 601. If no different raise is enacted, the President's plan takes effect January 1. Not final as of ${checked}. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would let the President raise basic pay by up to 6% on January 1, 2027 (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. Congress hasn't voted yet. Until a different raise is enacted, the January 1 default is the President's plan: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above.`;
+  `The raise is final once an official source states the actual January 1, 2027 rate: the enacted law, an executive order, or DFAS's 2027 pay tables. The negotiated NDAA would set a ceiling, not a rate: if it becomes law, the President may raise pay by up to the amounts in Section 601. If no different raise is enacted, the President's plan takes effect January 1. Not final as of ${checked}. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would let the President raise basic pay by up to 6% on January 1, 2027 (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. On December 10, the House rejected the procedural vote needed to bring the NDAA to the floor; neither chamber has voted on the bill itself. Until a different raise is enacted, the January 1 default is the President's plan: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above.`;
 
 // SEO guard (Dec 10, 2026 pending-wording build). The served title, meta description,
 // H1 and canonical always equal what the page's own source gives for the current
@@ -54,11 +57,11 @@ test.describe('/pay/raise page', () => {
     const status = page.getByTestId('raise-status');
     await expect(status).toBeVisible();
     await expect(status.getByTestId('raise-status-headline')).toHaveText(
-      'Updated December 9, 2026: the NDAA deal would allow up to 6% (up to 5% for O-4 and above). Not final.',
+      'Updated December 10, 2026: the NDAA deal would allow up to 6% (up to 5% for O-4 and above). Not final.',
     );
     await expect(status.getByTestId('raise-status-headline')).toHaveText(compact.headline);
     await expect(status.getByTestId('raise-status-detail')).toHaveText(
-      "Congress hasn't voted yet. For E-1 to E-5, that's below the 7% in the January 1 default plan.",
+      "On December 10, the House rejected the procedural vote needed to bring the NDAA to the floor; neither chamber has voted on the bill itself. For E-1 to E-5, that's below the 7% in the January 1 default plan.",
     );
     await expect(status.getByTestId('raise-status-source')).toHaveText(
       'Your 2026 pay is the only guaranteed figure. Source: H.R. 11244, Sec. 601 →',
@@ -119,7 +122,7 @@ test.describe('/pay/raise page', () => {
     await expect(steps).toHaveCount(4);
     await expect(steps).toHaveText(next.steps.map((s, i) => `${s.state === 'done' ? '✓' : i + 1}${s.title} ${s.text}`));
     await expect(page.locator('[data-testid="raise-next-step"][aria-current="step"]')).toHaveAttribute('data-step', 'vote');
-    await expect(steps.nth(0)).toContainText("Congress votes on the bill. Congress hasn't voted yet.");
+    await expect(steps.nth(0)).toContainText("Congress votes on the bill. On December 10, the House rejected the procedural vote needed to bring the NDAA to the floor; neither chamber has voted on the bill itself.");
     await expect(steps.nth(2)).toContainText("(last year's came December 18)");
     await expect(page.getByTestId('raise-next-default')).toHaveText(
       "If no different raise is enacted, the President's plan (7-6-5) takes effect January 1, 2027.",
@@ -211,18 +214,43 @@ test.describe('/pay/raise page', () => {
     expect(body).not.toMatch(/can.t be higher/);
   });
 
-  test('/pay and /pay/[rank] keep the shared last-checked date', async ({ page }) => {
+  test('/pay and /pay/[rank] stamp the raise status with the raise date; BAH notices keep the shared date', async ({ page }) => {
+    // The raise status sentence (statusText) carries PAY_RAISE_LAST_CHECKED everywhere it appears.
+    const full = statusText(PAY_RAISE_2027_PAGE);
+    expect(full).toContain(`Not final as of ${PAGE_CHECKED}.`);
+    // Dec 10, 2026 House rule vote build: never earlier than that (a later bump keeps this passing).
+    expect(PAY_RAISE_LAST_CHECKED >= '2026-12-10').toBe(true);
+
     await page.goto('/pay');
     const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
     const faq = blocks.find((b) => b['@type'] === 'FAQPage');
     const raiseQ = faq.mainEntity.find((q: { name: string }) => q.name === 'What will the 2027 military pay raise be?');
-    expect(raiseQ.acceptedAnswer.text).toContain(`Not final as of ${SHARED_CHECKED}.`);
-    expect(raiseQ.acceptedAnswer.text).toContain('would let the President raise basic pay by up to 6%');
+    expect(raiseQ.acceptedAnswer.text).toBe(full);
+    await expect(page.locator('main')).toContainText(full); // the visible FAQ answer
+
     await page.goto('/pay/e5');
-    await expect(page.getByTestId('rank-raise-2027')).toContainText(`Not final as of ${SHARED_CHECKED}.`);
-    await expect(page.getByTestId('rank-raise-2027')).toContainText('would let the President raise basic pay by up to 6%');
-    if (PAGE_CHECKED !== SHARED_CHECKED) {
-      await expect(page.getByTestId('rank-raise-2027')).not.toContainText(PAGE_CHECKED);
+    await expect(page.getByTestId('rank-raise-2027')).toContainText(full);
+    // Every "Not final as of …" raise date on the rank page (status paragraph + raise FAQ,
+    // visible and JSON-LD) is the same date: PAY_RAISE_LAST_CHECKED.
+    const rankFaqQ = 'What will the 2027 pay raise be for an E-5?';
+    const rankBlocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const rankFaq = rankBlocks.find((b) => b['@type'] === 'FAQPage');
+    const rankRaiseQ = rankFaq.mainEntity.find((q: { name: string }) => q.name === rankFaqQ);
+    expect(rankRaiseQ.acceptedAnswer.text).toContain(`Not final as of ${PAGE_CHECKED}.`);
+    await expect(page.locator(`[data-faq-question="${rankFaqQ}"]`)).toContainText(`Not final as of ${PAGE_CHECKED}.`);
+    const notFinalDates = (text: string) => [...text.matchAll(/Not final as of ([A-Z][a-z]+ \d{1,2}, \d{4})/g)].map((m) => m[1]);
+    const visibleDates = notFinalDates(await page.locator('main').innerText());
+    const schemaDates = notFinalDates(rankBlocks.map((b) => JSON.stringify(b)).join(' '));
+    expect(visibleDates.length).toBeGreaterThanOrEqual(2); // control: status paragraph + FAQ
+    expect(schemaDates.length).toBeGreaterThanOrEqual(1); // control: FAQ JSON-LD
+    expect(new Set([...visibleDates, ...schemaDates])).toEqual(new Set([PAGE_CHECKED]));
+
+    // BAH notices stay on DATA_LAST_CHECKED (only shown while 2027 BAH is pending).
+    if (bahNoticeMode() === 'next-year-status' && BAH_2027_STATUS.status !== 'released') {
+      await page.goto('/bah/fort-hood');
+      const notice = page.getByTestId('bah-2027-notice');
+      await expect(notice).toContainText(`not yet published as of ${SHARED_CHECKED}`);
+      if (PAGE_CHECKED !== SHARED_CHECKED) await expect(notice).not.toContainText(PAGE_CHECKED);
     }
   });
 

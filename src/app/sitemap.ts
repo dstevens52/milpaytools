@@ -116,9 +116,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // Rank pages: pay tables change each January — yearly is accurate, not optimistic.
-  // Each page's 2027 raise section shows "Not final as of {DATA_LAST_CHECKED}", so
-  // the page changes when that date moves: the newer of the two.
-  const rankDate = newest([isoFromLongDate(PAY_PAGES_LAST_UPDATED), DATA_LAST_CHECKED]);
+  // Each page's 2027 raise status and raise FAQ show "Not final as of {PAY_RAISE_LAST_CHECKED}"
+  // and the rest of the page follows DATA_LAST_CHECKED, so the page changes when either
+  // date moves: the newest of the three.
+  const rankDate = newest([isoFromLongDate(PAY_PAGES_LAST_UPDATED), DATA_LAST_CHECKED, PAY_RAISE_LAST_CHECKED]);
   const rankPages: Entry[] = PAY_PAGE_RANKS.map((r) => ({
     url: `${BASE_URL}/pay/${r.slug}`,
     lastModified: rankDate,

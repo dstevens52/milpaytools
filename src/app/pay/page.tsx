@@ -11,11 +11,13 @@ import { PayChartsClient } from '@/components/calculators/pay-charts/PayChartsCl
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { statusText, raiseCardText } from '@/lib/calculations/payRaise';
 import { KeyDates2027 } from '@/components/KeyDates2027';
+import { PAY_RAISE_2027_PAGE } from '@/data/pay-raise/2027';
 
 // Same dated wording as the /pay/raise status box — one source in payRaise.ts.
+// Stamped with /pay/raise's own date (PAY_RAISE_LAST_CHECKED); the rest of /pay keeps DATA_LAST_CHECKED.
 const RAISE_2027_FAQ = {
   question: 'What will the 2027 military pay raise be?',
-  answer: statusText(),
+  answer: statusText(PAY_RAISE_2027_PAGE),
 };
 
 // Hub for both pay intents: the interactive pay charts and the by-rank pages.
