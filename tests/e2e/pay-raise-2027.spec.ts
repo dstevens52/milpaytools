@@ -8,11 +8,13 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import {
   PAY_RAISE_2027,
   GRADE_TIERS,
   ASSUMED_TIER_GRADES,
   TIER_ASSUMPTION_NOTE,
+  PLAN_LETTER,
   type LawCeiling,
   type PayRaiseConfig,
   type RaiseTier,
@@ -63,6 +65,7 @@ import {
   compactStatus,
   nextSteps,
   planGapLine,
+  noNdaaFaq,
   type RaiseResult,
 } from '@/lib/calculations/payRaise';
 import { faqPageSchema } from '@/lib/schema';
@@ -413,9 +416,10 @@ test.describe('2027 pay raise — rank pages and new FAQs', () => {
     expect(enacted).toContain('7-6-5');
   });
 
-  test('pending: FAQ order puts branch + retiree right after "When will…"', () => {
-    expect(raiseFaqs().map((f) => f.question).slice(0, 3)).toEqual([
+  test('pending: FAQ order puts the no-NDAA FAQ, then branch + retiree, right after "When will…"', () => {
+    expect(raiseFaqs().map((f) => f.question).slice(0, 4)).toEqual([
       'When will the 2027 raise be final?',
+      "What happens if Congress doesn't pass the NDAA by January 1?",
       'Is the 2027 raise the same in every branch?',
       'Do military retirees get the 2027 pay raise?',
     ]);
@@ -644,8 +648,13 @@ test.describe('2027 key dates — /pay/raise FAQs and homepage strip', () => {
     'Does the raise affect BAH?',
   ];
 
-  test('8 FAQs in order in every mode', () => {
-    for (const cfg of [PAY_RAISE_2027, ENACTED_FIXTURE, OFFICIAL_FIXTURE]) {
+  test('FAQs in order: 9 in pending (no-NDAA FAQ second), 8 in law-ceiling, enacted and official-table', () => {
+    expect(raiseFaqs(PAY_RAISE_2027).map((f) => f.question)).toEqual([
+      ORDER[0],
+      "What happens if Congress doesn't pass the NDAA by January 1?",
+      ...ORDER.slice(1),
+    ]);
+    for (const cfg of [LAW_CEILING_FIXTURE, ENACTED_FIXTURE, OFFICIAL_FIXTURE]) {
       expect(raiseFaqs(cfg).map((f) => f.question)).toEqual(ORDER);
     }
   });
@@ -928,7 +937,7 @@ test.describe('2027 pay raise — law-ceiling (signed, rate not set)', () => {
     expect(tierAssumptionNote()).toBe(
       "The President's plan names grades E-6 to O-3 and does not list warrant officer grades; for that plan this page assumes the 6% tier.",
     );
-    expect(raiseFaqs()[5].answer).toContain("The President's plan names grades E-6 to O-3"); // pending FAQ unchanged
+    expect(raiseFaqs()[6].answer).toContain("The President's plan names grades E-6 to O-3"); // pending FAQ unchanged
     for (const t of raiseCopy(cfg).concat(tierAssumptionNote(cfg))) expect(t, t).not.toMatch(/The President's plan\b/);
   });
 
@@ -1049,13 +1058,13 @@ test.describe('2027 pay raise — every mode: title, description, FAQ schema', (
     ['official-table (executive order)', OFFICIAL_FROM_EO],
   ];
   for (const [name, cfg] of ALL) {
-    test(`${name}: title ≤ 60, description ≤ 160, 8 FAQs match the FAQPage schema`, () => {
+    test(`${name}: title ≤ 60, description ≤ 160, FAQs (9 pending, 8 otherwise) match the FAQPage schema`, () => {
       expect(pageTitle(cfg).length, pageTitle(cfg)).toBeLessThanOrEqual(60);
       expect(pageTitle(cfg)).toContain('2027 Military Pay Raise Calculator');
       expect(pageH1(cfg)).toMatch(/^2027 Military Pay (Chart and )?Raise Calculator/);
       expect(pageDescription(cfg).length, pageDescription(cfg)).toBeLessThanOrEqual(160);
       const faqs = raiseFaqs(cfg);
-      expect(faqs).toHaveLength(8);
+      expect(faqs).toHaveLength(cfg.status === 'pending' ? 9 : 8);
       const schema = faqPageSchema(faqs);
       expect(schema.mainEntity.map((q) => [q.name, q.acceptedAnswer.text])).toEqual(faqs.map((f) => [f.question, f.answer]));
       for (const f of faqs) {
@@ -1149,5 +1158,63 @@ test.describe('2027 pay raise — compact status block, "What happens next", dif
     expect(chartIntroText()).toBe(
       'Monthly basic pay for every grade: 2026 official and the NDAA deal at its full amount (up to 6% / 5%). "Compare earlier proposals" adds two earlier proposals. Pick a years-of-service column; "Full chart" shows all of them.',
     );
+  });
+});
+
+// ─── Pending wording: the NDAA ceiling applies only if the bill becomes law (Dec 10) ──
+
+test.describe('2027 pay raise — pending: "would set a ceiling" + the no-NDAA FAQ', () => {
+  const Q = "What happens if Congress doesn't pass the NDAA by January 1?";
+  const A =
+    "The President's alternative pay plan, sent to Congress on August 26, 2026 (House Document 119-189), sets the 2027 raise at 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above, effective January 1, 2027, unless Congress enacts a different raise. The negotiated NDAA (H.R. 11244) would allow up to 6% (5% for O-4 and above), but it isn't law until both chambers pass it and the President signs it. This page updates when an official source states the rate.";
+
+  test('pending: FAQ 1 says the deal "would set a ceiling"; the old "sets a ceiling" is gone', () => {
+    const first = raiseFaqs()[0].answer;
+    expect(first).toContain('The negotiated NDAA would set a ceiling, not a rate: if it becomes law,');
+    expect(first).not.toContain('NDAA sets a ceiling');
+    for (const f of raiseFaqs()) expect(f.answer, f.question).not.toMatch(/can.t be higher/);
+  });
+
+  test('pending: the no-NDAA FAQ is second, word for word, in every vote stage', () => {
+    for (const [name, cfg] of VOTE_STAGES) {
+      const faqs = raiseFaqs(cfg);
+      expect(faqs[1], name).toEqual({ question: Q, answer: A });
+      expect(faqPageSchema(faqs).mainEntity[1], name).toMatchObject({ name: Q, acceptedAnswer: { text: A } });
+    }
+  });
+
+  test('the no-NDAA FAQ is absent in law-ceiling, enacted and official-table; their FAQ 1 is unchanged', () => {
+    for (const cfg of [LAW_CEILING_FIXTURE, ENACTED_BELOW_CEILING, ENACTED_FIXTURE, OFFICIAL_FIXTURE]) {
+      const faqs = raiseFaqs(cfg);
+      expect(faqs.map((f) => f.question), cfg.status).not.toContain(Q);
+      expect(faqs.some((f) => f.answer.includes('would set a ceiling')), cfg.status).toBe(false);
+    }
+    expect(ceilingTableNote(LAW_CEILING_FIXTURE)).toBe("Signed NDAA column = the full amount the law allows; the final raise can't be higher.");
+  });
+
+  test('no typed figures: the no-NDAA FAQ reads percents, dates and names from data', () => {
+    // Change every input; every figure in the answer follows.
+    const changed: PayRaiseConfig = {
+      ...PAY_RAISE_2027,
+      news: { ...PAY_RAISE_2027.news!, billName: 'H.R. 99999' },
+      scenarios: PAY_RAISE_2027.scenarios.map((sc) =>
+        sc.id === 'current-plan'
+          ? { ...sc, percentByTier: { 'E1-E5': 8.1, 'E6-O3': 7.2, 'O4-up': 4.3 } }
+          : sc.id === 'ndaa-deal'
+            ? { ...sc, percentByTier: { 'E1-E5': 6.4, 'E6-O3': 6.4, 'O4-up': 5.5 } }
+            : sc,
+      ),
+    };
+    const a = noNdaaFaq(changed).answer;
+    expect(a).toContain('sets the 2027 raise at 8.1% for E-1 to E-5, 7.2% for E-6 to O-3 and 4.3% for O-4 and above');
+    expect(a).toContain('The negotiated NDAA (H.R. 99999) would allow up to 6.4% (5.5% for O-4 and above)');
+    expect(A).toContain(`sent to Congress on ${formatIsoDate(PLAN_LETTER.sentDate)} (${PLAN_LETTER.document})`);
+    // And the function source itself has no typed percent, date or document number.
+    const src = readFileSync('src/lib/calculations/payRaise.ts', 'utf8');
+    const start = src.indexOf('export function noNdaaFaq(');
+    expect(start).toBeGreaterThan(-1);
+    const body = src.slice(start, src.indexOf('\n}\n', start));
+    expect(body.length).toBeGreaterThan(200);
+    expect(body).not.toMatch(/\d\s*%|\b20\d\d\b|119-189|August|January/);
   });
 });

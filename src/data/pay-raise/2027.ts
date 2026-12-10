@@ -206,6 +206,17 @@ export const SOURCES = {
 } as const;
 
 /**
+ * The President's alternative pay plan letter under 37 U.S.C. 1009(e) (the
+ * 'current-plan' scenario). Source record: docs/sources/pay-raise-cola-2027.md §1.
+ * Read by the pending-mode FAQ "What happens if Congress doesn't pass the NDAA by January 1?".
+ */
+export const PLAN_LETTER = {
+  document: 'House Document 119-189',
+  /** ISO date the plan was sent to Congress. */
+  sentDate: '2026-08-26',
+} as const;
+
+/**
  * Last year's annual pay executive order ("Adjustments of Certain Rates of Pay"),
  * which set the 2026 rates: shown as "last year's came December 18" in "What
  * happens next" on /pay/raise. Verified by Claude Chat, Dec 9, 2026 (govinfo
