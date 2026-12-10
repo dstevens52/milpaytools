@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import { PCS_RATES_2026, PCS_SOURCES_2026 } from '@/data/pcs/2026/constants';
+import { maltRateSentence, maltCurrentRateText, maltPriorRateNote, longDate } from '@/lib/pcsMalt';
 
 // PCS calculator section labels are rendered as small-caps uppercase headings.
 // Entitlement row labels appear in the results panel on the right side.
@@ -115,9 +117,9 @@ test.describe('PCS estimator — JTR rules (build 07)', () => {
     const text = await resultsText(page, '1,120 miles');
     for (const v of [
       '4 travel days · 1,120 miles', // 1,120 ÷ 350 = 3 r 70 → 4 (was 3)
-      '$5,769', // total
+      '$5,802', // total (MALT at $0.235 from July 1, 2026)
       '$3,548.02', // DLA
-      '$229.60', // MALT
+      '$263.20', // MALT: 1,120 × $0.235
       '$724.00', // per diem — member: 4 × $181, no 75% day
       '$1,267.00', // dependents: 75% + 50% + 50%
       'Per Diem — Dependents (3)',
@@ -147,8 +149,8 @@ test.describe('PCS estimator — JTR rules (build 07)', () => {
   test('no dependent traveling: second-POV MALT not paid', async ({ page }) => {
     await page.goto('/calculators/pcs?rank=e5&dep=no&movetype=gov&miles=1120&povs=2');
     const text = await resultsText(page, '1,120 miles');
-    expect(text).toContain('$229.60'); // one POV (was $459.20)
-    expect(text).not.toContain('$459.20');
+    expect(text).toContain('$263.20'); // one POV: 1,120 × $0.235 (two would be $526.40)
+    expect(text).not.toContain('$526.40');
     await expect(page.getByTestId('pcs-second-pov-note')).toBeVisible();
   });
 
@@ -211,7 +213,7 @@ test.describe('PCS estimator — JTR rules (build 07)', () => {
     expect(text.length).toBeGreaterThan(5000);
     expect(text).toContain(prompt);
     expect(text).toContain('$3,548.02'); // DLA rate shown for reference
-    expect(text.match(/\$0(?![.,]?\d)/g)).toBeNull(); // "$0.205" is a rate, not a $0 figure
+    expect(text.match(/\$0(?![.,]?\d)/g)).toBeNull(); // "$0.235" is a rate, not a $0 figure
 
     await page.goto('/calculators/pcs');
     await expect(page.getByTestId('pcs-needs-input')).toHaveText(prompt);
@@ -236,5 +238,73 @@ test.describe('PCS estimator — JTR rules (build 07)', () => {
     await resultsText(page, '1,000 miles');
     await expect(page.locator('#depsAge12Plus')).toHaveValue('2');
     await expect(page.locator('#depsUnder12')).toHaveValue('0');
+  });
+});
+
+// ── MALT from July 1, 2026 + sources block (fix/malt-july-2026) ──
+
+const serverText = async (request: import('@playwright/test').APIRequestContext, path: string) => {
+  const res = await request.get(path);
+  expect(res.status()).toBe(200);
+  const html = (await res.text()).replace(/<!-- -->/g, '');
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
+  expect(text.length).toBeGreaterThan(5000); // non-empty control
+  return text;
+};
+
+test.describe('PCS — MALT rate from July 1, 2026', () => {
+  test('/calculators/pcs server HTML: the July 1 rate sentence and the prior-rate note', async ({ request }) => {
+    const text = await serverText(request, '/calculators/pcs');
+    const sentence = maltRateSentence();
+    expect(sentence).toContain('July 1, 2026'); // control: the sentence is the dated form
+    expect(text).toContain(`flat per-mile rate — ${sentence}, for up to 2 vehicles`); // MALT section
+    expect(text).toContain(`MALT rate: ${sentence}.`); // disclaimer
+    expect(text).toContain(`(the second needs a dependent traveling with you): ${sentence}.`); // FAQ
+    expect(text).toContain(maltPriorRateNote());
+    expect(text).toContain('MALT mileage (2,200 mi × $0.235, 1 POV) $517'); // was $451 (whole dollars)
+    expect(text).toContain('Total government move entitlement $11,441'); // was $11,375
+    expect(text).toContain(`DLA rates from ${longDate(PCS_RATES_2026.dlaEffectiveDate)}, the MALT rate from ${longDate(PCS_RATES_2026.maltEffectiveDate)}`);
+    expect(text).not.toContain('2026 DTMO rates');
+    expect(text).not.toContain('/mile in 2026');
+  });
+
+  test('sources block: visible, one line per PCS_SOURCES_2026 entry, MAP/CAP 46-26(I) link', async ({ page }) => {
+    await page.goto('/calculators/pcs');
+    const block = page.getByTestId('pcs-sources');
+    await expect(block).toBeVisible();
+    await expect(block.getByRole('heading', { name: 'Sources and rules' })).toBeVisible();
+    const lines = block.getByTestId('pcs-source');
+    await expect(lines).toHaveCount(PCS_SOURCES_2026.length);
+    expect(PCS_SOURCES_2026.length).toBe(9);
+    for (let i = 0; i < PCS_SOURCES_2026.length; i++) {
+      const src = PCS_SOURCES_2026[i];
+      const expected = `${src.rule}: ${src.name}${src.effective ? ` (effective ${longDate(src.effective)})` : ''}`;
+      expect((await lines.nth(i).innerText()).replace(/\s+/g, ' ').trim()).toBe(expected);
+      if (src.url) await expect(lines.nth(i).getByRole('link', { name: src.name })).toHaveAttribute('href', src.url);
+      else await expect(lines.nth(i).getByRole('link')).toHaveCount(0);
+    }
+    const malt = block.getByRole('link', { name: 'DTMO MAP/CAP 46-26(I), Updated CY2026 POV Mileage Rates' });
+    await expect(malt).toHaveAttribute('href', /MAP-CAP_46-26\(I\)/);
+    // Visible without interaction: the block sits above the disclaimer, not in a collapsed section.
+    await expect(lines.first()).toBeVisible();
+  });
+
+  test('results: MALT row and the rates label use the July 1, 2026 rate', async ({ page }) => {
+    await page.goto('/calculators/pcs?rank=e5&dep=yes&dep12=1&movetype=gov&miles=1000&povs=1');
+    const text = await resultsText(page, '1,000 miles');
+    expect(text).toContain('1,000 mi × $0.235 × 1 POV');
+    expect(text).toContain('$235.00');
+    expect(text).toContain('DLA from January 1, 2026 · MALT from July 1, 2026 · FY2027 standard CONUS rate');
+  });
+
+  test('/guides/pcs: MALT from the rate file, example computed (2,700 mi)', async ({ request }) => {
+    const text = await serverText(request, '/guides/pcs');
+    const example = (2700 * PCS_RATES_2026.maltPerMile).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    expect(example).toBe('$634.50'); // control
+    expect(text).toContain(`flat travel allowance of ${maltCurrentRateText()} ${maltPriorRateNote()}, based on the official DoD distance`);
+    expect(text).toContain(`(~2,700 miles) yields ${example}`);
+    expect(text).toContain('MALT: $0.235/mile — less than actual driving costs');
+    expect(text).not.toContain('$0.205/mile');
+    expect(text).not.toContain('$553.50');
   });
 });

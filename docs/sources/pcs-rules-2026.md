@@ -81,3 +81,15 @@ Copied from the JTR edition dated Oct 1, 2024 (pages 5C-8 and 5C-9). No later ch
 - **PPM tax wording:** USMC LOGCOM PPM checklist and expense certification: "The PPM incentive payment is taxable income. Eligible operating expenses ... can reduce the taxed portion." https://www.logcom.marines.mil/Portals/184/Docs/Sites/tvcd/files/forms/PPM-Checklist-032818-1.pdf
 - Site wording that follows from it (calculator, /guides/pcs, PCS posts): "The incentive is taxable income; documented moving costs (truck rental, fuel, packing materials) reduce the taxable part."
 - Note on provenance (corrected 2026-11-19): ppa.mil and logcom.marines.mil return 403 to automated fetches. The PPA page was opened by Claude Chat in a browser on 2026-11-19 (quote above). The USMC LOGCOM PPM checklist was found by a web search for the official PDF but was not opened; the quote above is from that search result, not from reading the PDF. The Military OneSource page was fetched in the build.
+
+## 8. MALT (PCS mileage) rate — $0.235/mile from July 1, 2026 (fix/malt-july-2026)
+Verified by Claude Chat, Dec 9, 2026. Checked Dec 9, 2026 (Claude Chat).
+- **DoD source:** UTD/CTD for MAP/CAP 46-26(I), "Updated CY2026 Privately Owned Vehicle (POV) Mileage Rates", DTMO, dated July 30, 2026. Applies to travel and relocation performed on or after July 1, 2026.
+  - PCS/MALT: **$0.235 per mile, effective July 1, 2026.**
+  - PCS/MALT before that: **$0.205 per mile, effective January 1, 2026** (MAP 72-25(I); the rate the site showed until this build).
+  - PDF: https://media.defense.gov/2026/Jul/30/2003972149/-1/-1/1/UTD-CTD_FOR_MAP-CAP_46-26(I)_UPDATED_CY2026_PRIVATELY_OWNED_VEHICLE_(POV)_MILEAGE_RATES.PDF/UTD-CTD_FOR_MAP-CAP_46-26(I)_UPDATED_CY2026_PRIVATELY_OWNED_VEHICLE_(POV)_MILEAGE_RATES.PDF
+  - DTMO page: https://www.travel.dod.mil/Travel-Transportation-Rates/Mileage-Rates/
+- **Why it changed:** IRS Announcement 2026-11 (Internal Revenue Bulletin 2026-29, dated July 13, 2026) raised the medical/moving standard mileage rate from 20.5 to 23.5 cents for travel on or after July 1, 2026. The PCS MALT rate follows it. (Source doc only; the site doesn't mention the IRS.)
+- Nothing else in the PCS rate file changed (DLA, TLE, per diem, weights, PPM).
+- The rate can change mid-year: check it each January and each July (`docs/ANNUAL_DATA_UPDATE.md`, "PCS mileage (MALT)").
+- In the code: `maltPerMile`, `maltEffectiveDate`, `maltPriorRate` and the MALT entry of `PCS_SOURCES_2026` in `src/data/pcs/2026/constants.ts`; wording from `src/lib/pcsMalt.ts`. Both URLs are in the monthly link check (`scripts/check-oconus-links.ts`).

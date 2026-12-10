@@ -1,4 +1,4 @@
-import { dlaPostTable, maltPerMileText, CURRENT_PCS_POST_RATES } from '@/lib/pcsPost';
+import { dlaPostTable, maltPerMileText, maltEffectiveText, CURRENT_PCS_POST_RATES } from '@/lib/pcsPost';
 
 // S8: DLA table and MALT rate for pcs-financial-planning-guide, from the PCS
 // calculator's rate file (src/lib/pcsPost.ts). Server only.
@@ -33,7 +33,12 @@ export function PcsDlaTable() {
   );
 }
 
-/** "maltPerMile" → "$0.205"; "year" → the rate file's year. */
-export function PcsFigure({ name }: { name: 'maltPerMile' | 'year' }) {
-  return <>{name === 'maltPerMile' ? maltPerMileText() : CURRENT_PCS_POST_RATES.year}</>;
+/**
+ * "maltPerMile" → the MALT rate per mile; "maltEffective" → the date it took effect
+ * (long form); "year" → the rate file's year. All from the rate file.
+ */
+export function PcsFigure({ name }: { name: 'maltPerMile' | 'maltEffective' | 'year' }) {
+  if (name === 'maltPerMile') return <>{maltPerMileText()}</>;
+  if (name === 'maltEffective') return <>{maltEffectiveText()}</>;
+  return <>{CURRENT_PCS_POST_RATES.year}</>;
 }

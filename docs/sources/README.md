@@ -52,6 +52,7 @@ Claude Chat's rule check of 2026-11-18 (copied verbatim from the build pack): PO
 (JTR 050205), MALT Plus flat per diem (Table 5-4), standard CONUS per diem FY2026/FY2027 (GSA),
 TLE (Tables 5-13/5-17, $290 cap, 21 days), HHG weight allowances (Table 5-37, both columns,
 JTR edition dated Oct 1, 2024), second-POV MALT (050203, Table 5-1), PPM incentive (GCC).
+§8 (2026-12-09): MALT rate $0.235/mile from July 1, 2026 (DTMO MAP/CAP 46-26(I)).
 Read by `src/data/pcs/` and `src/lib/calculations/pcs.ts`.
 
 ## `hud-safmr-fy2027.md` — HUD Small Area Fair Market Rents, FY2027 (build H1)

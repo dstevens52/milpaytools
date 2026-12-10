@@ -41,7 +41,7 @@ import {
   usdCents,
   type PayPostData,
 } from '@/lib/payPost';
-import { dlaPostTable, maltPerMileText, DLA_POST_ROWS } from '@/lib/pcsPost';
+import { dlaPostTable, maltPerMileText, maltEffectiveText, DLA_POST_ROWS } from '@/lib/pcsPost';
 import { CURRENT_GI_BILL_POST_DATA, giBillTotalAtZip } from '@/lib/giBillPost';
 import { retireeFamilyFees } from '@/lib/tricareRetireeFees';
 import { GUIDE_EXAMPLES, bahRangeForGrade, payBahExample } from '@/lib/militaryPayGuide';
@@ -159,7 +159,8 @@ test.describe('S8 figures equal their data', () => {
     });
     expect(t.rows[0]).toEqual({ label: 'E-1 – E-4', without: '$1,870.58 – $2,389.42', with: '$3,548.02' }); // control
     expect(t.rows[3]).toEqual({ label: 'O-4 – O-6', without: '$4,247.61 – $4,758.96', with: '$4,885.43 – $5,749.63' });
-    expect(maltPerMileText()).toBe('$0.205');
+    expect(maltPerMileText()).toBe('$0.235');
+    expect(maltEffectiveText()).toBe('July 1, 2026');
   });
 
   test('GI Bill totals: MHA at the ZIP × 33 months + books stipend × 4 years', () => {
@@ -264,6 +265,7 @@ test.describe('S8 year flips: the year word and the figure change together', () 
     const mock = {
       year: 2027,
       maltPerMile: 0.21,
+      maltEffectiveDate: '2027-01-01',
       dla: { withDependents: scale(PCS_RATES_2026.dla.withDependents), withoutDependents: scale(PCS_RATES_2026.dla.withoutDependents) },
     };
     const t = dlaPostTable(mock);
@@ -271,6 +273,7 @@ test.describe('S8 year flips: the year word and the figure change together', () 
     expect(t.rows[0].with).toBe(usdCents(cents(3548.02 * 1.1)));
     expect(t.rows[0].with).not.toBe(dlaPostTable().rows[0].with);
     expect(maltPerMileText(mock)).toBe('$0.210');
+    expect(maltEffectiveText(mock)).toBe('January 1, 2027');
   });
 
   test('GI Bill: 2027 BAH and a 2027–2028 academic year move the label and the totals', () => {
@@ -315,7 +318,7 @@ const REMOVED: Record<string, string[]> = {
   'src/content/blog/how-military-retirement-works.mdx': ['$375–$1,191', '$765–$927', '$15,000–$25,000', 'Approximate annual enrollment fees', 'complete 2026 cost details'],
   'src/content/blog/how-to-read-your-les.mdx': ['$3,946.80', '$4,110.00', '$150+', '$476.95', '$328.48', 'in 2026 an E-5', 'In 2026, enlisted', 'reflect 2026 DFAS'],
   'src/content/blog/pcs-financial-planning-guide.mdx': [
-    'DLA rates (approximate)', '$1,871', '$2,389', '$3,548', '$4,150', '$2,274', '$3,404', '$3,085', '$4,042', '$4,248', '$4,759', '$4,885', '$5,750', '$0.205', '(2026 rate)',
+    'DLA rates (approximate)', '$1,871', '$2,389', '$3,548', '$4,150', '$2,274', '$3,404', '$3,085', '$4,042', '$4,248', '$4,759', '$4,885', '$5,750', '$0.205', '$0.235', '(2026 rate)', 'July 1, 2026',
   ],
   'src/content/blog/is-sgli-enough-life-insurance.mdx': ['$57,000', '$570,000', '$684,000', '$145/month', '$25–$40', 'July 1, 2025'],
   'src/app/blog/[slug]/page.tsx': ['$570,000–$684,000'],

@@ -162,9 +162,9 @@ test.describe('PCS Cost Estimator — known answers', () => {
     await expect(page.getByText('$2,389.42').first()).toBeVisible();
   });
 
-  // MALT rate = $0.205/mile (DTMO 2026 rate) — appears in MALT row subtitle
-  test('PCS: MALT rate = $0.205/mile', async ({ page }) => {
-    await expect(page.getByText(/\$0\.205/).first()).toBeVisible();
+  // MALT rate = $0.235/mile for PCS travel on or after July 1, 2026 (DTMO MAP/CAP 46-26(I))
+  test('PCS: MALT rate = $0.235/mile', async ({ page }) => {
+    await expect(page.getByText(/\$0\.235/).first()).toBeVisible();
   });
 });
 
