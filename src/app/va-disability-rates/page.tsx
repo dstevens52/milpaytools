@@ -20,6 +20,7 @@ import {
   WITH_CHILD_COLUMNS,
   rateCell,
   rateNoteId,
+  vaRatesEmailHeadline,
   vaRatesPageDescription,
   vaRatesPageFaqs,
   vaRatesPageH1,
@@ -301,7 +302,7 @@ export default function VaDisabilityRatesPage() {
           </p>
         </section>
 
-        <CalculatorEmailSignup headline="Get an email when VA publishes the 2027 rates" />
+        <CalculatorEmailSignup headline={vaRatesEmailHeadline(MODE)} />
 
         {/* ── FAQ (one array: visible list + FAQPage schema) ──────────────── */}
         <FaqSection faqs={faqs} />

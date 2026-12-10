@@ -12,7 +12,8 @@ import { calculateCombinedRating, getCompensation } from '@/lib/calculations/va-
 import { formatCurrency } from '@/lib/utils';
 import { CURRENT_VA_RATES } from '@/data/va-rates/registry';
 import { VA_RATES_2027_STATUS } from '@/data/va-rates/2027-status';
-import { formatVaDate, vaRatesNotice } from '@/lib/calculations/vaRatesStatus';
+import { formatVaDate, vaCalculatorBadgeLead, vaRatesNotice } from '@/lib/calculations/vaRatesStatus';
+import { vaRatesPageLinkText } from '@/lib/calculations/vaRatesPage';
 
 // Rate year, effective date and COLA all come from the registry
 // (src/data/va-rates/registry.ts); loading 2027 needs no edit here.
@@ -136,7 +137,7 @@ export default function VADisabilityPage() {
               {`Free · No Account · No Personal Info · Official ${YEAR} VA Rates`}
             </span>
           </div>
-          <div className="hidden md:block"><DataCurrencyBadge source={`Official VA rates effective ${EFFECTIVE} (${RATES.colaPercent}% COLA)`} /></div>
+          <div className="hidden md:block"><DataCurrencyBadge lead={vaCalculatorBadgeLead()} source={`Official VA rates effective ${EFFECTIVE} (${RATES.colaPercent}% COLA)`} /></div>
         </div>
       </div>
 
@@ -355,7 +356,7 @@ export default function VADisabilityPage() {
         <div>
           <p className="text-sm text-zinc-700 mb-3" data-testid="va-rates-page-link">
             <Link href="/va-disability-rates" className="font-semibold text-red-700 underline hover:text-red-800">
-              2027 VA disability rates: COLA status and the full rate table by dependents →
+              {vaRatesPageLinkText()}
             </Link>
           </p>
           <h2 className="text-xl font-semibold text-zinc-900 mb-3">

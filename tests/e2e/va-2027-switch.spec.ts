@@ -146,6 +146,55 @@ test.describe('no "not yet published" wording about the 2027 VA tables', () => {
   });
 });
 
+// Leftover "pending" strings (Claude Chat, Dec 9): with the 2027 VA tables published, none
+// of these pages may say "publishes the 2027", "COLA status" or "not yet published".
+// /pay/raise also carries pay-raise text that is true while DFAS's 2027 table and the
+// 2027 pay caps are pending (its FAQ is frozen until ~Dec 10). Those exact pay sentences
+// are allowed; any other match fails.
+const PENDING_PHRASES = ['publishes the 2027', 'COLA status', 'not yet published'];
+const PAY_PENDING_ALLOWED = [
+  'Calculated from the law until DFAS publishes the 2027 table.',
+  'until DFAS publishes the 2027 tables.',
+  '2027 cap not yet published',
+  'Executive Schedule rates are not yet published, so this page uses the',
+];
+
+test.describe('published: no leftover pending strings', () => {
+  test('switch is published', () => {
+    expect(Y27).not.toBeNull();
+  });
+
+  for (const url of ['/va-disability-rates', '/calculators/va-disability?r=50', '/pay/raise']) {
+    test(url, async ({ page }) => {
+      await page.goto(url);
+      // Visible text plus head/JSON-LD (titles, descriptions, FAQ schema).
+      const text = `${await page.locator('body').innerText()}\n${await page.content()}`;
+      const hits: string[] = [];
+      for (const phrase of PENDING_PHRASES) {
+        let i = text.indexOf(phrase);
+        while (i !== -1) {
+          const around = text.slice(Math.max(0, i - 80), i + phrase.length + 80);
+          if (!(url === '/pay/raise' && PAY_PENDING_ALLOWED.some((ok) => around.includes(ok)))) hits.push(around);
+          i = text.indexOf(phrase, i + 1);
+        }
+      }
+      expect(hits, url).toEqual([]);
+    });
+  }
+
+  test('switch-driven replacements render', async ({ page }) => {
+    await page.goto('/va-disability-rates');
+    await expect(page.getByText('Get an email when VA disability rates change')).toBeVisible();
+    await page.goto('/calculators/va-disability');
+    await expect(page.getByTestId('va-rates-page-link')).toHaveText('2027 VA disability rates: the full table by dependents →');
+    // md+ only badge; check the server-rendered text rather than visibility.
+    await expect(page.getByText(/VA rates checked December 9, 2026 • Official VA rates effective December 1, 2026 \(3\.6% COLA\)/)).toHaveCount(1);
+    await expect(page.locator('body')).not.toContainText('Data current as of');
+    await page.goto('/pay/raise');
+    await expect(page.getByText('— the full 2027 rate table', { exact: true })).toBeVisible();
+  });
+});
+
 // ─── Funding-fee waiver card: byte-identical to main ─────────────────────────
 // Golden captured on main (64a227b) with UPDATE_WAIVER_GOLDEN=1; this build must
 // not change the card's markup, wording, links or event.

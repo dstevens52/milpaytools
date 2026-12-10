@@ -104,6 +104,18 @@ export function vaRatesNotice(
   };
 }
 
+/**
+ * Lead of the VA calculator's data badge once the 2027 table is current:
+ * "VA rates checked December 9, 2026". null before then (the badge keeps the
+ * site-wide "Data current as of …", which dates the 2026 tables).
+ */
+export function vaCalculatorBadgeLead(
+  config: VaRates2027StatusConfig = VA_RATES_2027_STATUS,
+  current: VaRatesYear = CURRENT_VA_RATES,
+): string | null {
+  return current.year === '2027' ? `VA rates checked ${formatVaDate(config.checkedDate)}` : null;
+}
+
 /** One short clause for the calculator's result caption; null once 2027 rates are current. */
 export function vaRatesShortStatus(
   config: VaRates2027StatusConfig = VA_RATES_2027_STATUS,
