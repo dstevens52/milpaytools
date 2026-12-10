@@ -47,6 +47,7 @@ import { ogImage } from '@/lib/og';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { CalculatorEmailSignup } from '@/components/CalculatorEmailSignup';
 import { KeyDates2027 } from '@/components/KeyDates2027';
+import { vaRatesPageLinkBlurb } from '@/lib/calculations/vaRatesPage';
 import { PayRaiseCalculator } from '@/components/calculators/pay-raise/PayRaiseCalculator';
 import { RaiseChartTabs } from '@/components/calculators/pay-raise/RaiseChartTabs';
 
@@ -428,7 +429,7 @@ export default function PayRaisePage() {
             </li>
             <li>
               <Link href="/va-disability-rates" className="text-blue-700 underline hover:text-blue-800">2027 VA Disability Rates</Link>{' '}
-              <span className="text-zinc-500">— VA COLA status and the full rate table</span>
+              <span className="text-zinc-500">{vaRatesPageLinkBlurb()}</span>
             </li>
             <li>
               <Link href="/blog/2026-military-pay-raise-explained" className="text-blue-700 underline hover:text-blue-800">2026 Military Pay Raise Explained</Link>{' '}

@@ -532,6 +532,11 @@ export function VADisabilityCalculator() {
                       Monthly compensation depends on VA&apos;s final decision, effective date,
                       dependency verification, and any applicable offsets.
                     </p>
+                    {compensation.baseNote && (
+                      <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1.5 mt-2 leading-relaxed" data-testid="va-rate-note">
+                        {compensation.baseNote}
+                      </p>
+                    )}
 
                     {/* Dependent breakdown */}
                     {compensation.breakdown.length > 1 && dependentsApply && (

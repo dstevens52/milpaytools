@@ -1,10 +1,10 @@
 # MilPayTools
-> Free military pay and benefits calculators built on official 2026 DoD and VA data. No account required. No personal info needed to use the tools — calculator inputs are never sent to our servers. We use privacy-respecting analytics; see our Privacy Policy.
+> Free military pay and benefits calculators built on official DoD and VA data. No account required. No personal info needed to use the tools — calculator inputs are never sent to our servers. We use privacy-respecting analytics; see our Privacy Policy.
 
 ## Calculators (19: the 17 calculators at /calculators, plus the BAH lookup at /bah and the pay charts at /pay)
 - [Military Pay Calculator](/calculators/total-compensation): Base pay, BAH, BAS, TSP match, and tax advantage in one place — your total military compensation, including TRICARE healthcare value and the civilian salary you would need to match it
 - [BAH Calculator](/bah): 2026 BAH rates for all 40,959 ZIP codes, plus search and filter for all duty station BAH pages
-- [VA Disability Rating](/calculators/va-disability): Combined rating calculator with bilateral factor and 2026 compensation rates
+- [VA Disability Rating](/calculators/va-disability): Combined rating calculator with bilateral factor and 2027 compensation rates (effective December 1, 2026)
 - [TSP Growth Projector](/calculators/tsp): Retirement savings projections with fund allocation
 - [Military Retirement](/calculators/retirement): High-3 and BRS pension projections with lifetime value
 - [PCS Calculator](/calculators/pcs): Military move estimator — DLA, MALT, per diem and TLE by family size (JTR rules), HHG weight allowance, and how the PPM (DITY) incentive is set (100% of the Government Constructed Cost; no dollar estimate)
@@ -15,7 +15,7 @@
 - [Deployment Pay Calculator](/calculators/deployment): For every branch (Army, Navy, Air Force, Marine Corps, Space Force) — HFP/IDP, Hardship Duty Pay, FSA, combat zone tax exclusion, and Savings Deposit Program interest
 - [2026 Pay Charts](/pay): Full pay tables for all ranks and years of service, plus the index of per-rank pay pages
 - [Dual Military BAH Calculator](/calculators/dual-military-bah): What both members draw, who should claim dependents, and how "double BAH" works for military couples
-- [Transition Readiness](/calculators/transition-readiness): Am I financially ready to leave the military? Readiness verdict from four factors: income surplus after taxes and healthcare (green at $500+/month), emergency fund runway in liquid savings, not TSP (green at 6+ months, red under 3), VA claim filed, and time to separation (shown for planning). Includes a worked example (E-6, 10 years, JBSA, $75K target salary, 40% VA rating) showing a $1,563/month surplus — Not Yet verdict due to 2.5-month emergency fund runway, with the action steps that close the gap.
+- [Transition Readiness](/calculators/transition-readiness): Am I financially ready to leave the military? Readiness verdict from four factors: income surplus after taxes and healthcare (green at $500+/month), emergency fund runway in liquid savings, not TSP (green at 6+ months, red under 3), VA claim filed, and time to separation (shown for planning). Includes a worked example (E-6, 10 years, JBSA, $75K target salary, 40% VA rating) showing a $1,595/month surplus — Not Yet verdict due to 2.5-month emergency fund runway, with the action steps that close the gap.
 - [Separation Benefits Timeline](/calculators/separation-timeline): When each benefit stops, converts, or expires after separation
 - [Healthcare Cost Comparison](/calculators/healthcare-comparison): TRICARE vs civilian healthcare cost comparison
 - [VA Loan Payment Calculator](/calculators/va-loan): VA loan monthly payment estimator with funding fee calculation, disability exemption waiver, and BAH comparison — educational only, no rate quotes
@@ -278,7 +278,7 @@ Each calculator reads the settings below from its URL, so a link can open a fill
 
 - [Military Pay Dates 2027: Active Duty, Retiree and VA](https://www.milpaytools.com/pay/dates): Every 2027 payday. Active duty is paid on the 1st and 15th; when that day is a Saturday, Sunday or federal holiday, pay moves to the workday before (DoD FMR Vol. 7A, ch. 1, 010701–010702). DFAS hasn't posted its 2027 table, so the 2027 dates apply that rule to OPM's 2027 federal holidays; the same rule reproduces DFAS's 2026 table exactly. The December 31, 2026 payday is still at 2026 rates; Friday, January 15, 2027 is the first payday at 2027 rates. The end-of-month payday for December 2027 (January 1, 2028 is a Saturday) is not yet published. Also the official DFAS retired and annuitant pay schedule (October 2026–December 2027) and VA disability payment dates under 38 U.S.C. 5120(e). The 3.6% retiree COLA first appears in the December 2026 retired pay, paid December 31, 2026 (SBP annuitants: January 4, 2027).
 - [2027 Military Pay Raise Calculator](https://www.milpaytools.com/pay/raise): 2027 base pay by grade and years of service, and the 2027 military pay calendar of key dates.
-- [VA Disability Rates 2027](https://www.milpaytools.com/va-disability-rates): 2027 VA disability compensation status and the full rate table by rating and dependents (veteran alone, spouse, children, parents, added amounts), copied from VA.gov. The 2027 rates take effect December 1, 2026 and follow the Social Security COLA (3.6%) once the annual veterans' COLA law is signed (H.R. 8552 passed the House and the Senate in November 2026). Until VA publishes its 2027 tables (not published as of November 18, 2026), the page shows the 2026 rates (effective December 1, 2025, 2.8% COLA) and no 2027 dollar figures.
+- [VA Disability Rates 2027](https://www.milpaytools.com/va-disability-rates): The official 2027 VA disability compensation rates, copied from VA.gov: the full table by rating and dependents (veteran alone, spouse, children, parents, added amounts), with the change from 2026 in every amount. Effective December 1, 2026 (3.6% COLA, the Social Security COLA, under Public Law 119-149). Veteran alone: 10% $186.92/month, 100% $4,080.37/month. The first payment at the new rates is December 2026's, which VA normally pays on December 31 because January 1 is a federal holiday. Checked December 9, 2026.
 
 ## Pay by Rank
 
@@ -593,7 +593,7 @@ Each calculator reads the settings below from its URL, so a link can open a fill
 
 - 2026 Military Pay Tables: Defense Finance and Accounting Service (DFAS)
 - 2026 BAH Rates: Defense Travel Management Office (DTMO) official ASCII data download
-- VA Disability Compensation Rates: U.S. Department of Veterans Affairs (VA.gov), effective December 1, 2025 (2.8% COLA)
+- VA Disability Compensation Rates: U.S. Department of Veterans Affairs (VA.gov), effective December 1, 2026 (3.6% COLA)
 - TSP Contribution Limits: Internal Revenue Service (IRS) and TSP.gov; 2027 limits from IRS news release IR-2026-136 / IRS Notice 2026-66 (announced November 12, 2026)
 - Healthcare Cost Benchmarks: KFF Employer Health Benefits Survey 2025, Healthcare.gov benchmark pricing
 - TRICARE Premiums: TRICARE.mil, effective January 1, 2026

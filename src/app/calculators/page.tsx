@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { CALCULATORS, type CalculatorDetail } from '@/data/calculators';
 import { JsonLdScript } from '@/components/JsonLdScript';
 import { itemListSchema } from '@/lib/schema';
+import { CURRENT_VA_RATES } from '@/data/va-rates/registry';
+import { formatVaDate } from '@/lib/calculations/vaRatesStatus';
 
 const CALC_HUB_TITLE = 'Military Financial Calculators — 2026';
 const CALC_HUB_DESC =
@@ -152,10 +154,8 @@ export default function CalculatorsPage() {
         <div className="rounded-lg border border-zinc-200 bg-white px-6 py-5">
           <p className="text-sm font-semibold text-zinc-800 mb-2">Data sources</p>
           <p className="text-sm text-zinc-500 leading-relaxed">
-            All calculators use official 2026 rate data: DFAS military pay tables, DTMO BAH rates,
-            VA disability compensation rates (effective December 1, 2025, 2.8% COLA), and IRS/TSP
-            contribution limits. Rates update annually — data year is always displayed on each
-            calculator.
+            {/* One string (JSX drops the space before an expression on a new line). VA dates from the registry. */}
+            {`All calculators use official 2026 rate data: DFAS military pay tables, DTMO BAH rates, VA disability compensation rates (effective ${formatVaDate(CURRENT_VA_RATES.effectiveDate)}, ${CURRENT_VA_RATES.colaPercent}% COLA), and IRS/TSP contribution limits. Rates update annually — data year is always displayed on each calculator.`}
           </p>
         </div>
       </div>

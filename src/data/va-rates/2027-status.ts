@@ -20,7 +20,16 @@
  * Never put a 2027 dollar figure anywhere until it is copied from VA's own
  * published table. No projections (2026 × COLA), not even as an estimate.
  *
- * Facts checked Dec 1, 2026 (Claude Chat): status 'law-enacted'.
+ * Facts checked Dec 9, 2026 (Claude Chat; page re-fetched by Claude Code): status
+ *   'published'. https://www.va.gov/disability/compensation-rates/veteran-rates/
+ *   reads "Effective December 1, 2026" above its rate sections, "Last updated:
+ *   December 2, 2026". All 122 published cells match 2027.ts. Spot values (veteran
+ *   alone): 10% $186.92, 50% $1,173.68, 100% $4,080.37. The 80% "with 1 parent" cell
+ *   ($2,383.83) breaks VA's own +$146 parent step; kept as published, with a note
+ *   (VA_RATE_CELL_NOTES in 2027.ts). Source record: docs/sources/va-disability-rates-2027.md.
+ * Earlier facts, checked Dec 3, 2026 (Claude Chat): VA.gov shows the 2027 tables, effective
+ *   December 1, 2026; copied cell by cell into 2027.ts. Status 'published'.
+ * Earlier facts, checked Dec 1, 2026 (Claude Chat): status 'law-enacted'.
  *   - H.R. 8552 was signed into law Nov 23, 2026 as Public Law 119-149 (White
  *     House statement, Nov 23, 2026). It raises compensation by the Social
  *     Security COLA (3.6%), effective December 1, 2026.
@@ -54,8 +63,8 @@ export interface VaRates2027StatusConfig {
 }
 
 export const VA_RATES_2027_STATUS: VaRates2027StatusConfig = {
-  status: 'law-enacted',
-  checkedDate: '2026-12-01',
+  status: 'published',
+  checkedDate: '2026-12-09',
   billCitation: 'H.R. 8552',
   billUrl: 'https://www.congress.gov/bill/119th-congress/house-bill/8552',
   pendingDetail: "has passed the House and the Senate and is awaiting the President's signature",

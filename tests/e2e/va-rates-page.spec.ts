@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { vaRates2027, VA_RATES_2026 } from '../../src/data/va-rates/registry';
+import { vaRateCellNote } from '../../src/lib/calculations/vaRateNotes';
 import {
   ADDED_COLUMNS,
   DEPENDENT_RATINGS,
   NO_CHILD_COLUMNS,
   WITH_CHILD_COLUMNS,
+  type RateColumn,
   vaRatesPageH1,
   vaRatesPageMode,
   vaRatesPageTitle,
@@ -54,6 +56,32 @@ test.describe('/va-disability-rates', () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  // Published mode (VA 2027 tables, Dec 3, 2026): each cell shows VA's 2027 amount and,
+  // under it, the change from the 2026 cell. Expected values come from the data files.
+  test('published mode: every 2027 cell is shown with its change from 2026', async ({ page }) => {
+    const y27 = vaRates2027();
+    test.skip(MODE !== 'published' || !y27, 'pending mode shows the 2026 table');
+    const cells = new Set((await page.locator('table td').allInnerTexts()).map((t) => t.replace(/\s+/g, '')));
+    const expected = (r: number, key: RateColumn['key']) => {
+      const amount = y27!.table[r][key];
+      const change = Math.round((amount - VA_RATES_2026.table[r][key]) * 100) / 100;
+      // A cell with a note (vaRateNotes.ts) carries a "*" marker after the amount.
+      const marker = vaRateCellNote(y27!, r, key) ? '*' : '';
+      return `${money(amount)}${marker}${change >= 0 ? '+' : '−'}${money(Math.abs(change))}`;
+    };
+    const missing: string[] = [];
+    for (const r of [10, 20]) if (!cells.has(expected(r, 'veteranAlone'))) missing.push(`${r}%`);
+    for (const r of DEPENDENT_RATINGS) {
+      for (const c of [...NO_CHILD_COLUMNS, ...WITH_CHILD_COLUMNS, ...ADDED_COLUMNS]) {
+        if (!cells.has(expected(r, c.key))) missing.push(`${r}%/${c.key}`);
+      }
+    }
+    expect(cells.size).toBeGreaterThan(50); // the tables rendered
+    expect(missing).toEqual([]);
+    // VA's 80% with-1-parent cell, as published (see VA_2027_EXCEPTIONS in va-rates-registry.spec.ts).
+    expect(cells.has(expected(80, 'with1Parent'))).toBe(true);
   });
 
   test('links back to the calculator', async ({ page }) => {

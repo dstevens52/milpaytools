@@ -81,7 +81,8 @@ export default function TransitionReadinessPage() {
           <div className="inline-flex items-center gap-2.5 mb-3 rounded-full bg-zinc-900 px-4 py-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 flex-none" aria-hidden="true" />
             <span className="text-[11px] font-semibold text-white uppercase tracking-wide">
-              Free &middot; No Account &middot; No Personal Info &middot; Official 2026 DoD &amp; VA Data
+              {/* One string: the VA year comes from the registry (2027 from Dec 1, 2026); DoD pay data stays 2026 until January. */}
+              {`Free · No Account · No Personal Info · Official 2026 DoD & ${CURRENT_VA_RATES.year} VA Data`}
             </span>
           </div>
           <h1 className="text-[28px] sm:text-[36px] font-extrabold text-zinc-900 leading-tight tracking-tight mb-2">

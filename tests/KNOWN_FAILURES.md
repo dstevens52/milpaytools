@@ -189,7 +189,8 @@ These two tests trade off between failing and passing across full-suite runs. In
 given run exactly one tends to fail and the other passes. Neither is a regression
 indicator on its own — treat both as flakes and re-run in isolation to confirm.
 
-- `data-accuracy.spec.ts:40` — VA: 40% with spouse = $882.84/mo — **firefox only**
+- `data-accuracy.spec.ts:42` — VA: 40% with spouse = $915.49/mo — **firefox only** (2027 VA figure since PR #114;
+  was $882.84 for 2026)
   First appeared in June 2026 baseline as a single-browser failure ("probable flake").
   In the 2026-07-10 JSON run it passed on all 3 browsers.
 

@@ -19,6 +19,7 @@ import { VA_RATES_2027_STATUS, type VaRates2027StatusConfig } from '@/data/va-ra
 import { VA_2027_EFFECTIVE_DATE, VA_RATES_2026, vaRates2027, type VaRatesYear } from '@/data/va-rates/registry';
 import { RETIREE_COLA_2027 } from '@/data/retiree-cola/2027';
 import { formatVaDate, vaFirstPaymentText } from '@/lib/calculations/vaRatesStatus';
+import { vaRateCellNote } from '@/lib/calculations/vaRateNotes';
 
 export type VaRatesPageMode = 'pending' | 'published';
 
@@ -47,6 +48,25 @@ export function vaRatesPageDescription(mode: VaRatesPageMode, published2027: VaR
     return '2027 VA disability rates: what is official so far, the date they take effect, and the full 2026 compensation table by rating and dependents until VA publishes.';
   }
   return `Official 2027 VA disability compensation rates by rating and dependents, effective ${formatVaDate(published2027.effectiveDate)} (${published2027.colaPercent}% COLA), with the change from 2026 for every amount.`;
+}
+
+/** Email signup headline on /va-disability-rates. */
+export function vaRatesEmailHeadline(mode: VaRatesPageMode): string {
+  return mode === 'pending'
+    ? 'Get an email when VA publishes the 2027 rates'
+    : 'Get an email when VA disability rates change';
+}
+
+/** Link text to /va-disability-rates from the VA calculator (above its rate table). */
+export function vaRatesPageLinkText(mode: VaRatesPageMode = vaRatesPageMode()): string {
+  return mode === 'pending'
+    ? '2027 VA disability rates: COLA status and the full rate table by dependents →'
+    : '2027 VA disability rates: the full table by dependents →';
+}
+
+/** Short description after the "2027 VA Disability Rates" link in related-link lists (/pay/raise). */
+export function vaRatesPageLinkBlurb(mode: VaRatesPageMode = vaRatesPageMode()): string {
+  return mode === 'pending' ? '— VA COLA status and the full rate table' : '— the full 2027 rate table';
 }
 
 // ─── Status box ──────────────────────────────────────────────────────────────
@@ -129,6 +149,13 @@ export interface RateCell {
   amount: number;
   /** Change from the prior year's cell; null in pending mode. */
   change: number | null;
+  /** Note when VA's published figure breaks its own pattern (vaRateNotes.ts); else null. */
+  note: string | null;
+}
+
+/** Anchor id of a cell's note, e.g. "va-rate-note-80-with1Parent". */
+export function rateNoteId(rating: number, col: Col): string {
+  return `va-rate-note-${rating}-${col}`;
 }
 
 /** The rate year the page's tables show. */
@@ -140,7 +167,7 @@ export function rateCell(rating: number, col: Col, published2027: VaRatesYear | 
   const year = vaRatesPageYear(published2027);
   const amount = year.table[rating][col];
   const change = published2027 ? Math.round((amount - VA_RATES_2026.table[rating][col]) * 100) / 100 : null;
-  return { amount, change };
+  return { amount, change, note: vaRateCellNote(year, rating, col) };
 }
 
 // ─── FAQ ─────────────────────────────────────────────────────────────────────

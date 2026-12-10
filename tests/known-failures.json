@@ -97,8 +97,8 @@
       "id": "data-accuracy-va-40-spouse",
       "kind": "flaky",
       "file": "data-accuracy.spec.ts",
-      "line": 41,
-      "title": "VA Disability — known answers › VA: 40% with spouse = $882.84/mo",
+      "line": 42,
+      "title": "VA Disability — known answers › VA: 40% with spouse = $915.49/mo",
       "browsers": [
         "firefox"
       ],
@@ -110,7 +110,7 @@
       "id": "data-accuracy-trs-premium",
       "kind": "flaky",
       "file": "data-accuracy.spec.ts",
-      "line": 244,
+      "line": 245,
       "title": "Healthcare Comparison — known answers › Healthcare: TRS member-only premium = $57.88/mo",
       "browsers": [
         "webkit"
