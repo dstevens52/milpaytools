@@ -208,7 +208,7 @@ Seen in the CI gate (`.github/workflows/e2e.yml`: production build in the
 `mcr.microsoft.com/playwright:v1.59.1-noble` container, `--workers=2`, `--retries=0`) and not in
 local runs. Marked `ciOnly: true` in `tests/known-failures.json`. Shakedown runs on PR #41:
 run 1 = 44294712122 (plain runner), run 2 = 44299164032 and run 3 = 44301157082 (container).
-**Currently two** (added 2026-11-22, PR #85; 2026-12-02, after PR #109):
+**Currently three** (added 2026-11-22, PR #85; 2026-12-02, after PR #109; 2026-12-10, after PR #123):
 
 - `healthcare-comparison.spec.ts:130` — "malformed share link loads with defaults" — **webkit**,
   flaky. A test bug, not an app bug: the test collects `pageerror` across two `page.goto` calls,
@@ -226,6 +226,13 @@ run 1 = 44294712122 (plain runner), run 2 = 44299164032 and run 3 = 44301157082 
   /pay/raise signup card, not the BAH calculator. Repeat run on that branch (webkit,
   `--repeat-each=10`, production build, run 46922819984): **10/10 passed**; the PR run's
   attempt 2 on the same commit was clean. Cause not investigated.
+- `va-entitlement.spec.ts:34` — "VA entitlement calculator › full entitlement: no county limit
+  message, link to the VA loan calculator" — **firefox**, flaky. `locator.click: Timeout 10000ms
+  exceeded` on the "Do you have full VA entitlement?" Yes button. Failed twice in CI: V2's PR run
+  (45719376544) and PR #123's first run (48594443550, commit 211999a). PR #123 didn't touch the
+  VA entitlement calculator. Repeat run (firefox, `--repeat-each=10`, production build, run
+  48598043067): **150/150 passed**, and the spec passed in PR #123's next three full gates. Cause
+  not investigated.
 
 The three entries below were removed on 2026-11-18 (build 1b, PR #43) after
 10/10 local WebKit runs each (production build, `--workers=1`) and a clean PR CI run (44332346443:
