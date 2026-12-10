@@ -1,6 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import { E1_UNDER_4_MONTHS } from '@/data/pay-tables/2026';
 import { BAH_EXPECTED as BX } from './fixtures/bah-expected';
+import { PAY_RAISE_2027_PAGE } from '@/data/pay-raise/2027';
+import { raiseFaqs } from '@/lib/calculations/payRaise';
 
 // Branch-term pass (Nov 2026): titles, meta descriptions and FAQ sections on
 // the pages earning branch-modified search impressions.
@@ -26,8 +28,9 @@ const PAGES: { path: string; faqCount: number }[] = [
   { path: '/pay/e4', faqCount: 6 },
   { path: '/pay/e9', faqCount: 6 },
   { path: '/pay/o6', faqCount: 6 },
-  // /pay/raise: 7 + the paycheck FAQ (feat/2027-key-dates).
-  { path: '/pay/raise', faqCount: 8 },
+  // /pay/raise: from raiseFaqs() for the page's current status, so a status change
+  // needs no edit here (9 in 'pending' with the no-NDAA FAQ, Dec 10, 2026; 8 otherwise).
+  { path: '/pay/raise', faqCount: raiseFaqs(PAY_RAISE_2027_PAGE).length },
   // /pay/dates: six FAQs (feat/pay-dates-2027).
   { path: '/pay/dates', faqCount: 6 },
   // /va-disability-rates: three FAQs (build 06, Fable Spec 4).

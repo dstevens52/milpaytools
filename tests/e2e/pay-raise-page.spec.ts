@@ -5,6 +5,8 @@ import {
   formatIsoDate,
   raiseFaqs,
   pageTitle,
+  pageDescription,
+  pageH1,
   raiseStatusShort,
   statusText,
   compactStatus,
@@ -21,7 +23,20 @@ const SHARED_CHECKED = formatIsoDate(DATA_LAST_CHECKED);
 // The first FAQ answer, word for word (Dec 9, 2026 NDAA-deal copy); only the date
 // differs between /pay/raise and the shared config.
 const FIRST_FAQ_ANSWER = (checked: string) =>
-  `The raise is final once an official source states the actual January 1, 2027 rate: the enacted law, an executive order, or DFAS's 2027 pay tables. The negotiated NDAA sets a ceiling, not a rate: if it becomes law, the President may raise pay by up to the amounts in Section 601. If no different raise is enacted, the President's plan takes effect January 1. Not final as of ${checked}. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would let the President raise basic pay by up to 6% on January 1, 2027 (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. Congress hasn't voted yet. Until a different raise is enacted, the January 1 default is the President's plan: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above.`;
+  `The raise is final once an official source states the actual January 1, 2027 rate: the enacted law, an executive order, or DFAS's 2027 pay tables. The negotiated NDAA would set a ceiling, not a rate: if it becomes law, the President may raise pay by up to the amounts in Section 601. If no different raise is enacted, the President's plan takes effect January 1. Not final as of ${checked}. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would let the President raise basic pay by up to 6% on January 1, 2027 (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. Congress hasn't voted yet. Until a different raise is enacted, the January 1 default is the President's plan: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above.`;
+
+// SEO guard (Dec 10, 2026 pending-wording build). The served title, meta description,
+// H1 and canonical always equal what the page's own source gives for the current
+// status (pageTitle / pageDescription / pageH1, canonical '/pay/raise'), so a status
+// change on purpose doesn't fail it. In 'pending' they must also equal main at 70f1cc8
+// byte for byte (vote-stage updates don't move them: they read news.released, not voteStatus).
+const SEO_PENDING_MAIN = {
+  title: '2027 Military Pay Raise Calculator: Up to 6% in NDAA Deal',
+  description:
+    'The Dec. 8 NDAA deal would allow up to a 6% raise (5% for O-4+) on Jan. 1, 2027. See your 2027 base pay by rank and years of service. Not final yet.',
+  h1: '2027 Military Pay Chart and Raise Calculator: Up to 6% in the NDAA Deal',
+  canonical: 'https://www.milpaytools.com/pay/raise',
+};
 
 // /pay/raise — the 2027 pay raise calculator page (figures locked separately
 // by the data-only pay-raise-2027.spec.ts).
@@ -158,6 +173,44 @@ test.describe('/pay/raise page', () => {
     await expect(page.getByTestId('raise-sources')).toContainText(`Last checked ${PAGE_CHECKED}.`);
   });
 
+  test('SEO guard: title, meta description, H1 and canonical match the page source (and main, in pending)', async ({ page }) => {
+    const expected = {
+      title: pageTitle(PAY_RAISE_2027_PAGE),
+      description: pageDescription(PAY_RAISE_2027_PAGE),
+      h1: pageH1(PAY_RAISE_2027_PAGE),
+      canonical: SEO_PENDING_MAIN.canonical,
+    };
+    if (PAY_RAISE_2027_PAGE.status === 'pending') expect(expected).toEqual(SEO_PENDING_MAIN);
+    await page.goto('/pay/raise');
+    expect(await page.title()).toBe(expected.title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', expected.description);
+    expect(await page.locator('h1').textContent()).toBe(expected.h1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', expected.canonical);
+  });
+
+  test('pending: "would set a ceiling" in FAQ 1; the no-NDAA FAQ is second, visible and in the FAQPage JSON-LD', async ({ page }) => {
+    await page.goto('/pay/raise');
+    const q = "What happens if Congress doesn't pass the NDAA by January 1?";
+    const questions = await page.locator('[data-faq-question]').evaluateAll((els) => els.map((e) => e.getAttribute('data-faq-question')));
+    expect(questions).toEqual(raiseFaqs(PAY_RAISE_2027_PAGE).map((f) => f.question));
+    if (PAY_RAISE_2027_PAGE.status !== 'pending') {
+      // Signed or final: the FAQ is gone (pending wording; checked per mode in pay-raise-2027.spec.ts).
+      expect(questions).not.toContain(q);
+      return;
+    }
+    expect(questions).toHaveLength(9);
+    expect(questions[1]).toBe(q);
+    const answer = raiseFaqs(PAY_RAISE_2027_PAGE)[1].answer;
+    await expect(page.locator(`[data-faq-question="${q}"] p`)).toHaveText(answer);
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const faq = blocks.find((b) => b['@type'] === 'FAQPage');
+    expect(faq.mainEntity[1]).toMatchObject({ name: q, acceptedAnswer: { text: answer } });
+    await expect(page.locator('[data-faq-question="When will the 2027 raise be final?"] p')).toContainText('The negotiated NDAA would set a ceiling, not a rate');
+    const body = await page.locator('body').innerText();
+    expect(body).not.toContain('NDAA sets a ceiling');
+    expect(body).not.toMatch(/can.t be higher/);
+  });
+
   test('/pay and /pay/[rank] keep the shared last-checked date', async ({ page }) => {
     await page.goto('/pay');
     const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
@@ -243,13 +296,15 @@ test.describe('/pay/raise page', () => {
     await expect(page.getByTestId('raise-calculator')).not.toContainText('$0.00');
   });
 
-  test('FAQPage schema lists the eight questions', async ({ page }) => {
+  test('FAQPage schema lists the questions (the no-NDAA FAQ second in pending only)', async ({ page }) => {
     await page.goto('/pay/raise');
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
     const faq = blocks.map((b) => JSON.parse(b)).find((j) => j['@type'] === 'FAQPage');
     expect(faq).toBeTruthy();
+    const pendingOnly = PAY_RAISE_2027_PAGE.status === 'pending' ? ["What happens if Congress doesn't pass the NDAA by January 1?"] : [];
     expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual([
       'When will the 2027 raise be final?',
+      ...pendingOnly,
       'Is the 2027 raise the same in every branch?',
       'Do military retirees get the 2027 pay raise?',
       'When will I see the 2027 raise in my paycheck?',

@@ -14,6 +14,7 @@ import {
   TIER_ASSUMPTION_NOTE,
   LEVEL_II_GRADES,
   PRIOR_PAY_ORDER,
+  PLAN_LETTER,
   type LawCeiling,
   type OfficialSource,
   type PayRaiseConfig,
@@ -996,8 +997,9 @@ export function raiseFaqs(config: PayRaiseConfig = PAY_RAISE_2027): { question: 
     return [
       {
         question: 'When will the 2027 raise be final?',
-        answer: `The raise is final once an official source states the actual ${effective} rate: the enacted law, an executive order, or DFAS's 2027 pay tables. The negotiated NDAA sets a ceiling, not a rate: if it becomes law, the President may raise pay by up to the amounts in Section 601. If no different raise is enacted, the President's plan takes effect ${effectiveDay()}. ${statusText(config)}`,
+        answer: `The raise is final once an official source states the actual ${effective} rate: the enacted law, an executive order, or DFAS's 2027 pay tables. The negotiated NDAA would set a ceiling, not a rate: if it becomes law, the President may raise pay by up to the amounts in Section 601. If no different raise is enacted, the President's plan takes effect ${effectiveDay()}. ${statusText(config)}`,
       },
+      noNdaaFaq(config),
       branchFaq(config),
       retireeColaFaq(),
       paycheckFaq(),
@@ -1041,6 +1043,28 @@ export function raiseFaqs(config: PayRaiseConfig = PAY_RAISE_2027): { question: 
     { question: 'Why might senior officers see a smaller raise?', answer: capLine },
     bahFaq(),
   ];
+}
+
+/**
+ * Pending mode only, second in the /pay/raise FAQ: what applies on January 1 if the
+ * NDAA isn't law. Every figure, date and name comes from data: the 'current-plan' and
+ * 'ndaa-deal' scenarios, PLAN_LETTER, news.billName and KEY_DATES_2027.
+ * Wording of the 1009(e) mechanism: docs/sources/pay-raise-cola-2027.md §1.
+ */
+export function noNdaaFaq(config: PayRaiseConfig = PAY_RAISE_2027): { question: string; answer: string } {
+  const plan = planScenario(config).percentByTier;
+  const lead = leadScenario(config);
+  const effective = formatIsoDate(KEY_DATES_2027.ratesEffective);
+  const year = KEY_DATES_2027.ratesEffective.slice(0, 4);
+  const bill = config.news ? ` (${config.news.billName})` : '';
+  const tiers = (Object.keys(TIER_NAMES) as RaiseTier[]).map((t) => `${formatPercent(plan[t])} for ${TIER_NAMES[t]}`);
+  return {
+    question: `What happens if Congress doesn't pass the NDAA by ${effectiveDay()}?`,
+    answer:
+      `The President's alternative pay plan, sent to Congress on ${formatIsoDate(PLAN_LETTER.sentDate)} (${PLAN_LETTER.document}), sets the ${year} raise at ${tiers[0]}, ${tiers[1]} and ${tiers[2]}, effective ${effective}, unless Congress enacts a different raise.` +
+      ` The negotiated NDAA${bill} would allow ${upTo(lead)}${formatPercent(lead.percentByTier['E6-O3'])} (${formatPercent(lead.percentByTier['O4-up'])} for ${TIER_NAMES['O4-up']}), but it isn't law until both chambers pass it and the President signs it.` +
+      ' This page updates when an official source states the rate.',
+  };
 }
 
 const TIER_NOTE_FOR_FAQ =
