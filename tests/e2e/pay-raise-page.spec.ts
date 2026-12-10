@@ -230,9 +230,20 @@ test.describe('/pay/raise page', () => {
 
     await page.goto('/pay/e5');
     await expect(page.getByTestId('rank-raise-2027')).toContainText(full);
-    if (PAGE_CHECKED !== SHARED_CHECKED) {
-      await expect(page.getByTestId('rank-raise-2027')).not.toContainText(`as of ${SHARED_CHECKED}`);
-    }
+    // Every "Not final as of …" raise date on the rank page (status paragraph + raise FAQ,
+    // visible and JSON-LD) is the same date: PAY_RAISE_LAST_CHECKED.
+    const rankFaqQ = 'What will the 2027 pay raise be for an E-5?';
+    const rankBlocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const rankFaq = rankBlocks.find((b) => b['@type'] === 'FAQPage');
+    const rankRaiseQ = rankFaq.mainEntity.find((q: { name: string }) => q.name === rankFaqQ);
+    expect(rankRaiseQ.acceptedAnswer.text).toContain(`Not final as of ${PAGE_CHECKED}.`);
+    await expect(page.locator(`[data-faq-question="${rankFaqQ}"]`)).toContainText(`Not final as of ${PAGE_CHECKED}.`);
+    const notFinalDates = (text: string) => [...text.matchAll(/Not final as of ([A-Z][a-z]+ \d{1,2}, \d{4})/g)].map((m) => m[1]);
+    const visibleDates = notFinalDates(await page.locator('main').innerText());
+    const schemaDates = notFinalDates(rankBlocks.map((b) => JSON.stringify(b)).join(' '));
+    expect(visibleDates.length).toBeGreaterThanOrEqual(2); // control: status paragraph + FAQ
+    expect(schemaDates.length).toBeGreaterThanOrEqual(1); // control: FAQ JSON-LD
+    expect(new Set([...visibleDates, ...schemaDates])).toEqual(new Set([PAGE_CHECKED]));
 
     // BAH notices stay on DATA_LAST_CHECKED (only shown while 2027 BAH is pending).
     if (bahNoticeMode() === 'next-year-status' && BAH_2027_STATUS.status !== 'released') {

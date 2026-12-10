@@ -402,7 +402,8 @@ export default async function RankPayPage({
       answer: `Basic pay is subject to federal income tax and, in most states, state income tax. BAH and BAS are excluded from federal taxable income, which is why the real value of an ${rank.title}'s package is higher than the base-pay number alone suggests. In designated combat zones, ${isEnlisted ? 'enlisted pay is excluded from federal income tax under the Combat Zone Tax Exclusion' : 'the Combat Zone Tax Exclusion applies to officers as well, capped at the highest enlisted pay rate'}.`,
     },
     // 2027 raise FAQ — appended last so every existing entry stays byte-identical.
-    rankRaiseFaq(rank.grade, exampleBracket),
+    // Dated like the raise status paragraph: PAY_RAISE_LAST_CHECKED (PAY_RAISE_2027_PAGE).
+    rankRaiseFaq(rank.grade, exampleBracket, PAY_RAISE_2027_PAGE),
   ];
 
   // ── 2027 pay raise section: same rows as the 2026 table, one column per

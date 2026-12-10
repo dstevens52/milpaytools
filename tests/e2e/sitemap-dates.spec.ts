@@ -63,11 +63,15 @@ test.describe('sitemap dates', () => {
     }
   });
 
-  test('rank pages use the newer of PAY_PAGES_LAST_UPDATED and DATA_LAST_CHECKED; calculators and pages use their reviewed dates', () => {
+  test('rank pages use the newest of PAY_PAGES_LAST_UPDATED, DATA_LAST_CHECKED and PAY_RAISE_LAST_CHECKED; calculators and pages use their reviewed dates', () => {
     const dates = byUrl();
-    // Each rank page's 2027 raise section shows "Not final as of {DATA_LAST_CHECKED}".
-    const rankExpected = DATA_LAST_CHECKED > '2026-07-30' ? DATA_LAST_CHECKED : '2026-07-30';
+    // Each rank page's 2027 raise status + raise FAQ show "Not final as of {PAY_RAISE_LAST_CHECKED}";
+    // the rest of the page follows DATA_LAST_CHECKED.
+    const rankExpected = ['2026-07-30', DATA_LAST_CHECKED, PAY_RAISE_LAST_CHECKED].sort().at(-1)!;
     for (const r of PAY_PAGE_RANKS) expect(dates.get(`${BASE}/pay/${r.slug}`), r.slug).toBe(rankExpected);
+    // /pay (raise FAQ dated PAY_RAISE_LAST_CHECKED) is never older than either date.
+    const payHub = dates.get(`${BASE}/pay`)!;
+    expect(payHub >= DATA_LAST_CHECKED && payHub >= PAY_RAISE_LAST_CHECKED).toBe(true);
     // /pay/raise: the newer of its review date and PAY_RAISE_LAST_CHECKED (never older than the date it shows).
     const raise = dates.get(`${BASE}/pay/raise`)!;
     expect(raise >= PAY_RAISE_LAST_CHECKED).toBe(true);
