@@ -1,6 +1,6 @@
 import type { PayGrade } from '@/types/military';
 import { gradeToParam } from '@/lib/urlParams';
-import { isValidVaLoanRate } from '@/lib/calculations/vaLoan';
+import { isValidVaLoanRate } from '@/data/va-loan/exampleRate';
 
 // V3b VA funnel: the prefilled "VA loan vs. this BAH" line under the BAH and
 // PCS calculator results. It shows wherever the ZIP lookup returns a BAH rate

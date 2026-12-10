@@ -13,10 +13,11 @@ import {
   getFundingFeeRate,
 } from '@/lib/calculations/vaLoanFees';
 
-import { VA_LOAN_EXAMPLE_RATE_PCT, VA_LOAN_BLOCK_TERM_YEARS } from '@/data/va-loan/exampleRate';
+import { VA_LOAN_EXAMPLE_RATE_PCT, VA_LOAN_BLOCK_TERM_YEARS, isValidVaLoanRate } from '@/data/va-loan/exampleRate';
 
-// The default/example rate and the block's term live in a dependency-free module (see there).
-export { VA_LOAN_EXAMPLE_RATE_PCT, VA_LOAN_BLOCK_TERM_YEARS };
+// The default/example rate, the block's term and the rate rule live in a dependency-free
+// module (see there).
+export { VA_LOAN_EXAMPLE_RATE_PCT, VA_LOAN_BLOCK_TERM_YEARS, isValidVaLoanRate };
 
 /** Monthly principal and interest on a fixed-rate, fully amortizing loan. */
 export function calcMonthlyPI(loanAmount: number, annualRatePct: number, termYears: number): number {
@@ -40,11 +41,6 @@ export function loanForMonthlyPI(payment: number, annualRatePct: number, termYea
   const r = annualRatePct / 100 / 12;
   const n = termYears * 12;
   return (payment * (Math.pow(1 + r, n) - 1)) / (r * Math.pow(1 + r, n));
-}
-
-/** Rates the station block (and the calculator's `rate` URL setting) accept: above 0 and below 30. */
-export function isValidVaLoanRate(ratePct: number): boolean {
-  return Number.isFinite(ratePct) && ratePct > 0 && ratePct < 30;
 }
 
 export interface BahVaLoanExample {

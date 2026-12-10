@@ -141,6 +141,8 @@ test.describe('S-VA: loanForMonthlyPI and the station block math', () => {
     expect(params).toContain("from '@/data/va-loan/exampleRate'");
     expect(params).not.toMatch(/from '@\/lib\/calculations\//);
     expect(readFileSync('src/data/va-loan/exampleRate.ts', 'utf8')).not.toMatch(/^import /m);
+    // Same for the V3b card's link builder (/bah, PCS calculator).
+    expect(readFileSync('src/lib/vaFunnel.ts', 'utf8')).not.toMatch(/from '@\/lib\/calculations\//);
     // No typed percent or dollar figure in the block source.
     expect(block).not.toMatch(/\b\d+(\.\d+)?%|\$\d{2,}|0\.0215|2\.15/);
   });
