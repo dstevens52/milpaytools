@@ -31,6 +31,22 @@ sometimes a revised file later.
 - On BAH release day, regenerate `fmr{N}.ts` with year N's ZIP map
   (`docs/RELEASE_DAY_BAH_2027.md`, step 3).
 
+## PCS mileage (MALT) — each January AND each July
+
+The PCS MALT rate follows the IRS medical/moving standard mileage rate. The IRS normally sets it
+each January (usually announced in December), **and it can change mid-year**: it did on July 1,
+2026 ($0.205 → $0.235/mile, IRS Announcement 2026-11; DTMO MAP/CAP 46-26(I)).
+- [ ] **Each January:** look for the IRS notice for the new year's mileage rates (for 2027: the
+  "IRS 2027 mileage notice") and DTMO's MAP for the PCS/MALT rate. When both are out, load it in
+  the PCS rate file: `maltPerMile`, `maltEffectiveDate`, `maltPriorRate` (the rate it replaces,
+  with its dates) and the MALT entry of `PCS_SOURCES_2026` (name, `url`, `pageUrl`, `checked`).
+  Until it's loaded, moves in the new year see the old rate.
+- [ ] **Each July:** check DTMO's mileage-rates page
+  (https://www.travel.dod.mil/Travel-Transportation-Rates/Mileage-Rates/) for a mid-year update.
+- Record the source in `docs/sources/pcs-rules-{year}.md`. Every page reads the rate file
+  (`src/lib/pcsMalt.ts` builds the wording); `pcs-rules-unit.spec.ts` fails on a typed rate
+  anywhere else in `src/`. Update its golden values and the PCS spec figures.
+
 ## Dollar figures in posts and guides (January 2027)
 
 - [ ] After loading each 2027 dataset, run `npm run check:figures -- --next-year 2027` and work

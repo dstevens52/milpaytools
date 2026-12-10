@@ -9,10 +9,13 @@
 
 import { PCS_RATES_2026 } from '@/data/pcs/2026/constants';
 import { formatCurrency } from '@/lib/utils';
+import { maltRateText, longDate } from '@/lib/pcsMalt';
 
 export interface PcsPostRates {
   year: number;
   maltPerMile: number;
+  /** ISO date the MALT rate took effect (it can change mid-year). */
+  maltEffectiveDate: string;
   dla: { withDependents: Record<string, number>; withoutDependents: Record<string, number> };
 }
 
@@ -54,8 +57,12 @@ export function dlaPostTable(rates: PcsPostRates = CURRENT_PCS_POST_RATES): {
   };
 }
 
-/** "$0.205" — MALT per mile as DTMO publishes it (three decimals). */
+/** MALT per mile as DTMO publishes it (three decimals, e.g. "$0.000" form), from the rate file. */
 export function maltPerMileText(rates: PcsPostRates = CURRENT_PCS_POST_RATES): string {
-  if (!(rates.maltPerMile > 0)) throw new Error('pcsPost: no MALT rate');
-  return `$${rates.maltPerMile.toFixed(3)}`;
+  return maltRateText(rates.maltPerMile);
+}
+
+/** When the MALT rate took effect, as a long date ("Month D, YYYY"), from the rate file. */
+export function maltEffectiveText(rates: PcsPostRates = CURRENT_PCS_POST_RATES): string {
+  return longDate(rates.maltEffectiveDate);
 }

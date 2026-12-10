@@ -8,14 +8,15 @@ import { AuthorBio } from '@/components/blog/AuthorBio';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { getMHACode, getMHARates } from '@/lib/calculations/bah';
 import { PCS_RATES_2026 } from '@/data/pcs/2026/constants';
+import { maltCurrentRateText, maltPriorRateNote, maltRateSentence, maltRateText } from '@/lib/pcsMalt';
 
 const TITLE = 'Military PCS Guide: Entitlements & Move Costs';
 const DESC =
   'What a PCS move actually costs: DLA, MALT, per diem, TLE, and PPM entitlements, plus how BAH changes with a move. Official 2026 DTMO data. No account.';
 const CANONICAL = '/guides/pcs';
 const DATE = '2026-04-12';
-/** Last factual review (SCRA state-tax framing, 2026-11-12). Drives "Last reviewed" and dateModified. */
-const UPDATED = '2026-11-12';
+/** Last factual review (MALT rate from July 1, 2026, 2026-12-09). Drives "Last reviewed" and dateModified. */
+const UPDATED = '2026-12-09';
 
 // Sample comparison card (E-6, with dependents): BAH from the 2026 dataset, not typed.
 const e6WithDepBah = (zip: string): number => {
@@ -27,6 +28,11 @@ const CARD_BAH_B = e6WithDepBah('98433'); // JBLM, WA
 const CARD_DIFF = CARD_BAH_B - CARD_BAH_A;
 const usd = (n: number) => `$${Math.round(Math.abs(n)).toLocaleString('en-US')}`;
 const signedUsd = (n: number) => `${n >= 0 ? '+' : '−'}${usd(n)}`;
+
+// MALT: rate, effective date and the rate before it, from the PCS rate file (src/lib/pcsMalt.ts).
+// Cross-country example: Virginia to California, ~2,700 official miles.
+const MALT_EX_MILES = 2700;
+const MALT_EX_AMOUNT = (MALT_EX_MILES * PCS_RATES_2026.maltPerMile).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 const OG_IMAGE = ogImage({ type: 'guide', title: 'PCS & Duty Station Financial Guide 2026', sub: 'How BAH and entitlements change with a move' });
 
 export const metadata: Metadata = {
@@ -56,7 +62,7 @@ const FAQS = [
   {
     question: 'What PCS entitlements am I authorized?',
     answer:
-      'PCS entitlements include: Dislocation Allowance (DLA) — amounts vary by rank and dependency status (e.g., $2,389 without dependents and $3,548 with dependents for E-6 in 2026); MALT mileage at $0.205/mile for the official distance; per diem for authorized travel days (1 day per 350 miles); and Temporary Lodging Expense (TLE) for up to 21 days combined at old and new stations at actual cost up to the per diem rate.',
+      `PCS entitlements include: Dislocation Allowance (DLA) — amounts vary by rank and dependency status (e.g., $2,389 without dependents and $3,548 with dependents for E-6 in 2026); MALT mileage at ${maltRateSentence()}, paid on the official distance; per diem for authorized travel days (1 day per 350 miles); and Temporary Lodging Expense (TLE) for up to 21 days combined at old and new stations at actual cost up to the per diem rate.`,
   },
   {
     question: 'Should I use a government move or do a PPM (DITY move)?',
@@ -120,7 +126,7 @@ const IMPACT_CARDS = [
       'DLA, MALT mileage, per diem, and TLE offset your costs — but they rarely cover the full expense of a military move.',
     bullets: [
       'DLA: $2,389 (E-6, no dep) / $3,548 (E-6, w/ dep) — varies by rank',
-      'MALT: $0.205/mile — less than actual driving costs',
+      `MALT: ${maltRateText()}/mile — less than actual driving costs`,
       `PPM incentive: ${Math.round(PCS_RATES_2026.ppmIncentivePercentOfGcc * 100)}% of the Government Constructed Cost if you move yourself`,
     ],
     cta: 'Estimate my move costs →',
@@ -164,9 +170,10 @@ const ACCORDION = [
         </ul>
         <p>
           <strong className="text-zinc-800">MALT (Monetary Allowance in Lieu of Transportation)</strong>{' '}
-          is a flat travel allowance of <strong className="text-zinc-800">$0.205/mile</strong> based
-          on the official DoD distance, not your actual route. A cross-country move from Virginia to
-          California (~2,700 miles) yields $553.50 — meaningfully less than actual fuel and vehicle costs.
+          is a flat travel allowance of <strong className="text-zinc-800">{maltCurrentRateText()}</strong>{' '}
+          {maltPriorRateNote()}, based on the official DoD distance, not your actual route. A cross-country
+          move from Virginia to California (~{MALT_EX_MILES.toLocaleString('en-US')} miles) yields {MALT_EX_AMOUNT} — meaningfully
+          less than actual fuel and vehicle costs.
         </p>
         <p>
           <strong className="text-zinc-800">Per diem</strong> covers lodging and meals during travel

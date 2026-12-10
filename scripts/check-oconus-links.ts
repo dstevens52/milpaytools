@@ -8,7 +8,7 @@
 import { OCONUS_V2_STATIONS } from '../src/data/oconus/index';
 import { ALL_SHARED_LINKS } from '../src/data/oconus/sharedCopy';
 import { PCS_OVERSEAS_LINKS } from '../src/data/pcs/oconusPanel';
-import { PCS_DLA_SOURCE_URLS } from '../src/data/pcs/2026/constants';
+import { PCS_DLA_SOURCE_URLS, PCS_SOURCES_2026 } from '../src/data/pcs/2026/constants';
 import { stationFacts } from './oconusLint';
 
 // Domains that block or drop automated requests, so a scripted check always
@@ -46,6 +46,10 @@ for (const s of OCONUS_V2_STATIONS) {
 for (const l of ALL_SHARED_LINKS) add(l.url, `shared › ${l.label}`);
 for (const l of PCS_OVERSEAS_LINKS) add(l.url, `pcs-overseas › ${l.label}`);
 for (const l of PCS_DLA_SOURCE_URLS) add(l.url, `pcs-dla-source › ${l.label}`);
+// MALT source document and DTMO mileage-rate page (the rate can change mid-year).
+const malt = PCS_SOURCES_2026.find((src) => src.rule === 'MALT rate');
+if (malt?.url) add(malt.url, `pcs-malt-source › ${malt.name}`);
+if (malt?.pageUrl) add(malt.pageUrl, 'pcs-malt-source › DTMO Mileage Rates');
 
 const isHttp = (u: string) => /^https?:\/\//.test(u);
 const pending = [...targets.values()].filter((t) => !isHttp(t.url));

@@ -114,10 +114,10 @@ test.describe('PCS estimator — stateside moves unchanged', () => {
     await expect(results).toContainText('1,000 miles');
     const text = (await results.innerText()).replace(/\s+/g, ' ');
     for (const v of [
-      '$4,703', // total
+      '$4,733', // total (MALT at $0.235 from July 1, 2026)
       '3 travel days · 1,000 miles',
       '$3,548.02', // DLA
-      '$205.00', // MALT
+      '$235.00', // MALT: 1,000 × $0.235
       '$543.00', // per diem — member: 3 × $181
       '$407.25', // per diem — dependent 12+: 75% of $543
     ]) {

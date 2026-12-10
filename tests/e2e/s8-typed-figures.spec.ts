@@ -22,7 +22,7 @@ import {
   usd0,
   usdCents,
 } from '@/lib/payPost';
-import { dlaPostTable, maltPerMileText } from '@/lib/pcsPost';
+import { dlaPostTable, maltPerMileText, maltEffectiveText } from '@/lib/pcsPost';
 import { giBillTotalAtZip } from '@/lib/giBillPost';
 import { retireeFamilyFees } from '@/lib/tricareRetireeFees';
 import { usdAuto, usdWhole } from '@/lib/tricarePost';
@@ -74,7 +74,8 @@ test.describe('S8 rendered posts', () => {
     const table = page.getByTestId('pcs-dla-table');
     await expect(table.locator('tbody tr')).toHaveCount(4);
     for (const r of t.rows) await expect(table.locator('tr', { hasText: r.label })).toContainText(`${r.label}${r.without}${r.with}`);
-    expect(text).toContain(`at ${maltPerMileText()}/mile (${PCS_RATES_2026.year} rate)`);
+    expect(text).toContain(`at ${maltPerMileText()}/mile (the rate for PCS travel on or after ${maltEffectiveText()})`);
+    expect(text).not.toContain(`(${PCS_RATES_2026.year} rate)`);
     for (const s of ['(approximate)', '$1,871', '$4,150', '$5,750']) expect(text, s).not.toContain(s);
   });
 

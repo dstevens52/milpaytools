@@ -64,7 +64,7 @@ export const GUIDE_PAGES: GuidePage[] = [
     description:
       'DLA, MALT mileage, per diem, TLE, and how a PPM incentive is set, plus how BAH and state income tax change when you move between duty stations.',
     category: 'Career Transition',
-    date: '2026-11-18', // Build 07: PPM 100% of GCC, tax wording
+    date: '2026-12-09', // MALT rate from July 1, 2026 (DTMO MAP/CAP 46-26(I))
     readTime: 17,
     calculators: ['pcs', 'bah', 'compare', 'cola'],
   },

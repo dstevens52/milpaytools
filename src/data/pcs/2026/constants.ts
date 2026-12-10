@@ -4,8 +4,11 @@
  * Rules and provenance for everything below: docs/sources/pcs-rules-2026.md
  * (Claude Chat's JTR check, 2026-11-18). Per diem rates live in ../conusPerDiem.ts.
  *
- * Sources:
- *   - MALT rate: DTMO MAP 72-25(I), effective January 1, 2026
+ * Sources (each rule's citation is also in PCS_SOURCES_2026 below, which the calculator page lists):
+ *   - MALT rate: DTMO MAP/CAP 46-26(I), "Updated CY2026 Privately Owned Vehicle (POV) Mileage
+ *     Rates" (July 30, 2026): $0.235/mile for PCS travel on or after July 1, 2026. The
+ *     January 1 – June 30, 2026 rate ($0.205/mile) came from MAP 72-25(I). The MALT rate can
+ *     change mid-year: check it each January and each July (docs/ANNUAL_DATA_UPDATE.md).
  *   - DLA: DTMO MAP 72-25(I), effective January 1, 2026 (primary DLA rates)
  *     Source: https://www.travel.dod.mil — verify annually as rates update each January.
  *   - Travel days: JTR par. 050205 (rules note §1)
@@ -19,11 +22,17 @@
  * Update annually: new rates typically published November–December for next calendar year.
  */
 
+import { PCS_PER_DIEM_RATE } from '../conusPerDiem';
+
 export const PCS_RATES_2026 = {
   year: 2026,
 
-  // MALT (Monetary Allowance in Lieu of Transportation) — PCS mileage rate
-  maltPerMile: 0.205, // $0.205/mile (2026 DTMO rate)
+  // MALT (Monetary Allowance in Lieu of Transportation) — PCS mileage rate.
+  // DTMO MAP/CAP 46-26(I): for PCS travel on or after July 1, 2026 (docs/sources/pcs-rules-2026.md §8).
+  maltPerMile: 0.235,
+  maltEffectiveDate: '2026-07-01',
+  // The rate before it (MAP 72-25(I)). Shown as history only; the estimator uses maltPerMile.
+  maltPriorRate: { perMile: 0.205, from: '2026-01-01', to: '2026-06-30' },
   // Two POVs at most, and the second only when a dependent travels (JTR 050203, Table 5-1).
   maltMaxPOVs: 2,
 
@@ -58,6 +67,7 @@ export const PCS_RATES_2026 = {
   },
 
   // DLA (Dislocation Allowance) — primary rates, effective January 1, 2026.
+  dlaEffectiveDate: '2026-01-01',
   // Source: PDTATAC, "UTD for MAP 72-25(I), CY2026 Dislocation Allowance (DLA) Rates"
   //   https://media.defense.gov/2025/Dec/31/2003850077/-1/-1/0/UTD_FOR_MAP_72-25(I)_CY2026_DISLOCATION_ALLOWANCE_(DLA)_RATES.PDF
   // Rate lookup: https://www.travel.dod.mil/Travel-Transportation-Rates/Dislocation-Allowance/
@@ -208,3 +218,50 @@ export const PCS_DLA_SOURCE_URLS: { label: string; url: string }[] = [
 
 /** Where the PPM explanation and official estimate links point. */
 export const PCS_PPM_SOURCE_URL = 'https://www.militaryonesource.mil/resources/millife-guides/preparing-to-move-or-pcs/';
+
+/** One rule the estimator uses and its official source. */
+export interface PcsSource {
+  /** What the source sets, e.g. "MALT rate". */
+  rule: string;
+  /** The citation as shown on the page. */
+  name: string;
+  /** Link to the source document, where the rate file has one. */
+  url?: string;
+  /** The official page the document is listed on. */
+  pageUrl?: string;
+  /** ISO date the rule took effect, shown after the citation when set. */
+  effective?: string;
+  /** ISO date the source was last checked against the rate file. */
+  checked?: string;
+}
+
+/**
+ * The sources block on /calculators/pcs ("Sources and rules"), in display order.
+ * Built from the URLs above and the per diem year file: no URL is typed twice.
+ */
+export const PCS_SOURCES_2026: PcsSource[] = [
+  {
+    rule: 'MALT rate',
+    name: 'DTMO MAP/CAP 46-26(I), Updated CY2026 POV Mileage Rates',
+    url: 'https://media.defense.gov/2026/Jul/30/2003972149/-1/-1/1/UTD-CTD_FOR_MAP-CAP_46-26(I)_UPDATED_CY2026_PRIVATELY_OWNED_VEHICLE_(POV)_MILEAGE_RATES.PDF/UTD-CTD_FOR_MAP-CAP_46-26(I)_UPDATED_CY2026_PRIVATELY_OWNED_VEHICLE_(POV)_MILEAGE_RATES.PDF',
+    pageUrl: 'https://www.travel.dod.mil/Travel-Transportation-Rates/Mileage-Rates/',
+    effective: PCS_RATES_2026.maltEffectiveDate,
+    checked: '2026-12-09',
+  },
+  { rule: 'Second vehicle', name: 'JTR par. 050203, Table 5-1' },
+  { rule: 'Travel days', name: 'JTR par. 050205' },
+  { rule: 'Travel-day per diem (MALT Plus)', name: 'JTR par. 050301, Table 5-4' },
+  { rule: 'Per diem rate', name: PCS_PER_DIEM_RATE.source.label, url: PCS_PER_DIEM_RATE.source.url },
+  {
+    rule: 'TLE',
+    name: `JTR par. 050601, Tables 5-13 and 5-17; $${PCS_RATES_2026.tle.dailyCap} daily cap: MAP 55-24(I)`,
+  },
+  {
+    rule: 'DLA',
+    name: 'DTMO MAP 72-25(I), CY2026 DLA rates, effective January 1, 2026',
+    url: PCS_DLA_SOURCE_URLS[0].url,
+    pageUrl: PCS_DLA_SOURCE_URLS[1].url,
+  },
+  { rule: 'Weight allowances', name: 'JTR par. 051401, Table 5-37' },
+  { rule: 'PPM incentive', name: 'Military OneSource, "Preparing to Move or PCS"', url: PCS_PPM_SOURCE_URL },
+];

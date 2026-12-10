@@ -8,7 +8,8 @@ import { JsonLdScript } from '@/components/JsonLdScript';
 import { FaqSection, type FaqItem } from '@/components/FaqSection';
 import { webApplicationSchema } from '@/lib/schema';
 import { calculatePCS, calculateTLE, calculateTravelDays } from '@/lib/calculations/pcs';
-import { PCS_RATES_2026 } from '@/data/pcs/2026/constants';
+import { PCS_RATES_2026, PCS_SOURCES_2026 } from '@/data/pcs/2026/constants';
+import { maltRateSentence, maltRateText, longDate } from '@/lib/pcsMalt';
 import { PCS_PER_DIEM_RATE } from '@/data/pcs/conusPerDiem';
 import { formatCurrency } from '@/lib/utils';
 
@@ -24,6 +25,10 @@ const PD_DAILY = PD.lodging + PD.mie;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
 const miles = (n: number) => n.toLocaleString('en-US');
+// MALT: the full form (current rate, its date, the rate before it) where MALT is explained;
+// the current rate alone in short mentions (src/lib/pcsMalt.ts).
+const MALT_SENTENCE = maltRateSentence();
+const MALT_RATE = maltRateText();
 
 // Travel-day worked example (JTR 050205).
 const TD_EX_MILES = 1120;
@@ -57,7 +62,7 @@ const PCS_FAQS: FaqItem[] = [
     answer:
       `Driving is paid as MALT Plus: the full standard CONUS per diem for each authorized travel day, with no reduced first or last day. The ${PD.fiscalYear} standard CONUS rate is ${usd(PD_DAILY)} a day (${usd(PD.lodging)} lodging + ${usd(PD.mie)} meals and incidentals). ` +
       `Each dependent traveling with you gets ${pct(R.dependentPerDiemShare.age12OrOlder)} of your rate if 12 or older and ${pct(R.dependentPerDiemShare.under12)} if under 12. ` +
-      `Mileage (MALT) is $${R.maltPerMile} a mile per vehicle, for up to ${R.maltMaxPOVs} vehicles; the second needs a dependent traveling with you.`,
+      `Mileage (MALT) is paid per vehicle, for up to ${R.maltMaxPOVs} vehicles (the second needs a dependent traveling with you): ${MALT_SENTENCE}.`,
   },
   {
     question: 'How much TLE can I get for a PCS?',
@@ -174,7 +179,7 @@ export default function PCSPage() {
       {/* ── Direct answer */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-5 border-b border-zinc-100 hidden md:block">
         <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-          A PCS move triggers several financial entitlements — Dislocation Allowance (DLA), MALT mileage at ${R.maltPerMile}/mile, per diem for travel days, and Temporary Lodging Expense (TLE) for transition. Service members who arrange a Personally Procured Move (PPM) get an incentive of {pct(R.ppmIncentivePercentOfGcc)} of what the government would have paid to move the same weight the same distance.
+          A PCS move triggers several financial entitlements — Dislocation Allowance (DLA), MALT mileage at {MALT_RATE}/mile, per diem for travel days, and Temporary Lodging Expense (TLE) for transition. Service members who arrange a Personally Procured Move (PPM) get an incentive of {pct(R.ppmIncentivePercentOfGcc)} of what the government would have paid to move the same weight the same distance.
         </p>
       </div>
         <div className="calc-example max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-0 pb-6">
@@ -211,11 +216,11 @@ export default function PCSPage() {
             Government Move vs. PPM: E-6 from Fort Campbell, KY to JBLM, WA
           </h2>
           <p className="text-sm text-zinc-600 leading-relaxed mb-0">
-            Scenario: E-6, spouse and one child under 12 (3 travelers), PCS from Fort Campbell, KY to Joint Base Lewis-McChord, WA — approximately {miles(exMiles)} miles. Assumes 1 POV, {exPcs.travelDays} travel days, and {exPcs.tleDays} days combined TLE. 2026 DTMO rates and the {PD.fiscalYear} standard CONUS per diem rate.
+            Scenario: E-6, spouse and one child under 12 (3 travelers), PCS from Fort Campbell, KY to Joint Base Lewis-McChord, WA — approximately {miles(exMiles)} miles. Assumes 1 POV, {exPcs.travelDays} travel days, and {exPcs.tleDays} days combined TLE. DLA rates from {longDate(R.dlaEffectiveDate)}, the MALT rate from {longDate(R.maltEffectiveDate)}, and the {PD.fiscalYear} standard CONUS per diem rate.
           </p>
           <ExampleTable>
             <ExampleRow label="DLA — Dislocation Allowance (E-6 with dependents)" value={formatCurrency(exPcs.dla)} />
-            <ExampleRow label={`MALT mileage (${miles(exMiles)} mi × $${R.maltPerMile}, 1 POV)`} value={formatCurrency(exPcs.malt)} />
+            <ExampleRow label={`MALT mileage (${miles(exMiles)} mi × ${MALT_RATE}, 1 POV)`} value={formatCurrency(exPcs.malt)} />
             <ExampleRow label={`Per diem — member (${exPcs.travelDays} days × ${usd(PD_DAILY)})`} value={formatCurrency(exPcs.perDiemMember)} />
             <ExampleRow label={`Per diem — spouse (${pct(R.dependentPerDiemShare.age12OrOlder)}) and child under 12 (${pct(R.dependentPerDiemShare.under12)})`} value={formatCurrency(exPcs.perDiemDependents)} />
             <ExampleRow label={`TLE — up to ${exPcs.tleDays} days × ${usd(exPcs.tleDailyRate)} (${pct(exPcs.tlePercent)} of ${usd(PD_DAILY)})`} value={formatCurrency(exPcs.tleTotal)} />
@@ -251,7 +256,7 @@ export default function PCSPage() {
             <h2 className="text-xl font-semibold text-zinc-900 mb-3">MALT and the DTOD distance</h2>
             <p className="text-zinc-600 text-sm leading-relaxed mb-3">
               MALT (Monetary Allowance in Lieu of Transportation) reimburses you for driving your
-              POV at a flat per-mile rate — ${R.maltPerMile}/mile in 2026, for up to {R.maltMaxPOVs} vehicles
+              POV at a flat per-mile rate — {MALT_SENTENCE}, for up to {R.maltMaxPOVs} vehicles
               (the second needs a dependent traveling with you). The reimbursable distance is the
               official DTOD (Defense Table of Official Distances) route, not what your GPS shows.
             </p>
@@ -346,6 +351,27 @@ export default function PCSPage() {
           take-home pay at each location — before you finalize which orders to accept.
         </div>
 
+        {/* Sources and rules — one line per rule, from PCS_SOURCES_2026 (not typed here) */}
+        <div className="rounded-lg border border-zinc-200 p-5 text-xs text-zinc-500 leading-relaxed" data-testid="pcs-sources">
+          <h2 className="text-sm font-semibold text-zinc-700 mb-1">Sources and rules</h2>
+          <p className="mb-2">Where each rule and rate in this calculator comes from. JTR = Joint Travel Regulations.</p>
+          <ul className="space-y-1">
+            {PCS_SOURCES_2026.map((src) => (
+              <li key={src.rule} data-testid="pcs-source">
+                <span className="font-semibold text-zinc-600">{src.rule}:</span>{' '}
+                {src.url ? (
+                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">
+                    {src.name}
+                  </a>
+                ) : (
+                  src.name
+                )}
+                {src.effective && <> (effective {longDate(src.effective)})</>}
+              </li>
+            ))}
+          </ul>
+        </div>
+
         {/* Disclaimer */}
         <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-5 text-xs text-zinc-500 leading-relaxed">
           <p className="font-semibold text-zinc-600 mb-2">Disclaimer</p>
@@ -361,7 +387,7 @@ export default function PCSPage() {
             >
               travel.dod.mil
             </a>
-            ). MALT rate: ${R.maltPerMile}/mile. Per diem and the TLE ceiling use the {PD.fiscalYear} standard
+            ). MALT rate: {MALT_SENTENCE}. Per diem and the TLE ceiling use the {PD.fiscalYear} standard
             CONUS rate ({usd(PD.lodging)} lodging + {usd(PD.mie)}{' '}M&amp;IE); actual TLE requires documented
             lodging receipts. The PPM incentive is computed for each move by your transportation
             office and is not estimated here. Always verify

@@ -30,7 +30,7 @@ export const CALCULATOR_LAST_REVIEWED = {
   'va-disability': '2026-12-09', // VA 2027 publish: 2027 rate table (effective Dec 1, 2026)
   tsp: '2026-11-18', // S8: title, H1, meta
   retirement: '2026-12-09', // VA 2027 publish: CRDP/VA figures at 2027 VA rates
-  pcs: '2026-11-18',
+  pcs: '2026-12-09', // MALT rate from July 1, 2026 (MAP/CAP 46-26(I)) + sources block
   'guard-reserve': '2026-11-19', // GR-26: BRS contributions stop after 26 years
   education: '2026-11-13',
   cola: '2026-11-12',

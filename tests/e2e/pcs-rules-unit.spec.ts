@@ -11,7 +11,10 @@ import {
   tlePercent,
   type PCSInput,
 } from '../../src/lib/calculations/pcs';
-import { PCS_RATES_2026 } from '../../src/data/pcs/2026/constants';
+import { PCS_RATES_2026, PCS_SOURCES_2026, PCS_DLA_SOURCE_URLS, PCS_PPM_SOURCE_URL } from '../../src/data/pcs/2026/constants';
+import { maltRateSentence, maltRateText, maltEffectiveText, maltPriorRateNote, longDate } from '../../src/lib/pcsMalt';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { CONUS_PER_DIEM, PCS_PER_DIEM_RATE, conusPerDiemForDate } from '../../src/data/pcs/conusPerDiem';
 
 // PCS rules (build 07, audit PCS-01–07 + DATA flags). Unit tests: no page is opened.
@@ -207,13 +210,13 @@ test.describe('PCS-07 edge cases', () => {
   test('second-POV MALT only when a dependent travels (JTR 050203, Table 5-1)', () => {
     expect(authorizedPOVs(2, 0)).toBe(1);
     expect(authorizedPOVs(2, 1)).toBe(2);
-    expect(calculateMALT(1120, 2, 0)).toBeCloseTo(229.6, 2);
+    expect(calculateMALT(1120, 2, 0)).toBeCloseTo(263.2, 2);
     const alone = calculatePCS({ ...base, hasDependents: false, depsAge12Plus: 0, distance: 1120, numPOVs: 2 });
     expect(alone.maltPOVs).toBe(1);
-    expect(alone.malt).toBeCloseTo(229.6, 2); // audit: was $459.20
+    expect(alone.malt).toBeCloseTo(263.2, 2); // audit: one POV, not two
     const withSpouse = calculatePCS({ ...base, distance: 1120, numPOVs: 2 });
     expect(withSpouse.maltPOVs).toBe(2);
-    expect(withSpouse.malt).toBeCloseTo(459.2, 2);
+    expect(withSpouse.malt).toBeCloseTo(526.4, 2);
   });
 
   test('member with dependents who travel separately: one POV', () => {
@@ -236,10 +239,96 @@ test.describe('Hold scenario: E-5, spouse + 2 children under 12, 1,120 miles', (
     const r = calculatePCS({ ...base, depsAge12Plus: 1, depsUnder12: 2, distance: 1120 });
     expect(r.travelDays).toBe(4);
     expect(r.dla).toBe(3548.02);
-    expect(r.malt).toBeCloseTo(229.6, 2);
+    expect(r.malt).toBeCloseTo(263.2, 2);
     expect(r.perDiemMember).toBe(724);
     expect(r.perDiemDependents).toBe(1267);
     expect(r.weightAllowance).toBe(9000);
-    expect(r.govMoveTotal).toBeCloseTo(5768.62, 2);
+    expect(r.govMoveTotal).toBeCloseTo(5802.22, 2);
+  });
+});
+
+// ── MALT from July 1, 2026 (DTMO MAP/CAP 46-26(I); docs/sources/pcs-rules-2026.md §8) ──
+
+test.describe('MALT rate (fix/malt-july-2026)', () => {
+  test('rate file: $0.235 from July 1, 2026; $0.205 January 1 – June 30, 2026', () => {
+    expect(PCS_RATES_2026.maltPerMile).toBe(0.235);
+    expect(PCS_RATES_2026.maltEffectiveDate).toBe('2026-07-01');
+    expect(PCS_RATES_2026.maltPriorRate).toEqual({ perMile: 0.205, from: '2026-01-01', to: '2026-06-30' });
+    expect(PCS_RATES_2026.dlaEffectiveDate).toBe('2026-01-01');
+  });
+
+  test('wording is built from the rate file', () => {
+    expect(maltRateText()).toBe('$0.235');
+    expect(maltEffectiveText()).toBe('July 1, 2026');
+    expect(maltPriorRateNote()).toBe('($0.205 for travel from January 1 to June 30, 2026)');
+    expect(maltRateSentence()).toBe(
+      '$0.235 a mile for PCS travel on or after July 1, 2026 ($0.205 for travel from January 1 to June 30, 2026)',
+    );
+    // A later rate moves every part; no prior rate → no note.
+    const next = { maltPerMile: 0.24, maltEffectiveDate: '2027-01-01', maltPriorRate: { perMile: 0.235, from: '2026-07-01', to: '2026-12-31' } };
+    expect(maltRateSentence(next)).toBe('$0.240 a mile for PCS travel on or after January 1, 2027 ($0.235 for travel from July 1 to December 31, 2026)');
+    expect(maltRateSentence({ maltPerMile: 0.24, maltEffectiveDate: '2027-01-01' })).toBe('$0.240 a mile for PCS travel on or after January 1, 2027');
+    expect(longDate('2026-12-31')).toBe('December 31, 2026');
+  });
+
+  test('MALT = official miles × the current rate', () => {
+    expect(calculateMALT(2200, 1)).toBeCloseTo(517, 2); // /calculators/pcs worked example (was $451.00)
+    expect(calculateMALT(1000, 1)).toBeCloseTo(235, 2);
+  });
+
+  test('sources block data: nine rules in order, links from the shared constants', () => {
+    expect(PCS_SOURCES_2026.map((s) => s.rule)).toEqual([
+      'MALT rate',
+      'Second vehicle',
+      'Travel days',
+      'Travel-day per diem (MALT Plus)',
+      'Per diem rate',
+      'TLE',
+      'DLA',
+      'Weight allowances',
+      'PPM incentive',
+    ]);
+    const malt = PCS_SOURCES_2026[0];
+    expect(malt.name).toBe('DTMO MAP/CAP 46-26(I), Updated CY2026 POV Mileage Rates');
+    expect(malt.url).toContain('MAP-CAP_46-26(I)');
+    expect(malt.pageUrl).toBe('https://www.travel.dod.mil/Travel-Transportation-Rates/Mileage-Rates/');
+    expect(malt.effective).toBe(PCS_RATES_2026.maltEffectiveDate);
+    expect(malt.checked).toBe('2026-12-09');
+    const by = (rule: string) => PCS_SOURCES_2026.find((s) => s.rule === rule)!;
+    expect(by('Per diem rate')).toMatchObject({ name: PCS_PER_DIEM_RATE.source.label, url: PCS_PER_DIEM_RATE.source.url });
+    expect(by('DLA').url).toBe(PCS_DLA_SOURCE_URLS[0].url);
+    expect(by('PPM incentive').url).toBe(PCS_PPM_SOURCE_URL);
+    expect(by('TLE').name).toContain(`$${PCS_RATES_2026.tle.dailyCap} daily cap`);
+    for (const rule of ['Second vehicle', 'Travel days', 'Travel-day per diem (MALT Plus)', 'TLE', 'Weight allowances']) {
+      expect(by(rule).name, rule).toMatch(/^JTR par\. \d{6}/);
+      expect(by(rule).url, rule).toBeUndefined();
+    }
+  });
+
+  test('no typed MALT rate or MALT-derived figure in src/ outside the rate file', () => {
+    const root = join(__dirname, '..', '..');
+    const rateFile = join('src', 'data', 'pcs', '2026', 'constants.ts');
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const abs = join(dir, name);
+        if (statSync(abs).isDirectory()) walk(abs);
+        else if (/\.(tsx?|mdx?|json)$/.test(name)) files.push(abs);
+      }
+    };
+    walk(join(root, 'src'));
+    expect(files.length).toBeGreaterThan(200); // non-empty control
+    const control = readFileSync(join(root, rateFile), 'utf8');
+    expect(control).toContain('maltPerMile: 0.235'); // the pattern does match where the rate lives
+    const hits: string[] = [];
+    for (const abs of files) {
+      const rel = relative(root, abs);
+      if (rel === rateFile) continue;
+      const text = readFileSync(abs, 'utf8');
+      for (const typed of ['0.205', '0.235', '$553.50', '$634.50']) {
+        if (text.includes(typed)) hits.push(`${rel.split(sep).join('/')}: ${typed}`);
+      }
+    }
+    expect(hits).toEqual([]);
   });
 });

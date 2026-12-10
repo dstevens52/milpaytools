@@ -28,6 +28,7 @@ import { calculatePCS, getWeightAllowance } from '@/lib/calculations/pcs';
 import type { PCSMoveType, PCSInput, PCSOutput, TLERoute } from '@/lib/calculations/pcs';
 import { PCS_RATES_2026, PCS_PPM_SOURCE_URL } from '@/data/pcs/2026/constants';
 import { PCS_PER_DIEM_RATE } from '@/data/pcs/conusPerDiem';
+import { maltRateText, longDate } from '@/lib/pcsMalt';
 import type { SearchResult } from '@/lib/stationSearch';
 import { parseBool, parseGrade, gradeToParam } from '@/lib/urlParams';
 import { readUrlParams } from '@/data/calculatorUrlParams';
@@ -74,6 +75,8 @@ const PCS_GRADES: ReadonlySet<string> = new Set(GRADE_GROUPS.flatMap((g) => g.op
 const R = PCS_RATES_2026;
 const PER_DIEM_DAILY = PCS_PER_DIEM_RATE.lodging + PCS_PER_DIEM_RATE.mie;
 const PER_DIEM_LABEL = `${PCS_PER_DIEM_RATE.fiscalYear} standard CONUS rate`;
+// "DLA from January 1, 2026 · MALT from July 1, 2026" — each rate's effective date, from the rate file.
+const RATES_LABEL = `DLA from ${longDate(R.dlaEffectiveDate)} · MALT from ${longDate(R.maltEffectiveDate)}`;
 const MAX_DEPS = 10;
 const NEEDS_INPUT_TEXT = 'Enter your old and new duty stations to see your estimate';
 
@@ -876,7 +879,7 @@ export function PCSCalculator() {
           {/* Entitlement breakdown */}
           <div className="rounded-lg border border-zinc-200 bg-white p-5">
             <h3 className="font-semibold text-zinc-900 mb-1">Entitlement Breakdown</h3>
-            <p className="text-xs text-zinc-400 mb-4">2026 DTMO rates · {PER_DIEM_LABEL} — verify with your Finance Office</p>
+            <p className="text-xs text-zinc-400 mb-4">{RATES_LABEL} · {PER_DIEM_LABEL} — verify with your Finance Office</p>
 
             {needsInput ? (
             <>
@@ -912,7 +915,7 @@ export function PCSCalculator() {
               label="MALT (Mileage)"
               value={fmtDecimals(output.malt)}
               sub={
-                `${effectiveDistance.toLocaleString()} mi × $${R.maltPerMile} × ${output.maltPOVs} POV${output.maltPOVs > 1 ? 's' : ''}` +
+                `${effectiveDistance.toLocaleString()} mi × ${maltRateText(R.maltPerMile)} × ${output.maltPOVs} POV${output.maltPOVs > 1 ? 's' : ''}` +
                 (routeType === 'ak-hi' ? ' — AK/HI planning estimate' : '') +
                 (secondPovDropped ? ' · a second POV needs a dependent traveling with you' : '')
               }
