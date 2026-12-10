@@ -135,6 +135,12 @@ test.describe('S-VA: loanForMonthlyPI and the station block math', () => {
     expect(calc).not.toMatch(/useState\(6(\.0)?\)/);
     const block = readFileSync('src/components/calculators/bah/StationVaLoanBlock.tsx', 'utf8');
     expect(block).toContain('String(VA_LOAN_EXAMPLE_RATE_PCT)');
+    // Bundle guard: the URL-settings list ships with every calculator, so it reads the
+    // rate from the dependency-free module, never from the VA loan lib.
+    const params = readFileSync('src/data/calculatorUrlParams.ts', 'utf8');
+    expect(params).toContain("from '@/data/va-loan/exampleRate'");
+    expect(params).not.toMatch(/from '@\/lib\/calculations\//);
+    expect(readFileSync('src/data/va-loan/exampleRate.ts', 'utf8')).not.toMatch(/^import /m);
     // No typed percent or dollar figure in the block source.
     expect(block).not.toMatch(/\b\d+(\.\d+)?%|\$\d{2,}|0\.0215|2\.15/);
   });

@@ -15,7 +15,7 @@
  * Example links carry settings only, never dollar figures.
  */
 
-import { VA_LOAN_EXAMPLE_RATE_PCT } from '@/lib/calculations/vaLoan';
+import { VA_LOAN_EXAMPLE_RATE_PCT } from '@/data/va-loan/exampleRate';
 
 export interface UrlParamDoc {
   /** Query parameter name, exactly as read. */

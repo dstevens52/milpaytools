@@ -3,7 +3,7 @@
  * server-rendered page copy (example, hero strip, FAQs) so the page's figures are
  * the calculator's own (build V1, audit VAL-03). Fee rates: ./vaLoanFees.ts.
  *
- * Client-safe: no data imports.
+ * Client-safe: no data tables (exampleRate.ts holds two constants).
  */
 
 import {
@@ -13,15 +13,10 @@ import {
   getFundingFeeRate,
 } from '@/lib/calculations/vaLoanFees';
 
-/**
- * The calculator's default interest rate, percent: its rate input's starting value
- * (VALoanCalculator.tsx), the page example (VA_LOAN_DEFAULTS) and the example rate in
- * the station-page VA loan block. An example, not a quote or a market rate.
- */
-export const VA_LOAN_EXAMPLE_RATE_PCT = 6.0;
+import { VA_LOAN_EXAMPLE_RATE_PCT, VA_LOAN_BLOCK_TERM_YEARS } from '@/data/va-loan/exampleRate';
 
-/** The station-page block's fixed term (the calculator's default 30-year term). */
-export const VA_LOAN_BLOCK_TERM_YEARS = 30;
+// The default/example rate and the block's term live in a dependency-free module (see there).
+export { VA_LOAN_EXAMPLE_RATE_PCT, VA_LOAN_BLOCK_TERM_YEARS };
 
 /** Monthly principal and interest on a fixed-rate, fully amortizing loan. */
 export function calcMonthlyPI(loanAmount: number, annualRatePct: number, termYears: number): number {
