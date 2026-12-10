@@ -229,6 +229,12 @@ to edit on release day; BAH-only pages show 2027.
   Without it, every BAH spec fails at load with "no expected fixture for 2027", by design.
 - In the 2027 fixture, every `prior…` value is the **2026 rate as shipped** (Dyess/TX270 with
   its temporary increase), and `nationalAvgIncreasePct` is DoD's 2027 figure.
+- Station ranking sentence (copy/station-rank-sentence): `bragg.nationalAbovePercentE5W` =
+  MHAs with a **strictly lower** 2027 E-5 w/dep rate ÷ 338, rounded (ties don't count), and
+  `rankCountCase` = a station whose MHA has **1–9** strictly lower (2026: Vance AFB, OK236, 3).
+  Count both from the 2027 ASCII column 6. If Fort Bragg moves into the top half, its sentence
+  says "(top X%)" and the Bragg percent-case test in `bah-station.spec.ts` needs another
+  below-middle station with 10+ lower.
 - **Tests that describe 2026 facts and need their 2027 equivalent on the day.** R2 ran the full
   CI gate on the flipped site: 57 distinct tests failed (×3 browsers), against about 11 listed
   here before. `fix/bah-release-day-r2` made the state-dependent ones follow the build's own

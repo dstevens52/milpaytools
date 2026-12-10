@@ -132,6 +132,29 @@ export interface MhaPercentile {
   total: number;
   /** "top X%" — rankFromTop / total, rounded (1–100). */
   topPercent: number;
+  /**
+   * How many MHAs have a strictly lower rate. MHAs tied with this one don't count,
+   * so "above N of them" is exactly true. 0 = the lowest (alone or tied for last).
+   */
+  strictlyLower: number;
+  /** "above about X% of them" — strictlyLower / total, rounded (0–100, no floor). */
+  abovePercent: number;
+}
+
+/**
+ * Standing of one rate among a list of rates (the list includes the rate itself).
+ * Pure, so the edge cases (lowest, ties at the bottom) can be tested with mock rates.
+ * Returns null for an empty list.
+ */
+export function percentileFromRates(target: number, rates: readonly number[]): MhaPercentile | null {
+  const total = rates.length;
+  if (total === 0) return null;
+  const higher = rates.filter((r) => r > target).length;
+  const strictlyLower = rates.filter((r) => r < target).length;
+  const rankFromTop = higher + 1;
+  const topPercent = Math.max(1, Math.round((rankFromTop / total) * 100));
+  const abovePercent = Math.round((strictlyLower / total) * 100);
+  return { rankFromTop, total, topPercent, strictlyLower, abovePercent };
 }
 
 /**
@@ -146,13 +169,35 @@ export function mhaPercentile(
 ): MhaPercentile | null {
   const target = getMHARatesForYear(mhaCode, hasDependents, year)?.[rank];
   if (target === undefined) return null;
-  const rates = ratesForGrade(rank, hasDependents, year);
-  const total = rates.length;
-  if (total === 0) return null;
-  const higher = rates.filter((r) => r > target).length;
-  const rankFromTop = higher + 1;
-  const topPercent = Math.max(1, Math.round((rankFromTop / total) * 100));
-  return { rankFromTop, total, topPercent };
+  return percentileFromRates(target, ratesForGrade(rank, hasDependents, year));
+}
+
+function ordinal(n: number): string {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+/**
+ * The station page's ranking sentence (E-5 with dependents). Top half keeps
+ * "(top X%)"; below the middle it says what share the area is above, so a
+ * lower-ranked area doesn't read as a "top 66%" brag:
+ *   - topPercent ≤ 50:      "…12th-highest of the 338 … (top 4%) for the … rate."
+ *   - strictlyLower === 0:  "…the lowest of the 338 … for the … rate."
+ *   - strictlyLower 1–9:    "…, above only 3 of them."  (a count reads better than "about 1%")
+ *   - strictlyLower ≥ 10:   "…, above about 34% of them."
+ */
+export function mhaRankSentence(mhaLabel: string, p: MhaPercentile, rateLabel = 'E-5 with-dependents'): string {
+  const areas = `of the ${p.total} military housing areas tracked nationwide`;
+  const rate = `for the ${rateLabel} rate`;
+  if (p.topPercent <= 50) {
+    return `That ranks the ${mhaLabel} MHA ${ordinal(p.rankFromTop)}-highest ${areas} (top ${p.topPercent}%) ${rate}.`;
+  }
+  if (p.strictlyLower === 0) {
+    return `That ranks the ${mhaLabel} MHA the lowest ${areas} ${rate}.`;
+  }
+  const above = p.strictlyLower < 10 ? `above only ${p.strictlyLower} of them` : `above about ${p.abovePercent}% of them`;
+  return `That ranks the ${mhaLabel} MHA ${ordinal(p.rankFromTop)}-highest ${areas} ${rate}, ${above}.`;
 }
 
 export interface YoYChange {

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { DUTY_STATIONS, STATION_BY_SLUG, type DutyStation } from '@/data/duty-stations/stations';
 import { getMHACode, getMHARates, getMHARatesForYear, getLocationName, getNationalAverages, getBahMidYearChange, isBahYear, priorYearMhaForZip, CURRENT_BAH_YEAR, PRIOR_BAH_YEAR } from '@/lib/calculations/bah';
-import { mhaPercentile, yoyForGrade, siblingInstallations, nearbyDeltas, hasRateDecrease, nationalIncreaseComparison } from '@/lib/calculations/bahStats';
+import { mhaPercentile, mhaRankSentence, yoyForGrade, siblingInstallations, nearbyDeltas, hasRateDecrease, nationalIncreaseComparison } from '@/lib/calculations/bahStats';
 import { stationRent, stationRentFaqAnswer } from '@/lib/stationRent';
 import { stationTotalPayForYears } from '@/lib/calculations/stationTotalPay';
 import { JsonLdScript } from '@/components/JsonLdScript';
@@ -34,12 +34,6 @@ import {
   bahTransitionText,
   CURRENT_BAH_CONFIG,
 } from '@/lib/calculations/bahTransition';
-
-function ordinal(n: number): string {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
-}
 
 function listToProse(items: string[]): string {
   if (items.length === 0) return '';
@@ -236,9 +230,9 @@ export default async function StationPage({
         } the national median of ${formatCurrency(e5Median)}.`
       : '';
 
-  const percentileSentence = e5Pctile
-    ? `That ranks the ${mhaLabel} MHA ${ordinal(e5Pctile.rankFromTop)}-highest of the ${e5Pctile.total} military housing areas tracked nationwide (top ${e5Pctile.topPercent}%) for the E-5 with-dependents rate.`
-    : '';
+  // Below the middle it says the share (or count) of areas this one is above,
+  // not "top 66%" (src/lib/calculations/bahStats.ts mhaRankSentence).
+  const percentileSentence = e5Pctile ? mhaRankSentence(mhaLabel, e5Pctile) : '';
 
   // YoY summary: monthly change + annualized impact (+ tax framing on a gain),
   // then this base's % change vs the official DTMO national-average increase.
