@@ -3,9 +3,12 @@ import { test, expect } from '@playwright/test';
 import {
   nationalMedianBAH,
   mhaPercentile,
+  percentileFromRates,
+  mhaRankSentence,
   yoyForGrade,
   siblingInstallations,
   nearbyDeltas,
+  type MhaPercentile,
 } from '../../src/lib/calculations/bahStats';
 import { getNationalAverages, getMHARatesForYear, getMHACode } from '../../src/lib/calculations/bah';
 import { STATION_BY_SLUG } from '../../src/data/duty-stations/stations';
@@ -61,7 +64,122 @@ test.describe('bahStats — mhaPercentile', () => {
   test('unknown MHA → null (graceful)', () => {
     expect(mhaPercentile('ZZ999', 'E-5', true)).toBeNull();
   });
+
+  test(`Fort Bragg abovePercent = strictly lower ÷ total (${X.year} fixture)`, () => {
+    const p = mhaPercentile(NC182, 'E-5', true)!;
+    expect(p.abovePercent).toBe(X.bragg.nationalAbovePercentE5W);
+    expect(p.abovePercent).toBe(Math.round((p.strictlyLower / p.total) * 100));
+  });
+
+  test('top MHA: San Diego is above most areas', () => {
+    const p = mhaPercentile(CA038, 'E-5', true)!;
+    expect(p.abovePercent).toBeGreaterThanOrEqual(95);
+  });
+
+  test(`count case: ${X.rankCountCase.slug} has 1–9 strictly lower (${X.year} fixture)`, () => {
+    const mha = getMHACode(STATION_BY_SLUG[X.rankCountCase.slug].zip)!;
+    expect(mha).toBe(X.rankCountCase.mha);
+    const p = mhaPercentile(mha, 'E-5', true)!;
+    expect(p.strictlyLower).toBe(X.rankCountCase.strictlyLowerE5W);
+    expect(p.strictlyLower).toBeGreaterThanOrEqual(1);
+    expect(p.strictlyLower).toBeLessThanOrEqual(9);
+  });
 });
+
+test.describe('bahStats — percentileFromRates (mock rates)', () => {
+  // 10 areas; the target is one of them.
+  const RATES = [3000, 2800, 2600, 2400, 2200, 2000, 1800, 1600, 1400, 1200];
+
+  test('top: highest rate is rank 1, above 9 of 10', () => {
+    expect(percentileFromRates(3000, RATES)).toEqual({
+      rankFromTop: 1, total: 10, topPercent: 10, strictlyLower: 9, abovePercent: 90,
+    });
+  });
+
+  test('middle: rank 7 of 10, above 3', () => {
+    expect(percentileFromRates(1800, RATES)).toEqual({
+      rankFromTop: 7, total: 10, topPercent: 70, strictlyLower: 3, abovePercent: 30,
+    });
+  });
+
+  test('lowest (alone): strictlyLower 0, rank = total', () => {
+    const p = percentileFromRates(1200, RATES)!;
+    expect(p.rankFromTop).toBe(10);
+    expect(p.strictlyLower).toBe(0);
+    expect(p.abovePercent).toBe(0);
+  });
+
+  test('tie at the bottom: both tied areas count as lowest (strictlyLower 0)', () => {
+    const tied = [3000, 2800, 2600, 2400, 2200, 2000, 1800, 1600, 1200, 1200];
+    const p = percentileFromRates(1200, tied)!;
+    expect(p.rankFromTop).toBe(9); // ties take the higher rank
+    expect(p.strictlyLower).toBe(0);
+  });
+
+  test('ties in the middle do not count as "above"', () => {
+    const tied = [3000, 2800, 2600, 2400, 1800, 1800, 1800, 1600, 1400, 1200];
+    const p = percentileFromRates(1800, tied)!;
+    expect(p.rankFromTop).toBe(5);
+    expect(p.strictlyLower).toBe(3); // not 5 (10 − rank)
+  });
+
+  test('empty list → null', () => {
+    expect(percentileFromRates(1000, [])).toBeNull();
+  });
+});
+
+test.describe('bahStats — mhaRankSentence', () => {
+  const p = (over: Partial<MhaPercentile>): MhaPercentile => ({
+    rankFromTop: 1, total: 338, topPercent: 1, strictlyLower: 337, abovePercent: 100, ...over,
+  });
+
+  test('top half keeps "(top X%)"', () => {
+    expect(mhaRankSentence('San Diego, CA', p({ rankFromTop: 12, topPercent: 4, strictlyLower: 326, abovePercent: 96 }))).toBe(
+      'That ranks the San Diego, CA MHA 12th-highest of the 338 military housing areas tracked nationwide (top 4%) for the E-5 with-dependents rate.',
+    );
+  });
+
+  test(`percent case (strictlyLower ≥ 10): Fort Bragg (${X.year} data)`, () => {
+    const s = mhaRankSentence(X.bragg.locationName, mhaPercentile(NC182, 'E-5', true)!);
+    expect(s).toBe(
+      `That ranks the ${X.bragg.locationName} MHA ${X.bragg.nationalRankE5W}${ordinalSuffix(X.bragg.nationalRankE5W)}-highest of the ${X.mhaCount} military housing areas tracked nationwide for the E-5 with-dependents rate, above about ${X.bragg.nationalAbovePercentE5W}% of them.`,
+    );
+    expect(s).not.toContain('(top');
+  });
+
+  test(`count case (strictlyLower 1–9): ${X.rankCountCase.slug} (${X.year} data)`, () => {
+    const mha = getMHACode(STATION_BY_SLUG[X.rankCountCase.slug].zip)!;
+    const s = mhaRankSentence('X', mhaPercentile(mha, 'E-5', true)!);
+    expect(s).toMatch(new RegExp(`for the E-5 with-dependents rate, above only ${X.rankCountCase.strictlyLowerE5W} of them\\.$`));
+    expect(s).not.toContain('(top');
+    expect(s).not.toContain('%');
+  });
+
+  test('count case of one says "only 1 of them"', () => {
+    expect(mhaRankSentence('Y', p({ rankFromTop: 337, topPercent: 100, strictlyLower: 1, abovePercent: 0 }))).toBe(
+      'That ranks the Y MHA 337th-highest of the 338 military housing areas tracked nationwide for the E-5 with-dependents rate, above only 1 of them.',
+    );
+  });
+
+  test('10 strictly lower switches to the percent wording', () => {
+    expect(mhaRankSentence('Y', p({ rankFromTop: 328, topPercent: 97, strictlyLower: 10, abovePercent: 3 }))).toMatch(
+      /, above about 3% of them\.$/,
+    );
+  });
+
+  test('lowest (mock rates, alone and tied for last)', () => {
+    const RATES = [3000, 2800, 2600, 2400, 2200, 2000, 1800, 1600, 1400, 1200];
+    const lowest = 'That ranks the Z MHA the lowest of the 10 military housing areas tracked nationwide for the E-5 with-dependents rate.';
+    expect(mhaRankSentence('Z', percentileFromRates(1200, RATES)!)).toBe(lowest);
+    expect(mhaRankSentence('Z', percentileFromRates(1200, [...RATES.slice(0, 9), 1200])!)).toBe(lowest);
+  });
+});
+
+function ordinalSuffix(n: number): string {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return s[(v - 20) % 10] || s[v] || s[0];
+}
 
 test.describe('bahStats — yoyForGrade', () => {
   test(`Fort Bragg E-5 w/dep YoY ${X.priorYear} → ${X.year}`, () => {

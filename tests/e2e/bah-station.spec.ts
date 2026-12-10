@@ -139,7 +139,8 @@ test.describe('BAH Station Page — Phase 1 universal enrichment (DoD-data-only)
 
   test('previously-thin page shows the percentile/rank sentence', async ({ page }) => {
     await page.goto(THIN);
-    await expect(page.getByText(/tracked nationwide \(top \d+%\)/).first()).toBeVisible();
+    // Fort Gordon is below the middle, so it says what share it is above (not "top X%").
+    await expect(page.getByText(/tracked nationwide for the E-5 with-dependents rate, above about \d+% of them\./).first()).toBeVisible();
   });
 
   test('previously-thin page shows the MHA geography explainer', async ({ page }) => {
@@ -178,6 +179,33 @@ test.describe('BAH Station Page — Phase 1 universal enrichment (DoD-data-only)
     await page.goto(THIN);
     await expect(page.getByText('vs. natl avg')).toHaveCount(0);
     await expect(page.getByText('vs. national median').first()).toBeVisible();
+  });
+});
+
+// Station ranking sentence (copy/station-rank-sentence): "(top X%)" only in the top
+// half; below the middle, the share (or, near the bottom, the count) of areas it is above.
+test.describe('BAH Station Page — ranking sentence', () => {
+  test('top-half station keeps "(top X%)" (San Diego)', async ({ page }) => {
+    await page.goto('/bah/naval-station-san-diego');
+    await expect(page.getByText(/-highest of the \d+ military housing areas tracked nationwide \(top \d+%\) for the E-5 with-dependents rate\./).first()).toBeVisible();
+  });
+
+  test(`percent case: Fort Bragg says "above about ${X.bragg.nationalAbovePercentE5W}% of them", no "(top ${X.bragg.nationalTopPercentE5W}%)"`, async ({ page }) => {
+    await page.goto(FORT_BRAGG);
+    const sentence = page.getByText(/That ranks the .+ MHA \d+\w\w-highest of the/).first();
+    await expect(sentence).toBeVisible();
+    await expect(sentence).toContainText(
+      `${X.mhaCount} military housing areas tracked nationwide for the E-5 with-dependents rate, above about ${X.bragg.nationalAbovePercentE5W}% of them.`,
+    );
+    await expect(page.getByText(`(top ${X.bragg.nationalTopPercentE5W}%)`)).toHaveCount(0);
+  });
+
+  test(`count case: ${X.rankCountCase.slug} says "above only ${X.rankCountCase.strictlyLowerE5W} of them"`, async ({ page }) => {
+    await page.goto(`/bah/${X.rankCountCase.slug}`);
+    await expect(
+      page.getByText(`for the E-5 with-dependents rate, above only ${X.rankCountCase.strictlyLowerE5W} of them.`).first(),
+    ).toBeVisible();
+    await expect(page.getByText(/tracked nationwide \(top \d+%\)/)).toHaveCount(0);
   });
 });
 

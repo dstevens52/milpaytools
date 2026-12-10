@@ -27,7 +27,14 @@ export interface BahExpected {
     nearbyE5WDelta: Record<string, number>;
     nationalRankE5W: number;
     nationalTopPercentE5W: number;
+    /** MHAs with a strictly lower E-5 w/dep rate ÷ mhaCount, rounded (ties don't count). */
+    nationalAbovePercentE5W: number;
   };
+  /**
+   * A station whose MHA has 1–9 MHAs with a strictly lower E-5 w/dep rate, so its
+   * ranking sentence says "above only N of them" (bahStats.ts mhaRankSentence).
+   */
+  rankCountCase: { slug: string; mha: string; e5W: number; strictlyLowerE5W: number };
   sanDiego: { zip: string; mha: string; e5W: number; e7W: number };
   jblm: { zip: string; mha: string; e6W: number };
   sanAntonio: {

@@ -39,7 +39,14 @@ export const BAH_EXPECTED_2026: BahExpected = {
     },
     nationalRankE5W: 222, // of mhaCount; TX270's May 16 increase passed Fort Bragg (was 221)
     nationalTopPercentE5W: 66,
+    // bahw26.txt column 6 (E-5), TX270 at its May 16 rate: 221 higher, 1 tied (MI153 $1,806),
+    // 115 strictly lower → 115 ÷ 338 = 34.0% → "above about 34% of them".
+    nationalAbovePercentE5W: 34,
   },
+
+  // OK236 VANCE AFB/ENID, OK: Vance AFB (ZIP 73701). bahw26.txt column 6: $1,200; strictly
+  // lower: AL001 $1,185, OH233 $1,191, LA371 $1,194 → "above only 3 of them".
+  rankCountCase: { slug: 'vance-afb', mha: 'OK236', e5W: 1200, strictlyLowerE5W: 3 },
 
   // CA038 SAN DIEGO, CA: ZIP 92134
   sanDiego: { zip: '92134', mha: 'CA038', e5W: 3975, e7W: 4446 }, // e7W: bahw26.txt CA038, column 7
