@@ -131,15 +131,18 @@ test.describe('S7 kept posts', () => {
   });
 
   // S8 (typed figures, 2026-11-25) changed four of the kept posts after the merge.
-  const S8_UPDATED = new Set(['how-to-read-your-les', 'deployment-pay-explained', 'is-sgli-enough-life-insurance', 'pcs-financial-planning-guide']);
+  const S8_UPDATED = new Set(['how-to-read-your-les', 'deployment-pay-explained', 'is-sgli-enough-life-insurance']);
+  // Later content changes, by post: the MALT rate from July 1, 2026 (fix/malt-july-2026).
+  const LATER_UPDATED: Record<string, string> = { 'pcs-financial-planning-guide': '2026-12-09T00:00:00-05:00' };
 
-  test('kept posts carry the merge date (or the later S8 date) in their Article schema', async ({ page }) => {
+  test('kept posts carry the merge date (or a later update date) in their Article schema', async ({ page }) => {
     for (const { slug } of KEPT) {
       await page.goto(`/blog/${slug}`);
       const raw = await page.locator('script[type="application/ld+json"]').allTextContents();
       const article = raw.map((r) => JSON.parse(r)).find((b) => b['@type'] === 'Article');
       expect(article, slug).toBeTruthy();
-      expect(article.dateModified, slug).toBe(S8_UPDATED.has(slug) ? '2026-11-25T00:00:00-05:00' : '2026-11-23T00:00:00-05:00');
+      const expected = LATER_UPDATED[slug] ?? (S8_UPDATED.has(slug) ? '2026-11-25T00:00:00-05:00' : '2026-11-23T00:00:00-05:00');
+      expect(article.dateModified, slug).toBe(expected);
     }
   });
 });
