@@ -84,6 +84,19 @@ Source pages (where the result cards sit), GA4 views: `/calculators/pcs` 526, `/
 | Calculator name | `calculator_name` | items 2 and 4 |
 | Grade | `grade` | optional (which ranks click) |
 
-## Next placement after Dec 9
+## Phase 2: station pages (build S-VA)
 
-Station pages: a "Buying near {base}?" line linking to `/calculators/va-loan?bah=yes&zip={zip}` (the station's own ZIP), already a dated FIX_QUEUE item. Give it its own `from_page_type: bah-station` with a new placement value (e.g. `va-line`) so it stays separable from this test's numbers, or wait for this read-out before adding it.
+The volume test. Station pages get most of the site's traffic; this replaces the "Buying near {base}?" line planned here before the Dec 9 read-out.
+
+- **Placement:** "BAH and a VA Loan at {station}", a section on every CONUS station page (`/bah/{slug}`, 142 pages, Alaska and Hawaii included) directly after "BAH vs. Local Rent" (or where it would be: Alaska and Hawaii have no HUD rent section) and before the "What to know" explainer. Not on the 5 overseas (OHA) pages. `src/components/calculators/bah/StationVaLoanBlock.tsx`.
+- **Wording** (figures from the page's selected BAH, the rate input and VA's fee table; the default rate is the VA loan calculator's own default, `VA_LOAN_EXAMPLE_RATE_PCT`):
+  - Rate input: "Example rate. Enter the rate you're quoted." · 30-year fixed.
+  - "At {rate}%, a 30-year principal-and-interest payment equal to your {year} BAH ({BAH}/mo) pays off a loan of about {loan, rounded down to $1,000}."
+  - "With $0 down and the first-use VA funding fee financed, that's a home price of about {loan ÷ (1 + first-use fee), rounded down}. Veterans exempt from the funding fee: about {loan, rounded down}."
+  - Small print: "Property taxes, homeowner's insurance and any HOA dues come on top of principal and interest, so a full payment equal to your BAH fits a lower price. A lender looks at your whole income and debts. This is payment math, not a loan amount you qualify for."
+  - Link: "Run the full VA loan estimate for {station} →" → `/calculators/va-loan?bah=yes&zip={station ZIP}&rank={e5}&dep={yes|no}&rate={rate}` (`rate` only when the entered rate is valid: above 0, below 30).
+- **Event:** `calc_deeplink_click` with `from_page_type: bah-station`, `to_calculator: va-loan`, `grade` (short form), `station` (slug), `placement: station-va-block`. Separable from phase 1 (no phase 1 placement uses `bah-station`), so it can start before the Dec 20 read-out without mixing the numbers.
+- **GA:** `rate` is not in `GA_KEEP_PARAMS` (`src/lib/analytics.ts`), so GA sees the arrival as `/calculators/va-loan?bah=yes&rank=…&dep=…`, the same as a phase 1 card-1/2 arrival. Count this block's arrivals from `calc_deeplink_click` with `placement = station-va-block`, not from page paths. (`zip` stays out, as before.)
+- **Start:** the merge day (fill in at merge). **Read-out: four weeks after the merge day** (FIX_QUEUE has the dated item).
+- **Measure: click rate, not clicks.** `calc_deeplink_click` (`placement = station-va-block`) ÷ station page views (`/bah/{slug}`, CONUS) in the window. BAH 2027 release day (expected mid-December) brings the year's biggest station traffic, so raw clicks will jump with or without the block; compare the rate before and after release day within the window, and against phase 1's per-view rates.
+- **Things that will move the numbers:** BAH release day (traffic and a year switch: the block then uses the 2027 BAH the page shows), holidays, and the station title variant switch on release day (`SERP_TEST_MODE = 'all-b'`).

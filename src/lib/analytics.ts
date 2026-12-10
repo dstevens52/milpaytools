@@ -310,7 +310,7 @@ export type DeepLinkToCalculator = 'total-compensation' | 'pay-raise' | 'va-loan
  * `hub` (any link on the VA home loans guide). GA4 needs an event-scoped custom
  * dimension "placement" to report it.
  */
-export type DeepLinkPlacement = 'rate-card' | 'mid-page' | 'station-total-table' | 'result-card' | 'contextual' | 'hub';
+export type DeepLinkPlacement = 'rate-card' | 'mid-page' | 'station-total-table' | 'station-va-block' | 'result-card' | 'contextual' | 'hub';
 
 /**
  * calc_deeplink_click — a click on a page-to-calculator link (usually one that

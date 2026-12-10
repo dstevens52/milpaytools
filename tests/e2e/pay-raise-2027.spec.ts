@@ -1213,7 +1213,10 @@ test.describe('2027 pay raise — pending: "would set a ceiling" + the no-NDAA F
     const src = readFileSync('src/lib/calculations/payRaise.ts', 'utf8');
     const start = src.indexOf('export function noNdaaFaq(');
     expect(start).toBeGreaterThan(-1);
-    const body = src.slice(start, src.indexOf('\n}\n', start));
+    // End of the function: the first closing brace at column 0 (CRLF or LF checkout).
+    const end = src.slice(start).search(/\r?\n}\r?\n/);
+    expect(end).toBeGreaterThan(0);
+    const body = src.slice(start, start + end);
     expect(body.length).toBeGreaterThan(200);
     expect(body).not.toMatch(/\d\s*%|\b20\d\d\b|119-189|August|January/);
   });
