@@ -144,6 +144,19 @@
       "ciOnly": true,
       "reason": "Failed once in CI: PR #109 first run (46919253181 attempt 1), 'bah: the change moves the result' (BAH result still empty after 10 s); PR #109 changed only the /pay/raise signup card. Repeat run (webkit, --repeat-each=10, production build, run 46922819984): 10/10 passed; attempt 2 of the PR run was clean. Cause not investigated.",
       "section": "CI only"
+    },
+    {
+      "id": "va-entitlement-full-firefox",
+      "kind": "flaky",
+      "file": "va-entitlement.spec.ts",
+      "line": 34,
+      "title": "VA entitlement calculator › full entitlement: no county limit message, link to the VA loan calculator",
+      "browsers": [
+        "firefox"
+      ],
+      "ciOnly": true,
+      "reason": "Failed twice in CI with 'locator.click: Timeout 10000ms exceeded' on the full-entitlement Yes button: V2's PR run (45719376544) and PR #123's first run (48594443550); PR #123 didn't touch the VA entitlement calculator. Repeat run (firefox, --repeat-each=10, production build, run 48598043067): 150/150 passed. Cause not investigated.",
+      "section": "CI only"
     }
   ]
 }
