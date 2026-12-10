@@ -1,12 +1,12 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { PayGrade } from '@/types/military';
 import { formatCurrency } from '@/lib/utils';
 import { fireDeepLinkEvent } from '@/lib/analytics';
 import { vaLoanBahHref } from '@/lib/vaFunnel';
-import { usePreHydrationSync } from '@/components/calculators/shared/usePreHydrationSync';
+import { replayPreHydrationInput } from '@/components/calculators/shared/preHydrationReplay';
 import {
   bahVaLoanExample,
   VA_LOAN_BLOCK_TERM_YEARS,
@@ -47,8 +47,11 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
   const inputId = useId();
 
   // A rate typed before hydration stays in the DOM without reaching React: replayed on
-  // mount through onChange (build 1c). No URL setting, so no shareUrl.
-  usePreHydrationSync(() => rootRef.current);
+  // mount through onChange (build 1c's replay; the block has no URL setting, so it skips
+  // usePreHydrationSync and the URL-settings list that hook ships).
+  useEffect(() => {
+    if (rootRef.current) replayPreHydrationInput(rootRef.current);
+  }, []);
 
   const rate = rateText.trim() === '' ? NaN : Number(rateText);
   const example = bahVaLoanExample(bah, rate);

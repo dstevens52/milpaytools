@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
-import { waitForHydration } from './helpers/hydration';
+import { waitForHydration, holdClientJs, expectNotHydrated } from './helpers/hydration';
+import { readFileSync } from 'node:fs';
 import { gluedHits } from './helpers/glued-text';
 import { formatCurrency } from '../../src/lib/utils';
 import { bahVaLoanExample, VA_LOAN_EXAMPLE_RATE_PCT, VA_LOAN_BLOCK_TERM_YEARS } from '../../src/lib/calculations/vaLoan';
@@ -150,6 +151,35 @@ test.describe('Station VA loan block (S-VA)', () => {
     await expect(block.getByRole('heading', { level: 2 })).toHaveText(`BAH and a VA Loan at ${WAINWRIGHT.name}`);
     await expectMath(block, await rateCardBah(page), VA_LOAN_EXAMPLE_RATE_PCT, await pageYear(page));
     await expect(block.getByTestId('station-va-cta')).toHaveAttribute('href', href(WAINWRIGHT.zip, 'e5', 'yes', String(VA_LOAN_EXAMPLE_RATE_PCT)));
+  });
+
+  test('a rate typed before hydration is kept and drives the math and the link', async ({ page }) => {
+    const release = await holdClientJs(page);
+    await page.goto(`/bah/${HOOD.slug}`, { waitUntil: 'commit' });
+    const block = page.getByTestId(BLOCK);
+    const rate = block.getByTestId('station-va-rate');
+    await expect(rate).toBeVisible();
+    await expectNotHydrated(rate);
+    const year = await pageYear(page);
+    const bah = await rateCardBah(page);
+    await rate.fill('7.25');
+    release();
+    await waitForHydration(rate);
+    await expect(rate).toHaveValue('7.25');
+    await expectMath(block, bah, 7.25, year);
+    await expect(block.getByTestId('station-va-cta')).toHaveAttribute('href', href(HOOD.zip, 'e5', 'yes', '7.25'));
+  });
+
+  test('bundle guard: the block ships the replay alone, not the calculator URL-settings list', () => {
+    const src = readFileSync('src/components/calculators/bah/StationVaLoanBlock.tsx', 'utf8');
+    expect(src).toContain("from '@/components/calculators/shared/preHydrationReplay'");
+    const imports = src
+      .split(/\r?\n/)
+      .filter((l) => /^import |^} from /.test(l))
+      .join('\n');
+    expect(imports).not.toMatch(/usePreHydrationSync|calculatorUrlParams/);
+    const replay = readFileSync('src/components/calculators/shared/preHydrationReplay.ts', 'utf8');
+    expect(replay).not.toMatch(/^import /m);
   });
 
   test('overseas (OHA) page: no block', async ({ page }) => {
