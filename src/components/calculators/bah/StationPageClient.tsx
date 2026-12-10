@@ -24,6 +24,7 @@ import { COLA_SOURCE, DATA_YEAR as COLA_YEAR } from '@/data/cola/2026/constants'
 import { BAH_YEAR, BAH_PRIOR_YEAR, BAH_EFFECTIVE_DATE_LABEL } from '@/data/bah/current';
 import { rateProtectionCardNote } from '@/data/bah/rateProtection';
 import { BahStationAlert } from '@/components/bah-stations/BahStationAlert';
+import { StationVaLoanBlock } from '@/components/calculators/bah/StationVaLoanBlock';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -995,6 +996,21 @@ export function StationPageClient({
                 {`${hudFmrSourceLabel(fmrYear)}. 2-bedroom is the reference point closest to junior- and mid-grade housing; larger households and senior grades typically need more space. Rent figures are HUD Small Area Fair Market Rents matched to this installation's Military Housing Area by ZIP code. MHA boundaries and HUD rent areas don't align perfectly, so these are area-level reference figures, not a personalized rent estimate. FMR is a gross-rent figure that includes tenant-paid utilities — the same basis BAH is built on.`}
               </p>
             </div>
+          )}
+
+          {/* BAH and a VA loan (build S-VA): its own condition, so a page without HUD FMR
+              would still show it (every CONUS station has FMR today, Alaska and Hawaii
+              included). Payment math only; no ZIP = no calculator link. */}
+          {hasRates && selectedBAH > 0 && (
+            <StationVaLoanBlock
+              stationName={station.name}
+              stationSlug={station.slug}
+              zip={station.zip}
+              grade={selectedGrade}
+              hasDependents={hasDependents}
+              bah={selectedBAH}
+              year={currentYear}
+            />
           )}
 
           {staticExplainer}

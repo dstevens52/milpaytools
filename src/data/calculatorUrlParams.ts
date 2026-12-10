@@ -15,6 +15,8 @@
  * Example links carry settings only, never dollar figures.
  */
 
+import { VA_LOAN_EXAMPLE_RATE_PCT } from '@/data/va-loan/exampleRate';
+
 export interface UrlParamDoc {
   /** Query parameter name, exactly as read. */
   name: string;
@@ -394,7 +396,7 @@ export const CALCULATOR_URL_PARAMS = {
       { name: 'price', values: 'home price in dollars', default: '350000' },
       { name: 'down', values: 'down payment: dollars, or percent when downType=percent', default: '0' },
       { name: 'downType', values: 'dollar or percent', default: 'dollar' },
-      { name: 'rate', values: 'interest rate, percent, above 0 and below 30', default: '6' },
+      { name: 'rate', values: 'interest rate, percent, above 0 and below 30', default: String(VA_LOAN_EXAMPLE_RATE_PCT) },
       { name: 'term', values: '30, 20, 15 or arm5', default: '30' },
       { name: 'tax', values: 'annual property tax in dollars', default: '4200' },
       { name: 'ins', values: 'annual homeowners insurance in dollars', default: '1400' },

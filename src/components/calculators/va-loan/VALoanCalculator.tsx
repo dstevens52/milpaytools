@@ -33,7 +33,7 @@ import {
   parseFeeStatus,
   type FeeStatus,
 } from '@/lib/calculations/vaLoanFees';
-import { calcVaLoan } from '@/lib/calculations/vaLoan';
+import { calcVaLoan, VA_LOAN_EXAMPLE_RATE_PCT } from '@/lib/calculations/vaLoan';
 import { RankHelper } from '@/components/ui/RankHelper';
 
 // ─── Funding fee table (Purchase), statuses and payment math: ───────────────
@@ -157,7 +157,7 @@ export function VALoanCalculator() {
   const [downDollar, setDownDollar] = useState(0);
   const [downPercent, setDownPercent] = useState(0);
   const [downType, setDownType] = useState<'dollar' | 'percent'>('dollar');
-  const [rate, setRate] = useState(6.0);
+  const [rate, setRate] = useState<number>(VA_LOAN_EXAMPLE_RATE_PCT);
   const [termType, setTermType] = useState('30');
   const [annualTax, setAnnualTax] = useState(4200);
   const [annualIns, setAnnualIns] = useState(1400);
