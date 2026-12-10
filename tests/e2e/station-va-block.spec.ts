@@ -50,7 +50,7 @@ function expectedLines(bah: number, rate: number, year: string) {
   const e = bahVaLoanExample(bah, rate)!;
   return {
     loanLine: `At ${rate}%, a ${VA_LOAN_BLOCK_TERM_YEARS}-year principal-and-interest payment equal to your ${year} BAH (${formatCurrency(bah)}/mo) pays off a loan of about ${formatCurrency(e.loanRounded)}.`,
-    priceLine: `With $0 down and the first-use VA funding fee financed, that's a home price of about ${formatCurrency(e.homePriceRounded)}. Veterans exempt from the funding fee: about ${formatCurrency(e.loanRounded)}.`,
+    priceLine: `With $0 down and the first-use VA funding fee financed, that's a home price of about ${formatCurrency(e.homePriceRounded)}. If you're exempt from the funding fee: about ${formatCurrency(e.loanRounded)}.`,
   };
 }
 

@@ -97,7 +97,7 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
               {`At ${rateLabel(rate)}%, a ${VA_LOAN_BLOCK_TERM_YEARS}-year principal-and-interest payment equal to your ${year} BAH (${formatCurrency(bah)}/mo) pays off a loan of about ${formatCurrency(example.loanRounded)}.`}
             </p>
             <p className="text-sm text-zinc-700 leading-relaxed" data-testid="station-va-price-line">
-              {`With $0 down and the first-use VA funding fee financed, that's a home price of about ${formatCurrency(example.homePriceRounded)}. Veterans exempt from the funding fee: about ${formatCurrency(example.loanRounded)}.`}
+              {`With $0 down and the first-use VA funding fee financed, that's a home price of about ${formatCurrency(example.homePriceRounded)}. If you're exempt from the funding fee: about ${formatCurrency(example.loanRounded)}.`}
             </p>
           </>
         )}
