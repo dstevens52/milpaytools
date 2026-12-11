@@ -49,6 +49,7 @@ import { CalculatorEmailSignup } from '@/components/CalculatorEmailSignup';
 import { KeyDates2027 } from '@/components/KeyDates2027';
 import { vaRatesPageLinkBlurb } from '@/lib/calculations/vaRatesPage';
 import { PayRaiseCalculator } from '@/components/calculators/pay-raise/PayRaiseCalculator';
+import { payRaiseSignupHeadline } from '@/data/bah/2027-status';
 import { RaiseChartTabs } from '@/components/calculators/pay-raise/RaiseChartTabs';
 
 // Static route: takes precedence over /pay/[rank] (dynamicParams = false there),
@@ -378,7 +379,7 @@ export default function PayRaisePage() {
           <KeyDates2027 variant="full" lastChecked={config.lastChecked} />
         </section>
 
-        <CalculatorEmailSignup headline="Get an email when the 2027 raise is final and when 2027 BAH rates are out" />
+        <CalculatorEmailSignup headline={payRaiseSignupHeadline()} />
 
         {/* ── Retiree COLA (DFAS/SSA figures only: src/data/retiree-cola/2027.ts) ── */}
         <section id={RETIREE_COLA_SECTION_ID} className="scroll-mt-20" aria-labelledby="retiree-cola-h" data-testid="retiree-cola-section">

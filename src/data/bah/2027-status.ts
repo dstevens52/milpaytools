@@ -112,6 +112,17 @@ export function bahPayRaiseCrossLinkText(): string {
     : 'Also changing January 1: your official 2027 base pay →';
 }
 
+/**
+ * Heading of the /pay/raise email signup. Once DoD has released 2027 BAH the
+ * "and when 2027 BAH rates are out" part is dropped (Claude Chat, 2026-12-10).
+ * Heading only: the form, fields and placement values don't change.
+ */
+export function payRaiseSignupHeadline(config: Bah2027StatusConfig = BAH_2027_STATUS): string {
+  return config.status === 'released'
+    ? 'Get an email when the 2027 raise is final'
+    : 'Get an email when the 2027 raise is final and when 2027 BAH rates are out';
+}
+
 // ─── /bah "#2027" section + FAQs ─────────────────────────────────────────────
 //
 // Three modes, from the release status and the year switch:
