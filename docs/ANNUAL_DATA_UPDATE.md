@@ -30,6 +30,10 @@ sometimes a revised file later.
   section (no fallback), so load FY N before DoD's December release.
 - On BAH release day, regenerate `fmr{N}.ts` with year N's ZIP map
   (`docs/RELEASE_DAY_BAH_2027.md`, step 3).
+- Then run `python scripts/build-fmr-yoy.py --prior-year {N-1} --prior-src … --year N --src …`
+  (2-bedroom rents over the same ZIPs in both years) and register the new file in
+  `src/lib/calculations/bahRegionsData.ts`. Until then the region table on `/bah/changes` shows
+  no rent column.
 
 ## PCS mileage (MALT) — each January AND each July
 

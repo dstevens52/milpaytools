@@ -17,7 +17,31 @@ function countyCostGroupsRegrouped(): boolean {
   return Object.entries(prior).some(([zip, was]) => isCountyCostGroup(was) || isCountyCostGroup(t.zipToMha[zip] ?? ''));
 }
 
+/**
+ * Per MHA, the lowest ZIP that was in it in both years. Skipping ZIPs DTMO moved keeps the
+ * calculator's prior-year figure equal to the row's (a moved ZIP was paid another area's rate).
+ */
+export function calculatorZips(
+  zipToMha: Readonly<Record<string, string>>,
+  priorMhaByZip: Readonly<Record<string, string>> = {},
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [zip, mha] of Object.entries(zipToMha)) {
+    if (priorMhaByZip[zip] !== undefined && priorMhaByZip[zip] !== mha) continue;
+    if (out[mha] === undefined || zip < out[mha]) out[mha] = zip;
+  }
+  return out;
+}
+
+/** Share of every ZIP code in the year's DTMO file that is in a County Cost Group. */
+function countyCostGroupZipShare(zipToMha: Readonly<Record<string, string>>): number {
+  const all = Object.values(zipToMha);
+  return all.filter(isCountyCostGroup).length / all.length;
+}
+
 export function currentBahChanges(): BahChanges {
+  const tables = BAH_LOOKUP_TABLES[CURRENT_BAH_YEAR as keyof typeof BAH_LOOKUP_TABLES];
+  if (!tables) throw new Error(`No ZIP map registered for BAH ${CURRENT_BAH_YEAR}`);
   return buildBahChanges({
     year: CURRENT_BAH_YEAR,
     priorYear: PRIOR_BAH_YEAR,
@@ -28,5 +52,7 @@ export function currentBahChanges(): BahChanges {
     midYearCurrent: BAH_MID_YEAR_CHANGES_BY_YEAR[CURRENT_BAH_YEAR],
     midYearPrior: BAH_MID_YEAR_CHANGES_BY_YEAR[PRIOR_BAH_YEAR],
     ccgRegrouped: countyCostGroupsRegrouped(),
+    calcZips: calculatorZips(tables.zipToMha, tables.priorMhaByZip),
+    ccgZipShare: countyCostGroupZipShare(tables.zipToMha),
   });
 }

@@ -8,7 +8,6 @@ import { STATION_BY_SLUG, DUTY_STATIONS } from '../../src/data/duty-stations/sta
 import { rateProtectionCardNote } from '../../src/data/bah/rateProtection';
 import { currentBahChanges } from '../../src/lib/calculations/bahChangesData';
 import {
-  bahChangesCcgNote,
   bahChangesDescription,
   bahChangesH1,
   bahChangesTitle,
@@ -20,6 +19,9 @@ import {
 /** /bah/changes in the browser. Data checks: bah-changes-unit.spec.ts. */
 
 const C = currentBahChanges();
+/** DTMO codes: ZZ = county cost group, anything else = a named housing area. */
+const NAMED = C.rows.filter((r) => !r.mha.startsWith('ZZ'));
+const CCG = C.rows.filter((r) => r.mha.startsWith('ZZ'));
 
 type GaCall = unknown[];
 
@@ -65,7 +67,7 @@ test.describe('/bah/changes', () => {
     await expect(page.locator('h1')).toHaveText(bahChangesH1(BAH_YEAR));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', bahChangesDescription(C));
     await expect(page.getByTestId('bah-changes-scope')).toHaveText(
-      `${BAH_MHA_COUNT} housing areas · E-5 with dependents · ${BAH_PRIOR_YEAR} → ${BAH_YEAR} · source DTMO`,
+      `${NAMED.length} named housing areas and ${CCG.length} county cost groups · E-5 with dependents · ${BAH_PRIOR_YEAR} → ${BAH_YEAR} · source DTMO`,
     );
     await expect(page.getByTestId('bah-changes-tiles')).toBeVisible();
   });
@@ -88,7 +90,9 @@ test.describe('/bah/changes', () => {
       'Look up your 2027 BAH',
       'Biggest 2027 BAH increases',
       'Biggest 2027 BAH decreases',
-      `2027 BAH by housing area (all ${BAH_MHA_COUNT})`,
+      '2027 BAH by region',
+      `All ${NAMED.length} military housing areas: 2026 vs 2027 BAH`,
+      'Areas not near a major base (county cost groups)',
     ]);
     await expect(page.locator('main')).not.toContainText(/not yet published/i);
     // Breadcrumb and Dataset JSON-LD.
@@ -130,20 +134,20 @@ test.describe('/bah/changes', () => {
     const absHeader = table.locator('th', { has: page.getByTestId('bah-changes-sort-abs') });
     const nameHeader = table.locator('th', { has: page.getByTestId('bah-changes-sort-name') });
     await expect(pctHeader).toHaveAttribute('aria-sort', 'descending');
-    await expect(firstRow).toHaveAttribute('data-mha', C.rows[0].mha);
+    await expect(firstRow).toHaveAttribute('data-mha', NAMED[0].mha);
 
     await waitForHydration(page.getByTestId('bah-changes-sort-abs'));
     await page.getByTestId('bah-changes-sort-abs').click();
     await expect(absHeader).toHaveAttribute('aria-sort', 'descending');
     await expect(pctHeader).toHaveAttribute('aria-sort', 'none');
-    const maxAbs = [...C.rows].sort((a, b) => b.abs! - a.abs! || b.pct! - a.pct!)[0];
+    const maxAbs = [...NAMED].sort((a, b) => b.abs! - a.abs! || b.pct! - a.pct!)[0];
     await expect(firstRow).toHaveAttribute('data-mha', maxAbs.mha);
 
     await page.getByTestId('bah-changes-sort-name').click();
     await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
-    const firstByName = [...C.rows].sort((a, b) => a.name.localeCompare(b.name))[0];
+    const firstByName = [...NAMED].sort((a, b) => a.name.localeCompare(b.name))[0];
     await expect(firstRow).toHaveAttribute('data-mha', firstByName.mha);
-    await expect(table.locator('tbody tr')).toHaveCount(BAH_MHA_COUNT);
+    await expect(table.locator('tbody tr')).toHaveCount(NAMED.length);
   });
 
   test('every station link returns 200', async ({ page, request }) => {
@@ -165,7 +169,7 @@ test.describe('/bah/changes', () => {
     expect(bad).toEqual([]);
   });
 
-  test('mid-year-changed areas are unranked but in the full table; County Cost Group note links to DTMO', async ({ page }) => {
+  test('mid-year-changed areas are unranked but in the full table; county cost groups are never ranked', async ({ page }) => {
     await page.goto('/bah/changes');
     for (const r of C.unranked) {
       await expect(page.getByTestId('bah-changes-tile-largest')).not.toContainText(r.name);
@@ -175,18 +179,13 @@ test.describe('/bah/changes', () => {
     }
     await expect(page.getByTestId('bah-changes-tile-largest')).toContainText(C.largestIncrease!.name);
     if (C.unranked.length) await expect(page.getByTestId('bah-changes-unranked')).toContainText('Not ranked:');
-    // County Cost Groups: in the full table, never in the top 10s.
-    const ccgRows = C.rows.filter((r) => r.mha.startsWith('ZZ'));
-    expect(ccgRows.length).toBeGreaterThan(0);
+    // County cost groups: in their own table (bah-regions.spec.ts), never in the top 10s.
+    expect(CCG.length).toBeGreaterThan(0);
     for (const id of ['bah-changes-top-increases', 'bah-changes-top-decreases']) {
       const mhas = await page.getByTestId(id).locator('[data-mha]').evaluateAll((els) => els.map((e) => e.getAttribute('data-mha')));
       expect(mhas.length, id).toBeGreaterThan(0);
       expect(mhas.filter((m) => m?.startsWith('ZZ')), id).toEqual([]);
     }
-    await expect(page.locator(`#mha-${ccgRows[0].mha}`)).toHaveCount(1);
-    const ccg = page.getByTestId('bah-changes-ccg-note');
-    await expect(ccg).toContainText(bahChangesCcgNote(C));
-    await expect(ccg.locator('a')).toHaveAttribute('href', 'https://www.travel.dod.mil/Support/ALL-FAQs/Article/2980103/');
   });
 
   test('rate protection callout sits with the decreases and links to /bah', async ({ page }) => {

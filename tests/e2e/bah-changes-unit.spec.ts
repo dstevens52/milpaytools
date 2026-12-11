@@ -195,14 +195,10 @@ test.describe('/bah/changes data', () => {
       return was !== undefined && was !== m && (RAW_CCG.has(m) || /^COUNTY COST GROUP\b/i.test(RAW_PRI.names[was] ?? ''));
     });
     expect(C.ccgRegrouped).toBe(regrouped);
-    const base = 'County cost groups cover ZIP codes outside named military housing areas.';
-    expect(bahChangesCcgNote(C)).toBe(
-      regrouped ? `${base} DoD regrouped them for ${C.year}, so their year-over-year change compares different counties.` : base,
-    );
-    expect(bahChangesCcgNote({ year: '2027', ccgRegrouped: true })).toBe(
-      'County cost groups cover ZIP codes outside named military housing areas. DoD regrouped them for 2027, so their year-over-year change compares different counties.',
-    );
-    expect(bahChangesCcgNote({ year: '2027', ccgRegrouped: false })).toBe(base);
+    const note = (y: string) => `DoD regrouped the tiers for ${y}, so their year-over-year change compares different counties.`;
+    expect(bahChangesCcgNote(C)).toBe(regrouped ? note(C.year) : null);
+    expect(bahChangesCcgNote({ year: '2027', ccgRegrouped: true })).toBe(note('2027'));
+    expect(bahChangesCcgNote({ year: '2027', ccgRegrouped: false })).toBeNull();
   });
 
   test('the client table gets only the slim rows', () => {
@@ -235,7 +231,7 @@ test.describe('/bah/changes text', () => {
     expect(lead.linkText).toBe(R.sourceLabel.split(',')[0]);
     expect(lead.sourceUrl).toBe(R.sourceUrl);
     expect(lead.after).toBe(`. ${RATE_PROTECTION_RULE} Look up your own ${Y} rate by base or ZIP code, grade and dependents below.`);
-    expect(bahChangesScopeLine(C)).toBe(`${N} housing areas · E-5 with dependents · ${P} → ${Y} · source DTMO`);
+    expect(bahChangesScopeLine(C)).toBe(`${N - RAW_CCG.size} named housing areas and ${RAW_CCG.size} county cost groups · E-5 with dependents · ${P} → ${Y} · source DTMO`);
   });
 
   test('FAQ: eight questions worded as searched; figures from the data; rate protection is the approved text', () => {
@@ -345,7 +341,7 @@ test.describe('/bah/changes — release-day flip (fixture data)', () => {
     expect(bahChangesTitle(F)).toBe(`2027 BAH Rates: ${avg}% Average Increase, Every Area`);
     expect(bahChangesH1(F.year)).toBe('2027 BAH Rates and Changes for Every Military Housing Area');
     expect(bahChangesDescription(F)).toContain(`2027 BAH rates by housing area: a ${avg}% average increase`);
-    expect(bahChangesScopeLine(F)).toBe('338 housing areas · E-5 with dependents · 2026 → 2027 · source DTMO');
+    expect(bahChangesScopeLine(F)).toBe('299 named housing areas and 39 county cost groups · E-5 with dependents · 2026 → 2027 · source DTMO');
     expect([F.up, F.same, F.down]).toEqual([335, 1, 2]);
     // The release row follows releaseHistory.ts (none before release day).
     expect(F.release).toEqual(BAH_RELEASE_HISTORY.find((r) => r.ratesYear === 2027));

@@ -27,6 +27,7 @@ import {
 } from '@/data/bah/rateProtection';
 import { displayMhaName } from '@/lib/mhaDisplay';
 import { toChicagoMidnight } from '@/lib/schema';
+import { gradeToParam } from '@/lib/urlParams';
 
 export const BAH_CHANGES_PATH = '/bah/changes';
 export const BAH_CHANGES_GRADE = 'E-5';
@@ -49,6 +50,8 @@ export interface BahChangeRow {
   pct: number | null;
   /** First /bah/[slug] page for the MHA, if any. */
   station: { slug: string; name: string } | null;
+  /** The ZIP that opens the BAH calculator on this area (BahChangesInput.calcZips), if any. */
+  calcZip: string | null;
   note: { kind: BahChangeNoteKind; text: string } | null;
   /**
    * DTMO changed this area's rate mid-year in either year compared. Such rows
@@ -73,6 +76,18 @@ export interface BahChangesInput {
    * counties in each year.
    */
   ccgRegrouped?: boolean;
+  /** Per MHA, a ZIP that belongs to it in both years (prefilled BAH calculator links). */
+  calcZips?: Readonly<Record<string, string>>;
+  /** Share of all ZIP codes in DTMO's file that are in a County Cost Group (0–1). */
+  ccgZipShare?: number;
+}
+
+/** Up / unchanged / down counts for a set of rows. */
+export interface BahChangeCounts {
+  count: number;
+  up: number;
+  same: number;
+  down: number;
 }
 
 export interface BahChanges {
@@ -86,6 +101,8 @@ export interface BahChanges {
   down: number;
   /** MHAs with no prior-year rate (new areas); not in up/same/down. */
   noPrior: number;
+  /** The same counts over the named housing areas only (no County Cost Groups). */
+  named: BahChangeCounts;
   /** Top 10 by % change; mid-year-changed areas and County Cost Groups left out. */
   topIncreases: BahChangeRow[];
   topDecreases: BahChangeRow[];
@@ -97,6 +114,8 @@ export interface BahChanges {
   countyCostGroups: number;
   /** DTMO regrouped County Cost Groups between the two years (BahChangesInput.ccgRegrouped). */
   ccgRegrouped: boolean;
+  /** Share of all ZIP codes in a County Cost Group (0–1); null when not supplied. */
+  ccgZipShare: number | null;
   /** DoD's release for `year` (national average increase), if recorded. */
   release: BahRelease | undefined;
 }
@@ -165,6 +184,7 @@ export function buildBahChanges(input: BahChangesInput): BahChanges {
       abs,
       pct,
       station: input.stationPages[mha]?.[0] ?? null,
+      calcZip: input.calcZips?.[mha] ?? null,
       note: noteFor(mha, input),
       midYear: !!input.midYearCurrent?.[mha] || !!input.midYearPrior?.[mha],
     });
@@ -180,6 +200,7 @@ export function buildBahChanges(input: BahChangesInput): BahChanges {
   const ranked = (r: BahChangeRow) => !r.midYear && !isCountyCostGroup(r.mha);
   const rankedUp = increases.filter(ranked);
   const rankedDown = decreases.filter(ranked);
+  const named = rows.filter((r) => !isCountyCostGroup(r.mha));
   return {
     year: input.year,
     priorYear: input.priorYear,
@@ -189,6 +210,12 @@ export function buildBahChanges(input: BahChangesInput): BahChanges {
     same: withPrior.filter((r) => r.abs === 0).length,
     down: decreases.length,
     noPrior: rows.length - withPrior.length,
+    named: {
+      count: named.length,
+      up: named.filter((r) => r.abs !== null && r.abs > 0).length,
+      same: named.filter((r) => r.abs === 0).length,
+      down: named.filter((r) => r.abs !== null && r.abs < 0).length,
+    },
     topIncreases: rankedUp.slice(0, 10),
     topDecreases: rankedDown.slice(0, 10),
     largestIncrease: rankedUp[0] ?? null,
@@ -196,6 +223,7 @@ export function buildBahChanges(input: BahChangesInput): BahChanges {
     unranked: withPrior.filter((r) => r.midYear && r.abs !== 0),
     countyCostGroups: rows.filter((r) => isCountyCostGroup(r.mha)).length,
     ccgRegrouped: !!input.ccgRegrouped,
+    ccgZipShare: input.ccgZipShare ?? null,
     release: bahRelease(input.year),
   };
 }
@@ -229,15 +257,46 @@ export const DTMO_CCG_FAQ = {
   label: 'DTMO FAQ: BAH Data Collection & Rate Determination',
 };
 
+export const BAH_CCG_HEADING = 'Areas not near a major base (county cost groups)';
+
+/** "About half" when 45–55% of ZIP codes, otherwise the rounded share. */
+function zipSharePhrase(share: number): string {
+  const pct = share * 100;
+  return pct >= 45 && pct <= 55 ? 'About half' : `About ${Math.round(pct)}%`;
+}
+
 /**
- * Under the full table (approved wording, Claude Chat 2026-12-10). The second sentence
- * shows only when the data shows DTMO regrouped them between the two years.
+ * The county cost group section's text, in parts: the page renders `linkText` as a link to
+ * DTMO_CCG_FAQ (approved text, Dan 2026-12-11). The ZIP share and the number of tiers come
+ * from DTMO's files; "about half of all U.S. counties" and "less than 2%" are DTMO's own
+ * statements (docs/sources/county-cost-groups.md).
  */
-export function bahChangesCcgNote(c: Pick<BahChanges, 'year' | 'ccgRegrouped'>): string {
-  const base = 'County cost groups cover ZIP codes outside named military housing areas.';
+export function bahCcgIntro(c: Pick<BahChanges, 'countyCostGroups' | 'ccgZipShare'>): {
+  before: string;
+  linkText: string;
+  after: string;
+} {
+  const lead = c.ccgZipShare === null ? '' : `${zipSharePhrase(c.ccgZipShare)} of U.S. ZIP codes aren't in a named military housing area. `;
+  return {
+    before: `${lead}These are remote or low-population areas, so DoD groups them by housing cost, using HUD Fair Market Rents, into ${c.countyCostGroups} price tiers called county cost groups; a higher number means a higher-cost tier. `,
+    linkText: 'DTMO says',
+    after: ` these counties are about half of all U.S. counties but hold less than 2% of BAH-eligible service members. The tiers are based on cost, not geography.`,
+  };
+}
+
+/**
+ * Above the county cost group table, only when the data shows DTMO regrouped the ZIP codes
+ * between the two years.
+ */
+export function bahChangesCcgNote(c: Pick<BahChanges, 'year' | 'ccgRegrouped'>): string | null {
   return c.ccgRegrouped
-    ? `${base} DoD regrouped them for ${c.year}, so their year-over-year change compares different counties.`
-    : base;
+    ? `DoD regrouped the tiers for ${c.year}, so their year-over-year change compares different counties.`
+    : null;
+}
+
+/** "Tier 510" (DTMO code ZZ510). */
+export function ccgTierName(mha: string): string {
+  return `Tier ${mha.slice(2)}`;
 }
 
 /** Under the tiles and top 10s while any area is left out of the rankings. */
@@ -320,12 +379,27 @@ export function bahChangesDecreasesHeading(year: string): string {
   return `Biggest ${year} BAH decreases`;
 }
 
-export function bahChangesAllHeading(c: Pick<BahChanges, 'year' | 'count'>): string {
-  return `${c.year} BAH by housing area (all ${c.count})`;
+export function bahChangesRegionsHeading(year: string): string {
+  return `${year} BAH by region`;
 }
 
-export function bahChangesScopeLine(c: Pick<BahChanges, 'year' | 'priorYear' | 'count'>): string {
-  return `${c.count} housing areas · E-5 with dependents · ${c.priorYear} → ${c.year} · source DTMO`;
+export function bahChangesAllHeading(c: Pick<BahChanges, 'year' | 'priorYear' | 'named'>): string {
+  return `All ${c.named.count} military housing areas: ${c.priorYear} vs ${c.year} BAH`;
+}
+
+/** Under the counts tile: which areas the counts cover, and the counts with County Cost Groups. */
+export function bahChangesCountsNote(
+  c: Pick<BahChanges, 'year' | 'priorYear' | 'named' | 'countyCostGroups' | 'up' | 'same' | 'down'>,
+): string {
+  const base = `Of ${c.named.count} named housing areas, ${c.priorYear} → ${c.year}.`;
+  return c.countyCostGroups > 0
+    ? `${base} With the ${c.countyCostGroups} county cost groups: ${c.up} up, ${c.same} unchanged, ${c.down} down.`
+    : base;
+}
+
+export function bahChangesScopeLine(c: Pick<BahChanges, 'year' | 'priorYear' | 'named' | 'countyCostGroups'>): string {
+  const areas = `${c.named.count} named housing areas${c.countyCostGroups > 0 ? ` and ${c.countyCostGroups} county cost groups` : ''}`;
+  return `${areas} · E-5 with dependents · ${c.priorYear} → ${c.year} · source DTMO`;
 }
 
 /** Rate-protection callout beside the decreases (approved text only). */
@@ -433,7 +507,7 @@ export function bahChangesDatasetSchema(c: BahChanges) {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
     name: `${c.year} BAH rates and changes by Military Housing Area`,
-    description: `Monthly Basic Allowance for Housing (BAH) for an E-5 with dependents in each of the ${c.count} Military Housing Areas for ${c.year} and ${c.priorYear}, with the dollar and percent change from ${c.priorYear} to ${c.year}. Rates are DTMO's published figures.`,
+    description: `Monthly Basic Allowance for Housing (BAH) for an E-5 with dependents in each of the ${c.count} Military Housing Areas for ${c.year} and ${c.priorYear}, with the dollar and percent change from ${c.priorYear} to ${c.year}. ${c.countyCostGroups > 0 ? `${c.countyCostGroups} of the ${c.count} rows are county cost groups. ` : ''}Rates are DTMO's published figures.`,
     url: `${SITE}${BAH_CHANGES_PATH}`,
     temporalCoverage: `${c.priorYear}-01-01/${c.year}-12-31`,
     // The day DoD released the year's rates (this page's data changed then).
@@ -462,8 +536,14 @@ export interface BahChangeTableRow {
   current: number;
   abs: number | null;
   pct: number | null;
+  /** The area's station page, or the BAH calculator filled in for the area. */
   href: string | null;
   marked: boolean;
+}
+
+/** /bah filled in for this page's grade and dependents at a ZIP. */
+export function bahCalculatorHref(zip: string): string {
+  return `/bah?zip=${zip}&rank=${gradeToParam(BAH_CHANGES_GRADE)}&dep=yes`;
 }
 
 export function toTableRows(rows: BahChangeRow[]): BahChangeTableRow[] {
@@ -474,7 +554,7 @@ export function toTableRows(rows: BahChangeRow[]): BahChangeTableRow[] {
     current: r.current,
     abs: r.abs,
     pct: r.pct,
-    href: r.station ? `/bah/${r.station.slug}` : null,
+    href: r.station ? `/bah/${r.station.slug}` : r.calcZip ? bahCalculatorHref(r.calcZip) : null,
     marked: r.note !== null,
   }));
 }

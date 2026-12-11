@@ -2,7 +2,9 @@
 
 import { Fragment, memo, useDeferredValue, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { TrackedLink } from '@/components/TrackedLink';
 import {
+  BAH_CHANGES_GRADE,
   formatChangeDollars,
   formatChangePct,
   formatRate,
@@ -13,12 +15,16 @@ import {
  * /bah/changes full table. Server-rendered in full, in the default order
  * (% change, descending), so every row is in the HTML. Sorting is a client
  * enhancement: real <button>s in the headers, aria-sort on the active header.
- * Receives only the slim rows (no rate tables).
+ * Receives only the slim rows (no rate tables), and only the named housing areas: county cost
+ * groups have their own table on the page.
+ *
+ * Every row links: to the area's station page, or to the BAH calculator filled in for the area
+ * (`/bah?zip=…`, GA4 calc_deeplink_click, placement bah-changes-row).
  *
  * Sorting speed (P1 #4, docs/perf/p1-step1-report.md): each row is a memoized <Row> whose props
  * (the row object from `rows`) never change, so a sort only moves rows and re-renders none; and
  * the row order follows a deferred copy of the sort state, so the click paints the new header
- * state (aria-sort, arrow) at once and the 338-row reorder commits right after, outside the
+ * state (aria-sort, arrow) at once and the ~300-row reorder commits right after, outside the
  * interaction's frame.
  */
 
@@ -52,7 +58,19 @@ const Row = memo(function Row({ r }: { r: BahChangeTableRow }) {
   return (
     <tr id={`mha-${r.mha}`} className="border-b border-zinc-100 last:border-0 target:bg-amber-50" data-mha={r.mha}>
       <th scope="row" className="px-1.5 sm:px-3 py-2 text-left font-normal text-zinc-800">
-        {r.href ? (
+        {r.href?.startsWith('/bah?') ? (
+          <TrackedLink
+            href={r.href}
+            prefetch={false}
+            fromPageType="bah-changes"
+            toCalculator="bah"
+            grade={BAH_CHANGES_GRADE}
+            placement="bah-changes-row"
+            className="text-blue-700 underline hover:text-blue-800"
+          >
+            {breakable(r.name)}
+          </TrackedLink>
+        ) : r.href ? (
           <Link href={r.href} className="text-blue-700 underline hover:text-blue-800">
             {breakable(r.name)}
           </Link>
@@ -135,7 +153,7 @@ export function BahChangesTable({
     >
       <table className="w-full text-[13px] sm:text-sm" data-testid="bah-changes-table">
         <caption className="sr-only">
-          {`BAH for an E-5 with dependents in every Military Housing Area, ${priorYear} and ${year}, with the change. Use the column buttons to sort.`}
+          {`BAH for an E-5 with dependents in every named Military Housing Area, ${priorYear} and ${year}, with the change. Use the column buttons to sort.`}
         </caption>
         <thead className="sticky top-0 z-10 bg-zinc-50">
           <tr className="border-b border-zinc-200 text-left">
