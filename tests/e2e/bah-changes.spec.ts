@@ -29,6 +29,9 @@ const C = currentBahChanges();
 const NAMED = C.rows.filter((r) => !r.mha.startsWith('ZZ'));
 const CCG = C.rows.filter((r) => r.mha.startsWith('ZZ'));
 
+/** Retries a dropped connection (Playwright retries ECONNRESET only), never a wrong response. */
+const RETRY_RESET = { maxRetries: 2 };
+
 type GaCall = unknown[];
 
 /** Records gtag calls (GA itself is blocked). As station-va-block.spec.ts. */
@@ -299,7 +302,7 @@ test.describe('/bah/changes', () => {
   });
 
   test('county cost group table: collapsed, every tier still in the server HTML; opens on click', async ({ page, request }) => {
-    const html = await (await request.get('/bah/changes')).text();
+    const html = await (await request.get('/bah/changes', RETRY_RESET)).text();
     const details = html.match(/<details[^>]*data-testid="bah-ccg-details"[^>]*>[\s\S]*?<\/details>/)?.[0] ?? '';
     expect(details).not.toMatch(/^<details[^>]*\sopen/);
     expect([...details.matchAll(/id="mha-(ZZ\d{3})"/g)].map((m) => m[1]).sort()).toEqual(CCG.map((r) => r.mha).sort());
@@ -339,7 +342,9 @@ test.describe('/bah/changes email signup under the lookup result', () => {
   });
 
   test('not in the server HTML, not on load, not from a URL prefill', async ({ page, request }) => {
-    expect(await (await request.get('/bah/changes')).text()).not.toContain('bah-lookup-signup');
+    const html = await (await request.get('/bah/changes', RETRY_RESET)).text();
+    expect(html).toContain('data-testid="bah-lookup"'); // control: the page arrived
+    expect(html).not.toContain('bah-lookup-signup');
     await page.goto('/bah/changes?rank=o3&dep=no');
     await expect(page.locator('#bah-lookup-grade')).toHaveValue('O-3');
     await expect(page.getByTestId('bah-lookup-signup')).toHaveCount(0);
