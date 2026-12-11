@@ -313,7 +313,9 @@ export type DeepLinkToCalculator =
   | 'va-entitlement'
   | 'va-refinance'
   | 'bah-changes'
-  | 'bah-station';
+  | 'bah-station'
+  // /bah/changes table rows without a station page: the BAH calculator.
+  | 'bah';
 /**
  * Which link on the page, where a page has more than one (station pages, Build
  * 04: the rate card's button and the mid-page total-comp section; Build 04b: the
@@ -321,7 +323,8 @@ export type DeepLinkToCalculator =
  * (a line under a calculator result), `contextual` (a link inside body copy),
  * `hub` (any link on the VA home loans guide). `bah-2027-lookup`: the /bah/changes
  * lookup's station link; `raise-bah-2027`: the /pay/raise result card's 2027 BAH
- * link (while 2027 BAH is new). GA4 needs an event-scoped custom dimension
+ * link (while 2027 BAH is new); `bah-changes-row`: a /bah/changes table row that
+ * opens the BAH calculator. GA4 needs an event-scoped custom dimension
  * "placement" to report it.
  */
 export type DeepLinkPlacement =
@@ -333,7 +336,8 @@ export type DeepLinkPlacement =
   | 'contextual'
   | 'hub'
   | 'bah-2027-lookup'
-  | 'raise-bah-2027';
+  | 'raise-bah-2027'
+  | 'bah-changes-row';
 
 /**
  * calc_deeplink_click — a click on a page-to-calculator link (usually one that

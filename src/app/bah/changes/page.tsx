@@ -8,6 +8,9 @@ import { breadcrumbListSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
 import { formatBahDate } from '@/data/bah/midYear';
 import { currentBahChanges } from '@/lib/calculations/bahChangesData';
+import { currentBahRegions } from '@/lib/calculations/bahRegionsData';
+import { bahRegionsLead, bahRegionsNote, bahRegionsQuarters, bahRegionsStates } from '@/lib/calculations/bahRegions';
+import { HUD_SAFMR_URL } from '@/lib/calculations/bahVsRent';
 import { bahRankingFilename, bahRankingImageUrl } from '@/lib/bahRankingImage';
 import { BahYearLookup, type BahYearLookupInitial } from '@/components/bah-stations/BahYearLookup';
 import {
@@ -41,6 +44,12 @@ import {
   bahChangesScopeLine,
   bahChangesTitle,
   bahChangesCcgNote,
+  bahCcgIntro,
+  bahChangesCountsNote,
+  bahChangesRegionsHeading,
+  BAH_CCG_HEADING,
+  ccgTierName,
+  isCountyCostGroup,
   bahChangesUnrankedNote,
   DTMO_CCG_FAQ,
   formatChangeDollars,
@@ -56,6 +65,10 @@ import {
 // BAH registry through currentBahChanges(): BAH_YEAR vs BAH_PRIOR_YEAR.
 
 const C = currentBahChanges();
+const REGIONS = currentBahRegions();
+/** Named housing areas (the full table) and county cost groups (their own table, by tier). */
+const NAMED_ROWS = C.rows.filter((r) => !isCountyCostGroup(r.mha));
+const CCG_ROWS = C.rows.filter((r) => isCountyCostGroup(r.mha)).sort((a, b) => a.mha.localeCompare(b.mha));
 const TITLE = bahChangesTitle(C);
 const H1 = bahChangesH1(C.year);
 const DESC = bahChangesDescription(C);
@@ -194,6 +207,129 @@ function TopTable({ rows, caption, testId }: { rows: BahChangeRow[]; caption: st
   );
 }
 
+/** % change, green up / red down (as the other tables). */
+function pctColor(pct: number): string {
+  const shown = formatChangePct(pct);
+  return shown.startsWith('+') ? 'text-green-700' : shown.startsWith('−') ? 'text-red-700' : 'text-zinc-700';
+}
+
+function RegionsSection() {
+  const rent = REGIONS.rentYears;
+  const states = bahRegionsStates(REGIONS);
+  const th = 'px-1.5 sm:px-3 py-2.5 font-semibold text-zinc-700';
+  const td = 'px-1.5 sm:px-3 py-2 text-right tabular-nums whitespace-nowrap';
+  return (
+    <section aria-labelledby="regions" data-testid="bah-regions">
+      <h2 id="regions" className="text-xl font-semibold text-zinc-900 mb-1 scroll-mt-20">
+        {bahChangesRegionsHeading(C.year)}
+      </h2>
+      <p className="text-sm text-zinc-800 leading-relaxed mb-3 max-w-3xl" data-testid="bah-regions-lead">
+        {bahRegionsLead(REGIONS)}
+      </p>
+      <div className="overflow-x-auto rounded-lg border border-zinc-200">
+        <table className="w-full text-xs sm:text-sm" data-testid="bah-regions-table">
+          <caption className="sr-only">{`Median BAH change by region, ${C.priorYear} to ${C.year}, E-5 with dependents`}</caption>
+          <thead>
+            <tr className="bg-zinc-50 border-b border-zinc-200 text-left align-bottom">
+              <th scope="col" className={th}>Region</th>
+              <th scope="col" className={`${th} text-right`}>Housing areas</th>
+              <th scope="col" className={`${th} text-right`}>Median change</th>
+              <th scope="col" className={`${th} text-right`}>Up</th>
+              <th scope="col" className={`${th} text-right`}>Down</th>
+              {rent && (
+                <th scope="col" className={`${th} text-right`}>{`HUD 2-bedroom rent, FY${rent.prior} → FY${rent.current}`}</th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {REGIONS.regions.map((r) => (
+              <tr key={r.region} className="border-b border-zinc-100 last:border-0" data-region={r.region}>
+                <th scope="row" className="px-1.5 sm:px-3 py-2 text-left font-normal text-zinc-800">{r.region}</th>
+                <td className={`${td} text-zinc-900`}>{r.count}</td>
+                <td className={`${td} font-semibold ${pctColor(r.medianPct)}`}>{formatChangePct(r.medianPct)}</td>
+                <td className={`${td} text-zinc-900`}>{r.up}</td>
+                <td className={`${td} text-zinc-900`}>{r.down}</td>
+                {rent && <td className={`${td} text-zinc-900`}>{formatChangePct(r.rentMedianPct!)}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-sm text-zinc-800 mt-3" data-testid="bah-regions-quarters">{bahRegionsQuarters(REGIONS)}</p>
+      {states && <p className="text-sm text-zinc-800 mt-2" data-testid="bah-regions-states">{states}</p>}
+      <p className="text-xs text-zinc-600 mt-2 leading-relaxed" data-testid="bah-regions-note">
+        {`${bahRegionsNote(REGIONS)} Source: `}
+        <a href={DTMO_BAH_LOOKUP_URL} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+          {`DTMO ${C.priorYear} and ${C.year} BAH rates`}
+        </a>
+        {rent && (
+          <>
+            {'; '}
+            <a href={HUD_SAFMR_URL} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+              {`HUD FY${rent.prior} and FY${rent.current} Small Area Fair Market Rents`}
+            </a>
+          </>
+        )}
+        .
+      </p>
+    </section>
+  );
+}
+
+/** County cost groups in tier order. Neutral colors: a tier's change compares different counties. */
+function CountyCostGroups() {
+  const intro = bahCcgIntro(C);
+  const note = bahChangesCcgNote(C);
+  const th = 'px-2 sm:px-3 py-2.5 font-semibold text-zinc-700';
+  const td = 'px-2 sm:px-3 py-2 text-right tabular-nums whitespace-nowrap';
+  return (
+    <section aria-labelledby="ccg-h" data-testid="bah-ccg">
+      <h2 id="ccg-h" className="text-xl font-semibold text-zinc-900 mb-1">{BAH_CCG_HEADING}</h2>
+      <p className="text-sm text-zinc-800 leading-relaxed mb-2 max-w-3xl" data-testid="bah-ccg-intro">
+        {intro.before}
+        <a href={DTMO_CCG_FAQ.url} target="_blank" rel="noopener noreferrer" title={DTMO_CCG_FAQ.label} className="underline text-blue-700 hover:text-blue-800">
+          {intro.linkText}
+        </a>
+        {intro.after}
+      </p>
+      <p className="text-sm mb-3">
+        <Link href="/bah" className="font-semibold text-red-700 underline hover:text-red-800" data-testid="bah-ccg-calculator-link">
+          {"Find your ZIP's tier: BAH calculator →"}
+        </Link>
+      </p>
+      {note && <p className="text-sm text-zinc-700 mb-2" data-testid="bah-changes-ccg-note">{note}</p>}
+      <div className="max-w-2xl overflow-x-auto rounded-lg border border-zinc-200">
+        <table className="w-full text-[13px] sm:text-sm" data-testid="bah-ccg-table">
+          <caption className="sr-only">{`County cost group BAH by tier, ${C.priorYear} and ${C.year}, E-5 with dependents. Monthly rates.`}</caption>
+          <thead>
+            <tr className="bg-zinc-50 border-b border-zinc-200 text-left">
+              <th scope="col" className={th}>Tier</th>
+              <th scope="col" className={`${th} text-right`}>{C.priorYear}</th>
+              <th scope="col" className={`${th} text-right`}>{C.year}</th>
+              <th scope="col" className={`${th} text-right`}>Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CCG_ROWS.map((r) => (
+              <tr key={r.mha} id={`mha-${r.mha}`} className="border-b border-zinc-100 last:border-0 target:bg-amber-50" data-mha={r.mha}>
+                <th scope="row" className="px-2 sm:px-3 py-2 text-left font-normal text-zinc-800">
+                  {ccgTierName(r.mha)} <span className="text-xs text-zinc-500">{r.mha}</span>
+                </th>
+                <td className={`${td} text-zinc-600`}>{r.prior === null ? '—' : formatRate(r.prior)}</td>
+                <td className={`${td} text-zinc-900`}>{formatRate(r.current)}</td>
+                <td className={`${td} text-zinc-700`}>
+                  {r.abs === null ? 'new' : `${formatChangeDollars(r.abs)} (${formatChangePct(r.pct!)})`}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-zinc-500 mt-2">Monthly BAH for an E-5 with dependents.</p>
+    </section>
+  );
+}
+
 function Notes({ rows }: { rows: BahChangeRow[] }) {
   const noted = rows.filter((r) => r.note);
   if (noted.length === 0) return null;
@@ -275,14 +411,14 @@ export default function BahChangesPage() {
             <div className="rounded-lg border border-zinc-200 bg-white p-4" data-testid="bah-changes-tile-counts">
               <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-1">{`Areas, E-5 with dependents`}</p>
               <p className="text-base font-bold text-zinc-900 leading-snug">
-                <span className="text-green-700 whitespace-nowrap">{`${C.up} up`}</span>
+                <span className="text-green-700 whitespace-nowrap">{`${C.named.up} up`}</span>
                 {' · '}
-                <span className="text-zinc-700 whitespace-nowrap">{`${C.same} unchanged`}</span>
+                <span className="text-zinc-700 whitespace-nowrap">{`${C.named.same} unchanged`}</span>
                 {' · '}
-                <span className="text-red-700 whitespace-nowrap">{`${C.down} down`}</span>
+                <span className="text-red-700 whitespace-nowrap">{`${C.named.down} down`}</span>
               </p>
               <p className="text-xs text-zinc-600 mt-1">
-                {`Of ${C.count} housing areas, ${C.priorYear} → ${C.year}.`}
+                {bahChangesCountsNote(C)}
                 {C.noPrior > 0 && ` ${C.noPrior} new this year.`}
               </p>
             </div>
@@ -359,25 +495,19 @@ export default function BahChangesPage() {
           </a>
         </p>
 
-        {/* ── Every MHA (server-rendered in full) ─────────────────────────── */}
+        {/* ── By region ───────────────────────────────────────────────────── */}
+        <RegionsSection />
+
+        {/* ── Every named housing area (server-rendered in full) ──────────── */}
         <section aria-labelledby="all-h">
           <h2 id="all-h" className="text-xl font-semibold text-zinc-900 mb-1">
             {bahChangesAllHeading(C)}
           </h2>
           <p className="text-sm text-zinc-600 mb-3">
-            {`Monthly BAH for an E-5 with dependents, sorted by % change. Sort by $ change or area name with the column buttons. Areas with a MilPayTools station page link to it.`}
+            {`Monthly BAH for an E-5 with dependents, sorted by % change. Sort by $ change or area name with the column buttons. Area names link to the station page, or to the BAH calculator filled in for that area.`}
           </p>
-          <BahChangesTable rows={toTableRows(C.rows)} year={C.year} priorYear={C.priorYear} />
-          <Notes rows={C.rows} />
-          {C.countyCostGroups > 0 && (
-            <p className="text-xs text-zinc-600 mt-2" data-testid="bah-changes-ccg-note">
-              {bahChangesCcgNote(C)}{' '}
-              <a href={DTMO_CCG_FAQ.url} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
-                {DTMO_CCG_FAQ.label}
-              </a>
-              .
-            </p>
-          )}
+          <BahChangesTable rows={toTableRows(NAMED_ROWS)} year={C.year} priorYear={C.priorYear} />
+          <Notes rows={NAMED_ROWS} />
           <p className="text-xs text-zinc-500 mt-2">
             Source:{' '}
             <a href={DTMO_BAH_LOOKUP_URL} target="_blank" rel="noopener noreferrer" className="underline">
@@ -386,6 +516,8 @@ export default function BahChangesPage() {
             {`, ${C.priorYear} and ${C.year} rate files. Rates take effect January 1.`}
           </p>
         </section>
+
+        {CCG_ROWS.length > 0 && <CountyCostGroups />}
 
         {/* ── FAQ (one array: visible list + FAQPage schema) ──────────────── */}
         <FaqSection faqs={faqs} />

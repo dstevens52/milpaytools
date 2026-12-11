@@ -57,7 +57,7 @@ export const PAGE_LAST_REVIEWED = {
   '/pay/raise': '2026-12-09', // layout: chart sooner, "What happens next" (merge date; sitemap also takes PAY_RAISE_LAST_CHECKED if newer)
   '/pay/dates': '2026-11-13',
   '/va-disability-rates': '2026-12-09', // VA 2027 publish: published mode (2027 table)
-  '/bah/changes': '2026-12-10', // 2027 BAH release (2026 → 2027)
+  '/bah/changes': '2026-12-11', // BAH by region, county cost groups in their own section
   '/bah/vs-rent': '2026-12-10', // 2027 BAH vs HUD FY2027 rents
 } as const satisfies Record<string, string>;
 
