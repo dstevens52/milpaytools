@@ -195,6 +195,9 @@ Before flagging any figure as wrong, the full lookup chain must be established a
 - BEEHIIV_API_KEY
 - BEEHIIV_PUBLICATION_ID
 
+## Workflow Rules
+- CI runs on GitHub. After pushing, check CI status at most once per 10 minutes and never in a loop; if CI is still running, report the PR/preview and stop. Don't re-run the full suite locally when CI will run it. If one test fails on a network error, retry that test once; don't keep iterating — report and stop.
+
 ## Prompt Efficiency Rules
 - Reference specific file paths rather than describing files
 - One type of change at a time for code modifications
