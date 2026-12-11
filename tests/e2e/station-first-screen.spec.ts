@@ -105,21 +105,32 @@ test.describe('Station first screen: interaction', () => {
     await expect(page.getByRole('button', { name: 'Without', exact: true })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  test('rate protection note: Fort Bragg E-4 without dependents shows it; E-5 with dependents does not', async ({ page }) => {
+  test('rate protection note: shown exactly when the selected Fort Bragg rate fell (default, then the opposite case)', async ({ page }) => {
+    // Which cells rose or fell is the year's data (2026: E-5 w/dep rose, E-4 w/o fell;
+    // 2027: E-5 w/dep fell). The default (E-5 with dependents) first, then a cell with the
+    // opposite outcome, picked from the rates.
+    const NOTE = `Already stationed here? Rate protection keeps your higher ${PRIOR_BAH_YEAR} rate unless your pay grade drops or your dependency status changes.`;
+    const fell = (dep: boolean, g: string) => rate(dep ? W : WO, g) < rate(dep ? PW : PWO, g);
     await page.goto('/bah/fort-bragg', { waitUntil: 'networkidle' });
     const note = page.getByTestId('bah-rate-card-protection');
-    // E-5 with dependents (default) rose, so no note.
-    expect(rate(W, 'E-5')).toBeGreaterThanOrEqual(rate(PW, 'E-5'));
-    await expect(note).toHaveCount(0);
+    const defaultFell = fell(true, 'E-5');
+    if (defaultFell) await expect(note).toHaveText(NOTE);
+    else await expect(note).toHaveCount(0);
 
-    await page.getByLabel('Pay grade').selectOption('E-4');
-    await page.getByRole('button', { name: 'Without', exact: true }).click();
-    await expect(page.getByTestId('bah-rate-card-amount')).toHaveText(`${formatCurrency(rate(WO, 'E-4'))}/month`);
-    expect(rate(WO, 'E-4'), 'E-4 without dependents fell at Fort Bragg').toBeLessThan(rate(PWO, 'E-4'));
-    await expect(note).toHaveText(
-      `Already stationed here? Rate protection keeps your higher ${PRIOR_BAH_YEAR} rate unless your pay grade drops or your dependency status changes.`,
-    );
-    await expect(page.getByTestId('bah-rate-card-yoy')).toContainText('▼');
+    const grades = Object.keys(W).filter((g) => g !== 'E-5' && g in PW);
+    const other = [false, true]
+      .flatMap((dep) => grades.map((g) => ({ dep, g })))
+      .find(({ dep, g }) => fell(dep, g) !== defaultFell);
+    expect(other, `a Fort Bragg cell that ${defaultFell ? 'did not fall' : 'fell'}`).toBeTruthy();
+    await page.getByLabel('Pay grade').selectOption(other!.g);
+    if (!other!.dep) await page.getByRole('button', { name: 'Without', exact: true }).click();
+    await expect(page.getByTestId('bah-rate-card-amount')).toHaveText(`${formatCurrency(rate(other!.dep ? W : WO, other!.g))}/month`);
+    if (defaultFell) {
+      await expect(note).toHaveCount(0);
+    } else {
+      await expect(note).toHaveText(NOTE);
+      await expect(page.getByTestId('bah-rate-card-yoy')).toContainText('▼');
+    }
   });
 });
 

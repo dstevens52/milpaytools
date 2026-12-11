@@ -28,6 +28,7 @@ import {
   type BahShareSource,
 } from '../../src/lib/bahShareImage';
 import { renderBahShareImage } from '../../src/lib/bahShareImageRender';
+import { mhaRates as RATES_2025 } from '../../src/data/bah/2025/mhaRates'; // frozen mock input (no longer registered)
 
 type Year = keyof typeof BAH_RATES_BY_YEAR;
 const CONUS = DUTY_STATIONS.filter((s) => !s.oconus);
@@ -97,10 +98,21 @@ test.describe('Share image data (live year)', () => {
     });
   }
 
-  test('the spot-check set includes a decrease and an unchanged E-5 rate', () => {
-    expect(bahShareData('joint-base-san-antonio')!.e5.change!.abs).toBeLessThan(0);
-    expect(bahShareData('joint-base-san-antonio')!.changeLine!.startsWith(MINUS)).toBe(true);
-    expect(bahShareData('macdill-afb')!.changeLine).toBe(`Unchanged from ${BAH_PRIOR_YEAR}`);
+  test('decrease and unchanged E-5 rates: minus sign / "Unchanged from" (stations found in the data)', () => {
+    // Which stations fell or held is the year's data (2026: MacDill unchanged; 2027: +$3).
+    const e5 = (slug: string) => {
+      const mha = ZIP_TO_MHA[station(slug).zip];
+      return [BAH_RATES_BY_YEAR[BAH_YEAR as Year][mha]?.w['E-5'], BAH_RATES_BY_YEAR[BAH_PRIOR_YEAR as Year][mha]?.w['E-5']];
+    };
+    const plain = CONUS.filter((s) => !BAH_MID_YEAR_CHANGES_BY_YEAR[BAH_YEAR as Year]?.[ZIP_TO_MHA[s.zip]]);
+    const fell = plain.filter((s) => { const [c, p] = e5(s.slug); return p !== undefined && c! < p; });
+    const same = plain.filter((s) => { const [c, p] = e5(s.slug); return p !== undefined && c === p; });
+    expect(fell.length).toBeGreaterThan(0); // control: decreases exist every year so far
+    for (const s of fell.slice(0, 3)) {
+      expect(bahShareData(s.slug)!.e5.change!.abs, s.slug).toBeLessThan(0);
+      expect(bahShareData(s.slug)!.changeLine!.startsWith(MINUS), s.slug).toBe(true);
+    }
+    for (const s of same) expect(bahShareData(s.slug)!.changeLine, s.slug).toBe(`Unchanged from ${BAH_PRIOR_YEAR}`);
   });
 
   test('Dyess AFB (temporary increase): rate shown, change left out, mid-year effective date', () => {
@@ -152,7 +164,7 @@ test.describe('Year flip (mocked 2027 data year)', () => {
   // the prior year, with its real mid-year record (TX270 temporary).
   const BUMP = 30;
   const rates2026 = BAH_RATES_BY_YEAR['2026'];
-  const rates2025 = BAH_RATES_BY_YEAR['2025'];
+  const rates2025 = RATES_2025;
   const mock2027 = (mha: string): Record<string, number> | null => {
     if (mha === 'TX270') return rates2025[mha]?.w ?? null;
     const w = rates2026[mha]?.w;

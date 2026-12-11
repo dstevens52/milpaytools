@@ -19,6 +19,8 @@ import { currentMhaNames, getLocationName, getMHACode } from '../../src/lib/calc
 import { MHA_TO_STATION_PAGES } from '../../src/data/bah/mhaToStationPage';
 import { lookupCola } from '../../src/lib/calculations/cola';
 import { formatCurrency } from '../../src/lib/utils';
+import { BAH_YEAR, BAH_PRIOR_YEAR } from '../../src/data/bah/current';
+import { readDtmoYear } from './helpers/dtmoRaw';
 
 type Snap = { title: string; description: string; ogTitle: string; ogDescription: string; twitterTitle: string; twitterDescription: string };
 const SNAPSHOT: Record<string, Snap> = JSON.parse(
@@ -57,8 +59,8 @@ function expectB(s: DutyStation, mode: 'split' | 'all-b') {
 }
 
 test.describe('station SERP test: arms and flag', () => {
-  test('the flag ships in split mode', () => {
-    expect(SERP_TEST_MODE).toBe('split');
+  test("the flag ships in 'all-b' (Dec 9 read-out: B; docs/seo/2026-11-station-serp-test.md)", () => {
+    expect(SERP_TEST_MODE).toBe('all-b');
   });
 
   test('arm lists: 68 + 5 B pages, all CONUS stations, no duplicates; the rest are A', () => {
@@ -69,12 +71,17 @@ test.describe('station SERP test: arms and flag', () => {
     expect([...SERP_TEST_B_EXCLUDED_SLUGS].sort()).toEqual(['camp-pendleton', 'fort-irwin', 'marine-corps-base-quantico', 'minot-afb', 'schriever-sfb']);
     expect(new Set(b).size).toBe(b.length);
     for (const slug of b) expect(conusSlugs.has(slug), slug).toBe(true);
-    expect(CONUS.filter((s) => stationSerpArm(s.slug) === 'A')).toHaveLength(69);
+    expect(CONUS.filter((s) => stationSerpArm(s.slug, 'split') === 'A')).toHaveLength(69);
+    expect(CONUS.filter((s) => stationSerpArm(s.slug) === 'A')).toHaveLength(SERP_TEST_MODE === 'all-b' ? 0 : 69);
     // Snapshot covers exactly the CONUS pages.
     expect(Object.keys(SNAPSHOT).sort()).toEqual([...conusSlugs].sort());
   });
 
+  // The A snapshot is main's 2026 output from the test's start (Nov 2026). Since the read-out
+  // put every page on B ('all-b', release day), arm A is no longer served and its 2026
+  // snapshot can't match a 2027 page; these two run again only if the mode goes back.
   test('split: A pages are byte-identical to main; B pages meet the limits', () => {
+    test.skip(SERP_TEST_MODE === 'all-b', "arm A is retired ('all-b'); its snapshot is 2026 main");
     for (const s of CONUS) {
       if (stationSerpArm(s.slug, 'split') === 'A') expect(renderedA(s, 'split'), s.slug).toEqual(SNAPSHOT[s.slug]);
       else expectB(s, 'split');
@@ -82,6 +89,7 @@ test.describe('station SERP test: arms and flag', () => {
   });
 
   test("'all-a' puts every page back on main's output", () => {
+    test.skip(SERP_TEST_MODE === 'all-b', "arm A is retired ('all-b'); its snapshot is 2026 main");
     for (const s of CONUS) expect(renderedA(s, 'all-a'), s.slug).toEqual(SNAPSHOT[s.slug]);
   });
 
@@ -109,9 +117,10 @@ test.describe('station SERP test: arms and flag', () => {
     const withSearchName = Object.fromEntries(CONUS.filter((s) => s.searchName).map((s) => [s.slug, s.searchName]));
     expect(withSearchName).toEqual(SEARCH_NAMES);
     const bySlug = Object.fromEntries(CONUS.map((s) => [s.slug, s]));
-    expect(stationTitleB(bySlug['fort-bragg'])).toBe('Fort Bragg BAH 2026: E-1 to O-7, With & Without Dependents');
-    expect(stationTitleB(bySlug['naval-station-norfolk'])).toBe('Norfolk BAH 2026: E-1 to O-7, With & Without Dependents');
-    expect(stationTitleB(bySlug['naval-air-station-whidbey-island'])).toBe('Whidbey Island BAH 2026 by Rank, With/Without Dependents');
+    const Y = BAH_YEAR;
+    expect(stationTitleB(bySlug['fort-bragg'])).toBe(`Fort Bragg BAH ${Y}: E-1 to O-7, With & Without Dependents`);
+    expect(stationTitleB(bySlug['naval-station-norfolk'])).toBe(`Norfolk BAH ${Y}: E-1 to O-7, With & Without Dependents`);
+    expect(stationTitleB(bySlug['naval-air-station-whidbey-island'])).toBe(`Whidbey Island BAH ${Y} by Rank, With/Without Dependents`);
     for (const s of CONUS.filter((x) => x.formerName)) {
       expect(stationTitleB(s), s.slug).not.toContain(s.formerName!.split(' (')[0]);
     }
@@ -120,12 +129,21 @@ test.describe('station SERP test: arms and flag', () => {
   test('B descriptions: the brief\'s examples and the fallbacks', () => {
     const bySlug = Object.fromEntries(CONUS.map((s) => [s.slug, s]));
     const d = (slug: string) => stationSerpMeta(bySlug[slug], 'all-b').description;
-    expect(d('fort-bragg')).toBe('2026 BAH at Fort Bragg, NC (Fayetteville): $1,341–$2,646/mo across 24 pay grades. Pick your rank to see your rate, the change from 2025 and local rent.');
-    expect(d('naval-station-norfolk')).toBe('2026 BAH at Naval Station Norfolk, VA: $1,707–$3,366/mo across 24 pay grades. Pick your rank to see your rate, the change from 2025 and local rent.');
+    // The range from DTMO's raw ASCII file for BAH_YEAR: the station's MHA, 24 grade columns
+    // (E-1 … O-7), both dependency statuses.
+    const raw = readDtmoYear(BAH_YEAR);
+    const range = (slug: string) => {
+      const mha = raw.zipToMha[bySlug[slug].zip];
+      const v = [...raw.w[mha].slice(0, 24), ...raw.wo[mha].slice(0, 24)];
+      return `${formatCurrency(Math.min(...v))}–${formatCurrency(Math.max(...v))}`;
+    };
+    const [Y, P] = [BAH_YEAR, BAH_PRIOR_YEAR];
+    expect(d('fort-bragg')).toBe(`${Y} BAH at Fort Bragg, NC (Fayetteville): ${range('fort-bragg')}/mo across 24 pay grades. Pick your rank to see your rate, the change from ${P} and local rent.`);
+    expect(d('naval-station-norfolk')).toBe(`${Y} BAH at Naval Station Norfolk, VA: ${range('naval-station-norfolk')}/mo across 24 pay grades. Pick your rank to see your rate, the change from ${P} and local rent.`);
     // "and local rent" dropped.
-    expect(d('naval-air-station-whidbey-island')).toBe('2026 BAH at Naval Air Station Whidbey Island, WA (Oak Harbor): $1,839–$3,453/mo across 24 pay grades. Pick your rank to see your rate and the change from 2025.');
+    expect(d('naval-air-station-whidbey-island')).toBe(`${Y} BAH at Naval Air Station Whidbey Island, WA (Oak Harbor): ${range('naval-air-station-whidbey-island')}/mo across 24 pay grades. Pick your rank to see your rate and the change from ${P}.`);
     // City dropped too (decision N).
-    expect(d('fort-irwin')).toBe('2026 BAH at Fort Irwin (National Training Center), CA: $1,557–$3,189/mo across 24 pay grades. Pick your rank to see your rate and the change from 2025.');
+    expect(d('fort-irwin')).toBe(`${Y} BAH at Fort Irwin (National Training Center), CA: ${range('fort-irwin')}/mo across 24 pay grades. Pick your rank to see your rate and the change from ${P}.`);
     expect(d('joint-base-little-creek-fort-story')).not.toContain('(Virginia Beach)');
     expect(d('walter-reed-nmmc')).not.toContain('(Bethesda)');
   });

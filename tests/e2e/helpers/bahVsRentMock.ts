@@ -11,7 +11,12 @@
  *   Playwright compiles .tsx with its own JSX runtime, so React can't render page
  *   components inside a spec; this runs them under tsx instead.
  */
-import { BAH_RATES_BY_YEAR, BAH_LOOKUP_TABLES, type MhaRateTable } from '../../../src/data/bah/registry';
+import { BAH_RATES_BY_YEAR, type MhaRateTable } from '../../../src/data/bah/registry';
+// Frozen inputs of the synthetic flip: since the 2027 release the registry no longer
+// carries 2025 rates or the 2026 ZIP map, so read them from their year files.
+import { mhaRates as rates2025 } from '../../../src/data/bah/2025/mhaRates';
+import { zipToMha as zipToMha2026 } from '../../../src/data/bah/2026/zipToMha';
+import { mhaNames as mhaNames2026 } from '../../../src/data/bah/2026/mhaNames';
 import { MHA_TO_STATION_PAGES } from '../../../src/data/bah/mhaToStationPage';
 import { FMR_BY_YEAR } from '../../../src/lib/calculations/fmr';
 import type { BahVsRentInput } from '../../../src/lib/calculations/bahVsRent';
@@ -21,7 +26,7 @@ export const MOCK_BUMP = 30;
 
 export function mockRates2027(): MhaRateTable {
   const r26 = BAH_RATES_BY_YEAR['2026'];
-  const r25 = BAH_RATES_BY_YEAR['2025'];
+  const r25 = rates2025;
   return Object.fromEntries(
     Object.entries(r26).map(([mha, set]) => {
       if (mha === 'TX270') return [mha, r25[mha]];
@@ -32,7 +37,7 @@ export function mockRates2027(): MhaRateTable {
 }
 
 export function mockVsRentInput(): BahVsRentInput {
-  const tables = BAH_LOOKUP_TABLES['2026']!;
+  const tables = { zipToMha: zipToMha2026, mhaNames: mhaNames2026 };
   return {
     year: '2027',
     fmrYear: FMR_BY_YEAR['2027'].year,

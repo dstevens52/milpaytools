@@ -273,7 +273,7 @@ test.describe('H1 station rent — paired with the BAH year the page shows', () 
     const rent = stationRent('NC182', CURRENT_BAH_CONFIG)!;
     expect(rent.fmrYear).toBe(fmrYearForBahYear(CURRENT_BAH_CONFIG.year));
     expect(rent.range).toEqual(FMR_BY_YEAR[fmrYearForBahYear(BAH_YEAR)!].data.NC182.br2);
-    if (BAH_YEAR === '2026') {
+    if ((BAH_YEAR as string) === '2026') {
       expect(rent.fmrYear).toBe('2026');
       expect(hudFmrCardLabel(rent.fmrYear)).toBe('2BR rent (HUD FMR, FY2026)');
       expect(hudFmrSourceLabel(rent.fmrYear)).toBe('2-bedroom Fair Market Rent (HUD, FY2026)');
@@ -308,7 +308,7 @@ test.describe('H1 station rent — paired with the BAH year the page shows', () 
   });
 
   test("today's FAQ answer is unchanged (FY2026 wording, figures from the data)", () => {
-    test.skip(BAH_YEAR !== '2026', 'checks the pre-release-day wording');
+    test.skip((BAH_YEAR as string) !== '2026', 'checks the pre-release-day wording');
     const r = MHA_FMR_2026.NC182.br2;
     const rent = stationRent('NC182')!;
     expect(stationRentFaqAnswer(CURRENT_BAH_CONFIG, 'Fort Bragg', 'Fort Bragg/Pope, NC', 1806, rent)).toBe(

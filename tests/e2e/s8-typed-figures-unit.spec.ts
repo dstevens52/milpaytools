@@ -25,7 +25,7 @@ import { TRICARE_COSTS_2027 } from '@/data/tricare/2027/costs';
 import { TRICARE_COST_YEAR } from '@/data/tricare/current';
 import { TAMP_DAYS } from '@/data/separation/rules';
 import { calculateDeployment } from '@/lib/calculations/deployment';
-import { combinedBahForZip, currentZipToMha } from '@/lib/calculations/bah';
+import { combinedBahForZip, combinedBahYear, currentZipToMha } from '@/lib/calculations/bah';
 import { giBillBahAtZip } from '@/lib/calculations/educationBah';
 import {
   CURRENT_PAY_POST_DATA,
@@ -45,6 +45,7 @@ import { dlaPostTable, maltPerMileText, maltEffectiveText, DLA_POST_ROWS } from 
 import { CURRENT_GI_BILL_POST_DATA, giBillTotalAtZip } from '@/lib/giBillPost';
 import { retireeFamilyFees } from '@/lib/tricareRetireeFees';
 import { GUIDE_EXAMPLES, bahRangeForGrade, payBahExample } from '@/lib/militaryPayGuide';
+import { readDtmoYear } from './helpers/dtmoRaw';
 
 const ROOT = join(__dirname, '..', '..');
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8');
@@ -201,25 +202,43 @@ test.describe('S8 figures equal their data', () => {
       .filter((v) => v > 0);
     expect(e5.min).toBe(Math.min(...all));
     expect(e5.max).toBe(Math.max(...all));
-    expect([e5.min, e5.max, e5.maxArea]).toEqual([1185, 5127, 'San Francisco, CA']); // control
-    expect([bahRangeForGrade('O-3').min, bahRangeForGrade('O-3').max]).toEqual([1686, 6633]);
-    expect([bahRangeForGrade('O-5').min, bahRangeForGrade('O-5').max]).toEqual([1827, 8064]);
+    // Control: the same ranges from DTMO's raw ASCII file for BAH_YEAR (columns: E-5 = 4,
+    // O-3 = 19, O-5 = 21 after the MHA code), not from the registry.
+    const raw = readDtmoYear(BAH_YEAR);
+    const rawRange = (col: number) => {
+      const rows = Object.entries(raw.w).filter(([c]) => !c.startsWith('XX')).map(([c, r]) => [c, r[col]] as const);
+      const vals = rows.map(([, v]) => v);
+      return { min: Math.min(...vals), max: Math.max(...vals), maxCode: rows.find(([, v]) => v === Math.max(...vals))![0] };
+    };
+    const rawE5 = rawRange(4);
+    expect([e5.min, e5.max]).toEqual([rawE5.min, rawE5.max]);
+    expect(e5.maxArea!.toUpperCase()).toBe(raw.names[rawE5.maxCode].toUpperCase());
+    expect([bahRangeForGrade('O-3').min, bahRangeForGrade('O-3').max]).toEqual([rawRange(19).min, rawRange(19).max]);
+    expect([bahRangeForGrade('O-5').min, bahRangeForGrade('O-5').max]).toEqual([rawRange(21).min, rawRange(21).max]);
+
+    // The examples add pay to BAH, so they use the one-year rule's BAH year (2026 until the
+    // 2027 pay table is published): rates from that year's raw DTMO file.
+    const combined = readDtmoYear(combinedBahYear());
 
     const j = GUIDE_EXAMPLES.jblm;
     const jblm = payBahExample(j.zip, j.grade, j.yos, { withTspMatch: true });
-    // ZIP 98433 → WA311 (sorted_zipmha26.txt) → "TACOMA, WA" (mhanames26.txt) → E-5 w/ deps $2,556 (bahw26.txt).
+    // ZIP 98433 → WA311 (sorted_zipmha) → "TACOMA, WA" (mhanames) → E-5 w/ deps (bahw), for the combined year.
     expect(currentZipToMha()['98433']).toBe('WA311');
+    expect(combined.zipToMha['98433']).toBe('WA311');
+    expect(combined.names.WA311).toBe('TACOMA, WA');
+    const jblmBah = combined.w.WA311[4];
     expect(jblm.bah).toBe(combinedBahForZip('98433', 'E-5', true));
-    expect(jblm.bah).toBe(2556);
+    expect(jblm.bah).toBe(jblmBah);
     expect(jblm.tspMatch).toBe(cents(pay('E-5', 6) * 0.05));
-    expect(jblm.total).toBeCloseTo(pay('E-5', 6) + 2556 + BAS_RATES.enlisted + cents(pay('E-5', 6) * 0.05), 6);
+    expect(jblm.total).toBeCloseTo(pay('E-5', 6) + jblmBah + BAS_RATES.enlisted + cents(pay('E-5', 6) * 0.05), 6);
     expect([usdCents(jblm.tspMatch), usd0(jblm.total), usd0(jblm.total * 12)]).toEqual(['$205.50', '$7,348', '$88,181']);
 
     const c = GUIDE_EXAMPLES.fortCarson;
     const carson = payBahExample(c.zip, c.grade, c.yos, { withTspMatch: false });
-    // ZIP 80913 → CO046 → "COLORADO SPRINGS, CO" → E-5 w/ deps $2,358.
+    // ZIP 80913 → CO046 → "COLORADO SPRINGS, CO" → E-5 w/ deps, for the combined year.
     expect(currentZipToMha()['80913']).toBe('CO046');
-    expect(carson.bah).toBe(2358);
+    expect(combined.zipToMha['80913']).toBe('CO046');
+    expect(carson.bah).toBe(combined.w.CO046[4]);
     expect(usd0(carson.total)).toBe('$6,945');
     expect(brsMaxGovernmentMonthly('E-7', 12)).toBe(cents(pay('E-7', 12) * 0.05));
   });
@@ -303,7 +322,7 @@ test.describe('S8 year flips: the year word and the figure change together', () 
   });
 
   test('BAH range: a 2027 rate table moves the year label and the range', () => {
-    const names = BAH_LOOKUP_TABLES['2026']!.mhaNames;
+    const names = BAH_LOOKUP_TABLES[BAH_YEAR as keyof typeof BAH_LOOKUP_TABLES]!.mhaNames; // names only label the range
     const r = bahRangeForGrade('E-5', '2027', MOCK_BAH_2027, names);
     expect(r.year).toBe('2027');
     expect([r.min, r.max]).toEqual([1285, 5227]);

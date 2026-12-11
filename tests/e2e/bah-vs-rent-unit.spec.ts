@@ -109,10 +109,12 @@ test.describe('/bah/vs-rent data: spot checks', () => {
     expectFigures(worst);
   });
 
-  test('temporary increase (TX270, 2026) is not compared and is named', () => {
-    expect(MID.TX270?.temporary).toBeTruthy();
-    expect(D.rows.find((r) => r.mha === 'TX270')).toBeUndefined();
-    expect(D.temporary.map((t) => t.mha)).toEqual(['TX270']);
+  test("this year's temporary increases are not compared and are named; an ended one is compared again", () => {
+    // 2026: TX270 (temporary from May 16). 2027: none; TX270's ended Dec 31, 2026.
+    const temporary = Object.keys(MID).filter((m) => MID[m]?.temporary);
+    expect(D.temporary.map((t) => t.mha)).toEqual(temporary);
+    for (const m of temporary) expect(D.rows.find((r) => r.mha === m), m).toBeUndefined();
+    if (!temporary.includes('TX270')) expect(D.rows.some((r) => r.mha === 'TX270')).toBe(true);
   });
 
   test('missing HUD match: an area with no 2BR figure is dropped and counted', () => {
@@ -211,7 +213,7 @@ test.describe('/bah/vs-rent data: half or more of the ZIPs share the median (Dan
   });
 
   test('2026: the approved effect (5 areas added; big metros not limited)', () => {
-    test.skip(BAH_YEAR !== '2026', 'figures approved for 2026 BAH / HUD FY2026');
+    test.skip((BAH_YEAR as string) !== '2026', 'figures approved for 2026 BAH / HUD FY2026');
     const onlyShared = D.rows.filter((r) => r.limited.length === 1 && r.limited[0] === 'shared-median').map((r) => r.mha).sort();
     expect(onlyShared).toEqual(['AR012', 'CA032', 'MS169', 'PA252', 'TX274']);
     expect(AT_MEDIAN.CA032).toBe(14);
@@ -228,7 +230,7 @@ test.describe('/bah/vs-rent text', () => {
   });
 
   test('2026: all four below-median areas have limited rent data', () => {
-    test.skip(BAH_YEAR !== '2026', 'approved for 2026');
+    test.skip((BAH_YEAR as string) !== '2026', 'approved for 2026');
     expect(D.belowMedian).toHaveLength(4);
     expect(D.belowMedian.every((r) => r.limited.length > 0)).toBe(true);
     expect(belowMedianSentence(D)).toContain('All 4 have limited rent data (‡)');
@@ -266,7 +268,7 @@ test.describe('/bah/vs-rent text', () => {
     expect(highest).toBe(D.top[0].name);
     const tableMin = D.rows[D.rows.length - 1];
     if (tableMin.mha !== D.bottom[0].mha) expect(lowest).not.toBe(tableMin.name);
-    if (BAH_YEAR === '2026') {
+    if ((BAH_YEAR as string) === '2026') {
       // China Lake (limited data) is the full table's minimum; Monterey heads the bottom list.
       expect(tableMin.listed).toBe(false);
       expect(lowest).not.toBe(tableMin.name);
@@ -376,7 +378,7 @@ test.describe('Year flip (mocked 2027 BAH, HUD FY2027 rents)', () => {
     // TX270's temporary increase has ended: it is compared again.
     expect(F.temporary).toEqual([]);
     expect(F.rows.some((r) => r.mha === 'TX270')).toBe(true);
-    expect(F.count).toBe(D.count + 1);
+    expect(F.count).toBe(D.count + D.temporary.length); // the live year's temporary areas are left out
     for (const mha of ['NC182', 'TX285', 'TX270']) {
       const r = row(F, mha);
       expect(r.bah, mha).toBe(R27[mha].w['E-5']);

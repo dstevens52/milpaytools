@@ -3,11 +3,12 @@
  * fixture for the current BAH_YEAR (src/data/bah/current.ts). If no fixture is
  * registered for that year, every spec importing this module fails at load with
  * "no expected fixture for {year}", by design: release day adds the new year's
- * fixture (typed from the DTMO ASCII rows) before the gate runs.
+ * fixture (from the DTMO ASCII files; 2027 computes every value from them) before the gate runs.
  */
 
 import { BAH_YEAR } from '../../../src/data/bah/current';
 import { BAH_EXPECTED_2026 } from './bah-expected-2026';
+import { BAH_EXPECTED_2027 } from './bah-expected-2027';
 
 export interface BahExpected {
   year: string;
@@ -55,13 +56,14 @@ export interface BahExpected {
 
 const FIXTURES: Record<string, BahExpected> = {
   '2026': BAH_EXPECTED_2026,
+  '2027': BAH_EXPECTED_2027,
 };
 
 function load(year: string): BahExpected {
   const f = FIXTURES[year];
   if (!f) {
     throw new Error(
-      `no expected fixture for ${year}: add tests/e2e/fixtures/bah-expected-${year}.ts (typed from the DTMO ASCII rows) and register it in bah-expected.ts`,
+      `no expected fixture for ${year}: add tests/e2e/fixtures/bah-expected-${year}.ts (computed from the DTMO ASCII files, like bah-expected-2027.ts) and register it in bah-expected.ts`,
     );
   }
   if (f.year !== year) throw new Error(`fixture registered for ${year} says year ${f.year}`);
