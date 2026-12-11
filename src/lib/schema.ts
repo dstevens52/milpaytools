@@ -1,3 +1,5 @@
+import { REVIEWER, reviewDateFor } from '@/data/reviewedBy';
+
 const BASE_URL = 'https://www.milpaytools.com';
 
 // Appends Central Time offset if the date string is bare (YYYY-MM-DD).
@@ -34,12 +36,48 @@ const AUTHOR = {
   url: BASE_URL,
 };
 
+/**
+ * The page's WebPage with who reviewed it (src/data/reviewedBy.ts).
+ * schema.org defines `reviewedBy` and `lastReviewed` on WebPage only, so
+ * Article and WebApplication carry them through `mainEntityOfPage`.
+ * `lastReviewed` is a schema.org Date: a plain ISO date, no time.
+ */
+function reviewedWebPage(path: string) {
+  return {
+    '@type': 'WebPage' as const,
+    '@id': `${BASE_URL}${path}`,
+    reviewedBy: {
+      '@type': 'Person' as const,
+      name: REVIEWER.name,
+      jobTitle: REVIEWER.jobTitle,
+      url: `${BASE_URL}${REVIEWER.url}`,
+    },
+    lastReviewed: reviewDateFor(path),
+  };
+}
+
+/**
+ * A standalone WebPage block for pages with no Article or WebApplication
+ * block (e.g. /bah/changes, whose other blocks are Breadcrumb and Dataset).
+ */
+export function reviewedWebPageSchema({ name, url }: { name: string; url: string }) {
+  const { '@id': id, ...rest } = reviewedWebPage(url);
+  return {
+    '@context': 'https://schema.org',
+    '@id': id,
+    ...rest,
+    name,
+    url: `${BASE_URL}${url}`,
+  };
+}
+
 export function articleSchema({
   title,
   description,
   datePublished,
   dateModified,
   url,
+  reviewed = false,
 }: {
   title: string;
   description: string;
@@ -47,6 +85,8 @@ export function articleSchema({
   /** Defaults to datePublished. */
   dateModified?: string;
   url: string;
+  /** Adds mainEntityOfPage with reviewedBy/lastReviewed (src/data/reviewedBy.ts). */
+  reviewed?: boolean;
 }) {
   const isoDate = toISODateTime(datePublished);
   return {
@@ -63,6 +103,7 @@ export function articleSchema({
     datePublished: isoDate,
     dateModified: dateModified ? toISODateTime(dateModified) : isoDate,
     url: `${BASE_URL}${url}`,
+    ...(reviewed ? { mainEntityOfPage: reviewedWebPage(url) } : {}),
   };
 }
 
@@ -71,12 +112,15 @@ export function webApplicationSchema({
   description,
   url,
   dateModified,
+  reviewed = false,
 }: {
   name: string;
   description: string;
   url: string;
   /** ISO date; emitted as midnight America/Chicago. Omitted from the output when not given. */
   dateModified?: string;
+  /** Adds mainEntityOfPage with reviewedBy/lastReviewed (src/data/reviewedBy.ts). */
+  reviewed?: boolean;
 }) {
   return {
     '@context': 'https://schema.org',
@@ -92,6 +136,7 @@ export function webApplicationSchema({
       price: '0',
       priceCurrency: 'USD',
     },
+    ...(reviewed ? { mainEntityOfPage: reviewedWebPage(url) } : {}),
   };
 }
 

@@ -138,8 +138,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── Ryan Durand ── */}
-      <section className="bg-white py-12 sm:py-16 px-4">
+      {/* ── Ryan Durand ── (anchor: the "Reviewed by" line links here, src/data/reviewedBy.ts) */}
+      <section id="ryan-durand" className="bg-white py-12 sm:py-16 px-4 scroll-mt-20">
         <div className="mx-auto max-w-3xl">
           <div className="flex flex-col sm:flex-row gap-8 items-start">
             {/* Photo */}
