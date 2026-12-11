@@ -64,10 +64,10 @@ test.describe('OCONUS v2 — Ramstein Air Base', () => {
     }
   });
 
-  test('contains the eligibility qualifier and "Last reviewed October 2026"', async ({ page }) => {
+  test('contains the eligibility qualifier and "Data last checked October 2026"', async ({ page }) => {
     const main = page.locator('main');
     await expect(main).toContainText('depends on your situation');
-    await expect(main).toContainText('Last reviewed October 2026');
+    await expect(main).toContainText('Data last checked October 2026');
   });
 
   test('both DTMO rate-lookup buttons link to the official lookups', async ({ page }) => {
@@ -88,7 +88,7 @@ test.describe('OCONUS v2 — Ramstein Air Base', () => {
     expect(text).not.toContain('TODO-DAN');
     expect(text).not.toMatch(/Joint Travel Regulations|\bJTR\b/);
     await expect(main).toContainText('DoD FMR Volume 7A, Chapter 26');
-    const sources = main.locator('section', { hasText: 'Last reviewed' });
+    const sources = main.locator('section', { hasText: 'Data last checked' });
     await expect(sources.locator('a[href*="militaryonesource.mil"]').first()).toBeVisible();
     await expect(sources.locator('a[href*="kaiserslautern.armymwr.com"]')).toHaveCount(0);
   });

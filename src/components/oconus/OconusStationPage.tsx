@@ -13,6 +13,7 @@ import {
 } from '@/data/oconus/sharedCopy';
 import { CALCULATORS, OCONUS_NEXT_CALCULATORS, OCONUS_NEXT_LINKS_MAX } from '@/data/calculators';
 import { OconusAllowanceExplainer, MaybeLink, isPendingUrl } from '@/components/oconus/OconusAllowanceExplainer';
+import { ReviewedBy } from '@/components/ReviewedBy';
 
 // v2 OCONUS station template. No rates, no cost figures: every station fact
 // comes from src/data/oconus/<station>.ts and carries its own source link.
@@ -176,6 +177,7 @@ export function OconusStationPage({
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight mb-1">{oconusH1(station)}</h1>
             <p className="text-sm text-white/60">{subtitle}</p>
+            <ReviewedBy path={`/bah/${station.slug}`} tone="dark" className="mt-2" />
           </div>
           <div className="border-t border-white/10 px-4 sm:px-6 lg:px-8 py-5">
             <ol className="flex flex-col gap-4 sm:flex-row sm:gap-0">
@@ -317,9 +319,9 @@ export function OconusStationPage({
             </section>
           )}
 
-          {/* 11. Sources & last reviewed */}
+          {/* 11. Sources & data last checked */}
           <section className="rounded-lg bg-white border border-zinc-200 p-5 text-xs text-zinc-500 leading-relaxed">
-            <p className="font-semibold text-zinc-700 mb-2">Sources · Last reviewed {monthYear(station.lastReviewed)}</p>
+            <p className="font-semibold text-zinc-700 mb-2">Sources · Data last checked {monthYear(station.lastReviewed)}</p>
             <ul className="space-y-1">
               {verifiedSources.map((u) => (
                 <li key={u} className="break-all">

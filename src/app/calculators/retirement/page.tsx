@@ -6,6 +6,7 @@ import { CalcStepStrip } from '@/components/calculators/shared/CalcStepStrip';
 import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSummary';
 import { RetirementCalculator } from '@/components/calculators/retirement/RetirementCalculator';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { webApplicationSchema } from '@/lib/schema';
 import { calculateRetirement } from '@/lib/calculations/retirement';
 import { RETIREMENT_EXAMPLE_INPUT, RETIREMENT_HERO_INPUT, retirementHeroStrip } from '@/components/calculators/retirement/examples';
@@ -53,7 +54,7 @@ export default function RetirementCalculatorPage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: 'Military Retirement Calculator 2026', description: 'Estimate your military pension under High-3 or BRS. See monthly pension, lifetime value, TSP projection, and VA disability combined income using 2026 pay tables.', url: '/calculators/retirement' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: 'Military Retirement Calculator 2026', description: 'Estimate your military pension under High-3 or BRS. See monthly pension, lifetime value, TSP projection, and VA disability combined income using 2026 pay tables.', url: '/calculators/retirement', reviewed: true })} />
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
@@ -74,6 +75,7 @@ export default function RetirementCalculatorPage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             The &ldquo;Should I stay to 20?&rdquo; calculator. Estimate your pension under High-3 or BRS, project your TSP, and combine VA disability income — all using official 2026 pay tables.
           </p>
+          <ReviewedBy path="/calculators/retirement" className="mt-2" />
         </div>
 
         {/* ── 3-step plan strip ──────────────────────────────────────── */}

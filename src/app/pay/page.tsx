@@ -5,6 +5,7 @@ import { payTable } from '@/data/pay-tables/2026';
 import type { YearsOfService } from '@/types/military';
 import { formatCurrency } from '@/lib/utils';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { breadcrumbListSchema, webApplicationSchema, faqPageSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
 import { PayChartsClient } from '@/components/calculators/pay-charts/PayChartsClient';
@@ -74,7 +75,7 @@ export default function PayHubPage() {
           { name: 'Pay by Rank', url: '/pay' },
         ])}
       />
-      <JsonLdScript schema={webApplicationSchema({ name: '2026 Military Pay Charts', description: 'Official 2026 military pay tables for all ranks E-1 through O-10 and warrant officers. 3.8% pay raise effective January 1, 2026. Monthly basic pay by grade and years of service.', url: '/pay' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: '2026 Military Pay Charts', description: 'Official 2026 military pay tables for all ranks E-1 through O-10 and warrant officers. 3.8% pay raise effective January 1, 2026. Monthly basic pay by grade and years of service.', url: '/pay', reviewed: true })} />
       <JsonLdScript schema={faqPageSchema([
         { question: 'What is the 2026 military pay raise?', answer: 'The 2026 military pay raise is 3.8%, effective January 1, 2026. It was authorized by the FY2026 National Defense Authorization Act, signed December 18, 2025.' },
         RAISE_2027_FAQ,
@@ -102,6 +103,7 @@ export default function PayHubPage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             Official 2026 basic pay rates for all ranks and years of service — look up your rate or browse the full tables.
           </p>
+          <ReviewedBy path="/pay" className="mt-2" />
         </div>
       </section>
 

@@ -5,6 +5,7 @@ import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSum
 import { HealthcareComparisonCalculator } from '@/components/calculators/healthcare-comparison/HealthcareComparisonCalculator';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { webApplicationSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
 import Link from 'next/link';
@@ -82,6 +83,7 @@ export default function HealthcareComparisonPage() {
           name: 'Military Healthcare Cost Comparison Calculator',
           description: DESC,
           url: CANONICAL,
+          reviewed: true,
         })}
       />
 
@@ -104,6 +106,7 @@ export default function HealthcareComparisonPage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             Compare what healthcare costs after separation — employer insurance, ACA Marketplace, VA healthcare, TRICARE Reserve Select, and retiree TRICARE side by side.
           </p>
+          <ReviewedBy path="/calculators/healthcare-comparison" className="mt-2" />
         </div>
 
         {/* ── 3-step plan strip ──────────────────────────────────────── */}

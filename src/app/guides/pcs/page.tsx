@@ -3,6 +3,7 @@ import { ogImage } from '@/lib/og';
 import Link from 'next/link';
 import { TrackedLink } from '@/components/TrackedLink';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { articleSchema, faqPageSchema } from '@/lib/schema';
 import { AuthorBio } from '@/components/blog/AuthorBio';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
@@ -15,7 +16,7 @@ const DESC =
   'What a PCS move actually costs: DLA, MALT, per diem, TLE, and PPM entitlements, plus how BAH changes with a move. Official 2026 DTMO data. No account.';
 const CANONICAL = '/guides/pcs';
 const DATE = '2026-04-12';
-/** Last factual review (MALT rate from July 1, 2026, 2026-12-09). Drives "Last reviewed" and dateModified. */
+/** Last factual review (MALT rate from July 1, 2026, 2026-12-09). Drives the AuthorBio "Updated" line and dateModified. */
 const UPDATED = '2026-12-09';
 
 // Sample comparison card (E-6, with dependents): BAH from the 2026 dataset, not typed.
@@ -450,7 +451,7 @@ const RELATED = [
 export default function PcsGuidePage() {
   return (
     <>
-      <JsonLdScript schema={articleSchema({ title: 'PCS & Duty Station Financial Guide 2026', description: DESC, datePublished: DATE, dateModified: UPDATED, url: CANONICAL })} />
+      <JsonLdScript schema={articleSchema({ title: 'PCS & Duty Station Financial Guide 2026', description: DESC, datePublished: DATE, dateModified: UPDATED, url: CANONICAL, reviewed: true })} />
       <JsonLdScript schema={faqPageSchema(FAQS)} />
 
       {/* ── Breadcrumb ── */}
@@ -489,6 +490,7 @@ export default function PcsGuidePage() {
             <strong className="text-zinc-900">Compare duty stations and estimate move costs</strong>{' '}
             with free tools using official 2026 DTMO data.
           </p>
+          <ReviewedBy path="/guides/pcs" className="-mt-5 mb-7" />
 
           {/* Urgency stat */}
           <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">

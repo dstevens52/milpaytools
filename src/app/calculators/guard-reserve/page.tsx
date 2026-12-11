@@ -5,6 +5,7 @@ import { CalcStepStrip } from '@/components/calculators/shared/CalcStepStrip';
 import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSummary';
 import { GuardReserveCalculator } from '@/components/calculators/guard-reserve/GuardReserveCalculator';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { FaqSection, type FaqItem } from '@/components/FaqSection';
 import { webApplicationSchema } from '@/lib/schema';
 import { calculateGuardReserve, HOURS_PER_DRILL_PERIOD, HOURS_PER_DUTY_DAY } from '@/lib/calculations/guardReserve';
@@ -77,7 +78,7 @@ export default function GuardReservePage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: 'Guard & Reserve Pay Calculator 2026', description: GR_DESC, url: '/calculators/guard-reserve' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: 'Guard & Reserve Pay Calculator 2026', description: GR_DESC, url: '/calculators/guard-reserve', reviewed: true })} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
         className="border-b border-zinc-200"
@@ -96,6 +97,7 @@ export default function GuardReservePage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             Calculate your total Guard or Reserve compensation — drill pay, Annual Training pay and BAS, and BRS/TSP contributions in one view, with your TRICARE Reserve Select premium shown separately.
           </p>
+          <ReviewedBy path="/calculators/guard-reserve" className="mt-2" />
         </div>
         <CalcStepStrip noBg steps={[
           { title: 'Enter your pay grade and drill schedule' },

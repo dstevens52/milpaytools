@@ -6,6 +6,7 @@ import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSum
 import { DualMilitaryBAHCalculator } from '@/components/calculators/dual-military-bah/DualMilitaryBAHCalculator';
 import { GuidePromo } from '@/components/calculators/shared/GuidePromo';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { webApplicationSchema } from '@/lib/schema';
 import { FaqSection, type FaqItem } from '@/components/FaqSection';
 import { combinedBahForZip, combinedBahYear, pendingBahForZip } from '@/lib/calculations/bah';
@@ -95,7 +96,7 @@ export default function DualMilitaryBAHPage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: `Dual Military BAH Calculator ${BAH_YEAR}`, description: DUAL_DESC, url: '/calculators/dual-military-bah' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: `Dual Military BAH Calculator ${BAH_YEAR}`, description: DUAL_DESC, url: '/calculators/dual-military-bah', reviewed: true })} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
         className="border-b border-zinc-200"
@@ -114,6 +115,7 @@ export default function DualMilitaryBAHPage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             Calculate total household BAH for dual active-duty couples — see the optimal dependent-claiming configuration and compare duty station scenarios.
           </p>
+          <ReviewedBy path="/calculators/dual-military-bah" className="mt-2" />
         </div>
         <CalcStepStrip noBg steps={[
           { title: "Enter both service members' duty stations and ranks" },

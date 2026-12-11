@@ -43,6 +43,7 @@ MilPayTools.com is a free military financial calculator and education platform f
 ## Content Guidelines
 - NEVER imply first-person military service. Dan writes from "someone who builds financial tools" perspective.
 - NEVER give financial, tax, legal, or housing advice. Present data and let users decide.
+- The 'Reviewed by' date in src/data/reviewedBy.ts changes only when Ryan has reviewed that page. Never bump it as part of a data or copy build. (`<ReviewedBy path=… />` under each content page's H1; the JSON-LD `reviewedBy`/`lastReviewed` comes from the same file.)
 - Use "Common among:" not "Best for:" when describing demographics
 - Use "What to know before you move" not "Mistake to avoid"
 - All housing data must cite sources (Zillow, Redfin, BestPlaces, GreatSchools)

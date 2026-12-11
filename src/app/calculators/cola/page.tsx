@@ -8,6 +8,7 @@ import { ColaCalculator } from '@/components/calculators/cola/ColaCalculator';
 import { ColaAreaTable } from '@/components/calculators/cola/ColaAreaTable';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { FaqSection, type FaqItem } from '@/components/FaqSection';
 import { webApplicationSchema } from '@/lib/schema';
 import { lookupCola } from '@/lib/calculations/cola';
@@ -85,7 +86,7 @@ export default function ColaPage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: `CONUS COLA Calculator ${DATA_YEAR}`, description: DESCRIPTION, url: '/calculators/cola' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: `CONUS COLA Calculator ${DATA_YEAR}`, description: DESCRIPTION, url: '/calculators/cola', reviewed: true })} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
         className="border-b border-zinc-200"
@@ -106,6 +107,7 @@ export default function ColaPage() {
             Check whether your duty station is on DTMO&apos;s official {DATA_YEAR}{' '}CONUS COLA list and see
             its COLA index. Then get your exact monthly amount from DTMO&apos;s rate lookup.
           </p>
+          <ReviewedBy path="/calculators/cola" className="mt-2" />
         </div>
 
         {/* ── 3-step plan strip ──────────────────────────────────────── */}

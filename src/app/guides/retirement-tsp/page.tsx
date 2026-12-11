@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ogImage } from '@/lib/og';
 import Link from 'next/link';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { articleSchema, faqPageSchema } from '@/lib/schema';
 import { AuthorBio } from '@/components/blog/AuthorBio';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
@@ -414,7 +415,7 @@ const RELATED = [
 export default function RetirementTspGuidePage() {
   return (
     <>
-      <JsonLdScript schema={articleSchema({ title: 'Military Retirement & TSP Guide 2026', description: DESC, datePublished: DATE, url: CANONICAL })} />
+      <JsonLdScript schema={articleSchema({ title: 'Military Retirement & TSP Guide 2026', description: DESC, datePublished: DATE, url: CANONICAL, reviewed: true })} />
       <JsonLdScript schema={faqPageSchema(FAQS)} />
 
       {/* ── Breadcrumb ── */}
@@ -451,6 +452,7 @@ export default function RetirementTspGuidePage() {
             most civilians can&apos;t match. But only if you understand the math and make informed
             TSP decisions along the way.
           </p>
+          <ReviewedBy path="/guides/retirement-tsp" className="-mt-5 mb-7" />
 
           <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">
             <div className="w-1 self-stretch rounded-full bg-red-500 flex-none" aria-hidden="true" />

@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import { FaqSection, renderAnswer } from '@/components/FaqSection';
 import { BahVsRentTable } from '@/components/bah-stations/BahVsRentTable';
 import { CopyCredit } from '@/components/bah-stations/CopyCredit';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { RATE_PROTECTION_PROMOTION, RATE_PROTECTION_RULE } from '@/data/bah/rateProtection';
 import { bahRankingImageUrl, bahRankingFilename } from '@/lib/bahRankingImage';
 import {
@@ -133,6 +134,7 @@ export function BahVsRentView({ d, lastUpdatedLabel }: { d: BahVsRent; lastUpdat
             </a>
             {`. Last updated ${lastUpdatedLabel}.`}
           </p>
+          <ReviewedBy path="/bah/vs-rent" className="text-zinc-600 mt-1" />
         </div>
       </section>
 

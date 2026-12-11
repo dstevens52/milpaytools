@@ -7,6 +7,7 @@ import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSum
 import { VALoanCalculator } from '@/components/calculators/va-loan/VALoanCalculator';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { FaqSection, type FaqItem } from '@/components/FaqSection';
 import { webApplicationSchema } from '@/lib/schema';
 import { formatCurrency } from '@/lib/utils';
@@ -97,6 +98,7 @@ export default function VALoanPage() {
         name: 'VA Loan Payment Calculator 2026',
         description: META_DESCRIPTION,
         url: '/calculators/va-loan',
+        reviewed: true,
       })} />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
@@ -126,6 +128,7 @@ export default function VALoanPage() {
                 Estimate your monthly payment, see your funding fee (or your waiver), and compare to your BAH.
               </p>
 
+              <ReviewedBy path="/calculators/va-loan" className="mt-2" />
             </div>
           </div>
 

@@ -5,6 +5,7 @@ import { CalcStepStrip } from '@/components/calculators/shared/CalcStepStrip';
 import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSummary';
 import { TSPCalculator } from '@/components/calculators/tsp/TSPCalculator';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { webApplicationSchema } from '@/lib/schema';
 import { projectTSP, getBasePayMonthly } from '@/lib/calculations/tspGrowth';
 import { SAMPLE_BAR_SCENARIO, sampleFmt } from '@/lib/calculations/tspSampleDefaults';
@@ -100,7 +101,7 @@ export default function TSPPage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: 'Military TSP Calculator', description: TSP_DESC, url: '/calculators/tsp' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: 'Military TSP Calculator', description: TSP_DESC, url: '/calculators/tsp', reviewed: true })} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
         className="border-b border-zinc-200"
@@ -124,6 +125,7 @@ export default function TSPPage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             Project your TSP growth year by year — with BRS matching, fund allocation, Roth vs. Traditional comparison, and 2026 contribution limits.
           </p>
+          <ReviewedBy path="/calculators/tsp" className="mt-2" />
         </div>
 
         {/* ── 3-step plan strip ──────────────────────────────────────── */}

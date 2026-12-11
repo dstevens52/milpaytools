@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ogImage } from '@/lib/og';
 import Link from 'next/link';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { articleSchema, faqPageSchema } from '@/lib/schema';
 import { AuthorBio } from '@/components/blog/AuthorBio';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
@@ -371,7 +372,7 @@ const RELATED = [
 export default function MilitaryPayGuidePage() {
   return (
     <>
-      <JsonLdScript schema={articleSchema({ title: 'Military Pay & Compensation Guide 2026', description: DESC, datePublished: DATE, url: CANONICAL })} />
+      <JsonLdScript schema={articleSchema({ title: 'Military Pay & Compensation Guide 2026', description: DESC, datePublished: DATE, url: CANONICAL, reviewed: true })} />
       <JsonLdScript schema={faqPageSchema(FAQS)} />
 
       {/* ── Breadcrumb ── */}
@@ -409,6 +410,7 @@ export default function MilitaryPayGuidePage() {
             housing and food allowances excluded from federal taxable income, plus TSP matching — is worth{' '}
             <strong className="text-zinc-900">significantly more than you think.</strong>
           </p>
+          <ReviewedBy path="/guides/military-pay" className="-mt-5 mb-7" />
 
           {/* Urgency stat callout */}
           <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">

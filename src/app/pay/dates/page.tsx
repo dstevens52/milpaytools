@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { articleSchema, breadcrumbListSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
 import { FaqSection } from '@/components/FaqSection';
@@ -86,6 +87,7 @@ export default function PayDatesPage() {
           datePublished: PAY_DATES_PUBLISHED,
           dateModified: DATA_LAST_CHECKED,
           url: PAY_DATES_PATH,
+          reviewed: true,
         })}
       />
 
@@ -108,6 +110,7 @@ export default function PayDatesPage() {
             </p>
             <p className="text-sm sm:text-base text-zinc-800 leading-relaxed">{line3}</p>
           </div>
+          <ReviewedBy path={PAY_DATES_PATH} className="mt-2" />
           <div className="mt-4">
             <NextPayday paydays={widgetPaydays()} />
           </div>

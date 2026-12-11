@@ -7,6 +7,7 @@ import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSum
 import { VAEntitlementCalculator } from '@/components/calculators/va-entitlement/VAEntitlementCalculator';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { FaqSection } from '@/components/FaqSection';
 import { webApplicationSchema } from '@/lib/schema';
 import { LOAN_LIMIT_SUMMARIES, LOAN_LIMIT_YEAR, loanLimitYearsShown } from '@/data/va-loan/loanLimitYear';
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
 export default function VAEntitlementPage() {
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: 'VA Loan Entitlement Calculator', description: META_DESCRIPTION, url: PATH })} />
+      <JsonLdScript schema={webApplicationSchema({ name: 'VA Loan Entitlement Calculator', description: META_DESCRIPTION, url: PATH, reviewed: true })} />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
       <section
@@ -76,6 +77,7 @@ export default function VAEntitlementPage() {
                 Keeping your home when you PCS? See your remaining entitlement in the county where you&apos;re buying, and
                 how much most lenders lend with $0 down.
               </p>
+              <ReviewedBy path="/calculators/va-entitlement" className="mt-2" />
             </div>
           </div>
           <CalcStepStrip

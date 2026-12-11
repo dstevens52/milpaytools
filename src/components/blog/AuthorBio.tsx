@@ -7,7 +7,8 @@ import Image from 'next/image';
 // on each page, and /about — not by repeating the full bio everywhere.
 //
 // `date` is the page's reviewed/published date (ISO string); it renders as a
-// "Last reviewed [Month Year]" line. If omitted, that line is skipped.
+// "Updated [Month Year]" line (not "Last reviewed": the "Reviewed by" line
+// under the H1 is the person's review). If omitted, that line is skipped.
 export function AuthorBio({ date }: { date?: string }) {
   const reviewed = date
     ? new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
@@ -28,7 +29,7 @@ export function AuthorBio({ date }: { date?: string }) {
           NMLS-licensed mortgage professional · son of a 20-year Air Force veteran
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
-          {reviewed && <span className="text-xs text-zinc-400">Last reviewed {reviewed}</span>}
+          {reviewed && <span className="text-xs text-zinc-400">Updated {reviewed}</span>}
           <Link href="/about" className="text-xs font-medium text-red-700 hover:text-red-800 transition-colors">
             About MilPayTools →
           </Link>

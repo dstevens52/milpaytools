@@ -25,6 +25,7 @@ import { BAH_YEAR, BAH_PRIOR_YEAR, BAH_EFFECTIVE_DATE_LABEL } from '@/data/bah/c
 import { rateProtectionCardNote } from '@/data/bah/rateProtection';
 import { BahStationAlert } from '@/components/bah-stations/BahStationAlert';
 import { StationVaLoanBlock } from '@/components/calculators/bah/StationVaLoanBlock';
+import { ReviewedBy } from '@/components/ReviewedBy';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -219,6 +220,7 @@ const HeroBanner = memo(function HeroBanner({
           </h1>
           <p className="text-sm text-white/75">{facts}</p>
           {secondary && <p className="text-xs text-white/55 mt-1">{secondary}</p>}
+          <ReviewedBy path={`/bah/${station.slug}`} tone="dark" className="mt-2" />
         </div>
       </div>
       {/* Photo credit — bottom-right, only when photo present */}

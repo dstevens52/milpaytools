@@ -3,6 +3,7 @@ import { ogImage } from '@/lib/og';
 import Image from 'next/image';
 import Link from 'next/link';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { articleSchema } from '@/lib/schema';
 import { calculateTotalCompensation } from '@/lib/calculations/total-compensation';
 import { combinedBahForMha } from '@/lib/calculations/bah';
@@ -329,6 +330,7 @@ export default function TransitionPage() {
           description: META_DESC,
           datePublished: '2026-05-03',
           url: '/transition',
+          reviewed: true,
         })}
       />
 
@@ -379,6 +381,7 @@ export default function TransitionPage() {
               contributions all shift on day one. Use free tools to see exactly where you stand
               — before you sign out.
             </p>
+            <ReviewedBy path="/transition" className="-mt-2 mb-4" />
 
             {/* Primary CTA */}
             <Link

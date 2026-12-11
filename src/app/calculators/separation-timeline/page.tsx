@@ -5,6 +5,7 @@ import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSum
 import { SeparationTimelineCalculator } from '@/components/calculators/separation-timeline/SeparationTimelineCalculator';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { webApplicationSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
 import Link from 'next/link';
@@ -52,6 +53,7 @@ export default function SeparationTimelinePage() {
           name: 'Military Separation Benefits Timeline Calculator',
           description: DESC,
           url: CANONICAL,
+          reviewed: true,
         })}
       />
 
@@ -74,6 +76,7 @@ export default function SeparationTimelinePage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             Enter your separation date and see exactly when TRICARE, SGLI, TAMP, BDD filing, and final move deadlines hit.
           </p>
+          <ReviewedBy path="/calculators/separation-timeline" className="mt-2" />
         </div>
 
         {/* ── 3-step plan strip ──────────────────────────────────────── */}

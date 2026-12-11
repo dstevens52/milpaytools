@@ -11,6 +11,7 @@ import { CalcStepStrip } from '@/components/calculators/shared/CalcStepStrip';
 import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSummary';
 import { BAHCalculator } from '@/components/calculators/bah/BAHCalculator';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { FaqSection, type FaqItem } from '@/components/FaqSection';
 import { webApplicationSchema } from '@/lib/schema';
 import { formatCurrency } from '@/lib/utils';
@@ -116,7 +117,7 @@ export default function BahHubPage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: `BAH Calculator ${BAH_YEAR}`, description: `Look up your ${BAH_YEAR} BAH rate by ZIP code, pay grade, and dependency status. Covers all ${ZIP_COUNT} ZIP codes using official DTMO data. Compare rates across duty stations.`, url: '/bah' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: `BAH Calculator ${BAH_YEAR}`, description: `Look up your ${BAH_YEAR} BAH rate by ZIP code, pay grade, and dependency status. Covers all ${ZIP_COUNT} ZIP codes using official DTMO data. Compare rates across duty stations.`, url: '/bah', reviewed: true })} />
       {/* ── Page intro ───────────────────────────────────────────────── */}
       <div className="border-b border-zinc-200" style={{ background: 'linear-gradient(to bottom, #f2e8d8 0%, #faf8f5 100%)' }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-5">
@@ -132,6 +133,7 @@ export default function BahHubPage() {
           <p className="text-zinc-600 text-sm leading-relaxed">
             Look up your BAH rate by ZIP code, rank, and dependency status — with PCS comparison mode.
           </p>
+          <ReviewedBy path="/bah" className="mt-2" />
           <div className="mt-3">
             {/* 'next-year-status' until the new year's rates are loaded; then the
                 transition line until January 1 (src/data/bah/current.ts). */}
@@ -382,7 +384,7 @@ export default function BahHubPage() {
         </div>
 
         <p className="text-xs text-zinc-400 leading-relaxed">
-          {`Source: DTMO ${BAH_YEAR} BAH rate tables. Last reviewed: `}{BAH_LAST_REVIEWED}.
+          {`Source: DTMO ${BAH_YEAR} BAH rate tables. Data last checked: `}{BAH_LAST_REVIEWED}.
         </p>
 
       </div>

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { FaqSection } from '@/components/FaqSection';
 import { CalculatorEmailSignup } from '@/components/CalculatorEmailSignup';
-import { breadcrumbListSchema } from '@/lib/schema';
+import { breadcrumbListSchema, reviewedWebPageSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
 import { formatCurrency } from '@/lib/utils';
 import { VA_RATES_2027_STATUS } from '@/data/va-rates/2027-status';
@@ -162,6 +163,7 @@ export default function VaDisabilityRatesPage() {
           { name: 'VA Disability Rates', url: VA_RATES_PAGE_PATH },
         ])}
       />
+      <JsonLdScript schema={reviewedWebPageSchema({ name: TITLE, url: VA_RATES_PAGE_PATH })} />
 
       {/* ── Hero + status ───────────────────────────────────────────────── */}
       <section
@@ -204,6 +206,7 @@ export default function VaDisabilityRatesPage() {
                 <strong>{box.effective}</strong> {box.payment}
               </p>
               <p className="text-xs text-zinc-600 mt-2">{box.checked}</p>
+              <ReviewedBy path={VA_RATES_PAGE_PATH} className="text-zinc-600 mt-1" />
             </div>
           ) : (
             <div className="rounded-lg border border-green-300 bg-green-50 p-4" data-testid="va-rates-status">
@@ -212,6 +215,7 @@ export default function VaDisabilityRatesPage() {
                 {`VA has published its 2027 rate tables: a ${PUBLISHED!.colaPercent}% COLA, effective ${formatVaDate(PUBLISHED!.effectiveDate)}. ${vaFirstPaymentText(PUBLISHED!.effectiveDate)}`}
               </p>
               <p className="text-xs text-zinc-600 mt-2">{`Checked ${formatVaDate(VA_RATES_2027_STATUS.checkedDate)}.`}</p>
+              <ReviewedBy path={VA_RATES_PAGE_PATH} className="text-zinc-600 mt-1" />
             </div>
           )}
 
