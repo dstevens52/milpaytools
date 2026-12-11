@@ -50,6 +50,8 @@ export interface BahChangeRow {
   pct: number | null;
   /** First /bah/[slug] page for the MHA, if any. */
   station: { slug: string; name: string } | null;
+  /** Every /bah/[slug] page for the MHA, in duty-station order ([] when none). */
+  stations: { slug: string; name: string }[];
   /** The ZIP that opens the BAH calculator on this area (BahChangesInput.calcZips), if any. */
   calcZip: string | null;
   note: { kind: BahChangeNoteKind; text: string } | null;
@@ -184,6 +186,7 @@ export function buildBahChanges(input: BahChangesInput): BahChanges {
       abs,
       pct,
       station: input.stationPages[mha]?.[0] ?? null,
+      stations: input.stationPages[mha] ?? [],
       calcZip: input.calcZips?.[mha] ?? null,
       note: noteFor(mha, input),
       midYear: !!input.midYearCurrent?.[mha] || !!input.midYearPrior?.[mha],
@@ -341,9 +344,10 @@ export function bahChangesDescription(c: Pick<BahChanges, 'year' | 'release'>): 
 
 /**
  * The lead paragraph, in parts: the page renders `linkText` as a link to `sourceUrl`.
- * "DoD released 2027 BAH rates on December 10, 2026. Rates rise an average of 2.3%
- * on January 1, 2027, according to the [Department of War release]." + the
- * rate-protection rule + the lookup sentence.
+ * "DoD released 2027 BAH rates on December 10, 2026. They rise an average of 2.3%
+ * on January 1, 2027, according to the [Department of War release], but your rate
+ * depends on where you're stationed: look yours up below." (approved by Dan,
+ * 2026-12-11; the rate-protection rule is in the lookup, the box and the FAQ).
  */
 export function bahChangesLead(c: Pick<BahChanges, 'year' | 'release'>): {
   before: string;
@@ -351,19 +355,19 @@ export function bahChangesLead(c: Pick<BahChanges, 'year' | 'release'>): {
   sourceUrl: string | null;
   after: string;
 } {
-  const tail = ` ${RATE_PROTECTION_RULE} Look up your own ${c.year} rate by base or ZIP code, grade and dependents below.`;
+  const tail = ", but your rate depends on where you're stationed: look yours up below.";
   const r = c.release;
   if (!r) {
-    return { before: `DTMO published ${c.year} BAH rates, effective January 1, ${c.year}.`, linkText: null, sourceUrl: null, after: tail };
+    return { before: `DTMO published ${c.year} BAH rates, effective January 1, ${c.year}`, linkText: null, sourceUrl: null, after: tail };
   }
   const pct = r.avgIncreasePct;
   const move = pct < 0 ? `fall an average of ${Math.abs(pct)}%` : `rise an average of ${pct}%`;
   return {
-    before: `DoD released ${c.year} BAH rates on ${formatBahDate(r.releasedDate)}. Rates ${move} on January 1, ${c.year}, according to the `,
+    before: `DoD released ${c.year} BAH rates on ${formatBahDate(r.releasedDate)}. They ${move} on January 1, ${c.year}, according to the `,
     // "Department of War release, December 10, 2026" → "Department of War release"
     linkText: r.sourceLabel.split(',')[0],
     sourceUrl: r.sourceUrl,
-    after: `.${tail}`,
+    after: tail,
   };
 }
 
@@ -387,19 +391,53 @@ export function bahChangesAllHeading(c: Pick<BahChanges, 'year' | 'priorYear' | 
   return `All ${c.named.count} military housing areas: ${c.priorYear} vs ${c.year} BAH`;
 }
 
-/** Under the counts tile: which areas the counts cover, and the counts with County Cost Groups. */
-export function bahChangesCountsNote(
-  c: Pick<BahChanges, 'year' | 'priorYear' | 'named' | 'countyCostGroups' | 'up' | 'same' | 'down'>,
-): string {
-  const base = `Of ${c.named.count} named housing areas, ${c.priorYear} → ${c.year}.`;
+/** Under the lookup's heading. Whether rate protection applies depends on the member, so it isn't promised. */
+export function bahChangesLookupHelp(c: Pick<BahChanges, 'year' | 'priorYear'>): string {
+  return `Pick your base or ZIP code, your grade and dependents. You'll see your ${c.year} rate, your ${c.priorYear} rate and, if the rate went down, how rate protection works.`;
+}
+
+/** Under the counts tile: which areas the counts cover. */
+export function bahChangesCountsNote(c: Pick<BahChanges, 'named'>): string {
+  return `Of ${c.named.count} named housing areas, E-5 with dependents.`;
+}
+
+/** Above the full table: how to use it, then the counts with the county cost groups (the FAQ's figures). */
+export function bahChangesAllIntro(c: Pick<BahChanges, 'countyCostGroups' | 'count' | 'up' | 'same' | 'down'>): string {
+  const base =
+    'Monthly BAH for an E-5 with dependents, sorted by % change. Sort by $ change or name with the column buttons. Base names link to the station page; other areas link to the BAH calculator filled in for that area.';
   return c.countyCostGroups > 0
-    ? `${base} With the ${c.countyCostGroups} county cost groups: ${c.up} up, ${c.same} unchanged, ${c.down} down.`
+    ? `${base} With the ${c.countyCostGroups} county cost groups, ${c.up} of ${c.count} areas went up, ${c.same} stayed the same and ${c.down} went down.`
     : base;
 }
 
-export function bahChangesScopeLine(c: Pick<BahChanges, 'year' | 'priorYear' | 'named' | 'countyCostGroups'>): string {
-  const areas = `${c.named.count} named housing areas${c.countyCostGroups > 0 ? ` and ${c.countyCostGroups} county cost groups` : ''}`;
-  return `${areas} · E-5 with dependents · ${c.priorYear} → ${c.year} · source DTMO`;
+/** Summary line of the collapsed county cost group table. */
+export function bahCcgSummary(c: Pick<BahChanges, 'countyCostGroups'>): string {
+  return `Show all ${c.countyCostGroups} tiers`;
+}
+
+// ─── Email signup under the lookup result ────────────────────────────────────
+
+/** The year the signup waits for, or null once DoD's release for it is recorded. */
+export function bahLookupSignupYear(year: string, history: readonly BahRelease[] = BAH_RELEASE_HISTORY): string | null {
+  const next = Number(year) + 1;
+  return history.some((r) => r.ratesYear === next) ? null : String(next);
+}
+
+/**
+ * Approved by Dan, 2026-12-11. `who` is "E-5 with dependents at Fort Bragg" when the
+ * picked base's page can open on that rate; null for a ZIP code, or a grade station
+ * pages don't list (O-8 to O-10). No figures.
+ */
+export function bahLookupSignupCopy(nextYear: string, who: string | null) {
+  return {
+    title: `Get an email when ${nextYear} BAH rates are out.`,
+    bodyLead: `One email when DoD publishes them, with a link to ${who ? 'your rate for ' : 'look up your rate'}`,
+    bodyWho: who,
+    bodyTail: '.',
+    button: `Email me ${nextYear} rates`,
+    microcopy: `${who ? 'Saves your base, grade and dependents so the link opens your numbers. ' : ''}No spam. Unsubscribe anytime.`,
+    success: `You're on the list. We'll email you when ${nextYear} BAH rates are published.`,
+  };
 }
 
 /** Rate-protection callout beside the decreases (approved text only). */
@@ -536,9 +574,32 @@ export interface BahChangeTableRow {
   current: number;
   abs: number | null;
   pct: number | null;
-  /** The area's station page, or the BAH calculator filled in for the area. */
-  href: string | null;
   marked: boolean;
+  /** Rows without a station page: the BAH calculator filled in for the area. */
+  href?: string;
+  /** Rows with a station page: the base names shown first. */
+  stations?: ShownStations;
+}
+
+/** How many of an area's bases a row names before "+N more". */
+const MAX_ROW_STATIONS = 2;
+
+export interface ShownStations {
+  list: { slug: string; name: string }[];
+  /** The area's other bases with a station page, not named in the row. */
+  more: number;
+}
+
+/** The bases a row names, or undefined for an area without a station page. */
+export function shownStations(r: Pick<BahChangeRow, 'stations'>): ShownStations | undefined {
+  if (r.stations.length === 0) return undefined;
+  const list = r.stations.slice(0, MAX_ROW_STATIONS);
+  return { list, more: r.stations.length - list.length };
+}
+
+/** The name a row shows first: its first base, else the housing area. "Area (A–Z)" sorts on it. */
+export function rowSortName(r: Pick<BahChangeTableRow, 'name' | 'stations'>): string {
+  return r.stations?.list[0].name ?? r.name;
 }
 
 /** /bah filled in for this page's grade and dependents at a ZIP. */
@@ -547,14 +608,17 @@ export function bahCalculatorHref(zip: string): string {
 }
 
 export function toTableRows(rows: BahChangeRow[]): BahChangeTableRow[] {
-  return rows.map((r) => ({
-    mha: r.mha,
-    name: r.name,
-    prior: r.prior,
-    current: r.current,
-    abs: r.abs,
-    pct: r.pct,
-    href: r.station ? `/bah/${r.station.slug}` : r.calcZip ? bahCalculatorHref(r.calcZip) : null,
-    marked: r.note !== null,
-  }));
+  return rows.map((r) => {
+    const stations = shownStations(r);
+    return {
+      mha: r.mha,
+      name: r.name,
+      prior: r.prior,
+      current: r.current,
+      abs: r.abs,
+      pct: r.pct,
+      marked: r.note !== null,
+      ...(stations ? { stations } : r.calcZip ? { href: bahCalculatorHref(r.calcZip) } : {}),
+    };
+  });
 }

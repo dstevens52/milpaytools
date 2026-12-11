@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { BaseSearchInput } from '@/components/calculators/shared/BaseSearchInput';
 import { rateFor, useBahLookup, type BahLookupData } from '@/components/calculators/shared/useBahLookup';
 import { replayPreHydrationInput } from '@/components/calculators/shared/preHydrationReplay';
+import { BahLookupSignup } from '@/components/bah-stations/BahLookupSignup';
 import { RankHelper } from '@/components/ui/RankHelper';
 import { ENLISTED_GRADES, OFFICER_GRADES, PRIOR_ENLISTED_OFFICER_GRADES, RANK_DISPLAY, WARRANT_GRADES, type PayGrade } from '@/types/military';
 import { gradeToParam, parseBool, parseGrade } from '@/lib/urlParams';
@@ -22,6 +23,11 @@ import { rateProtectionCardNote, TEMPORARY_INCREASE_EXCEPTION } from '@/data/bah
  * E-5 with dependents) from the same bah.ts functions the route uses, so the
  * HTML has numbers. Reads ?rank= and ?dep= (src/data/calculatorUrlParams.ts,
  * 'bah-changes'). O-8 to O-10 use the O-7 rate, as in the BAH calculator.
+ *
+ * Email signup under the result (BahLookupSignup): only after the visitor's own first
+ * pick (never on load, never from a URL prefill). While a rate loads or a new base is
+ * being typed it keeps its space but is invisible, so nothing below it moves late and a
+ * typed address survives.
  */
 
 export interface BahYearLookupInitial {
@@ -50,18 +56,23 @@ export function BahYearLookup({
   priorYear,
   initial,
   temporaryPriorMhas,
+  signupYear,
 }: {
   year: string;
   priorYear: string;
   initial: BahYearLookupInitial;
   /** MHAs whose prior-year rate was a DTMO temporary increase (rate protection doesn't cover it). */
   temporaryPriorMhas: readonly string[];
+  /** The year the email signup waits for (bahLookupSignupYear); null = no signup. */
+  signupYear: string | null;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [zip, setZip] = useState(initial.zip);
   const [picked, setPicked] = useState<string | null>(initial.stationName);
   const [grade, setGrade] = useState<PayGrade>(DEFAULT_GRADE);
   const [dep, setDep] = useState(true);
+  // The visitor made a pick: a grade, dependents, a base or a complete ZIP code.
+  const [visitorPicked, setVisitorPicked] = useState(false);
 
   // ?rank= / ?dep= (the /pay/raise BAH card links with ?rank=). URL params alone
   // send no event and don't rewrite the URL.
@@ -104,6 +115,12 @@ export function BahYearLookup({
   else if (current?.territory) message = 'This ZIP is in a U.S. territory: BAH does not apply there (OHA area).';
   else if (!current?.valid || rate === null) message = `This ZIP code isn't in DTMO's ${year} BAH data.`;
 
+  // The picked base itself, never the area's first base for a ZIP code the visitor typed.
+  const pickedStation = station && picked === station.name ? station : null;
+  // While the rate loads the picked name stands in for the base, so the signup's copy (and
+  // height) is already the one the result will show.
+  const signupBase = loading ? picked : pickedStation?.name ?? null;
+
   return (
     <div ref={rootRef} className="rounded-lg border border-zinc-200 bg-white p-4 sm:p-5" data-testid="bah-lookup">
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] sm:items-start">
@@ -111,7 +128,10 @@ export function BahYearLookup({
           label="Duty station or ZIP code"
           id="bah-lookup-station"
           value={zip}
-          onZipChange={setZip}
+          onZipChange={(z) => {
+            setZip(z);
+            if (z) setVisitorPicked(true);
+          }}
           onSelect={(r) => setPicked(r ? r.name : null)}
           initialText={initial.stationName}
           placeholder="Try 'Fort Bragg', 'San Diego', or '28310'"
@@ -123,7 +143,10 @@ export function BahYearLookup({
           <select
             id="bah-lookup-grade"
             value={grade}
-            onChange={(e) => setGrade(e.target.value as PayGrade)}
+            onChange={(e) => {
+              setGrade(e.target.value as PayGrade);
+              setVisitorPicked(true);
+            }}
             className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
           >
             {GRADE_GROUPS.map((g) => (
@@ -145,7 +168,10 @@ export function BahYearLookup({
           <select
             id="bah-lookup-dep"
             value={dep ? 'yes' : 'no'}
-            onChange={(e) => setDep(e.target.value === 'yes')}
+            onChange={(e) => {
+              setDep(e.target.value === 'yes');
+              setVisitorPicked(true);
+            }}
             className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
           >
             <option value="yes">With dependents</option>
@@ -203,6 +229,17 @@ export function BahYearLookup({
           </>
         )}
       </div>
+
+      {visitorPicked && signupYear && (
+        <BahLookupSignup
+          nextYear={signupYear}
+          grade={grade}
+          hasDependents={dep}
+          stationSlug={pickedStation?.slug ?? null}
+          who={signupBase && !ABOVE_O7.has(grade) ? `${grade} ${dep ? 'with' : 'without'} dependents at ${signupBase}` : null}
+          display={!message ? 'shown' : loading || zip === '' ? 'held' : 'hidden'}
+        />
+      )}
     </div>
   );
 }

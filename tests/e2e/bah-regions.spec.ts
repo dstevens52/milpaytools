@@ -209,19 +209,19 @@ test.describe('/bah/changes page', () => {
     expect(at(/^All \d+ military housing areas/)).toBeLessThan(at(/county cost groups/));
   });
 
-  test('main table: exactly the named areas, each with one link (station page or prefilled calculator)', async ({ page }) => {
+  test('main table: exactly the named areas, each linked (station pages or prefilled calculator)', async ({ page }) => {
     await page.goto('/bah/changes');
     const rows = await rowsOf(page, 'bah-changes-table');
     expect(rows.map((r) => r.mha).sort()).toEqual([...NAMED].sort());
     for (const r of rows) {
-      const station = MHA_TO_STATION_PAGES[r.mha]?.[0];
+      const stations = MHA_TO_STATION_PAGES[r.mha]?.slice(0, 2);
       const zip = C.rows.find((x) => x.mha === r.mha)!.calcZip;
-      expect(r.hrefs, r.mha).toEqual([station ? `/bah/${station.slug}` : `/bah?zip=${zip}&rank=e5&dep=yes`]);
+      expect(r.hrefs, r.mha).toEqual(stations ? stations.map((s) => `/bah/${s.slug}`) : [`/bah?zip=${zip}&rank=e5&dep=yes`]);
     }
     await expect(page.locator('#all-h')).toHaveText(`All ${NAMED.length} military housing areas: ${BAH_PRIOR_YEAR} vs ${BAH_YEAR} BAH`);
   });
 
-  test('tile: named-area counts, then the counts with county cost groups', async ({ page }) => {
+  test('tile: named-area counts; the full-table intro has the counts with county cost groups', async ({ page }) => {
     await page.goto('/bah/changes');
     const stored = (named: boolean) => C.rows.filter((r) => !named || !isCcg(r.mha));
     const n = stored(true);
@@ -230,8 +230,9 @@ test.describe('/bah/changes page', () => {
       `${n.filter((r) => r.abs! > 0).length} up · ${n.filter((r) => r.abs === 0).length} unchanged · ${n.filter((r) => r.abs! < 0).length} down`,
     );
     const a = stored(false);
-    await expect(tile).toContainText(
-      `Of ${NAMED.length} named housing areas, ${BAH_PRIOR_YEAR} → ${BAH_YEAR}. With the ${CCG.length} county cost groups: ${a.filter((r) => r.abs! > 0).length} up, ${a.filter((r) => r.abs === 0).length} unchanged, ${a.filter((r) => r.abs! < 0).length} down.`,
+    await expect(tile).toContainText(`Of ${NAMED.length} named housing areas, E-5 with dependents.`);
+    await expect(page.getByTestId('bah-changes-all-intro')).toContainText(
+      `With the ${CCG.length} county cost groups, ${a.filter((r) => r.abs! > 0).length} of ${a.length} areas went up, ${a.filter((r) => r.abs === 0).length} stayed the same and ${a.filter((r) => r.abs! < 0).length} went down.`,
     );
   });
 
@@ -251,7 +252,8 @@ test.describe('/bah/changes page', () => {
     await expect(intro).toHaveText(t.before + t.linkText + t.after);
     await expect(intro.locator('a')).toHaveAttribute('href', 'https://www.travel.dod.mil/Support/ALL-FAQs/Article/2980103/');
     if (C.ccgRegrouped) {
-      // The regrouping note sits above the table.
+      // The regrouping note sits above the (collapsed) table.
+      await page.getByTestId('bah-ccg-details').locator('summary').click();
       const noteBox = (await page.getByTestId('bah-changes-ccg-note').boundingBox())!;
       const tableBox = (await page.getByTestId('bah-ccg-table').boundingBox())!;
       expect(noteBox.y).toBeLessThan(tableBox.y);

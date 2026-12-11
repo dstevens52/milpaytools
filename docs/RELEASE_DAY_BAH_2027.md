@@ -350,8 +350,13 @@ alert-move build `pay_grade` and `bah_dep` (`yes`/`no`), so one email can link e
 their own rate: `https://www.milpaytools.com/bah/{{duty_station}}?rank={{pay_grade}}&dep={{bah_dep}}`.
 Empty fields (older signups) fall back to `/bah/` (redirects to the hub) and the E-5 with-dependents
 default. Send **one** email from Beehiiv:
-- **Audience:** subscribers whose UTM campaign starts with `bah-alert-`. If the Beehiiv plan
-  can't segment by UTM campaign, send it to the whole list.
+- **Audience:** subscribers whose UTM campaign starts with `bah-alert-` **or equals
+  `bah-changes-lookup`** (the signup under the `/bah/changes` lookup, added December 2026: "Get an
+  email when 2028 BAH rates are out."). A `bah-alert-` filter alone misses them. If the Beehiiv
+  plan can't segment by UTM campaign, send it to the whole list.
+- **Fields on `bah-changes-lookup` signups:** `pay_grade` and `bah_dep` always; `duty_station` only
+  when the visitor picked a base (a ZIP code stores none). The merge-tag link above works for both:
+  without a base it opens the `/bah` hub.
 - **Content:** 2027 BAH rates are published and every station page on the site shows them; link
   with the merge-tag link above (it falls back to the `/bah` hub). One email for everyone: don't
   promise or send separate per-station emails.

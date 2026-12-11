@@ -1,13 +1,14 @@
 'use client';
 
-import { Fragment, memo, useDeferredValue, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { memo, useDeferredValue, useMemo, useState } from 'react';
 import { TrackedLink } from '@/components/TrackedLink';
+import { BaseNames, breakable } from '@/components/bah-stations/BahAreaLabel';
 import {
   BAH_CHANGES_GRADE,
   formatChangeDollars,
   formatChangePct,
   formatRate,
+  rowSortName,
   type BahChangeTableRow,
 } from '@/lib/calculations/bahChanges';
 
@@ -18,8 +19,9 @@ import {
  * Receives only the slim rows (no rate tables), and only the named housing areas: county cost
  * groups have their own table on the page.
  *
- * Every row links: to the area's station page, or to the BAH calculator filled in for the area
- * (`/bah?zip=…`, GA4 calc_deeplink_click, placement bah-changes-row).
+ * Every row links: to its bases' station pages (base names first, the housing area under them),
+ * or, for an area without one, to the BAH calculator filled in for the area (`/bah?zip=…`, GA4
+ * calc_deeplink_click, placement bah-changes-row). "Area (A–Z)" sorts on the name shown first.
  *
  * Sorting speed (P1 #4, docs/perf/p1-step1-report.md): each row is a memoized <Row> whose props
  * (the row object from `rows`) never change, so a sort only moves rows and re-renders none; and
@@ -28,23 +30,13 @@ import {
  * interaction's frame.
  */
 
-/** Area name with a line-break opportunity after each "/" (e.g. "Shreveport/Barksdale AFB"). */
-function breakable(name: string) {
-  return name.split('/').map((part, i) => (
-    <Fragment key={i}>
-      {i > 0 && <>/<wbr /></>}
-      {part}
-    </Fragment>
-  ));
-}
-
 type SortKey = 'pct' | 'abs' | 'name';
 type Dir = 'ascending' | 'descending';
 
 const DEFAULT_DIR: Record<SortKey, Dir> = { pct: 'descending', abs: 'descending', name: 'ascending' };
 
 function cmp(key: SortKey, a: BahChangeTableRow, b: BahChangeTableRow): number {
-  if (key === 'name') return a.name.localeCompare(b.name);
+  if (key === 'name') return rowSortName(a).localeCompare(rowSortName(b)) || a.name.localeCompare(b.name);
   const av = a[key];
   const bv = b[key];
   if (av === null || bv === null) return av === bv ? a.name.localeCompare(b.name) : av === null ? 1 : -1;
@@ -56,9 +48,12 @@ function cmp(key: SortKey, a: BahChangeTableRow, b: BahChangeTableRow): number {
 /** One table row. Memoized: the row objects come from the server props and never change. */
 const Row = memo(function Row({ r }: { r: BahChangeTableRow }) {
   return (
-    <tr id={`mha-${r.mha}`} className="border-b border-zinc-100 last:border-0 target:bg-amber-50" data-mha={r.mha}>
+    // scroll-mt: a station page's #mha- link lands below the sticky site header and table header.
+    <tr id={`mha-${r.mha}`} className="scroll-mt-28 border-b border-zinc-100 last:border-0 target:bg-amber-50" data-mha={r.mha}>
       <th scope="row" className="px-1.5 sm:px-3 py-2 text-left font-normal text-zinc-800">
-        {r.href?.startsWith('/bah?') ? (
+        {r.stations ? (
+          <BaseNames stations={r.stations} area={r.name} marked={r.marked} />
+        ) : r.href ? (
           <TrackedLink
             href={r.href}
             prefetch={false}
@@ -70,14 +65,10 @@ const Row = memo(function Row({ r }: { r: BahChangeTableRow }) {
           >
             {breakable(r.name)}
           </TrackedLink>
-        ) : r.href ? (
-          <Link href={r.href} className="text-blue-700 underline hover:text-blue-800">
-            {breakable(r.name)}
-          </Link>
         ) : (
           breakable(r.name)
         )}
-        {r.marked && <sup className="text-amber-700 ml-0.5">†</sup>}
+        {r.marked && !r.stations && <sup className="text-amber-700 ml-0.5">†</sup>}
       </th>
       <td className="px-1.5 sm:px-3 py-2 text-right tabular-nums text-zinc-600 whitespace-nowrap">
         {r.prior === null ? '—' : formatRate(r.prior)}

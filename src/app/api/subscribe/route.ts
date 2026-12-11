@@ -44,6 +44,7 @@ export async function POST(req: NextRequest) {
             signup_page: body.signup_page,
             signup_placement: body.signup_placement,
             bah_dep: body.bah_dep,
+            duty_station: body.duty_station,
           }),
         ),
       }

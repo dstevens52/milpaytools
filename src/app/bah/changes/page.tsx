@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Fragment } from 'react';
 import { JsonLdScript } from '@/components/JsonLdScript';
 import { FaqSection } from '@/components/FaqSection';
+import { BaseNames, breakable } from '@/components/bah-stations/BahAreaLabel';
 import { BahChangesTable } from '@/components/bah-stations/BahChangesTable';
 import { breadcrumbListSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
@@ -33,18 +33,21 @@ import {
   bahChangesDatasetSchema,
   bahChangesDescription,
   bahChangesAllHeading,
+  bahChangesAllIntro,
   bahChangesDecreasesHeading,
   bahChangesFaqs,
   bahChangesH1,
   bahChangesIncreasesHeading,
   bahChangesLead,
   bahChangesLookupHeading,
+  bahChangesLookupHelp,
+  bahLookupSignupYear,
   bahChangesShortName,
   bahChangesProtectionText,
-  bahChangesScopeLine,
   bahChangesTitle,
   bahChangesCcgNote,
   bahCcgIntro,
+  bahCcgSummary,
   bahChangesCountsNote,
   bahChangesRegionsHeading,
   BAH_CCG_HEADING,
@@ -55,6 +58,7 @@ import {
   formatChangeDollars,
   formatChangePct,
   formatRate,
+  shownStations,
   toTableRows,
   type BahChangeRow,
   type BahChangesPaydays,
@@ -146,16 +150,16 @@ export const metadata: Metadata = {
   },
 };
 
-/** Area name with a line-break opportunity after each "/" (e.g. "Shreveport/Barksdale AFB"). */
-function breakable(name: string) {
-  return name.split('/').map((part, i) => (
-    <Fragment key={i}>
-      {i > 0 && <>/<wbr /></>}
-      {part}
-    </Fragment>
-  ));
-}
+/** Jump links under the lead (plain anchors, as on /pay/raise). */
+const JUMP_LINKS = [
+  { href: '#lookup', label: 'Look up' },
+  { href: '#increases-h', label: 'Biggest changes' },
+  { href: '#regions', label: 'By region' },
+  { href: '#all-h', label: 'All areas' },
+  { href: '#faq', label: 'FAQ' },
+];
 
+/** The housing-area name, linked to its first station page ("Largest changes" tile). */
 function AreaName({ row }: { row: BahChangeRow }) {
   return (
     <>
@@ -169,6 +173,12 @@ function AreaName({ row }: { row: BahChangeRow }) {
       {row.note && <sup className="text-amber-700 ml-0.5">†</sup>}
     </>
   );
+}
+
+/** A top-10 row: base names first when the area has station pages, else the area name (no link). */
+function TopRowName({ row }: { row: BahChangeRow }) {
+  const stations = shownStations(row);
+  return stations ? <BaseNames stations={stations} area={row.name} /> : <>{breakable(row.name)}</>;
 }
 
 function TopTable({ rows, caption, testId }: { rows: BahChangeRow[]; caption: string; testId: string }) {
@@ -189,7 +199,7 @@ function TopTable({ rows, caption, testId }: { rows: BahChangeRow[]; caption: st
           {rows.map((r) => (
             <tr key={r.mha} className="border-b border-zinc-100 last:border-0" data-mha={r.mha}>
               <th scope="row" className="px-2 sm:px-3 py-2 text-left font-normal text-zinc-800">
-                <AreaName row={r} />
+                <TopRowName row={r} />
               </th>
               <td className="px-2 sm:px-3 py-2 text-right tabular-nums text-zinc-600 whitespace-nowrap">{formatRate(r.prior!)}</td>
               <td className="px-2 sm:px-3 py-2 text-right tabular-nums text-zinc-900 whitespace-nowrap">{formatRate(r.current)}</td>
@@ -298,34 +308,40 @@ function CountyCostGroups() {
         </Link>
       </p>
       {note && <p className="text-sm text-zinc-700 mb-2" data-testid="bah-changes-ccg-note">{note}</p>}
-      <div className="max-w-2xl overflow-x-auto rounded-lg border border-zinc-200">
-        <table className="w-full text-[13px] sm:text-sm" data-testid="bah-ccg-table">
-          <caption className="sr-only">{`County cost group BAH by tier, ${C.priorYear} and ${C.year}, E-5 with dependents. Monthly rates.`}</caption>
-          <thead>
-            <tr className="bg-zinc-50 border-b border-zinc-200 text-left">
-              <th scope="col" className={th}>Tier</th>
-              <th scope="col" className={`${th} text-right`}>{C.priorYear}</th>
-              <th scope="col" className={`${th} text-right`}>{C.year}</th>
-              <th scope="col" className={`${th} text-right`}>Change</th>
-            </tr>
-          </thead>
-          <tbody>
-            {CCG_ROWS.map((r) => (
-              <tr key={r.mha} id={`mha-${r.mha}`} className="border-b border-zinc-100 last:border-0 target:bg-amber-50" data-mha={r.mha}>
-                <th scope="row" className="px-2 sm:px-3 py-2 text-left font-normal text-zinc-800">
-                  {ccgTierName(r.mha)} <span className="text-xs text-zinc-500">{r.mha}</span>
-                </th>
-                <td className={`${td} text-zinc-600`}>{r.prior === null ? '—' : formatRate(r.prior)}</td>
-                <td className={`${td} text-zinc-900`}>{formatRate(r.current)}</td>
-                <td className={`${td} text-zinc-700`}>
-                  {r.abs === null ? 'new' : `${formatChangeDollars(r.abs)} (${formatChangePct(r.pct!)})`}
-                </td>
+      {/* Collapsed, but every row stays in the server HTML. */}
+      <details className="max-w-2xl" data-testid="bah-ccg-details">
+        <summary className="cursor-pointer rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm font-semibold text-zinc-800 hover:bg-zinc-100">
+          {bahCcgSummary(C)}
+        </summary>
+        <div className="mt-2 overflow-x-auto rounded-lg border border-zinc-200">
+          <table className="w-full text-[13px] sm:text-sm" data-testid="bah-ccg-table">
+            <caption className="sr-only">{`County cost group BAH by tier, ${C.priorYear} and ${C.year}, E-5 with dependents. Monthly rates.`}</caption>
+            <thead>
+              <tr className="bg-zinc-50 border-b border-zinc-200 text-left">
+                <th scope="col" className={th}>Tier</th>
+                <th scope="col" className={`${th} text-right`}>{C.priorYear}</th>
+                <th scope="col" className={`${th} text-right`}>{C.year}</th>
+                <th scope="col" className={`${th} text-right`}>Change</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-xs text-zinc-500 mt-2">Monthly BAH for an E-5 with dependents.</p>
+            </thead>
+            <tbody>
+              {CCG_ROWS.map((r) => (
+                <tr key={r.mha} id={`mha-${r.mha}`} className="border-b border-zinc-100 last:border-0 target:bg-amber-50" data-mha={r.mha}>
+                  <th scope="row" className="px-2 sm:px-3 py-2 text-left font-normal text-zinc-800">
+                    {ccgTierName(r.mha)} <span className="text-xs text-zinc-500">{r.mha}</span>
+                  </th>
+                  <td className={`${td} text-zinc-600`}>{r.prior === null ? '—' : formatRate(r.prior)}</td>
+                  <td className={`${td} text-zinc-900`}>{formatRate(r.current)}</td>
+                  <td className={`${td} text-zinc-700`}>
+                    {r.abs === null ? 'new' : `${formatChangeDollars(r.abs)} (${formatChangePct(r.pct!)})`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-zinc-500 mt-2">Monthly BAH for an E-5 with dependents.</p>
+      </details>
     </section>
   );
 }
@@ -363,7 +379,7 @@ export default function BahChangesPage() {
       />
       <JsonLdScript schema={bahChangesDatasetSchema(C)} />
 
-      {/* ── Hero + first-screen stats ───────────────────────────────────── */}
+      {/* ── Hero ────────────────────────────────────────────────────────── */}
       <section
         className="border-b border-zinc-200"
         style={{ background: 'linear-gradient(to bottom, #f2e8d8 0%, #faf8f5 100%)' }}
@@ -387,10 +403,37 @@ export default function BahChangesPage() {
             )}
             {lead.after}
           </p>
-          <p className="text-sm text-zinc-700 mb-4" data-testid="bah-changes-scope">
-            {bahChangesScopeLine(C)}
-          </p>
+          <nav aria-label="On this page" className="text-sm" data-testid="bah-changes-jump-links">
+            {JUMP_LINKS.map((l, i) => (
+              <span key={l.href}>
+                {i > 0 && <span className="text-zinc-400" aria-hidden="true">{' · '}</span>}
+                <a href={l.href} className="whitespace-nowrap font-medium text-red-700 underline-offset-2 hover:underline">
+                  {l.label}
+                </a>
+              </span>
+            ))}
+          </nav>
+        </div>
+      </section>
 
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+        {/* ── Look up your rate (server-rendered default, client lookups) ─── */}
+        <section id="lookup" aria-labelledby="lookup-h" className="scroll-mt-20">
+          <h2 id="lookup-h" className="text-xl font-semibold text-zinc-900 mb-1">
+            {bahChangesLookupHeading(C.year)}
+          </h2>
+          <p className="text-sm text-zinc-600 mb-3" data-testid="bah-changes-lookup-help">{bahChangesLookupHelp(C)}</p>
+          <BahYearLookup
+            year={C.year}
+            priorYear={C.priorYear}
+            initial={lookupInitial()}
+            temporaryPriorMhas={TEMPORARY_PRIOR_MHAS}
+            signupYear={bahLookupSignupYear(C.year)}
+          />
+        </section>
+
+        {/* ── Stats ───────────────────────────────────────────────────────── */}
+        <div>
           <div className="grid gap-3 sm:grid-cols-3" data-testid="bah-changes-tiles">
             <div className="rounded-lg border border-zinc-200 bg-white p-4" data-testid="bah-changes-tile-national">
               <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-1">DoD national average</p>
@@ -445,67 +488,56 @@ export default function BahChangesPage() {
             </p>
           )}
         </div>
-      </section>
-
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-        {/* ── Look up your rate (server-rendered default, client lookups) ─── */}
-        <section id="lookup" aria-labelledby="lookup-h" className="scroll-mt-20">
-          <h2 id="lookup-h" className="text-xl font-semibold text-zinc-900 mb-1">
-            {bahChangesLookupHeading(C.year)}
-          </h2>
-          <p className="text-sm text-zinc-600 mb-3">{`Your ${C.year} and ${C.priorYear} monthly BAH and the change, by duty station or ZIP code.`}</p>
-          <BahYearLookup year={C.year} priorYear={C.priorYear} initial={lookupInitial()} temporaryPriorMhas={TEMPORARY_PRIOR_MHAS} />
-        </section>
 
         {/* ── Top 10s ─────────────────────────────────────────────────────── */}
-        <div className="grid gap-8 lg:grid-cols-2">
-          <section aria-labelledby="increases-h" className="min-w-0">
-            <h2 id="increases-h" className="text-xl font-semibold text-zinc-900 mb-1">
-              {bahChangesIncreasesHeading(C.year)}
-            </h2>
-            <p className="text-sm text-zinc-600 mb-3">{`Top ${C.topIncreases.length} areas, E-5 with dependents, by % change from ${C.priorYear}. Monthly rates.`}</p>
-            <TopTable rows={C.topIncreases} caption={`Largest BAH increases, ${C.priorYear} to ${C.year}, E-5 with dependents`} testId="bah-changes-top-increases" />
-          </section>
+        <div>
+          <div className="grid gap-8 lg:grid-cols-2">
+            <section aria-labelledby="increases-h" className="min-w-0">
+              <h2 id="increases-h" className="text-xl font-semibold text-zinc-900 mb-1 scroll-mt-20">
+                {bahChangesIncreasesHeading(C.year)}
+              </h2>
+              <p className="text-sm text-zinc-600 mb-3">{`Top ${C.topIncreases.length} areas, E-5 with dependents, by % change from ${C.priorYear}. Monthly rates.`}</p>
+              <TopTable rows={C.topIncreases} caption={`Largest BAH increases, ${C.priorYear} to ${C.year}, E-5 with dependents`} testId="bah-changes-top-increases" />
+            </section>
 
-          <section aria-labelledby="decreases-h" className="min-w-0">
-            <h2 id="decreases-h" className="text-xl font-semibold text-zinc-900 mb-1">
-              {bahChangesDecreasesHeading(C.year)}
-            </h2>
-            <p className="text-sm text-zinc-600 mb-3">{`Top ${C.topDecreases.length} areas, E-5 with dependents, by % change from ${C.priorYear}. Monthly rates.`}</p>
-            <TopTable rows={C.topDecreases} caption={`Largest BAH decreases, ${C.priorYear} to ${C.year}, E-5 with dependents`} testId="bah-changes-top-decreases" />
-            <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 mt-4" role="note" data-testid="bah-changes-protection">
-              <p className="text-sm font-semibold text-zinc-900 mb-1">Already stationed in an area that went down?</p>
-              <p className="text-sm text-zinc-800 leading-relaxed">{protection.join(' ')}</p>
-              <p className="text-sm mt-2">
-                <Link href="/bah" className="font-semibold text-red-700 underline hover:text-red-800">
-                  Look up your BAH by ZIP code and pay grade →
-                </Link>
-              </p>
-            </div>
-          </section>
+            <section aria-labelledby="decreases-h" className="min-w-0">
+              <h2 id="decreases-h" className="text-xl font-semibold text-zinc-900 mb-1">
+                {bahChangesDecreasesHeading(C.year)}
+              </h2>
+              <p className="text-sm text-zinc-600 mb-3">{`Top ${C.topDecreases.length} areas, E-5 with dependents, by % change from ${C.priorYear}. Monthly rates.`}</p>
+              <TopTable rows={C.topDecreases} caption={`Largest BAH decreases, ${C.priorYear} to ${C.year}, E-5 with dependents`} testId="bah-changes-top-decreases" />
+            </section>
+          </div>
+          {/* Full width under both tables, so neither column is left blank. */}
+          <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 mt-6" role="note" data-testid="bah-changes-protection">
+            <p className="text-sm font-semibold text-zinc-900 mb-1">Already stationed in an area that went down?</p>
+            <p className="text-sm text-zinc-800 leading-relaxed">{protection.join(' ')}</p>
+            <p className="text-sm mt-2">
+              <Link href="/bah" className="font-semibold text-red-700 underline hover:text-red-800">
+                Look up your BAH by ZIP code and pay grade →
+              </Link>
+            </p>
+          </div>
+          <p className="text-xs mt-3" data-testid="bah-changes-image-link">
+            <a
+              href={bahRankingImageUrl('changes', C.year, true)}
+              download={bahRankingFilename('changes', C.year)}
+              className="font-medium text-red-700 underline hover:text-red-800"
+            >
+              Download the top 10 increases and decreases as an image (PNG) →
+            </a>
+          </p>
         </div>
-
-        <p className="text-xs -mt-6" data-testid="bah-changes-image-link">
-          <a
-            href={bahRankingImageUrl('changes', C.year, true)}
-            download={bahRankingFilename('changes', C.year)}
-            className="font-medium text-red-700 underline hover:text-red-800"
-          >
-            Download the top 10 increases and decreases as an image (PNG) →
-          </a>
-        </p>
 
         {/* ── By region ───────────────────────────────────────────────────── */}
         <RegionsSection />
 
         {/* ── Every named housing area (server-rendered in full) ──────────── */}
         <section aria-labelledby="all-h">
-          <h2 id="all-h" className="text-xl font-semibold text-zinc-900 mb-1">
+          <h2 id="all-h" className="text-xl font-semibold text-zinc-900 mb-1 scroll-mt-20">
             {bahChangesAllHeading(C)}
           </h2>
-          <p className="text-sm text-zinc-600 mb-3">
-            {`Monthly BAH for an E-5 with dependents, sorted by % change. Sort by $ change or area name with the column buttons. Area names link to the station page, or to the BAH calculator filled in for that area.`}
-          </p>
+          <p className="text-sm text-zinc-600 mb-3" data-testid="bah-changes-all-intro">{bahChangesAllIntro(C)}</p>
           <BahChangesTable rows={toTableRows(NAMED_ROWS)} year={C.year} priorYear={C.priorYear} />
           <Notes rows={NAMED_ROWS} />
           <p className="text-xs text-zinc-500 mt-2">
@@ -520,7 +552,9 @@ export default function BahChangesPage() {
         {CCG_ROWS.length > 0 && <CountyCostGroups />}
 
         {/* ── FAQ (one array: visible list + FAQPage schema) ──────────────── */}
-        <FaqSection faqs={faqs} />
+        <div id="faq" className="scroll-mt-20">
+          <FaqSection faqs={faqs} />
+        </div>
 
         <section className="rounded-lg bg-zinc-50 border border-zinc-200 p-5">
           <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-3">Related</p>

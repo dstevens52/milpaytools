@@ -7,10 +7,16 @@ import { BAH_MHA_COUNT, getMHACode, mhaForZipInYear, PRIOR_BAH_YEAR } from '../.
 import { STATION_BY_SLUG, DUTY_STATIONS } from '../../src/data/duty-stations/stations';
 import { rateProtectionCardNote } from '../../src/data/bah/rateProtection';
 import { currentBahChanges } from '../../src/lib/calculations/bahChangesData';
+import { MHA_TO_STATION_PAGES } from '../../src/data/bah/mhaToStationPage';
+import { formatIsoDate } from '../../src/lib/calculations/payRaise';
 import {
+  bahChangesAllIntro,
   bahChangesDescription,
   bahChangesH1,
+  bahChangesLookupHelp,
   bahChangesTitle,
+  bahLookupSignupCopy,
+  bahLookupSignupYear,
   formatChangeDollars,
   formatChangePct,
   formatRate,
@@ -66,10 +72,9 @@ test.describe('/bah/changes', () => {
     await expect(page).toHaveTitle(bahChangesTitle(C));
     await expect(page.locator('h1')).toHaveText(bahChangesH1(BAH_YEAR));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', bahChangesDescription(C));
-    await expect(page.getByTestId('bah-changes-scope')).toHaveText(
-      `${NAMED.length} named housing areas and ${CCG.length} county cost groups · E-5 with dependents · ${BAH_PRIOR_YEAR} → ${BAH_YEAR} · source DTMO`,
-    );
     await expect(page.getByTestId('bah-changes-tiles')).toBeVisible();
+    await expect(page.getByTestId('bah-changes-lookup-help')).toHaveText(bahChangesLookupHelp(C));
+    await expect(page.getByTestId('bah-changes-all-intro')).toHaveText(bahChangesAllIntro(C));
   });
 
   test(`${BAH_YEAR} search head: title starts "${BAH_YEAR} BAH Rates", ≤ 60 characters; the average is DoD's figure`, async ({ page }) => {
@@ -83,7 +88,9 @@ test.describe('/bah/changes', () => {
     await expect(page.locator('h1')).toHaveText('2027 BAH Rates and Changes for Every Military Housing Area');
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', new RegExp(`a ${avg.toString().replace('.', '\\.')}% average increase`));
     const lead = page.getByTestId('bah-changes-lead');
-    await expect(lead).toContainText(`Rates rise an average of ${avg}% on January 1, 2027, according to the Department of War release.`);
+    await expect(lead).toHaveText(
+      `DoD released 2027 BAH rates on ${formatIsoDate(BAH_2027_STATUS.releasedDate!)}. They rise an average of ${avg}% on January 1, 2027, according to the Department of War release, but your rate depends on where you're stationed: look yours up below.`,
+    );
     await expect(lead.getByRole('link', { name: 'Department of War release' })).toHaveAttribute('href', BAH_2027_STATUS.releaseSourceUrl!);
     await expect(page.getByTestId('bah-changes-tile-national')).toContainText(`+${avg}%`);
     await expect(page.locator('h2')).toContainText([
@@ -120,6 +127,9 @@ test.describe('/bah/changes', () => {
       if (r.prior !== null) allowed.add(r.prior);
       if (r.abs !== null) allowed.add(Math.abs(r.abs));
     }
+    // innerText skips the collapsed county cost group table: open it first.
+    await page.getByTestId('bah-ccg-details').locator('summary').click();
+    await expect(page.getByTestId('bah-ccg-table')).toBeVisible();
     const text = await page.locator('main').innerText();
     const amounts = [...text.matchAll(/\$([\d,]+)/g)].map((m) => Number(m[1].replace(/,/g, '')));
     expect(amounts.length).toBeGreaterThan(BAH_MHA_COUNT * 3);
@@ -145,20 +155,26 @@ test.describe('/bah/changes', () => {
 
     await page.getByTestId('bah-changes-sort-name').click();
     await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending');
-    const firstByName = [...NAMED].sort((a, b) => a.name.localeCompare(b.name))[0];
+    // A–Z follows the name shown first: the first base, else the housing area.
+    const shown = (r: (typeof NAMED)[number]) => MHA_TO_STATION_PAGES[r.mha]?.[0].name ?? r.name;
+    const firstByName = [...NAMED].sort((a, b) => shown(a).localeCompare(shown(b)) || a.name.localeCompare(b.name))[0];
     await expect(firstRow).toHaveAttribute('data-mha', firstByName.mha);
     await expect(table.locator('tbody tr')).toHaveCount(NAMED.length);
+    const firstNames = await table.locator('tbody tr th').evaluateAll((ths) => ths.map((th) => th.querySelector('a')!.textContent!));
+    expect(firstNames).toEqual([...firstNames].sort((a, b) => a.localeCompare(b)));
   });
 
   test('every station link returns 200', async ({ page, request }) => {
-    test.slow(); // ~114 station pages
+    test.slow(); // ~127 station pages
     await page.goto('/bah/changes');
     const hrefs = await page.locator('main a[href^="/bah/"]').evaluateAll((as) =>
       [...new Set(as.map((a) => a.getAttribute('href')!))],
     );
     // Station links only: not this page, nor the /bah/vs-rent link (build W4).
     const stationHrefs = hrefs.filter((h) => /^\/bah\/[a-z0-9-]+$/.test(h) && h !== '/bah/changes' && h !== '/bah/vs-rent');
-    expect(stationHrefs.length).toBe(new Set(C.rows.filter((r) => r.station).map((r) => r.station!.slug)).size);
+    // Every row names up to two bases, so this is more than one link per area.
+    const named = Object.values(MHA_TO_STATION_PAGES).flatMap((p) => p.slice(0, 2).map((s) => `/bah/${s.slug}`));
+    expect([...stationHrefs].sort()).toEqual([...new Set(named)].sort());
     const bad: string[] = [];
     // One at a time: parallel requests to `next dev` intermittently 500 (dev-server
     // JSON flake, different page each run); production builds are fine either way.
@@ -188,11 +204,237 @@ test.describe('/bah/changes', () => {
     }
   });
 
-  test('rate protection callout sits with the decreases and links to /bah', async ({ page }) => {
+  test('rate protection callout links to /bah', async ({ page }) => {
     await page.goto('/bah/changes');
     const box = page.getByTestId('bah-changes-protection');
     await expect(box).toContainText('Rate protection means a member already receiving BAH');
     await expect(box.locator('a[href="/bah"]')).toHaveCount(1);
+  });
+
+  for (const vp of [{ name: '375 px', width: 375, height: 667 }, { name: 'desktop', width: 1280, height: 800 }]) {
+    test(`${vp.name}: lead, jump links, lookup, tiles, top 10s, protection box, PNG link, regions, full table, cost groups, FAQ`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto('/bah/changes');
+      const main = page.locator('main');
+      const parts = {
+        lead: page.getByTestId('bah-changes-lead'),
+        jump: page.getByTestId('bah-changes-jump-links'),
+        lookup: page.locator('#lookup'),
+        tiles: page.getByTestId('bah-changes-tiles'),
+        increases: page.getByTestId('bah-changes-top-increases'),
+        protection: page.getByTestId('bah-changes-protection'),
+        png: page.getByTestId('bah-changes-image-link'),
+        regions: page.getByTestId('bah-regions'),
+        table: page.getByTestId('bah-changes-scroll'),
+        ccg: page.getByTestId('bah-ccg'),
+        faq: page.locator('#faq'),
+      };
+      const top: Record<string, number> = {};
+      for (const [k, l] of Object.entries(parts)) top[k] = Math.round((await l.boundingBox())!.y);
+      const ys = Object.values(top);
+      expect(ys, JSON.stringify(top)).toEqual([...ys].sort((a, b) => a - b));
+      expect(new Set(ys).size, JSON.stringify(top)).toBe(ys.length);
+      // The lookup starts on the first screen.
+      expect(top.lookup, JSON.stringify(top)).toBeLessThan(vp.height);
+
+      const inc = (await page.getByTestId('bah-changes-top-increases').locator('..').boundingBox())!;
+      const dec = (await page.getByTestId('bah-changes-top-decreases').locator('..').boundingBox())!;
+      const box = (await parts.protection.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(Math.max(inc.y + inc.height, dec.y + dec.height));
+      // The box spans both columns (on a phone, the one column).
+      expect(Math.abs(box.x - inc.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.x + box.width - (dec.x + dec.width))).toBeLessThanOrEqual(1);
+      // The PNG link comes right after the box.
+      const png = (await parts.png.boundingBox())!;
+      expect(png.y - (box.y + box.height)).toBeLessThanOrEqual(24);
+      // Nothing scrolls sideways.
+      expect(await main.evaluate((m) => m.ownerDocument.documentElement.scrollWidth)).toBeLessThanOrEqual(vp.width);
+    });
+  }
+
+  test('jump links: five plain anchors, each to one element on the page; no heading text changed', async ({ page }) => {
+    await page.goto('/bah/changes');
+    const links = page.getByTestId('bah-changes-jump-links').locator('a');
+    await expect(links).toHaveText(['Look up', 'Biggest changes', 'By region', 'All areas', 'FAQ']);
+    for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) {
+      expect(href).toMatch(/^#/);
+      await expect(page.locator(href), href).toHaveCount(1);
+    }
+    await expect(page.locator('#faq [data-faq-question]')).toHaveCount(8);
+    await expect(page.locator('main h2')).toHaveCount(7);
+  });
+
+  test('rows with a station page: base names first (two, then "+N more"), the housing area under them', async ({ page }) => {
+    await page.goto('/bah/changes');
+    const rows = await page
+      .locator('[data-testid="bah-changes-table"] tbody tr, [data-testid="bah-changes-top-increases"] tbody tr, [data-testid="bah-changes-top-decreases"] tbody tr')
+      .evaluateAll((trs) =>
+        trs.map((tr) => {
+          const th = tr.querySelector('th')!;
+          return {
+            mha: tr.getAttribute('data-mha')!,
+            full: tr.id !== '',
+            links: [...th.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]),
+            area: th.querySelector('[data-area-name]')?.textContent ?? null,
+            text: th.textContent!.replace(/\s+/g, ' ').trim(),
+          };
+        }),
+      );
+    expect(rows.length).toBe(NAMED.length + C.topIncreases.length + C.topDecreases.length);
+    for (const r of rows) {
+      const row = C.rows.find((x) => x.mha === r.mha)!;
+      const pages = MHA_TO_STATION_PAGES[r.mha];
+      const mark = r.full && row.note ? '†' : '';
+      if (pages) {
+        expect(r.links, r.mha).toEqual(pages.slice(0, 2).map((p) => [p.name, `/bah/${p.slug}`]));
+        expect(r.area, r.mha).toBe(row.name + mark);
+        const more = pages.length > 2 ? ` +${pages.length - 2} more` : '';
+        expect(r.text, r.mha).toBe(`${pages.slice(0, 2).map((p) => p.name).join(', ')}${more} ${row.name}${mark}`);
+      } else {
+        expect(r.area, r.mha).toBeNull();
+        expect(r.text, r.mha).toBe(row.name + mark);
+        expect(r.links, r.mha).toEqual(r.full ? [[row.name, `/bah?zip=${row.calcZip}&rank=e5&dep=yes`]] : []);
+      }
+    }
+  });
+
+  test('county cost group table: collapsed, every tier still in the server HTML; opens on click', async ({ page, request }) => {
+    const html = await (await request.get('/bah/changes')).text();
+    const details = html.match(/<details[^>]*data-testid="bah-ccg-details"[^>]*>[\s\S]*?<\/details>/)?.[0] ?? '';
+    expect(details).not.toMatch(/^<details[^>]*\sopen/);
+    expect([...details.matchAll(/id="mha-(ZZ\d{3})"/g)].map((m) => m[1]).sort()).toEqual(CCG.map((r) => r.mha).sort());
+    await page.goto('/bah/changes');
+    const table = page.getByTestId('bah-ccg-table');
+    await expect(table).toBeHidden();
+    for (const id of ['bah-ccg-intro', 'bah-ccg-calculator-link']) await expect(page.getByTestId(id)).toBeVisible();
+    const summary = page.getByTestId('bah-ccg-details').locator('summary');
+    await expect(summary).toHaveText(`Show all ${CCG.length} tiers`);
+    await summary.click();
+    await expect(table).toBeVisible();
+  });
+});
+
+test.describe('/bah/changes email signup under the lookup result', () => {
+  const NEXT = bahLookupSignupYear(BAH_YEAR);
+  const BRAGG = STATION_BY_SLUG['fort-bragg'];
+
+  /** /api/subscribe is mocked: locally it would reach the real Beehiiv list. */
+  async function mockSubscribe(page: Page) {
+    const bodies: Record<string, unknown>[] = [];
+    await page.route('**/api/subscribe', async (route) => {
+      bodies.push(route.request().postDataJSON());
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true}' });
+    });
+    return bodies;
+  }
+  async function pickStation(page: Page, name: string) {
+    const input = page.locator('#bah-lookup-station');
+    await waitForHydration(input);
+    await input.fill(name);
+    await page.getByRole('option', { name: new RegExp(`^${name}\\b`) }).first().locator('button').click();
+  }
+
+  test.beforeEach(() => {
+    test.skip(NEXT === null, "next year's release is recorded: no signup");
+  });
+
+  test('not in the server HTML, not on load, not from a URL prefill', async ({ page, request }) => {
+    expect(await (await request.get('/bah/changes')).text()).not.toContain('bah-lookup-signup');
+    await page.goto('/bah/changes?rank=o3&dep=no');
+    await expect(page.locator('#bah-lookup-grade')).toHaveValue('O-3');
+    await expect(page.getByTestId('bah-lookup-signup')).toHaveCount(0);
+  });
+
+  test('picked base: copy names the selection; base, grade, dependents, page and placement are sent', async ({ page }) => {
+    const ga = await recordGa(page);
+    const bodies = await mockSubscribe(page);
+    await page.goto('/bah/changes');
+    await pickStation(page, BRAGG.name);
+    await page.locator('#bah-lookup-grade').selectOption('E-6');
+    await page.locator('#bah-lookup-dep').selectOption('no');
+    const card = page.getByTestId('bah-lookup-signup');
+    await expect(card).toBeVisible();
+    const copy = bahLookupSignupCopy(NEXT!, `E-6 without dependents at ${BRAGG.name}`);
+    await expect(card.getByText(copy.title)).toBeVisible();
+    await expect(page.getByTestId('bah-lookup-signup-body')).toHaveText(copy.bodyLead + copy.bodyWho + copy.bodyTail);
+    await expect(card).toContainText(copy.microcopy);
+    await expect(card.locator('h1, h2, h3, h4')).toHaveCount(0);
+    await card.getByLabel('Email address').fill('test@example.com');
+    await card.getByRole('button', { name: copy.button }).click();
+    await expect(card.getByRole('status')).toHaveText(copy.success);
+    expect(bodies).toEqual([
+      {
+        email: 'test@example.com',
+        source: 'bah-changes-lookup',
+        pay_grade: 'E-6',
+        bah_dep: 'no',
+        duty_station: 'fort-bragg',
+        signup_page: '/bah/changes',
+        signup_placement: 'bah-changes-lookup',
+      },
+    ]);
+    await expect
+      .poll(() => ga.events('newsletter_signup'))
+      .toEqual([{ source: 'bah-changes-lookup', variant: 'card', placement: 'bah-changes-lookup', page: '/bah/changes', grade: 'e6' }]);
+  });
+
+  test('ZIP code: general wording and no base sent; O-8: general wording', async ({ page }) => {
+    const bodies = await mockSubscribe(page);
+    await page.goto('/bah/changes');
+    const input = page.locator('#bah-lookup-station');
+    await waitForHydration(input);
+    await input.fill(BRAGG.zip);
+    const card = page.getByTestId('bah-lookup-signup');
+    await expect(card).toBeVisible();
+    const copy = bahLookupSignupCopy(NEXT!, null);
+    await expect(page.getByTestId('bah-lookup-signup-body')).toHaveText(copy.bodyLead + copy.bodyTail);
+    await expect(card).not.toContainText('Saves your base');
+    await card.getByLabel('Email address').fill('test@example.com');
+    await card.getByRole('button', { name: copy.button }).click();
+    await expect(card.getByRole('status')).toHaveText(copy.success);
+    expect(bodies).toHaveLength(1);
+    expect(bodies[0]).not.toHaveProperty('duty_station');
+    expect(bodies[0]).toMatchObject({ pay_grade: 'E-5', bah_dep: 'yes', signup_placement: 'bah-changes-lookup' });
+
+    await page.goto('/bah/changes');
+    await waitForHydration(page.locator('#bah-lookup-grade'));
+    await page.locator('#bah-lookup-grade').selectOption('O-8');
+    await expect(page.getByTestId('bah-lookup-signup-body')).toHaveText(copy.bodyLead + copy.bodyTail);
+  });
+
+  test('its space is held while the rate loads: nothing below the signup moves when the result arrives', async ({ page }) => {
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    await page.route(`**/api/bah/lookup?zip=${BRAGG.zip}*`, async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.goto('/bah/changes');
+    await pickStation(page, BRAGG.name);
+    const card = page.getByTestId('bah-lookup-signup');
+    await expect(page.getByTestId('bah-lookup-message')).toHaveText('Looking up…');
+    await expect(card).toHaveCount(1);
+    await expect(card).toBeHidden(); // visibility: hidden, space kept
+    const heldHeight = await card.evaluate((e) => (e as HTMLElement).offsetHeight);
+    expect(heldHeight).toBeGreaterThan(100);
+    release();
+    await expect(card).toBeVisible();
+    expect(await card.evaluate((e) => (e as HTMLElement).offsetHeight)).toBe(heldHeight);
+  });
+
+  test('a ZIP code without BAH shows no signup; a typed address survives a corrected ZIP code', async ({ page }) => {
+    await page.goto('/bah/changes');
+    const input = page.locator('#bah-lookup-station');
+    await waitForHydration(input);
+    await input.fill(BRAGG.zip);
+    const card = page.getByTestId('bah-lookup-signup');
+    await card.getByLabel('Email address').fill('test@example.com');
+    await input.fill('00000');
+    await expect(page.getByTestId('bah-lookup-message')).toContainText("isn't in DTMO's");
+    await expect(card).toBeHidden();
+    await input.fill(HOOD.zip);
+    await expect(card).toBeVisible();
+    await expect(card.getByLabel('Email address')).toHaveValue('test@example.com');
   });
 });
 
@@ -282,5 +524,11 @@ test.describe('links in', () => {
     await link.click();
     await expect(page).toHaveURL(/\/bah\/changes#mha-NC182$/);
     await expect(page.locator('#mha-NC182')).toBeVisible();
+    // The row lands below the sticky site header, not under it.
+    const header = (await page.locator('header').first().boundingBox())!;
+    await expect
+      .poll(async () => (await page.locator('#mha-NC182').boundingBox())!.y, { timeout: 10_000 })
+      .toBeGreaterThanOrEqual(header.y + header.height);
+    await expect(page.locator('#mha-NC182')).toBeInViewport();
   });
 });
