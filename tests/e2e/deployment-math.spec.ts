@@ -17,7 +17,8 @@ import { estimateAnnualFederalTax, FILING_STATUS_LABEL } from '@/lib/calculation
 import * as TR from '@/lib/calculations/transition-readiness';
 import { TR_EXAMPLE_INPUT, getTransitionReadinessExample } from '@/lib/calculations/transition-readiness-example';
 import { lookupBasePay } from '@/lib/calculations/total-compensation';
-import { combinedBahForZip } from '@/lib/calculations/bah';
+import { combinedBahForZip, pendingBahForZip } from '@/lib/calculations/bah';
+import { pendingBahLabel } from '@/lib/combinedPayYear';
 import { formatCurrency } from '@/lib/utils';
 import { DEPLOYMENT_RATES_2026 } from '@/data/deployment/2026/constants';
 import { SENIOR_ENLISTED_BASIC_PAY } from '@/data/pay-tables/2026';
@@ -431,6 +432,20 @@ test.describe('Deployment calculator — share link', () => {
   });
 
   test('round trip: every input survives copy link → reload', async ({ page }) => {
+    // The results show before both BAH lookups finish: the rate in the totals, and (only while a
+    // newer BAH year waits for its pay table) the separate "2027 BAH (from Jan. 1)" line. The text
+    // below is read once, so wait for both figures first, on the first load and after the reload.
+    const bah = combinedBahForZip('23511', 'O-4', true);
+    const pending = pendingBahForZip('23511', 'O-4', true);
+    expect(bah).toBeGreaterThan(0);
+    const bahLoaded = async () => {
+      await expect(results(page)).toContainText(`BAH${usd0(bah)}`);
+      if (pending) {
+        const line = results(page).getByText(pendingBahLabel(pending.year), { exact: true });
+        await expect(line).toBeVisible();
+        await expect(results(page)).toContainText(usd0(pending.rate));
+      }
+    };
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
         configurable: true,
@@ -441,7 +456,7 @@ test.describe('Deployment calculator — share link', () => {
     const start =
       '/calculators/deployment?rank=o4&yos=14&zip=23511&dependents=yes&fsa=no&fs=hoh&months=7&cz=yes&idp=no&hdp=50&tsp=25&sdp=yes&sdpDeposit=6500';
     await page.goto(start);
-    await expect(results(page)).toBeVisible();
+    await bahLoaded();
     const before = await results(page).innerText();
 
     await page.getByRole('button', { name: 'Copy result link' }).click();
@@ -451,7 +466,7 @@ test.describe('Deployment calculator — share link', () => {
     for (const [k, v] of want) expect(url.searchParams.get(k), k).toBe(v);
 
     await page.goto(url.pathname + url.search);
-    await expect(results(page)).toBeVisible();
+    await bahLoaded();
     expect(await results(page).innerText()).toBe(before);
     await expect(page.locator('#filing-status')).toHaveValue('hoh');
     await expect(page.locator('#sdp-deposit')).toHaveValue('6500');
