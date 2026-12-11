@@ -24,8 +24,14 @@ import {
   bahChangesLead,
   bahChangesShortName,
   bahChangesProtectionText,
-  bahChangesScopeLine,
   bahChangesTitle,
+  bahCcgSummary,
+  bahChangesAllIntro,
+  bahChangesCountsNote,
+  bahChangesLookupHelp,
+  bahLookupSignupCopy,
+  bahLookupSignupYear,
+  rowSortName,
   toTableRows,
   type BahChangeRow,
 } from '../../src/lib/calculations/bahChanges';
@@ -170,6 +176,7 @@ test.describe('/bah/changes data', () => {
     expect(DUTY_STATIONS.some((s) => s.slug === 'changes')).toBe(false);
     for (const r of C.rows) {
       expect(r.station).toEqual(MHA_TO_STATION_PAGES[r.mha]?.[0] ?? null);
+      expect(r.stations).toEqual(MHA_TO_STATION_PAGES[r.mha] ?? []);
     }
     expect(C.rows.filter((r) => r.station).length).toBe(Object.keys(MHA_TO_STATION_PAGES).length);
   });
@@ -203,8 +210,32 @@ test.describe('/bah/changes data', () => {
 
   test('the client table gets only the slim rows', () => {
     const slim = toTableRows(C.rows);
-    expect(Object.keys(slim[0]).sort()).toEqual(['abs', 'current', 'href', 'marked', 'mha', 'name', 'pct', 'prior']);
+    const base = ['abs', 'current', 'marked', 'mha', 'name', 'pct', 'prior'];
+    for (const r of slim) {
+      expect(Object.keys(r).sort(), r.mha).toEqual([...base, ...(MHA_TO_STATION_PAGES[r.mha] ? ['stations'] : r.href ? ['href'] : [])].sort());
+      // A named area always links somewhere; only a cost group may have no ZIP code to link with.
+      if (!r.stations && !r.href) expect(RAW_CCG.has(r.mha), r.mha).toBe(true);
+    }
     expect(JSON.stringify(slim).length).toBeLessThan(60_000);
+  });
+
+  test('rows: up to two bases then the rest counted; areas without a station page keep the calculator link', () => {
+    const slim = toTableRows(C.rows);
+    let several = 0;
+    for (const r of slim) {
+      const pages = MHA_TO_STATION_PAGES[r.mha];
+      if (!pages) {
+        expect(r.stations, r.mha).toBeUndefined();
+        expect(rowSortName(r)).toBe(r.name);
+        continue;
+      }
+      expect(r.href, r.mha).toBeUndefined();
+      expect(r.stations, r.mha).toEqual({ list: pages.slice(0, 2), more: Math.max(0, pages.length - 2) });
+      expect(rowSortName(r)).toBe(pages[0].name);
+      if (pages.length > 2) several++;
+    }
+    expect(several, 'control: some rows have "+N more"').toBeGreaterThan(0);
+    expect(slim.filter((r) => !r.stations && r.href?.startsWith('/bah?zip=')).length, 'control: calculator rows').toBeGreaterThan(100);
   });
 });
 
@@ -212,8 +243,8 @@ test.describe('/bah/changes text', () => {
   // 2027 BAH SEO build (approved by Dan, 2026-12-10): "{year} BAH Rates" first, DoD's
   // average from the release record, never typed.
   const R = C.release!;
-  test('title, H1, description, lead and scope line', () => {
-    const [Y, P, N] = [BAH_YEAR, BAH_PRIOR_YEAR, BAH_MHA_COUNT];
+  test('title, H1, description and lead', () => {
+    const Y = BAH_YEAR;
     expect(R, `DoD's ${Y} release is recorded (releaseHistory.ts)`).toBeTruthy();
     const avg = Math.abs(R.avgIncreasePct);
     const dir = R.avgIncreasePct < 0 ? 'Decrease' : 'Increase';
@@ -227,11 +258,59 @@ test.describe('/bah/changes text', () => {
     expect(d).toBe(`${Y} BAH rates by housing area: a ${avg}% average ${dir.toLowerCase()}, the biggest increases and decreases, and a lookup by base, rank and dependents. Effective Jan 1, ${Y}.`);
     expect(d.length).toBeLessThanOrEqual(160);
     const lead = bahChangesLead(C);
-    expect(lead.before).toBe(`DoD released ${Y} BAH rates on ${formatIsoDate(R.releasedDate)}. Rates ${R.avgIncreasePct < 0 ? 'fall' : 'rise'} an average of ${avg}% on January 1, ${Y}, according to the `);
+    expect(lead.before).toBe(`DoD released ${Y} BAH rates on ${formatIsoDate(R.releasedDate)}. They ${R.avgIncreasePct < 0 ? 'fall' : 'rise'} an average of ${avg}% on January 1, ${Y}, according to the `);
     expect(lead.linkText).toBe(R.sourceLabel.split(',')[0]);
     expect(lead.sourceUrl).toBe(R.sourceUrl);
-    expect(lead.after).toBe(`. ${RATE_PROTECTION_RULE} Look up your own ${Y} rate by base or ZIP code, grade and dependents below.`);
-    expect(bahChangesScopeLine(C)).toBe(`${N - RAW_CCG.size} named housing areas and ${RAW_CCG.size} county cost groups · E-5 with dependents · ${P} → ${Y} · source DTMO`);
+    expect(lead.after).toBe(", but your rate depends on where you're stationed: look yours up below.");
+    // The rate-protection rule left the lead (it's in the lookup, the box and the FAQ).
+    expect(lead.before + lead.linkText + lead.after).not.toMatch(/rate protection/i);
+    // Before DoD's release is recorded the lead has no average and no link.
+    const none = bahChangesLead({ year: '2031', release: undefined });
+    expect(none.before + none.after).toBe("DTMO published 2031 BAH rates, effective January 1, 2031, but your rate depends on where you're stationed: look yours up below.");
+    expect(none.linkText).toBeNull();
+  });
+
+  test('lookup help, counts tile, full-table intro and tier summary: counts from the data', () => {
+    const [Y, P, N] = [BAH_YEAR, BAH_PRIOR_YEAR, BAH_MHA_COUNT];
+    expect(bahChangesLookupHelp(C)).toBe(
+      `Pick your base or ZIP code, your grade and dependents. You'll see your ${Y} rate, your ${P} rate and, if the rate went down, how rate protection works.`,
+    );
+    expect(bahChangesCountsNote(C)).toBe(`Of ${N - RAW_CCG.size} named housing areas, E-5 with dependents.`);
+    expect(bahChangesAllIntro(C)).toBe(
+      `Monthly BAH for an E-5 with dependents, sorted by % change. Sort by $ change or name with the column buttons. Base names link to the station page; other areas link to the BAH calculator filled in for that area. With the ${RAW_CCG.size} county cost groups, ${C.up} of ${N} areas went up, ${C.same} stayed the same and ${C.down} went down.`,
+    );
+    expect(C.up + C.same + C.down + C.noPrior).toBe(N);
+    expect(bahCcgSummary(C)).toBe(`Show all ${RAW_CCG.size} tiers`);
+  });
+
+  test('lookup signup copy: the next year from the data, off once that release is recorded, no figures', () => {
+    const next = String(Number(BAH_YEAR) + 1);
+    const recorded = BAH_RELEASE_HISTORY.some((r) => r.ratesYear === Number(next));
+    expect(bahLookupSignupYear(BAH_YEAR)).toBe(recorded ? null : next);
+    expect(bahLookupSignupYear('2025', BAH_RELEASE_HISTORY)).toBeNull(); // 2026's release is recorded
+    const who = 'E-5 with dependents at Fort Bragg';
+    expect(bahLookupSignupCopy('2028', who)).toEqual({
+      title: 'Get an email when 2028 BAH rates are out.',
+      bodyLead: 'One email when DoD publishes them, with a link to your rate for ',
+      bodyWho: who,
+      bodyTail: '.',
+      button: 'Email me 2028 rates',
+      microcopy: 'Saves your base, grade and dependents so the link opens your numbers. No spam. Unsubscribe anytime.',
+      success: "You're on the list. We'll email you when 2028 BAH rates are published.",
+    });
+    const general = bahLookupSignupCopy('2028', null);
+    expect(general.bodyLead + general.bodyTail).toBe('One email when DoD publishes them, with a link to look up your rate.');
+    expect(general.microcopy).toBe('No spam. Unsubscribe anytime.');
+    expect(JSON.stringify([bahLookupSignupCopy('2028', who), general])).not.toMatch(/[$%]/);
+  });
+
+  test('new copy functions type no year, percent or dollar amount', () => {
+    const src = readFileSync(path.join(ROOT, 'src', 'lib', 'calculations', 'bahChanges.ts'), 'utf8').replace(/\r\n/g, '\n');
+    for (const fn of ['bahChangesLead', 'bahChangesLookupHelp', 'bahChangesCountsNote', 'bahChangesAllIntro', 'bahCcgSummary', 'bahLookupSignupCopy']) {
+      const body = src.match(new RegExp(`export function ${fn}\\b[\\s\\S]*?\\n}\\n`))?.[0];
+      expect(body, fn).toBeTruthy();
+      expect(body!.replace(/\/\/.*$/gm, ''), fn).not.toMatch(/\b20\d\d\b|\d%|\$\d/);
+    }
   });
 
   test('FAQ: eight questions worded as searched; figures from the data; rate protection is the approved text', () => {
@@ -303,7 +382,7 @@ test.describe('/bah/changes text', () => {
     test.skip((BAH_YEAR as string) !== '2026', 'checks the pre-flip state');
     const faqs = bahChangesFaqs(C);
     const text = [
-      bahChangesTitle(C), bahChangesH1(C.year), bahChangesDescription(C), bahChangesScopeLine(C),
+      bahChangesTitle(C), bahChangesH1(C.year), bahChangesDescription(C), bahChangesAllIntro(C),
       ...bahChangesProtectionText(C), ...faqs.flatMap((f) => [f.question, f.answer]),
       ...C.rows.flatMap((r) => [r.name, r.note?.text ?? '']),
     ].join('\n');
@@ -341,7 +420,8 @@ test.describe('/bah/changes — release-day flip (fixture data)', () => {
     expect(bahChangesTitle(F)).toBe(`2027 BAH Rates: ${avg}% Average Increase, Every Area`);
     expect(bahChangesH1(F.year)).toBe('2027 BAH Rates and Changes for Every Military Housing Area');
     expect(bahChangesDescription(F)).toContain(`2027 BAH rates by housing area: a ${avg}% average increase`);
-    expect(bahChangesScopeLine(F)).toBe('299 named housing areas and 39 county cost groups · E-5 with dependents · 2026 → 2027 · source DTMO');
+    expect(bahChangesCountsNote(F)).toBe('Of 299 named housing areas, E-5 with dependents.');
+    expect(bahChangesAllIntro(F)).toContain('With the 39 county cost groups, 335 of 338 areas went up, 1 stayed the same and 2 went down.');
     expect([F.up, F.same, F.down]).toEqual([335, 1, 2]);
     // The release row follows releaseHistory.ts (none before release day).
     expect(F.release).toEqual(BAH_RELEASE_HISTORY.find((r) => r.ratesYear === 2027));

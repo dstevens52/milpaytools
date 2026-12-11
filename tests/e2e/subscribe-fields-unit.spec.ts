@@ -9,6 +9,8 @@
  * - send_welcome_email is true for every signup.
  * - Station alerts (bah-alert-{slug}, CONUS only): duty_station, signup_page and
  *   signup_placement come from the allowlisted source, never from the request.
+ * - /bah/changes lookup signup (bah-changes-lookup): the only source whose posted
+ *   duty_station is read, and only a CONUS station slug passes.
  * - fireNewsletterSignup's result-card params (GA4), and the card copy in both raise states.
  *
  * The route itself isn't called: locally .env.local holds real Beehiiv keys (a call
@@ -183,6 +185,10 @@ test.describe('campaignFor (source allowlist)', () => {
 
     // Result cards: source = placement.
     sent.add('pay-raise-result');
+    const lookupSrc = readFileSync(join(ROOT, 'src', 'components', 'bah-stations', 'BahLookupSignup.tsx'), 'utf8');
+    expect(lookupSrc).toMatch(/const PLACEMENT: SignupPlacement = 'bah-changes-lookup';/);
+    expect(lookupSrc).toMatch(/source: PLACEMENT,/);
+    sent.add('bah-changes-lookup');
 
     const missing = [...sent].filter((s) => !SIGNUP_SOURCES.has(s));
     expect(missing, `sources sent by the site but not allowlisted (of ${sent.size})`).toEqual([]);
@@ -334,6 +340,42 @@ test.describe('station alert fields (duty_station, signup_page, signup_placement
       pages.push(f!.signup_page);
     }
     expect(new Set(pages).size).toBe(142);
+  });
+});
+
+test.describe('/bah/changes lookup signup (bah-changes-lookup)', () => {
+  // What BahLookupSignup posts.
+  const POSTED = { pay_grade: 'E-6', bah_dep: 'no', duty_station: 'fort-bragg', signup_page: '/bah/changes', signup_placement: 'bah-changes-lookup' };
+  const FIELDS = [
+    { name: 'pay_grade', value: 'E-6' },
+    { name: 'signup_page', value: '/bah/changes' },
+    { name: 'signup_placement', value: 'bah-changes-lookup' },
+  ];
+
+  test('picked base: base, grade, dependents, page and placement stored', () => {
+    const body = beehiivSubscriptionBody('a@b.co', 'bah-changes-lookup', POSTED);
+    expect(body.utm_campaign).toBe('bah-changes-lookup');
+    expect(body.custom_fields).toEqual([...FIELDS, { name: 'duty_station', value: 'fort-bragg' }, { name: 'bah_dep', value: 'no' }]);
+  });
+
+  test('ZIP code (no base sent): grade and dependents stored, no duty_station', () => {
+    expect(beehiivSubscriptionBody('a@b.co', 'bah-changes-lookup', { ...POSTED, duty_station: undefined }).custom_fields).toEqual([
+      ...FIELDS,
+      { name: 'bah_dep', value: 'no' },
+    ]);
+  });
+
+  test('duty_station: exactly the 142 CONUS station slugs pass; anything else is dropped', () => {
+    const stored = (v: unknown) =>
+      beehiivSubscriptionBody('a@b.co', 'bah-changes-lookup', { ...POSTED, duty_station: v }).custom_fields!.find((f) => f.name === 'duty_station')?.value;
+    const conus = DUTY_STATIONS.filter((s) => !s.oconus);
+    expect(conus.length).toBe(142);
+    for (const s of conus) expect(stored(s.slug)).toBe(s.slug);
+    const overseas = DUTY_STATIONS.filter((s) => s.oconus).map((s) => s.slug);
+    expect(overseas.length, 'control').toBeGreaterThan(0);
+    for (const bad of [...overseas, 'Fort Bragg', 'FORT-BRAGG', 'fort-bragg ', 'bah-alert-fort-bragg', '28310', '', '<b>', 5, null, true, ['fort-bragg'], { v: 'fort-bragg' }]) {
+      expect(stored(bad), JSON.stringify(bad)).toBeUndefined();
+    }
   });
 });
 

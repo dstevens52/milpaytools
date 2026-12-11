@@ -11,6 +11,10 @@
  * request, plus the rate card's `bah_dep` (exactly 'yes' or 'no'). The BAH
  * release-day email links to /bah/{{duty_station}}?rank={{pay_grade}}&dep={{bah_dep}}.
  *
+ * The /bah/changes lookup signup (source `bah-changes-lookup`) is the one form whose
+ * posted `duty_station` is read: the visitor picks the base on the page, so it can't
+ * come from the source. Only the CONUS station slugs pass; a ZIP code sends none.
+ *
  * Tested by tests/e2e/subscribe-fields-unit.spec.ts (npm run test:subscribe-fields),
  * which also checks that every signup source the site sends is on the list.
  */
@@ -20,7 +24,7 @@ import { DUTY_STATIONS } from '@/data/duty-stations/stations';
 import { CALCULATOR_URL_PARAMS } from '@/data/calculatorUrlParams';
 import { RAISE_YOS_OPTIONS } from '@/lib/calculations/payRaise';
 import { bahAlertSource } from '@/lib/calculations/bahTransition';
-import { SIGNUP_PAGES, SIGNUP_PLACEMENTS } from '@/lib/signupPlacements';
+import { SIGNUP_PAGES, SIGNUP_PLACEMENTS, type SignupPlacement } from '@/lib/signupPlacements';
 
 // ─── Custom fields (must exist in Beehiiv with these exact names) ────────────
 
@@ -80,6 +84,12 @@ const STATION_ALERT_SLUG_BY_CAMPAIGN: ReadonlyMap<string, string> = new Map(
   DUTY_STATIONS.filter((s) => !s.oconus).map((s) => [bahAlertSource(s.slug), s.slug]),
 );
 
+/** Source of the /bah/changes lookup signup: the only one whose posted duty_station is read. */
+const BAH_LOOKUP_SOURCE: SignupPlacement = 'bah-changes-lookup';
+
+/** Station slugs that signup may store: the 142 CONUS station pages. */
+const CONUS_STATION_SLUGS: ReadonlySet<string> = new Set(STATION_ALERT_SLUG_BY_CAMPAIGN.values());
+
 /** The station fields a station-alert signup stores in Beehiiv. */
 export interface StationFields {
   duty_station: string;
@@ -106,8 +116,10 @@ export interface SubscribeExtras {
   years_of_service?: unknown;
   signup_page?: unknown;
   signup_placement?: unknown;
-  /** Station alerts only: the rate card's dependents status, 'yes' | 'no'. */
+  /** Station alerts and the /bah/changes lookup: dependents status, 'yes' | 'no'. */
   bah_dep?: unknown;
+  /** /bah/changes lookup only: the picked base's station slug. Ignored for every other source. */
+  duty_station?: unknown;
 }
 
 function allowed(value: unknown, list: ReadonlySet<string>): string | null {
@@ -117,20 +129,22 @@ function allowed(value: unknown, list: ReadonlySet<string>): string | null {
 /**
  * Beehiiv custom fields from a request: only allowlisted values, only fields that
  * have one. `station` (from stationFieldsFor) adds duty_station and bah_dep and
- * replaces any signup_page / signup_placement from the request. Without a station,
- * bah_dep is dropped. A `duty_station` in the request itself is never read.
+ * replaces any signup_page / signup_placement from the request. `bahLookup` (the
+ * /bah/changes lookup signup) reads duty_station and bah_dep from the request, each
+ * against its allowlist. For every other source, both are dropped.
  */
 export function customFieldsFor(
   extras: SubscribeExtras,
   station: StationFields | null = null,
+  bahLookup = false,
 ): { name: string; value: string }[] {
   const fields: [string, string | null][] = [
     ['pay_grade', allowed(extras.pay_grade, GRADES)],
     ['years_of_service', allowed(extras.years_of_service, YOS_VALUES)],
     ['signup_page', station ? station.signup_page : allowed(extras.signup_page, PAGES)],
     ['signup_placement', station ? station.signup_placement : allowed(extras.signup_placement, PLACEMENTS)],
-    ['duty_station', station ? station.duty_station : null],
-    ['bah_dep', station ? allowed(extras.bah_dep, BAH_DEP_VALUES) : null],
+    ['duty_station', station ? station.duty_station : bahLookup ? allowed(extras.duty_station, CONUS_STATION_SLUGS) : null],
+    ['bah_dep', station || bahLookup ? allowed(extras.bah_dep, BAH_DEP_VALUES) : null],
   ];
   return fields.filter((f): f is [string, string] => f[1] !== null).map(([name, value]) => ({ name, value }));
 }
@@ -141,7 +155,7 @@ export function customFieldsFor(
  */
 export function beehiivSubscriptionBody(email: string, source: unknown, extras: SubscribeExtras = {}) {
   const campaign = campaignFor(source);
-  const customFields = customFieldsFor(extras, stationFieldsFor(campaign));
+  const customFields = customFieldsFor(extras, stationFieldsFor(campaign), campaign === BAH_LOOKUP_SOURCE);
   return {
     email,
     utm_source: 'milpaytools',
