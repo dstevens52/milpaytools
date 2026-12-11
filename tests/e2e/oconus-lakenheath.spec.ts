@@ -23,9 +23,9 @@ test.describe('OCONUS v2 — RAF Lakenheath & RAF Mildenhall', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/bah\/raf-lakenheath$/);
   });
 
-  test('"Last reviewed October 2026" and the GB352 code', async ({ page }) => {
+  test('"Data last checked October 2026" and the GB352 code', async ({ page }) => {
     const main = page.locator('main');
-    await expect(main).toContainText('Last reviewed October 2026');
+    await expect(main).toContainText('Data last checked October 2026');
     await expect(main).toContainText('GB352');
     await expect(main).toContainText('(GB352 for RAF Lakenheath & RAF Mildenhall)');
   });
@@ -77,7 +77,7 @@ test.describe('OCONUS v2 — RAF Lakenheath & RAF Mildenhall', () => {
     const html = await page.content();
     expect(html).not.toContain('lakenheath.af.mil/About-Us');
     expect(html).not.toContain('housing.af.mil/Units/RAF-Lakenheath');
-    const sources = main.locator('section', { hasText: 'Last reviewed' });
+    const sources = main.locator('section', { hasText: 'Data last checked' });
     await expect(sources.locator('a[href*="housing.af.mil"]')).toHaveCount(0);
   });
 

@@ -400,7 +400,7 @@ export default function DeploymentPage() {
             tax, SGLI, your own TSP contribution and the Social Security wage base are not modeled.
             Always verify your specific entitlements with your finance office and DFAS.
           </p>
-          <p className="mt-2">Last reviewed: {DEPLOYMENT_LAST_REVIEWED}.</p>
+          <p className="mt-2">Data last checked: {DEPLOYMENT_LAST_REVIEWED}.</p>
         </div>
 
         {/* Guide links */}

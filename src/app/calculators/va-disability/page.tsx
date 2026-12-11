@@ -430,7 +430,7 @@ export default function VADisabilityPage() {
           </div>
         </div>
 
-        {/* ── Sources + last reviewed ───────────────────────────────────── */}
+        {/* ── Sources + data last checked ───────────────────────────────────── */}
         <p className="text-xs text-zinc-400 leading-relaxed">
           Sources:{' '}
           <a
@@ -442,7 +442,7 @@ export default function VADisabilityPage() {
             VA.gov {YEAR} compensation rates
           </a>{' '}
           (effective {EFFECTIVE}); combined-rating method per 38 CFR §§ 4.25–4.26.
-          Last reviewed: November 18, 2026.
+          Data last checked: November 18, 2026.
         </p>
 
         {/* Disclaimer */}

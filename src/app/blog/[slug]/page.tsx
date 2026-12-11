@@ -516,7 +516,7 @@ export default async function BlogPostPage({
       </article>
 
       {/* Author bio */}
-      {/* "Last reviewed" = the last factual update when set, else the publish date */}
+      {/* AuthorBio "Updated" = the last factual update when set, else the publish date */}
       <AuthorBio date={post.updated ?? post.date} />
 
       {/* Feedback */}

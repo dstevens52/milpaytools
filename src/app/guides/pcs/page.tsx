@@ -16,7 +16,7 @@ const DESC =
   'What a PCS move actually costs: DLA, MALT, per diem, TLE, and PPM entitlements, plus how BAH changes with a move. Official 2026 DTMO data. No account.';
 const CANONICAL = '/guides/pcs';
 const DATE = '2026-04-12';
-/** Last factual review (MALT rate from July 1, 2026, 2026-12-09). Drives "Last reviewed" and dateModified. */
+/** Last factual review (MALT rate from July 1, 2026, 2026-12-09). Drives the AuthorBio "Updated" line and dateModified. */
 const UPDATED = '2026-12-09';
 
 // Sample comparison card (E-6, with dependents): BAH from the 2026 dataset, not typed.

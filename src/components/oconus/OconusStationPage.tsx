@@ -319,9 +319,9 @@ export function OconusStationPage({
             </section>
           )}
 
-          {/* 11. Sources & last reviewed */}
+          {/* 11. Sources & data last checked */}
           <section className="rounded-lg bg-white border border-zinc-200 p-5 text-xs text-zinc-500 leading-relaxed">
-            <p className="font-semibold text-zinc-700 mb-2">Sources · Last reviewed {monthYear(station.lastReviewed)}</p>
+            <p className="font-semibold text-zinc-700 mb-2">Sources · Data last checked {monthYear(station.lastReviewed)}</p>
             <ul className="space-y-1">
               {verifiedSources.map((u) => (
                 <li key={u} className="break-all">

@@ -384,7 +384,7 @@ export default function BahHubPage() {
         </div>
 
         <p className="text-xs text-zinc-400 leading-relaxed">
-          {`Source: DTMO ${BAH_YEAR} BAH rate tables. Last reviewed: `}{BAH_LAST_REVIEWED}.
+          {`Source: DTMO ${BAH_YEAR} BAH rate tables. Data last checked: `}{BAH_LAST_REVIEWED}.
         </p>
 
       </div>

@@ -26,7 +26,7 @@ const DESC =
   'VA home loan eligibility, the funding fee and its disability exemption, entitlement and reuse, and how BAH factors into affordability. No account required.';
 const CANONICAL = '/guides/va-home-loans';
 const DATE = '2026-05-27';
-/** Last factual review (build V3: fee figures computed, VA's exemption list, COE, IRRRL wording; V3b: service requirements). Drives "Last reviewed" and dateModified. */
+/** Last factual review (build V3: fee figures computed, VA's exemption list, COE, IRRRL wording; V3b: service requirements). Drives the AuthorBio "Updated" line and dateModified. */
 const UPDATED = '2026-11-25';
 
 // ── Figures (build V3): every funding fee rate and dollar amount below comes from the

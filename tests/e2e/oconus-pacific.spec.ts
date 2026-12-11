@@ -43,12 +43,12 @@ for (const p of PACIFIC) {
       await page.goto(p.path);
     });
 
-    test('H1, rendered title, OHA code, and "Last reviewed October 2026"', async ({ page }) => {
+    test('H1, rendered title, OHA code, and "Data last checked October 2026"', async ({ page }) => {
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveText(p.h1);
       await expect(page).toHaveTitle(p.title);
       const main = page.locator('main');
-      await expect(main).toContainText('Last reviewed October 2026');
+      await expect(main).toContainText('Data last checked October 2026');
       await expect(main).toContainText(p.code);
     });
 
