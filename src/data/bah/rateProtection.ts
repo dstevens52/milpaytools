@@ -29,6 +29,15 @@ export function rateProtectionDecreaseText(stationName: string, year: string, pr
 }
 
 /**
+ * Who gets a lower published rate: the last sentence of rateProtectionDecreaseText,
+ * worded for any area (approved by Dan, 2026-12-10, for the /bah/changes FAQ
+ * "Will my BAH go down in {year}?").
+ */
+export function rateProtectionNewArrivalsText(year: string): string {
+  return `The lower ${year} rate applies to members who arrive in the area, or whose pay grade is reduced or dependency status changes.`;
+}
+
+/**
  * Station rate card (Build 04): the rule, shortened, shown only when the selected
  * grade's rate fell from the prior year and that prior rate wasn't a temporary
  * increase (rate protection doesn't cover those).

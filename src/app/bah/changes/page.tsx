@@ -9,13 +9,34 @@ import { ogImage } from '@/lib/og';
 import { formatBahDate } from '@/data/bah/midYear';
 import { currentBahChanges } from '@/lib/calculations/bahChangesData';
 import { bahRankingFilename, bahRankingImageUrl } from '@/lib/bahRankingImage';
+import { BahYearLookup, type BahYearLookupInitial } from '@/components/bah-stations/BahYearLookup';
+import {
+  CURRENT_BAH_YEAR,
+  PRIOR_BAH_YEAR,
+  getLocationDisplayName,
+  getMHACode,
+  getMHARates,
+  getMHARatesForYear,
+  mhaForZipInYear,
+} from '@/lib/calculations/bah';
+import { getStationPagesForZip } from '@/data/bah/mhaToStationPage';
+import { BAH_MID_YEAR_CHANGES_BY_YEAR } from '@/data/bah/registry';
+import { DUTY_STATIONS } from '@/data/duty-stations/stations';
+import { KEY_DATES_2027, weekdayDate } from '@/data/calendar-2027';
+import { formatIsoDate } from '@/lib/calculations/payRaise';
 import {
   BAH_CHANGES_PATH,
   DTMO_BAH_LOOKUP_URL,
   bahChangesDatasetSchema,
   bahChangesDescription,
+  bahChangesAllHeading,
+  bahChangesDecreasesHeading,
   bahChangesFaqs,
   bahChangesH1,
+  bahChangesIncreasesHeading,
+  bahChangesLead,
+  bahChangesLookupHeading,
+  bahChangesShortName,
   bahChangesProtectionText,
   bahChangesScopeLine,
   bahChangesTitle,
@@ -27,6 +48,7 @@ import {
   formatRate,
   toTableRows,
   type BahChangeRow,
+  type BahChangesPaydays,
 } from '@/lib/calculations/bahChanges';
 
 // Static route; /bah/[slug] has dynamicParams = false and no station slug is
@@ -34,10 +56,62 @@ import {
 // BAH registry through currentBahChanges(): BAH_YEAR vs BAH_PRIOR_YEAR.
 
 const C = currentBahChanges();
-const TITLE = bahChangesTitle(C.year);
+const TITLE = bahChangesTitle(C);
 const H1 = bahChangesH1(C.year);
 const DESC = bahChangesDescription(C);
-const OG = ogImage({ type: 'guide', title: `${C.year} BAH Changes`, sub: `Every military housing area, ${C.priorYear} → ${C.year}` });
+const SHORT_NAME = bahChangesShortName(C.year);
+const OG = ogImage({ type: 'guide', title: SHORT_NAME, sub: `Every military housing area, ${C.priorYear} → ${C.year}` });
+
+/**
+ * The lookup's server-rendered default: Fort Hood, E-5 with dependents (Dan,
+ * 2026-12-10: closest big station to the national average; never picked by
+ * direction of change). Same bah.ts functions and fields as /api/bah/lookup, so
+ * the client's own lookups for other ZIPs return the same shape.
+ */
+const LOOKUP_DEFAULT_SLUG = 'fort-hood';
+
+function lookupInitial(): BahYearLookupInitial {
+  const station = DUTY_STATIONS.find((s) => s.slug === LOOKUP_DEFAULT_SLUG);
+  if (!station) throw new Error(`/bah/changes lookup: no station ${LOOKUP_DEFAULT_SLUG}`);
+  const zip = station.zip;
+  const mha = getMHACode(zip);
+  const priorMha = mhaForZipInYear(zip, PRIOR_BAH_YEAR);
+  if (!mha || !priorMha) throw new Error(`/bah/changes lookup: ${zip} has no ${CURRENT_BAH_YEAR}/${PRIOR_BAH_YEAR} MHA`);
+  const base = {
+    valid: true,
+    territory: false,
+    mha,
+    locationName: getLocationDisplayName(zip),
+    stationPages: getStationPagesForZip(zip),
+  };
+  return {
+    zip,
+    stationName: station.name,
+    current: { ...base, ratesW: getMHARates(mha, true), ratesWO: getMHARates(mha, false) },
+    prior: {
+      ...base,
+      ratesW: getMHARatesForYear(priorMha, true, PRIOR_BAH_YEAR),
+      ratesWO: getMHARatesForYear(priorMha, false, PRIOR_BAH_YEAR),
+      ratesYear: PRIOR_BAH_YEAR,
+    },
+  };
+}
+
+/** MHAs whose prior-year rate was a DTMO temporary increase. */
+const TEMPORARY_PRIOR_MHAS = Object.values(BAH_MID_YEAR_CHANGES_BY_YEAR[PRIOR_BAH_YEAR] ?? {})
+  .filter((c) => c.temporary)
+  .map((c) => c.mhaCode);
+
+/** Payday facts for the "take effect" FAQ: the site's 2027 pay-dates data, only for 2027 rates. */
+const PAYDAYS: BahChangesPaydays | null =
+  C.year === '2027'
+    ? {
+        firstPayday: weekdayDate(KEY_DATES_2027.firstPayday2027),
+        firstPaydayCovers: KEY_DATES_2027.firstPayday2027Covers,
+        lastPriorPayday: formatIsoDate(KEY_DATES_2027.lastPayday2026),
+        lastPriorPaydayCovers: KEY_DATES_2027.lastPayday2026Covers,
+      }
+    : null;
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -135,7 +209,8 @@ function Notes({ rows }: { rows: BahChangeRow[] }) {
 }
 
 export default function BahChangesPage() {
-  const faqs = bahChangesFaqs(C);
+  const faqs = bahChangesFaqs(C, undefined, PAYDAYS);
+  const lead = bahChangesLead(C);
   const protection = bahChangesProtectionText(C);
   const inc = C.largestIncrease;
   const dec = C.largestDecrease;
@@ -147,7 +222,7 @@ export default function BahChangesPage() {
         schema={breadcrumbListSchema([
           { name: 'Home', url: '/' },
           { name: 'BAH Calculator', url: '/bah' },
-          { name: `${C.year} BAH Changes`, url: BAH_CHANGES_PATH },
+          { name: SHORT_NAME, url: BAH_CHANGES_PATH },
         ])}
       />
       <JsonLdScript schema={bahChangesDatasetSchema(C)} />
@@ -167,6 +242,15 @@ export default function BahChangesPage() {
           <h1 className="text-[26px] sm:text-[34px] font-extrabold text-zinc-900 leading-tight tracking-tight mb-2">
             {H1}
           </h1>
+          <p className="text-sm sm:text-[15px] text-zinc-800 leading-relaxed mb-3 max-w-3xl" data-testid="bah-changes-lead">
+            {lead.before}
+            {lead.linkText && lead.sourceUrl && (
+              <a href={lead.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+                {lead.linkText}
+              </a>
+            )}
+            {lead.after}
+          </p>
           <p className="text-sm text-zinc-700 mb-4" data-testid="bah-changes-scope">
             {bahChangesScopeLine(C)}
           </p>
@@ -228,21 +312,30 @@ export default function BahChangesPage() {
       </section>
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+        {/* ── Look up your rate (server-rendered default, client lookups) ─── */}
+        <section id="lookup" aria-labelledby="lookup-h" className="scroll-mt-20">
+          <h2 id="lookup-h" className="text-xl font-semibold text-zinc-900 mb-1">
+            {bahChangesLookupHeading(C.year)}
+          </h2>
+          <p className="text-sm text-zinc-600 mb-3">{`Your ${C.year} and ${C.priorYear} monthly BAH and the change, by duty station or ZIP code.`}</p>
+          <BahYearLookup year={C.year} priorYear={C.priorYear} initial={lookupInitial()} temporaryPriorMhas={TEMPORARY_PRIOR_MHAS} />
+        </section>
+
         {/* ── Top 10s ─────────────────────────────────────────────────────── */}
         <div className="grid gap-8 lg:grid-cols-2">
           <section aria-labelledby="increases-h" className="min-w-0">
             <h2 id="increases-h" className="text-xl font-semibold text-zinc-900 mb-1">
-              {`Top ${C.topIncreases.length} largest BAH increases for ${C.year}`}
+              {bahChangesIncreasesHeading(C.year)}
             </h2>
-            <p className="text-sm text-zinc-600 mb-3">{`E-5 with dependents, by % change from ${C.priorYear}. Monthly rates.`}</p>
+            <p className="text-sm text-zinc-600 mb-3">{`Top ${C.topIncreases.length} areas, E-5 with dependents, by % change from ${C.priorYear}. Monthly rates.`}</p>
             <TopTable rows={C.topIncreases} caption={`Largest BAH increases, ${C.priorYear} to ${C.year}, E-5 with dependents`} testId="bah-changes-top-increases" />
           </section>
 
           <section aria-labelledby="decreases-h" className="min-w-0">
             <h2 id="decreases-h" className="text-xl font-semibold text-zinc-900 mb-1">
-              {`Top ${C.topDecreases.length} largest BAH decreases for ${C.year}`}
+              {bahChangesDecreasesHeading(C.year)}
             </h2>
-            <p className="text-sm text-zinc-600 mb-3">{`E-5 with dependents, by % change from ${C.priorYear}. Monthly rates.`}</p>
+            <p className="text-sm text-zinc-600 mb-3">{`Top ${C.topDecreases.length} areas, E-5 with dependents, by % change from ${C.priorYear}. Monthly rates.`}</p>
             <TopTable rows={C.topDecreases} caption={`Largest BAH decreases, ${C.priorYear} to ${C.year}, E-5 with dependents`} testId="bah-changes-top-decreases" />
             <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 mt-4" role="note" data-testid="bah-changes-protection">
               <p className="text-sm font-semibold text-zinc-900 mb-1">Already stationed in an area that went down?</p>
@@ -269,7 +362,7 @@ export default function BahChangesPage() {
         {/* ── Every MHA (server-rendered in full) ─────────────────────────── */}
         <section aria-labelledby="all-h">
           <h2 id="all-h" className="text-xl font-semibold text-zinc-900 mb-1">
-            {`All ${C.count} military housing areas: ${C.priorYear} vs ${C.year} BAH`}
+            {bahChangesAllHeading(C)}
           </h2>
           <p className="text-sm text-zinc-600 mb-3">
             {`Monthly BAH for an E-5 with dependents, sorted by % change. Sort by $ change or area name with the column buttons. Areas with a MilPayTools station page link to it.`}

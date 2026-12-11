@@ -37,8 +37,8 @@ import { calcEntitlement, usdExact } from '@/lib/calculations/vaEntitlement';
 import { LOAN_LIMIT_SUMMARIES, LOAN_LIMIT_YEAR } from '@/data/va-loan/loanLimitYear';
 import type { PayGrade } from '@/types/military';
 
-/** Calculators that get a block (every /calculators page plus the /bah hub; /pay/* is frozen). */
-export type SummaryKey = Exclude<CalculatorKey, 'pay-raise'>;
+/** Calculators that get a block (every /calculators page plus the /bah hub; /pay/* is frozen; /bah/changes is a data page). */
+export type SummaryKey = Exclude<CalculatorKey, 'pay-raise' | 'bah-changes'>;
 
 export interface CalculatorSummaryExample {
   /** Text before the arrow, e.g. "an E-5 with 8 years of service ... at Fort Bragg". */

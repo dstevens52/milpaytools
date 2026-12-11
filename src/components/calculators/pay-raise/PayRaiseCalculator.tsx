@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   ENLISTED_GRADES,
@@ -35,6 +35,7 @@ import { fireCalculatorEvent, fireDeepLinkEvent } from '@/lib/analytics';
 import { combinedPayBahYear } from '@/lib/combinedPayYear';
 import { usePreHydrationSync } from '@/components/calculators/shared/usePreHydrationSync';
 import { RankHelper } from '@/components/ui/RankHelper';
+import type { RaiseBahCard } from '@/data/bah/2027-status';
 
 const GRADE_GROUPS: { label: string; grades: readonly PayGrade[] }[] = [
   { label: 'Enlisted', grades: ENLISTED_GRADES },
@@ -68,6 +69,28 @@ const HANDOFF_PAY_YEAR = combinedPayBahYear();
 
 const noopSubscribe = () => () => {};
 
+/** The visitor's local date, YYYY-MM-DD (as NextPayday). */
+function localIso(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/**
+ * Whether the result card shows its 2027 BAH version: the build's decision, then
+ * the visitor's date after load (mount effect, not useSyncExternalStore: a
+ * snapshot mismatch can drop selects picked during hydration). Only ever turns
+ * the BAH version off.
+ */
+function useBahCardShown(card: RaiseBahCard | null): boolean {
+  const [shown, setShown] = useState(!!card?.showAtBuild);
+  useEffect(() => {
+    if (card && shown && localIso(new Date()) >= card.until) setShown(false);
+    // Mount only: the date is checked once per page view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return shown;
+}
+
 function parsePrefill(search: string): { grade: PayGrade | null; yos: number | null } {
   const params = new URLSearchParams(search);
   const n = parseInt(params.get('yos') ?? '', 10);
@@ -77,7 +100,17 @@ function parsePrefill(search: string): { grade: PayGrade | null; yos: number | n
   };
 }
 
-export function PayRaiseCalculator() {
+/** One version of the result card. Inactive: kept in the same grid cell (so the card's
+ *  size doesn't change between versions), invisible, inert and hidden from readers. */
+function HandoffVersion({ active, children }: { active: boolean; children: ReactNode }) {
+  return (
+    <div className={`[grid-area:1/1] min-w-0 ${active ? '' : 'invisible'}`} aria-hidden={active ? undefined : true} inert={!active}>
+      {children}
+    </div>
+  );
+}
+
+export function PayRaiseCalculator({ bahCard = null }: { bahCard?: RaiseBahCard | null } = {}) {
   // Prefill from ?grade= and ?yos=. The server snapshot is '' (static page), so
   // hydration renders the defaults and React then re-renders with the URL values.
   const search = useSyncExternalStore(noopSubscribe, () => window.location.search, () => '');
@@ -105,6 +138,8 @@ export function PayRaiseCalculator() {
     setUserYos(y);
     trackChange();
   };
+
+  const bahCardShown = useBahCardShown(bahCard);
 
   const config = PAY_RAISE_2027;
   const columns = getColumns(config);
@@ -250,24 +285,58 @@ export function PayRaiseCalculator() {
           </p>
 
           {/* P1: hand the reader to the Military Pay Calculator with grade and years filled in.
-              Current-year figures only (combinedPayBahYear), never a 2027 total. */}
+              Current-year figures only (combinedPayBahYear), never a 2027 total.
+              While 2027 BAH is new (raiseBahCard), the same card leads with 2027 BAH and
+              keeps the full-pay link second. Both versions sit in one grid cell, the
+              inactive one invisible and inert, so the card is the same size in both. */}
           <div
-            className="relative overflow-hidden rounded-lg border border-zinc-200 bg-white py-4 pl-5 pr-4 shadow-sm"
+            className="relative overflow-hidden rounded-lg border border-zinc-200 bg-white py-4 pl-5 pr-4 shadow-sm grid"
             data-testid="raise-handoff"
+            data-version={bahCard && bahCardShown ? 'bah-2027' : 'total-pay'}
           >
             <span className="absolute inset-y-0 left-0 w-[3px] bg-red-600" />
-            <p className="text-sm font-semibold text-zinc-900">Basic pay is only part of what you make.</p>
-            <p className="text-sm text-zinc-700 mt-1">
-              {`Add your duty station to see your full ${HANDOFF_PAY_YEAR} pay as ${gradeArticle(grade)} ${grade} with ${yosText(yos)} of service: base pay, BAH, BAS, the tax advantage, and the civilian salary it equals.`}
-            </p>
-            <Link
-              href={`/calculators/total-compensation?rank=${gradeToParam(grade)}&yos=${yos}`}
-              onClick={() => fireDeepLinkEvent('pay-raise', 'total-compensation', { grade, placement: 'result-card' })}
-              data-testid="raise-handoff-link"
-              className="mt-3 inline-flex items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 transition-colors"
-            >
-              See my full military pay →
-            </Link>
+            {bahCard && (
+              <HandoffVersion active={bahCardShown}>
+                <p className="text-sm font-semibold text-zinc-900" data-testid={bahCardShown ? 'raise-bah-heading' : undefined}>
+                  {bahCard.heading}
+                </p>
+                <p className="text-sm text-zinc-700 mt-1">{bahCard.body}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link
+                    href={`/bah/changes?rank=${gradeToParam(grade)}#lookup`}
+                    onClick={() => fireDeepLinkEvent('pay-raise', 'bah-changes', { grade, placement: 'raise-bah-2027' })}
+                    data-testid={bahCardShown ? 'raise-bah-link' : undefined}
+                    className="inline-flex items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+                  >
+                    {`Look up your 2027 BAH as ${gradeArticle(grade)} ${grade} →`}
+                  </Link>
+                  <Link
+                    href={`/calculators/total-compensation?rank=${gradeToParam(grade)}&yos=${yos}`}
+                    onClick={() => fireDeepLinkEvent('pay-raise', 'total-compensation', { grade, placement: 'result-card' })}
+                    data-testid={bahCardShown ? 'raise-handoff-link' : undefined}
+                    className="inline-flex items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 transition-colors"
+                  >
+                    {`See my full ${HANDOFF_PAY_YEAR} pay →`}
+                  </Link>
+                </div>
+              </HandoffVersion>
+            )}
+            <HandoffVersion active={!bahCard || !bahCardShown}>
+              <p className="text-sm font-semibold text-zinc-900">Basic pay is only part of what you make.</p>
+              <p className="text-sm text-zinc-700 mt-1">
+                {`Add your duty station to see your full ${HANDOFF_PAY_YEAR} pay as ${gradeArticle(grade)} ${grade} with ${yosText(yos)} of service: base pay, BAH, BAS, the tax advantage, and the civilian salary it equals.`}
+              </p>
+              <div className="mt-3">
+                <Link
+                  href={`/calculators/total-compensation?rank=${gradeToParam(grade)}&yos=${yos}`}
+                  onClick={() => fireDeepLinkEvent('pay-raise', 'total-compensation', { grade, placement: 'result-card' })}
+                  data-testid={!bahCard || !bahCardShown ? 'raise-handoff-link' : undefined}
+                  className="inline-flex items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 transition-colors"
+                >
+                  See my full military pay →
+                </Link>
+              </div>
+            </HandoffVersion>
           </div>
 
           {/* Result signup: below the P1 handoff (keeps its Dec 20 read-out clean), only

@@ -582,11 +582,18 @@ test.describe('2027 key dates — calendar data', () => {
         'https://www.congress.gov/bill/119th-congress/house-bill/8552',
       ]),
     );
+    // Released (2027 BAH SEO build): DoD's date and average, the 2027 release as the source.
     expect(byId.bah.body).toBe(
       BAH_OUT
-        ? `DoD published 2027 BAH rates on ${formatIsoDate(BAH_OUT)}, effective January 1, 2027.`
+        ? `DoD released 2027 BAH rates on ${formatIsoDate(BAH_OUT)}: an average ${BAH_2027_STATUS.avgIncreasePct}% increase, effective January 1, 2027.`
         : 'Expected mid-December; the 2026 rates were released December 11, 2025.',
     );
+    if (BAH_OUT) {
+      expect(byId.bah.source.url).toBe(BAH_2027_STATUS.releaseSourceUrl);
+      expect(byId.bah.link).toEqual({ href: '/bah/changes#lookup', label: 'Look up your 2027 BAH →' });
+      // The 2026 release (AETC repost) is no longer cited anywhere in the calendar.
+      expect(calendarSources().map((s) => s.url).join(' ')).not.toContain('aetc.af.mil');
+    }
     expect(byId.bah.body.toLowerCase()).not.toContain('schedule');
     expect(calendarLastChecked()).toBe(DATA_LAST_CHECKED);
   });
@@ -610,7 +617,7 @@ test.describe('2027 key dates — calendar data', () => {
       'retiree-cola': '/calculators/retirement',
       'va-cola': '/va-disability-rates',
       'tsp-limits': '/calculators/tsp',
-      bah: '/bah',
+      bah: BAH_OUT ? '/bah/changes#lookup' : '/bah',
       'dec31-payday': '/pay/dates',
       'rates-effective': '/pay/raise#your-2027-base-pay',
       'first-payday': '/pay/dates',

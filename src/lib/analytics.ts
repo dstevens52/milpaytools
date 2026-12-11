@@ -299,18 +299,41 @@ export type DeepLinkFromPage =
   // V2: the VA entitlement calculator's "Estimate the full payment" link.
   | 'va-entitlement-calculator'
   // P1: the /pay/raise result's "See my full military pay" link.
-  | 'pay-raise';
-/** Calculators those links open. */
-export type DeepLinkToCalculator = 'total-compensation' | 'pay-raise' | 'va-loan' | 'va-entitlement' | 'va-refinance';
+  | 'pay-raise'
+  // /bah/changes: the "Look up your 2027 BAH" box's station link.
+  | 'bah-changes';
+/**
+ * Calculators (and lookup pages) those links open. `bah-changes`: the /bah/changes
+ * lookup (from the /pay/raise card); `bah-station`: a /bah/[slug] station page.
+ */
+export type DeepLinkToCalculator =
+  | 'total-compensation'
+  | 'pay-raise'
+  | 'va-loan'
+  | 'va-entitlement'
+  | 'va-refinance'
+  | 'bah-changes'
+  | 'bah-station';
 /**
  * Which link on the page, where a page has more than one (station pages, Build
  * 04: the rate card's button and the mid-page total-comp section; Build 04b: the
  * "Your exact total" links in the total-pay-by-rank table). V3b: `result-card`
  * (a line under a calculator result), `contextual` (a link inside body copy),
- * `hub` (any link on the VA home loans guide). GA4 needs an event-scoped custom
- * dimension "placement" to report it.
+ * `hub` (any link on the VA home loans guide). `bah-2027-lookup`: the /bah/changes
+ * lookup's station link; `raise-bah-2027`: the /pay/raise result card's 2027 BAH
+ * link (while 2027 BAH is new). GA4 needs an event-scoped custom dimension
+ * "placement" to report it.
  */
-export type DeepLinkPlacement = 'rate-card' | 'mid-page' | 'station-total-table' | 'station-va-block' | 'result-card' | 'contextual' | 'hub';
+export type DeepLinkPlacement =
+  | 'rate-card'
+  | 'mid-page'
+  | 'station-total-table'
+  | 'station-va-block'
+  | 'result-card'
+  | 'contextual'
+  | 'hub'
+  | 'bah-2027-lookup'
+  | 'raise-bah-2027';
 
 /**
  * calc_deeplink_click — a click on a page-to-calculator link (usually one that

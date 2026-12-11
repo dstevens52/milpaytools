@@ -6,7 +6,12 @@ import { BAH_RATES_BY_YEAR, BAH_MID_YEAR_CHANGES_BY_YEAR, type MhaRateTable } fr
 import { BAH_MHA_COUNT, currentMhaNames } from '../../src/lib/calculations/bah';
 import { MHA_TO_STATION_PAGES } from '../../src/data/bah/mhaToStationPage';
 import { DUTY_STATIONS } from '../../src/data/duty-stations/stations';
-import { RATE_PROTECTION_RULE, TEMPORARY_INCREASE_EXCEPTION } from '../../src/data/bah/rateProtection';
+import {
+  RATE_PROTECTION_PROMOTION,
+  RATE_PROTECTION_RULE,
+  TEMPORARY_INCREASE_EXCEPTION,
+  rateProtectionNewArrivalsText,
+} from '../../src/data/bah/rateProtection';
 import { currentBahChanges } from '../../src/lib/calculations/bahChangesData';
 import {
   buildBahChanges,
@@ -16,6 +21,8 @@ import {
   bahChangesDescription,
   bahChangesFaqs,
   bahChangesH1,
+  bahChangesLead,
+  bahChangesShortName,
   bahChangesProtectionText,
   bahChangesScopeLine,
   bahChangesTitle,
@@ -206,45 +213,90 @@ test.describe('/bah/changes data', () => {
 });
 
 test.describe('/bah/changes text', () => {
-  test('title, H1, description and scope line', () => {
+  // 2027 BAH SEO build (approved by Dan, 2026-12-10): "{year} BAH Rates" first, DoD's
+  // average from the release record, never typed.
+  const R = C.release!;
+  test('title, H1, description, lead and scope line', () => {
     const [Y, P, N] = [BAH_YEAR, BAH_PRIOR_YEAR, BAH_MHA_COUNT];
-    expect(bahChangesTitle(C.year)).toBe(`${Y} BAH Changes: Biggest Increases and Decreases by Area`);
-    expect(bahChangesTitle(C.year).length).toBe(57);
-    expect(bahChangesH1(C.year)).toBe(`${Y} BAH Changes by Military Housing Area`);
+    expect(R, `DoD's ${Y} release is recorded (releaseHistory.ts)`).toBeTruthy();
+    const avg = Math.abs(R.avgIncreasePct);
+    const dir = R.avgIncreasePct < 0 ? 'Decrease' : 'Increase';
+    const title = bahChangesTitle(C);
+    expect(title).toBe(`${Y} BAH Rates: ${avg}% Average ${dir}, Every Area`);
+    expect(title.startsWith(`${Y} BAH Rates`)).toBe(true);
+    expect(title.length).toBeLessThanOrEqual(60);
+    expect(bahChangesH1(C.year)).toBe(`${Y} BAH Rates and Changes for Every Military Housing Area`);
+    expect(bahChangesShortName(C.year)).toBe(`${Y} BAH Rates and Changes`);
     const d = bahChangesDescription(C);
-    expect(d).toBe(`How ${Y} BAH changed from ${P} in all ${N} military housing areas: E-5 with dependents, biggest increases and decreases. Official DTMO rates.`);
+    expect(d).toBe(`${Y} BAH rates by housing area: a ${avg}% average ${dir.toLowerCase()}, the biggest increases and decreases, and a lookup by base, rank and dependents. Effective Jan 1, ${Y}.`);
     expect(d.length).toBeLessThanOrEqual(160);
+    const lead = bahChangesLead(C);
+    expect(lead.before).toBe(`DoD released ${Y} BAH rates on ${formatIsoDate(R.releasedDate)}. Rates ${R.avgIncreasePct < 0 ? 'fall' : 'rise'} an average of ${avg}% on January 1, ${Y}, according to the `);
+    expect(lead.linkText).toBe(R.sourceLabel.split(',')[0]);
+    expect(lead.sourceUrl).toBe(R.sourceUrl);
+    expect(lead.after).toBe(`. ${RATE_PROTECTION_RULE} Look up your own ${Y} rate by base or ZIP code, grade and dependents below.`);
     expect(bahChangesScopeLine(C)).toBe(`${N} housing areas · E-5 with dependents · ${P} → ${Y} · source DTMO`);
   });
 
-  test('FAQ: four questions; release timing only from past release dates; rate protection is the approved text', () => {
-    const faqs = bahChangesFaqs(C);
-    const next = Number(BAH_YEAR) + 1;
+  test('FAQ: eight questions worded as searched; figures from the data; rate protection is the approved text', () => {
+    const paydays = {
+      firstPayday: 'Friday, January 15, 2027',
+      firstPaydayCovers: 'January 1–15',
+      lastPriorPayday: 'December 31, 2026',
+      lastPriorPaydayCovers: 'December 16–31',
+    };
+    const faqs = bahChangesFaqs(C, undefined, paydays);
+    const Y = BAH_YEAR;
+    const next = Number(Y) + 1;
     expect(faqs.map((f) => f.question)).toEqual([
-      `When do ${next} BAH rates come out?`,
+      `How much is the ${Y} BAH raise?`,
+      `When do ${Y} BAH rates take effect?`,
+      `Will my BAH go down in ${Y}?`,
+      `How do I look up my ${Y} BAH rate?`,
+      `Is the ${Y} BAH increase the same as the military pay raise?`,
       'Why did BAH go down in some areas?',
-      "Does BAH change if I'm already stationed there?",
       'Where do these numbers come from?',
+      `When do ${next} BAH rates come out?`,
     ]);
+    const pct = Math.abs(R.avgIncreasePct);
+    expect(faqs[0].answer).toContain(`for ${Y} is ${pct}%`);
+    expect(faqs[0].answer).toContain(`${C.up} of the ${C.count} housing areas went up, ${C.same} stayed the same and ${C.down} went down`);
+    expect(faqs[0].answer).toContain('(/bah/changes#increases-h)');
+    expect(faqs[0].answer).toContain(`(${R.sourceUrl})`);
+    expect(faqs[1].answer).toBe(
+      `January 1, ${Y}. The first payday at ${Y} rates is Friday, January 15, 2027 (it covers January 1–15); the December 31, 2026 payday covers December 16–31 at ${BAH_PRIOR_YEAR} rates.`,
+    );
+    // Without payday data the answer is the date alone.
+    expect(bahChangesFaqs(C)[1].answer).toBe(`January 1, ${Y}.`);
+    for (const part of [RATE_PROTECTION_RULE, RATE_PROTECTION_PROMOTION, rateProtectionNewArrivalsText(Y), TEMPORARY_INCREASE_EXCEPTION]) {
+      expect(faqs[2].answer).toContain(part);
+    }
+    expect(faqs[2].answer).toContain(`${C.down} of the ${C.count} areas have a lower ${Y} rate`);
+    expect(faqs[3].answer).toContain('(/bah/changes#lookup)');
+    expect(faqs[3].answer).toContain('(https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/)');
+    expect(faqs[4].answer).toMatch(/^No\. BAH is set separately from basic pay/);
+    expect(faqs[4].answer).toContain(`is ${pct}%`);
+    expect(faqs[4].answer).toContain('(/pay/raise)');
+    expect(faqs[5].answer).toContain(RATE_PROTECTION_RULE);
+    expect(faqs[6].answer).toContain(`(${R.avgIncreasePct}%)`);
     // The last three releases, from releaseHistory.ts (docs/sources/bah-release-history.md).
-    const last3 = BAH_RELEASE_HISTORY.filter((r) => r.ratesYear <= Number(BAH_YEAR)).slice(0, 3)
+    const last3 = BAH_RELEASE_HISTORY.filter((r) => r.ratesYear <= Number(Y)).slice(0, 3)
       .map((r) => `${formatIsoDate(r.releasedDate)} (${r.ratesYear} rates)`);
     expect(last3).toHaveLength(3);
-    expect(faqs[0].answer).toContain(`${last3[0]}, ${last3[1]} and ${last3[2]}`);
-    expect(faqs[0].answer).not.toMatch(new RegExp(`expected|likely|around|mid-December ${BAH_YEAR}`, 'i'));
-    expect(faqs[1].answer).toContain(RATE_PROTECTION_RULE);
-    expect(faqs[2].answer).toContain(RATE_PROTECTION_RULE);
-    expect(faqs[2].answer).toContain(TEMPORARY_INCREASE_EXCEPTION);
-    expect(faqs[3].answer).toContain('(https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/)');
-    const pct = BAH_RELEASE_HISTORY.find((r) => r.ratesYear === Number(BAH_YEAR))!.avgIncreasePct;
-    expect(faqs[3].answer).toContain(`(${pct}%)`);
-    // No dollar figure in the FAQ at all.
-    expect(faqs.map((f) => f.answer).join(' ')).not.toContain('$');
+    expect(faqs[7].answer).toContain(`${last3[0]}, ${last3[1]} and ${last3[2]}`);
+    expect(faqs[7].answer).not.toMatch(new RegExp(`expected|likely|around|mid-December ${Y}`, 'i'));
+    const all = faqs.map((f) => f.question + ' ' + f.answer).join(' ');
+    // No dollar figure in the FAQ at all, and nothing "not yet published".
+    expect(all).not.toContain('$');
+    expect(all).not.toMatch(/not yet published/i);
   });
 
-  test('Dataset JSON-LD: source is DTMO, coverage is the two years', () => {
+  test('Dataset JSON-LD: source is DTMO, coverage is the two years, modified on the release date', () => {
     const s = bahChangesDatasetSchema(C);
     expect(s['@type']).toBe('Dataset');
+    expect(s.name).toBe(`${BAH_YEAR} BAH rates and changes by Military Housing Area`);
+    // Midnight America/Chicago on DoD's release date (JSON-LD date convention).
+    expect((s as { dateModified?: string }).dateModified).toMatch(new RegExp(`^${R.releasedDate}T00:00:00-0[56]:00$`));
     expect(s.creator.name).toBe('Defense Travel Management Office');
     expect(s.temporalCoverage).toBe(`${BAH_PRIOR_YEAR}-01-01/${BAH_YEAR}-12-31`);
     expect(s.distribution.contentUrl).toBe('https://www.milpaytools.com/bah/changes');
@@ -255,13 +307,14 @@ test.describe('/bah/changes text', () => {
     test.skip((BAH_YEAR as string) !== '2026', 'checks the pre-flip state');
     const faqs = bahChangesFaqs(C);
     const text = [
-      bahChangesTitle(C.year), bahChangesH1(C.year), bahChangesDescription(C), bahChangesScopeLine(C),
+      bahChangesTitle(C), bahChangesH1(C.year), bahChangesDescription(C), bahChangesScopeLine(C),
       ...bahChangesProtectionText(C), ...faqs.flatMap((f) => [f.question, f.answer]),
       ...C.rows.flatMap((r) => [r.name, r.note?.text ?? '']),
     ].join('\n');
-    // "2027" appears only as the next year in the release-timing FAQ.
+    // "2027" appears only as the next year in the release-timing FAQ (the last one).
     const hits = [...text.matchAll(/2027/g)].length;
-    expect(hits).toBe([...(faqs[0].question + faqs[0].answer).matchAll(/2027/g)].length);
+    const nextFaq = faqs[faqs.length - 1];
+    expect(hits).toBe([...(nextFaq.question + nextFaq.answer).matchAll(/2027/g)].length);
     expect(text).not.toMatch(/2027[^.\n]*\$\d/);
   });
 });
@@ -288,9 +341,10 @@ test.describe('/bah/changes — release-day flip (fixture data)', () => {
   });
 
   test('title, H1, description, scope and counts follow the data', () => {
-    expect(bahChangesTitle(F.year)).toBe('2027 BAH Changes: Biggest Increases and Decreases by Area');
-    expect(bahChangesH1(F.year)).toBe('2027 BAH Changes by Military Housing Area');
-    expect(bahChangesDescription(F)).toContain('How 2027 BAH changed from 2026 in all 338');
+    const avg = BAH_RELEASE_HISTORY.find((r) => r.ratesYear === 2027)!.avgIncreasePct;
+    expect(bahChangesTitle(F)).toBe(`2027 BAH Rates: ${avg}% Average Increase, Every Area`);
+    expect(bahChangesH1(F.year)).toBe('2027 BAH Rates and Changes for Every Military Housing Area');
+    expect(bahChangesDescription(F)).toContain(`2027 BAH rates by housing area: a ${avg}% average increase`);
     expect(bahChangesScopeLine(F)).toBe('338 housing areas · E-5 with dependents · 2026 → 2027 · source DTMO');
     expect([F.up, F.same, F.down]).toEqual([335, 1, 2]);
     // The release row follows releaseHistory.ts (none before release day).
@@ -314,9 +368,12 @@ test.describe('/bah/changes — release-day flip (fixture data)', () => {
 
   test('FAQ moves on a year', () => {
     const faqs = bahChangesFaqs(F);
-    expect(faqs[0].question).toBe('When do 2028 BAH rates come out?');
-    expect(faqs[0].answer).toContain('December 11, 2025 (2026 rates)');
-    expect(faqs[1].answer).toContain('2 of the 338 housing areas have a lower 2027 rate than in 2026');
-    expect(faqs[3].answer).toContain('from its 2026 and 2027 rate files');
+    expect(faqs[0].question).toBe('How much is the 2027 BAH raise?');
+    expect(faqs[0].answer).toContain('335 of the 338 housing areas went up, 1 stayed the same and 2 went down');
+    expect(faqs[2].answer).toContain('2 of the 338 areas have a lower 2027 rate');
+    expect(faqs[5].answer).toContain('2 of the 338 housing areas have a lower 2027 rate than in 2026');
+    expect(faqs[6].answer).toContain('from its 2026 and 2027 rate files');
+    expect(faqs[7].question).toBe('When do 2028 BAH rates come out?');
+    expect(faqs[7].answer).toContain('December 11, 2025 (2026 rates)');
   });
 });

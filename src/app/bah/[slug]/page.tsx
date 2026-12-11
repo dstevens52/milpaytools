@@ -423,7 +423,7 @@ export default async function StationPage({
             {mhaCode && (
               <p className="text-xs mt-2" data-testid="bah-changes-station-link">
                 <Link href={`/bah/changes#mha-${mhaCode}`} className="font-medium text-red-700 hover:text-red-800 underline">
-                  {`How ${station.name} compares nationally →`}
+                  {`${CURRENT_BAH_YEAR} BAH rates for every housing area →`}
                 </Link>
               </p>
             )}

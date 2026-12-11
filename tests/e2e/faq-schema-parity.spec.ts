@@ -17,7 +17,7 @@ const PAGES: { path: string; faqCount: number }[] = [
   { path: '/calculators/pcs', faqCount: 6 },
   // /bah: 3 + the four 2027 FAQs (feat/bah-2027-what-we-know).
   { path: '/bah', faqCount: 7 },
-  { path: '/bah/changes', faqCount: 4 },
+  { path: '/bah/changes', faqCount: 8 },
   // BAH vs local rent: five FAQs (build W4).
   { path: '/bah/vs-rent', faqCount: 5 },
   { path: '/calculators/guard-reserve', faqCount: 2 },

@@ -53,6 +53,14 @@ export function Bah2027Section() {
             </>
           )}
         </p>
+        {/* Once the rates are loaded, /bah/changes has every area's 2027 rate and change. */}
+        {mode === 'loaded' && (
+          <p className="text-sm mt-2" data-testid="bah-2027-changes-link">
+            <Link href="/bah/changes" className="font-medium text-red-700 hover:text-red-800 underline">
+              2027 BAH rates and changes for every housing area →
+            </Link>
+          </p>
+        )}
       </div>
 
       <div>

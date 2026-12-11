@@ -66,10 +66,6 @@ export const CALENDAR_SOURCES = {
   },
   irs202567: { name: 'IRS Notice 2025-67 (2026 limits, the precedent)', url: 'https://www.irs.gov/pub/irs-drop/n-25-67.pdf' },
   irs202666: { name: 'IRS Notice 2026-66 (2027 limits, announced Nov 12, 2026)', url: 'https://www.irs.gov/pub/irs-drop/n-26-66.pdf' },
-  bah2026Release: {
-    name: 'Department of War releases 2026 basic allowance for housing rates (AETC, Dec 11, 2025)',
-    url: 'https://www.aetc.af.mil/News/Article-Display/Article/4359784/department-of-war-releases-2026-basic-allowance-for-housing-rates/',
-  },
   fmr7a1: {
     name: 'DoD FMR Vol. 7A, ch. 1 (paydays)',
     url: 'https://comptroller.war.gov/Portals/45/documents/fmr/current/07a/07a_01.pdf',
@@ -141,15 +137,39 @@ export function bah2027Calendar(
   isoDate: string | null;
   priorReleaseIso: string;
   priorRatesYear: number;
+  /** DoD's national average increase for 2027 (percent), once released and stated. */
+  avgIncreasePct: number | null;
+  /** DoD's 2027 release once out; until then the last release (the one the "expected" text cites). */
+  source: CalendarSource;
 } {
   const prior = config.pastReleases[0];
-  const released =
-    history.find((r) => r.ratesYear === 2027)?.releasedDate ??
-    (config.status === 'released' ? config.releasedDate : null);
+  const row = history.find((r) => r.ratesYear === 2027);
+  const released = row?.releasedDate ?? (config.status === 'released' ? config.releasedDate : null);
   if (released) {
-    return { status: 'official', isoDate: released, priorReleaseIso: prior.releasedDate, priorRatesYear: prior.ratesYear };
+    const sourceUrl = row?.sourceUrl ?? config.releaseSourceUrl;
+    const source: CalendarSource = sourceUrl
+      ? { name: row?.sourceLabel ?? `DoD release, ${formatIsoDate(released)}`, url: sourceUrl }
+      : { name: 'DTMO: Basic Allowance for Housing', url: config.sourceUrl };
+    return {
+      status: 'official',
+      isoDate: released,
+      priorReleaseIso: prior.releasedDate,
+      priorRatesYear: prior.ratesYear,
+      avgIncreasePct: row?.avgIncreasePct ?? config.avgIncreasePct,
+      source,
+    };
   }
-  return { status: 'expected', isoDate: null, priorReleaseIso: prior.releasedDate, priorRatesYear: prior.ratesYear };
+  const priorRow = history.find((r) => r.ratesYear === prior.ratesYear);
+  return {
+    status: 'expected',
+    isoDate: null,
+    priorReleaseIso: prior.releasedDate,
+    priorRatesYear: prior.ratesYear,
+    avgIncreasePct: null,
+    source: priorRow
+      ? { name: priorRow.sourceLabel, url: priorRow.sourceUrl }
+      : { name: 'DTMO: Basic Allowance for Housing', url: config.sourceUrl },
+  };
 }
 
 /** "Last checked" date shown under the calendar (shared watch date). */
@@ -209,11 +229,18 @@ export function getCalendar2027(config: PayRaiseConfig = PAY_RAISE_2027): Calend
       isoDate: bah.isoDate,
       title: '2027 BAH rates',
       body: bah.isoDate
-        ? `DoD published 2027 BAH rates on ${formatIsoDate(bah.isoDate)}, effective January 1, 2027.`
+        ? `DoD released 2027 BAH rates on ${formatIsoDate(bah.isoDate)}${
+            bah.avgIncreasePct !== null
+              ? `: an average ${Math.abs(bah.avgIncreasePct)}% ${bah.avgIncreasePct < 0 ? 'decrease' : 'increase'}`
+              : ''
+          }, effective January 1, 2027.`
         : `Expected mid-December; the ${bah.priorRatesYear} rates were released ${formatIsoDate(bah.priorReleaseIso)}.`,
       status: bah.status,
-      source: CALENDAR_SOURCES.bah2026Release,
-      link: { href: '/bah', label: 'BAH calculator →' },
+      // DoD's 2027 release once out (2027 BAH SEO build); before that, the last release.
+      source: bah.source,
+      link: bah.isoDate
+        ? { href: '/bah/changes#lookup', label: 'Look up your 2027 BAH →' }
+        : { href: '/bah', label: 'BAH calculator →' },
     },
     {
       id: 'dec31-payday',
