@@ -524,6 +524,22 @@ export interface RaiseSignupCopy {
   success: string;
 }
 
+/** "an E-5", "an O-3", "a W-2": E and O are read with a vowel sound, W ("double-u") isn't. */
+export function gradeArticle(grade: PayGrade): 'a' | 'an' {
+  return grade.startsWith('W') ? 'a' : 'an';
+}
+
+/**
+ * Heading of both /pay/raise email signups (the card under the result and the
+ * mid-page form). Follows the raise status: once the raise is final it no longer
+ * offers an email for that day.
+ */
+export function payRaiseSignupHeadline(config: PayRaiseConfig = PAY_RAISE_2027): string {
+  return isRaiseFinal(config)
+    ? 'Get an email when official pay rates change'
+    : 'Get an email when the 2027 raise is final';
+}
+
 /**
  * Wording for the signup card under the /pay/raise result. While the raise is
  * not final it offers one email the day it is; once final it is a generic
@@ -538,36 +554,36 @@ export function raiseSignupCopy(
   yosLabel: string | undefined,
   config: PayRaiseConfig = PAY_RAISE_2027,
 ): RaiseSignupCopy {
-  const generalMicrocopy = 'Only official rate changes. Unsubscribe anytime.';
+  const heading = payRaiseSignupHeadline(config);
+  const generalMicrocopy = 'Only official rate changes. No spam. Unsubscribe anytime.';
   if (isRaiseFinal(config)) {
     return {
       pill: null,
-      heading: 'Get rate-change alerts',
+      heading,
       bodyLead: 'One short email when official pay, BAH, or benefit rates change.',
       bodyWho: null,
       bodyTail: '',
-      button: 'Get rate alerts',
+      button: 'Email me pay updates',
       microcopy: generalMicrocopy,
-      success: "You're on the list.",
+      success: "You're on the list. We'll email you when official rates change.",
     };
   }
-  const bodyWho = grade ? (yosLabel ? `${grade}, ${yosLabel}` : grade) : null;
+  const bodyWho = grade ? (yosLabel ? `${grade} with ${yosLabel}` : grade) : null;
+  // 'law-ceiling': "it's official" could be read as the signing, so name the rate.
   const lead =
     config.status === 'law-ceiling'
-      ? 'One email the day the 2027 rate is official, with a link to your final base pay'
-      : 'One email the day Congress decides, with a link to your final base pay';
+      ? 'One email the day the 2027 rate is official, with a link to your 2027 pay'
+      : "One email the day it's official, with a link to your 2027 pay";
   return {
     pill: 'Not final yet',
-    heading: 'Which raise will you get?',
-    bodyLead: bodyWho ? `${lead} for ` : lead,
+    heading,
+    bodyLead: grade ? `${lead} as ${gradeArticle(grade)} ` : lead,
     bodyWho,
     bodyTail: '.',
     button: "Email me when it's final",
     microcopy: !grade
       ? generalMicrocopy
-      : yosLabel
-        ? 'Saves your grade and years so the link opens your numbers. Unsubscribe anytime.'
-        : 'Saves your grade so the link opens your numbers. Unsubscribe anytime.',
+      : `Saves your grade${yosLabel ? ' and years' : ''} so the link opens your numbers. No spam. Unsubscribe anytime.`,
     success: "You're on the list. We'll email you when the 2027 raise is final.",
   };
 }

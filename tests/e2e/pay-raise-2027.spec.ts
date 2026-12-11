@@ -56,6 +56,7 @@ import {
   chartIntroText,
   raiseCardText,
   raiseSignupCopy,
+  payRaiseSignupHeadline,
   raiseSignupBodyText,
   isRaiseFinal,
   ceilingTableNote,
@@ -959,14 +960,14 @@ test.describe('2027 pay raise — law-ceiling (signed, rate not set)', () => {
     expect(isRaiseFinal(cfg)).toBe(false);
     const c = raiseSignupCopy('E-5', '6 years', cfg);
     expect(c.pill).toBe('Not final yet');
-    expect(c.heading).toBe('Which raise will you get?');
+    expect(c.heading).toBe('Get an email when the 2027 raise is final');
     expect(c.button).toBe("Email me when it's final");
     expect(raiseSignupBodyText(c)).toBe(
-      'One email the day the 2027 rate is official, with a link to your final base pay for E-5, 6 years.',
+      'One email the day the 2027 rate is official, with a link to your 2027 pay as an E-5 with 6 years.',
     );
-    // Pending body unchanged.
-    expect(raiseSignupBodyText(raiseSignupCopy('E-5', '6 years'))).toBe(
-      'One email the day Congress decides, with a link to your final base pay for E-5, 6 years.',
+    // Pending body.
+    expect(raiseSignupBodyText(raiseSignupCopy('E-5', '6 years', { ...PAY_RAISE_2027, status: 'pending' }))).toBe(
+      "One email the day it's official, with a link to your 2027 pay as an E-5 with 6 years.",
     );
   });
 });
@@ -990,6 +991,16 @@ test.describe('2027 pay raise — "Final" only once the rate is stated', () => {
     expect(isRaiseFinal(LAW_CEILING_FIXTURE)).toBe(false);
     for (const c of [ENACTED_BELOW_CEILING, ENACTED_AT_CEILING, ENACTED_FIXTURE, OFFICIAL_FIXTURE, OFFICIAL_FROM_EO]) {
       expect(isRaiseFinal(c)).toBe(true);
+    }
+  });
+
+  test('signup headline (result card and mid-page form) follows the raise status', () => {
+    for (const [name, c] of NOT_FINAL) {
+      expect(payRaiseSignupHeadline(c), name).toBe('Get an email when the 2027 raise is final');
+    }
+    for (const c of [ENACTED_BELOW_CEILING, ENACTED_FIXTURE, OFFICIAL_FIXTURE, OFFICIAL_FROM_EO]) {
+      expect(payRaiseSignupHeadline(c), c.status).toBe('Get an email when official pay rates change');
+      expect(raiseSignupCopy('E-5', '6 years', c).heading).toBe(payRaiseSignupHeadline(c));
     }
   });
 

@@ -3,7 +3,7 @@ import { waitForHydration } from './helpers/hydration';
 import { PAY_RAISE_2027 } from '@/data/pay-raise/2027';
 import { pageTitle, pageDescription } from '@/lib/calculations/payRaise';
 import { combinedPayBahYear } from '@/lib/combinedPayYear';
-import { BAH_2027_STATUS, RAISE_BAH_CARD_UNTIL, raiseBahCard } from '@/data/bah/2027-status';
+import { BAH_2027_STATUS, RAISE_BAH_LINK_UNTIL, raiseBahLinkUntil } from '@/data/bah/2027-status';
 
 // P1: the /pay/raise result → Military Pay Calculator handoff.
 // Every test uses a non-default grade AND years (/pay/raise defaults to E-5,
@@ -12,14 +12,13 @@ import { BAH_2027_STATUS, RAISE_BAH_CARD_UNTIL, raiseBahCard } from '@/data/bah/
 const YEAR = combinedPayBahYear();
 
 /**
- * 2027 BAH SEO build: while 2027 BAH is released and before RAISE_BAH_CARD_UNTIL, the
- * card leads with 2027 BAH and keeps the full-pay link second. The test clock decides
- * which version a test expects (the page re-checks the visitor's date after load).
+ * While 2027 BAH is released and before RAISE_BAH_LINK_UNTIL, the card also has one text
+ * link to the 2027 BAH lookup, under its button. The page decides at build time and
+ * re-checks the visitor's date after load, so the test clock decides what a test expects.
  */
-const CARD = raiseBahCard();
-const BAH_VERSION_NOW = !!CARD?.showAtBuild;
-/** A visitor's date on which the card is the total-pay version again. */
-const AFTER_SWITCH = new Date(`${RAISE_BAH_CARD_UNTIL}T12:00:00`);
+const BAH_LINK_NOW = raiseBahLinkUntil() !== null;
+/** A visitor's date on which the card has no BAH link. */
+const AFTER_SWITCH = new Date(`${RAISE_BAH_LINK_UNTIL}T12:00:00`);
 
 type GaCall = unknown[];
 
@@ -39,7 +38,7 @@ async function recordGa(page: Page) {
   return { events: (name: string) => calls.filter((c) => c[0] === 'event' && c[1] === name).map((c) => c[2]) };
 }
 
-/** Shows the total-pay version: the visitor's clock on the switch date. */
+/** The visitor's clock on the switch date: no BAH link. */
 async function afterSwitch(page: Page) {
   await page.clock.setFixedTime(AFTER_SWITCH);
 }
@@ -58,13 +57,7 @@ async function blockOptimizedImages(page: Page) {
   await page.route('**/_next/image**', (route) => route.abort());
 }
 
-test.describe('/pay/raise → total compensation handoff (total-pay version)', () => {
-  // These run with the visitor's clock on RAISE_BAH_CARD_UNTIL, when the card is the
-  // original total-pay version again (it is the only version once 2027 BAH is old news).
-  test.beforeEach(async ({ page }) => {
-    await afterSwitch(page);
-  });
-
+test.describe('/pay/raise → total compensation handoff', () => {
   test('O-3, 8 years: block under the result, exact href and copy', async ({ page }) => {
     await page.goto('/pay/raise?grade=o3&yos=8');
     await expect(page.locator('#raise-grade')).toHaveValue('O-3');
@@ -72,14 +65,12 @@ test.describe('/pay/raise → total compensation handoff (total-pay version)', (
 
     const block = page.getByTestId('raise-handoff');
     await expect(block).toBeVisible();
-    await expect(block).toHaveAttribute('data-version', 'total-pay');
     await expect(page.getByText('Basic pay is only part of what you make.')).toBeVisible();
     await expect(
       page.getByText(
         `Add your duty station to see your full ${YEAR} pay as an O-3 with 8 years of service: base pay, BAH, BAS, the tax advantage, and the civilian salary it equals.`,
       ),
     ).toBeVisible();
-    await expect(page.getByTestId('raise-bah-link')).toHaveCount(0);
 
     const link = page.getByTestId('raise-handoff-link');
     await expect(link).toHaveText('See my full military pay →');
@@ -130,34 +121,37 @@ test.describe('/pay/raise → total compensation handoff (total-pay version)', (
   });
 });
 
-test.describe('/pay/raise result card: 2027 BAH version (while 2027 BAH is new)', () => {
-  test.skip(!BAH_VERSION_NOW, `shows only while 2027 BAH is released and before ${RAISE_BAH_CARD_UNTIL}`);
+test.describe('/pay/raise result card: 2027 BAH text link (while 2027 BAH is new)', () => {
+  test.skip(!BAH_LINK_NOW, `shows only while 2027 BAH is released and before ${RAISE_BAH_LINK_UNTIL}`);
 
-  test('O-3, 8 years: heading from DoD\'s average, BAH link first, full-pay link second', async ({ page }) => {
+  test('one plain text link under the full-pay button; neutral card (no red edge or button)', async ({ page }) => {
     await page.goto('/pay/raise?grade=o3&yos=8');
     const block = page.getByTestId('raise-handoff');
-    await expect(block).toHaveAttribute('data-version', 'bah-2027');
-    const avg = BAH_2027_STATUS.avgIncreasePct!;
-    await expect(page.getByTestId('raise-bah-heading')).toHaveText(`2027 BAH is out: up ${avg}% on average`);
-    expect(CARD!.heading).toBe(`2027 BAH is out: up ${avg}% on average`);
-    await expect(page.getByText(CARD!.body)).toBeVisible();
-    await expect(page.getByText('Basic pay is only part of what you make.')).toBeHidden();
-
     const bah = page.getByTestId('raise-bah-link');
-    await expect(bah).toHaveText('Look up your 2027 BAH as an O-3 →');
+    await expect(bah).toHaveText('2027 BAH is out: look up yours as an O-3 →');
     await expect(bah).toHaveAttribute('href', '/bah/changes?rank=o3#lookup');
-    const full = page.getByTestId('raise-handoff-link');
-    await expect(full).toHaveText(`See my full ${YEAR} pay →`);
-    await expect(full).toHaveAttribute('href', '/calculators/total-compensation?rank=o3&yos=8');
-    // One visible link of each; the inactive version's link is inert.
-    await expect(block.locator('a[href^="/calculators/total-compensation"]:visible')).toHaveCount(1);
+    // The card's text is the total-pay version: no BAH heading or average.
+    await expect(block.locator('p').first()).toHaveText('Basic pay is only part of what you make.');
+    await expect(block).not.toContainText('%');
+    await expect(block.getByRole('link')).toHaveText(['See my full military pay →', '2027 BAH is out: look up yours as an O-3 →']);
+
+    const full = await page.getByTestId('raise-handoff-link').boundingBox();
+    const b = await bah.boundingBox();
+    expect(b!.y).toBeGreaterThanOrEqual(full!.y + full!.height);
+    const style = await bah.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, border: s.borderTopWidth, line: s.textDecorationLine };
+    });
+    expect(style).toEqual({ bg: 'rgba(0, 0, 0, 0)', border: '0px', line: 'underline' });
+    await expect(block.locator('[class*="bg-red"], [class*="border-red"]')).toHaveCount(0);
   });
 
   test('the BAH link follows the selected grade ("a W-2"); O-10 keeps its rank', async ({ page }) => {
     await page.goto('/pay/raise?grade=o3&yos=8');
     const grade = page.locator('#raise-grade');
+    await expect(grade).toHaveValue('O-3');
     await grade.selectOption('W-2');
-    await expect(page.getByTestId('raise-bah-link')).toHaveText('Look up your 2027 BAH as a W-2 →');
+    await expect(page.getByTestId('raise-bah-link')).toHaveText('2027 BAH is out: look up yours as a W-2 →');
     await expect(page.getByTestId('raise-bah-link')).toHaveAttribute('href', '/bah/changes?rank=w2#lookup');
     await grade.selectOption('O-10');
     await page.locator('#raise-yos').selectOption('26');
@@ -194,25 +188,35 @@ test.describe('/pay/raise result card: 2027 BAH version (while 2027 BAH is new)'
     await expect(page.locator('#bah-lookup-dep')).toHaveValue('yes');
   });
 
-  test(`with the clock on ${RAISE_BAH_CARD_UNTIL} the card is the total-pay version, same size`, async ({ page }) => {
+  test(`with the clock on ${RAISE_BAH_LINK_UNTIL} the BAH link is gone, the rest of the card unchanged, same size`, async ({ page }) => {
+    test.slow(); // two full page loads
     await page.goto('/pay/raise?grade=o3&yos=8');
     const block = page.getByTestId('raise-handoff');
-    await expect(block).toHaveAttribute('data-version', 'bah-2027');
-    const bahBox = await block.boundingBox();
+    await expect(page.getByTestId('raise-bah-link')).toBeVisible();
+    const before = await block.boundingBox();
 
     await afterSwitch(page);
     await page.goto('/pay/raise?grade=o3&yos=8');
-    await expect(block).toHaveAttribute('data-version', 'total-pay');
+    await expect(page.getByTestId('raise-bah-link')).toBeHidden();
+    await expect(block.getByRole('link')).toHaveText(['See my full military pay →']); // hidden from readers too
     await expect(page.getByText('Basic pay is only part of what you make.')).toBeVisible();
-    await expect(page.getByTestId('raise-bah-link')).toHaveCount(0);
-    await expect(page.getByTestId('raise-handoff-link')).toHaveText('See my full military pay →');
-    const totalBox = await block.boundingBox();
-    expect(totalBox!.height).toBe(bahBox!.height);
-    expect(totalBox!.width).toBe(bahBox!.width);
+    await expect(page.getByTestId('raise-handoff-link')).toHaveAttribute('href', '/calculators/total-compensation?rank=o3&yos=8');
+    const after = await block.boundingBox();
+    expect(after!.height).toBe(before!.height);
+    expect(after!.width).toBe(before!.width);
   });
 });
 
-test.describe('/pay/raise result card (either version)', () => {
+test('raiseBahLinkUntil: released and before the switch date only', () => {
+  const released = { ...BAH_2027_STATUS, status: 'released' as const };
+  expect(RAISE_BAH_LINK_UNTIL).toBe('2027-02-15');
+  expect(raiseBahLinkUntil(released, '2026-12-11')).toBe(RAISE_BAH_LINK_UNTIL);
+  expect(raiseBahLinkUntil(released, '2027-02-14')).toBe(RAISE_BAH_LINK_UNTIL);
+  expect(raiseBahLinkUntil(released, '2027-02-15')).toBeNull();
+  expect(raiseBahLinkUntil({ ...BAH_2027_STATUS, status: 'pending' }, '2026-12-11')).toBeNull();
+});
+
+test.describe('/pay/raise result card: limits', () => {
   test('no DFAS rate (E-9, 5 years): no block', async ({ page }) => {
     await page.goto('/pay/raise?grade=E-9&yos=5');
     await expect(page.locator('#raise-grade')).toHaveValue('E-9');

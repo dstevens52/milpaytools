@@ -81,19 +81,6 @@
       "section": "Known flaky tests"
     },
     {
-      "id": "deployment-share-round-trip",
-      "kind": "flaky",
-      "file": "deployment-math.spec.ts",
-      "line": 425,
-      "title": "Deployment calculator — share link › round trip: every input survives copy link → reload",
-      "browsers": [
-        "webkit"
-      ],
-      "ciOnly": false,
-      "reason": "BAH line read $3,054 instead of $2,427 right after reload (looks like a lookup race), once (2026-11-15).",
-      "section": "Known flaky tests"
-    },
-    {
       "id": "data-accuracy-va-40-spouse",
       "kind": "flaky",
       "file": "data-accuracy.spec.ts",

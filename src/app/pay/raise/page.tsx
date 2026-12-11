@@ -30,6 +30,7 @@ import {
   COMPARE_EARLIER_LABEL,
   CAP_NOTE_PENDING,
   ESTIMATE_NOTE,
+  payRaiseSignupHeadline,
   type NextStep,
 } from '@/lib/calculations/payRaise';
 import {
@@ -49,7 +50,7 @@ import { CalculatorEmailSignup } from '@/components/CalculatorEmailSignup';
 import { KeyDates2027 } from '@/components/KeyDates2027';
 import { vaRatesPageLinkBlurb } from '@/lib/calculations/vaRatesPage';
 import { PayRaiseCalculator } from '@/components/calculators/pay-raise/PayRaiseCalculator';
-import { payRaiseSignupHeadline, raiseBahCard } from '@/data/bah/2027-status';
+import { raiseBahLinkUntil } from '@/data/bah/2027-status';
 import { RaiseChartTabs } from '@/components/calculators/pay-raise/RaiseChartTabs';
 
 // Static route: takes precedence over /pay/[rank] (dynamicParams = false there),
@@ -302,7 +303,7 @@ export default function PayRaisePage() {
             Your 2027 base pay
           </h2>
           <p className="text-sm text-zinc-600 mb-4">{calculatorIntroText(config)}</p>
-          <PayRaiseCalculator bahCard={raiseBahCard()} />
+          <PayRaiseCalculator bahLinkUntil={raiseBahLinkUntil()} />
         </section>
 
         {/* ── Full chart. "Compare earlier proposals" is CSS only (globals.css → .raise-chart) ── */}
@@ -379,7 +380,7 @@ export default function PayRaisePage() {
           <KeyDates2027 variant="full" lastChecked={config.lastChecked} />
         </section>
 
-        <CalculatorEmailSignup headline={payRaiseSignupHeadline()} />
+        <CalculatorEmailSignup headline={payRaiseSignupHeadline(config)} />
 
         {/* ── Retiree COLA (DFAS/SSA figures only: src/data/retiree-cola/2027.ts) ── */}
         <section id={RETIREE_COLA_SECTION_ID} className="scroll-mt-20" aria-labelledby="retiree-cola-h" data-testid="retiree-cola-section">
