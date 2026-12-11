@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { ogImage } from '@/lib/og';
 import Image from 'next/image';
 import Link from 'next/link';
+import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
+import { reviewedWebPageSchema } from '@/lib/schema';
 import { EmailSignup } from '@/components/EmailSignup';
 
 export const metadata: Metadata = {
@@ -91,6 +94,7 @@ const SITUATION_CARDS = [
 export default function NavigatingServicePage() {
   return (
     <>
+      <JsonLdScript schema={reviewedWebPageSchema({ name: metadata.title as string, url: '/guides/navigating-service' })} />
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
       <section
         className="relative overflow-hidden border-b border-zinc-200"
@@ -138,6 +142,7 @@ export default function NavigatingServicePage() {
               stations, estimate PCS costs, and see how combat zone tax savings add up — before you
               make decisions.
             </p>
+            <ReviewedBy path="/guides/navigating-service" className="-mt-2 mb-4" />
 
             {/* Primary CTA */}
             <Link

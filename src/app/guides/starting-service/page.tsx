@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { ogImage } from '@/lib/og';
 import Link from 'next/link';
+import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
+import { reviewedWebPageSchema } from '@/lib/schema';
 import { lookupBasePay, calculateTotalCompensation } from '@/lib/calculations/total-compensation';
 import { combinedBahForZip } from '@/lib/calculations/bah';
 import { BAS_RATES } from '@/data/constants';
@@ -85,6 +88,7 @@ function ArrowRight() {
 export default function StartingServicePage() {
   return (
     <>
+      <JsonLdScript schema={reviewedWebPageSchema({ name: metadata.title as string, url: '/guides/starting-service' })} />
       {/* ── Hero ─────────────────────────────────────────────────────────────── */}
       <section
         className="relative overflow-hidden border-b border-zinc-200"
@@ -133,6 +137,7 @@ export default function StartingServicePage() {
               advantages, healthcare value, and TSP match—so you can make smart money decisions
               from the start.
             </p>
+            <ReviewedBy path="/guides/starting-service" className="-mt-2 mb-4" />
 
             {/* Primary CTA */}
             <TrackedLink

@@ -26,6 +26,7 @@ import { OPEN_SEASON_2026_STATUS } from '@/data/tricare/2027/openSeason';
 import { AuthorBio } from '@/components/blog/AuthorBio';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { articleSchema, faqPageSchema } from '@/lib/schema';
 import { ogImage, ogSubFromDescription } from '@/lib/og';
 
@@ -438,7 +439,7 @@ export default async function BlogPostPage({
 
   return (
     <>
-      <JsonLdScript schema={articleSchema({ title: post.title, description: post.description, datePublished: post.date, dateModified: post.updated, url: `/blog/${slug}` })} />
+      <JsonLdScript schema={articleSchema({ title: post.title, description: post.description, datePublished: post.date, dateModified: post.updated, url: `/blog/${slug}`, reviewed: true })} />
       {postFaqs && <JsonLdScript schema={faqPageSchema(postFaqs)} />}
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Parent guide breadcrumb */}
@@ -466,6 +467,7 @@ export default async function BlogPostPage({
             {formatDate(post.date)} · {post.readTime} min read · By {post.author}
           </span>
         </div>
+        <ReviewedBy path={`/blog/${slug}`} className="-mt-1.5 mb-3" />
         <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 leading-tight mb-4">
           {post.title}
         </h1>

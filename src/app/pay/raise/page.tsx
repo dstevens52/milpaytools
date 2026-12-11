@@ -43,6 +43,7 @@ import {
 } from '@/types/military';
 import { formatCurrency } from '@/lib/utils';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { breadcrumbListSchema, webApplicationSchema, faqPageSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
@@ -239,6 +240,7 @@ export default function PayRaisePage() {
           description: DESC,
           url: '/pay/raise',
           dateModified: config.lastChecked,
+          reviewed: true,
         })}
       />
       <JsonLdScript schema={faqPageSchema(faqs)} />
@@ -281,6 +283,7 @@ export default function PayRaisePage() {
               <p className="text-sm sm:text-base text-zinc-800 leading-relaxed">{statusText(config)}</p>
             </div>
           )}
+          <ReviewedBy path="/pay/raise" className="mt-3" />
 
           {/* ── Jump links (plain anchors, no sticky bar) ──────────────────── */}
           <nav aria-label="On this page" className="mt-3 text-sm" data-testid="raise-jump-links">

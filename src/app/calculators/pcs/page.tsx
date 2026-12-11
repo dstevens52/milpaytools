@@ -5,6 +5,7 @@ import { CalcStepStrip } from '@/components/calculators/shared/CalcStepStrip';
 import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSummary';
 import { PCSCalculator } from '@/components/calculators/pcs/PCSCalculator';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { FaqSection, type FaqItem } from '@/components/FaqSection';
 import { webApplicationSchema } from '@/lib/schema';
 import { calculatePCS, calculateTLE, calculateTravelDays } from '@/lib/calculations/pcs';
@@ -139,7 +140,7 @@ export default function PCSPage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: 'PCS Calculator 2026', description: PCS_DESC, url: '/calculators/pcs' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: 'PCS Calculator 2026', description: PCS_DESC, url: '/calculators/pcs', reviewed: true })} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
         className="border-b border-zinc-200"
@@ -165,6 +166,7 @@ export default function PCSPage() {
               See how PPM pay works below.
             </a>
           </p>
+          <ReviewedBy path="/calculators/pcs" className="mt-2" />
         </div>
 
         {/* ── 3-step plan strip ──────────────────────────────────────── */}

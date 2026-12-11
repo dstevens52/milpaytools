@@ -61,6 +61,7 @@ export default function BahVsRentPage() {
           datePublished: BAH_VS_RENT_PUBLISHED,
           dateModified: MODIFIED,
           url: BAH_VS_RENT_PATH,
+          reviewed: true,
         })}
       />
       <JsonLdScript schema={bahVsRentDatasetSchema(D)} />

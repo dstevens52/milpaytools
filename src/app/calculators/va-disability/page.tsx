@@ -7,6 +7,7 @@ import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSum
 import { VADisabilityCalculator } from '@/components/calculators/va-disability/VADisabilityCalculator';
 import { DataCurrencyBadge } from '@/components/calculators/shared/DataCurrencyBadge';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { webApplicationSchema, faqPageSchema } from '@/lib/schema';
 import { calculateCombinedRating, getCompensation } from '@/lib/calculations/va-disability';
 import { formatCurrency } from '@/lib/utils';
@@ -113,7 +114,7 @@ export default function VADisabilityPage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: OG_TITLE, description: DESCRIPTION, url: '/calculators/va-disability' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: OG_TITLE, description: DESCRIPTION, url: '/calculators/va-disability', reviewed: true })} />
       <JsonLdScript schema={faqPageSchema(faqs)} />
 
       {/* ── Page intro ───────────────────────────────────────────────── */}
@@ -129,6 +130,7 @@ export default function VADisabilityPage() {
             Enter each service-connected condition to see the official VA whole-person formula
             applied step by step, with the bilateral factor calculated automatically.
           </p>
+          <ReviewedBy path="/calculators/va-disability" className="mb-3" />
           <div className="inline-flex items-center gap-2.5 rounded-full bg-zinc-900 px-4 py-1.5 mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 flex-none" aria-hidden="true" />
             <span className="text-[11px] font-semibold text-white uppercase tracking-wide">

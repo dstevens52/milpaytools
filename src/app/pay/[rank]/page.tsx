@@ -17,6 +17,7 @@ import { BAH_YEAR } from '@/data/bah/current';
 import { calculateTotalCompensation } from '@/lib/calculations/total-compensation';
 import { formatCurrency, getYOSBracket, estimateMarginalRate } from '@/lib/utils';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { TrackedLink } from '@/components/TrackedLink';
 import { articleSchema, faqPageSchema, breadcrumbListSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
@@ -424,6 +425,7 @@ export default async function RankPayPage({
     description: `2026 ${rank.title} basic pay by years of service, plus BAH, BAS, and total compensation.`,
     datePublished: PAY_PAGES_PUBLISHED_ISO,
     url: pageUrl,
+    reviewed: true,
   });
   const faqSchema = faqPageSchema(faqs);
   const breadcrumbSchema = breadcrumbListSchema([
@@ -460,6 +462,7 @@ export default async function RankPayPage({
                 : `${formatCurrency(minPay, true)} to ${formatCurrency(maxPay, true)} a month`
             } — but basic pay is only the taxable slice of the package. This page shows the full 2026 ${rank.title} pay ${isFlat ? 'picture' : 'progression by years of service'}, then adds the parts a base-pay table hides: housing allowance, food allowance, and what they're worth because they're excluded from federal taxable income.`}
           </p>
+          <ReviewedBy path={pageUrl} className="mt-2" />
           <p className="mt-3 text-sm">
             <TrackedLink
               href={`/pay/raise?grade=${gradeToParam(rank.grade)}`}

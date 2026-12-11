@@ -7,6 +7,7 @@ import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSum
 import { CompareCalculator } from '@/components/calculators/compare/CompareCalculator';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { webApplicationSchema } from '@/lib/schema';
 import { compareLocations } from '@/lib/calculations/compare';
 import { getMHACode, getLocationDisplayName, combinedBahForZip, pendingBahForZip } from '@/lib/calculations/bah';
@@ -90,7 +91,7 @@ export default function ComparePage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: 'Compare Your PCS Move 2026', description: 'Compare BAH, after-tax pay, and total compensation between your current and new duty station. See the real financial difference of your PCS move using 2026 official data.', url: '/calculators/compare' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: 'Compare Your PCS Move 2026', description: 'Compare BAH, after-tax pay, and total compensation between your current and new duty station. See the real financial difference of your PCS move using 2026 official data.', url: '/calculators/compare', reviewed: true })} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
         className="border-b border-zinc-200"
@@ -110,6 +111,7 @@ export default function ComparePage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             Compare your current and new station side by side — BAH, CONUS COLA eligibility, and estimated pay after income taxes.
           </p>
+          <ReviewedBy path="/calculators/compare" className="mt-2" />
         </div>
 
         {/* ── 3-step plan strip ──────────────────────────────────────── */}

@@ -5,6 +5,7 @@ import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSum
 import { TransitionReadinessCalculator } from '@/components/calculators/transition-readiness/TransitionReadinessCalculator';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { webApplicationSchema } from '@/lib/schema';
 import {
   getTransitionReadinessExample,
@@ -68,6 +69,7 @@ export default function TransitionReadinessPage() {
           name: 'Transition Readiness Calculator 2026',
           description: DESC,
           url: CANONICAL,
+          reviewed: true,
         })}
       />
 
@@ -91,6 +93,7 @@ export default function TransitionReadinessPage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             Find out if you can afford to leave the military — compare your current compensation against civilian income, healthcare costs, and emergency fund runway.
           </p>
+          <ReviewedBy path="/calculators/transition-readiness" className="mt-2" />
         </div>
 
         {/* ── 3-step plan strip ──────────────────────────────────────── */}

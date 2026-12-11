@@ -134,6 +134,7 @@ export default async function StationPage({
       datePublished: '2026-04-27',
       dateModified: /^\d{4}-\d{2}-\d{2}$/.test(v2.lastReviewed) ? v2.lastReviewed : undefined,
       url: `/bah/${v2.slug}`,
+      reviewed: true,
     });
     const faq = faqPageSchema(oconusFaqs({ name: v2.name, ohaLocalityCode: v2.ohaLocalityCode.value }));
     return (
@@ -215,6 +216,7 @@ export default async function StationPage({
     description: `${CURRENT_BAH_YEAR} BAH rates for ${station.name} — full pay grade table with and without dependents.`,
     datePublished: '2026-04-27',
     url: pageUrl,
+    reviewed: true,
   });
 
   const mhaLabel = locationName ?? station.city;

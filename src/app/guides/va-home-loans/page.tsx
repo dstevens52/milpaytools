@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ComponentProps } from 'react';
 import { TrackedLink } from '@/components/TrackedLink';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { articleSchema, faqPageSchema } from '@/lib/schema';
 import { AuthorBio } from '@/components/blog/AuthorBio';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
@@ -638,7 +639,7 @@ const RELATED_ARTICLES = [
 export default function VAHomeLoansGuidePage() {
   return (
     <>
-      <JsonLdScript schema={articleSchema({ title: 'VA Home Loans Guide 2026', description: DESC, datePublished: DATE, dateModified: UPDATED, url: CANONICAL })} />
+      <JsonLdScript schema={articleSchema({ title: 'VA Home Loans Guide 2026', description: DESC, datePublished: DATE, dateModified: UPDATED, url: CANONICAL, reviewed: true })} />
       <JsonLdScript schema={faqPageSchema(FAQS)} />
 
       {/* ── Breadcrumb ── */}
@@ -675,6 +676,7 @@ export default function VAHomeLoansGuidePage() {
             Estimate your payment, funding fee, and BAH coverage in one place — then decide
             whether a VA loan fits your budget, PCS timeline, and long-term plan.
           </p>
+          <ReviewedBy path="/guides/va-home-loans" className="-mt-5 mb-7" />
 
           {/* Informational callout */}
           <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">

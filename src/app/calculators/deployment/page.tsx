@@ -6,6 +6,7 @@ import { CalcStepStrip } from '@/components/calculators/shared/CalcStepStrip';
 import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSummary';
 import { DeploymentCalculator } from '@/components/calculators/deployment/DeploymentCalculator';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { webApplicationSchema } from '@/lib/schema';
 import { calculateDeployment } from '@/lib/calculations/deployment';
 import { combinedBahForZip, pendingBahForZip } from '@/lib/calculations/bah';
@@ -99,7 +100,7 @@ export default function DeploymentPage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: 'Deployment Pay Calculator 2026', description: 'Free 2026 deployment pay calculator for every branch: HFP/IDP, Hardship Duty Pay, FSA, CZTE tax savings and Savings Deposit Program interest. All ranks.', url: '/calculators/deployment' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: 'Deployment Pay Calculator 2026', description: 'Free 2026 deployment pay calculator for every branch: HFP/IDP, Hardship Duty Pay, FSA, CZTE tax savings and Savings Deposit Program interest. All ranks.', url: '/calculators/deployment', reviewed: true })} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
         className="border-b border-zinc-200"
@@ -119,6 +120,7 @@ export default function DeploymentPage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             See how much more you take home during a deployment — HFP, tax exclusion, Family Separation Allowance, and SDP growth in one view.
           </p>
+          <ReviewedBy path="/calculators/deployment" className="mt-2" />
         </div>
 
         {/* ── 3-step plan strip ──────────────────────────────────────── */}

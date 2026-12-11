@@ -6,6 +6,7 @@ import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSum
 import { EducationCalculator } from '@/components/calculators/education/EducationCalculator';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { webApplicationSchema } from '@/lib/schema';
 import { compareAllBenefits } from '@/lib/calculations/education';
 import { getLocationDisplayName } from '@/lib/calculations/bah';
@@ -80,7 +81,7 @@ export default function EducationCalculatorPage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: 'Military Education Benefits Comparison Calculator 2026', description: 'Compare Post-9/11 GI Bill, VR&E (Chapter 31), Tuition Assistance, and Montgomery GI Bill side by side. See total program value by ZIP code, school type, and eligibility.', url: '/calculators/education' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: 'Military Education Benefits Comparison Calculator 2026', description: 'Compare Post-9/11 GI Bill, VR&E (Chapter 31), Tuition Assistance, and Montgomery GI Bill side by side. See total program value by ZIP code, school type, and eligibility.', url: '/calculators/education', reviewed: true })} />
 
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
@@ -100,6 +101,7 @@ export default function EducationCalculatorPage() {
           <p className="text-zinc-600 text-sm sm:text-base leading-relaxed max-w-2xl">
             Compare the total dollar value of Post-9/11 GI Bill, VR&amp;E, Tuition Assistance, and Montgomery GI Bill for your specific school and situation.
           </p>
+          <ReviewedBy path="/calculators/education" className="mt-2" />
         </div>
 
         {/* ── 3-step plan strip ──────────────────────────────────────── */}

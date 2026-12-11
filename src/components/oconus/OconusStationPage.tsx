@@ -13,6 +13,7 @@ import {
 } from '@/data/oconus/sharedCopy';
 import { CALCULATORS, OCONUS_NEXT_CALCULATORS, OCONUS_NEXT_LINKS_MAX } from '@/data/calculators';
 import { OconusAllowanceExplainer, MaybeLink, isPendingUrl } from '@/components/oconus/OconusAllowanceExplainer';
+import { ReviewedBy } from '@/components/ReviewedBy';
 
 // v2 OCONUS station template. No rates, no cost figures: every station fact
 // comes from src/data/oconus/<station>.ts and carries its own source link.
@@ -176,6 +177,7 @@ export function OconusStationPage({
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight mb-1">{oconusH1(station)}</h1>
             <p className="text-sm text-white/60">{subtitle}</p>
+            <ReviewedBy path={`/bah/${station.slug}`} tone="dark" className="mt-2" />
           </div>
           <div className="border-t border-white/10 px-4 sm:px-6 lg:px-8 py-5">
             <ol className="flex flex-col gap-4 sm:flex-row sm:gap-0">

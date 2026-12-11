@@ -6,6 +6,7 @@ import { CalculatorSummary } from '@/components/calculators/shared/CalculatorSum
 import { ExampleBox, ExampleTable, ExampleRow } from '@/components/calculators/shared/ExampleBox';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { FaqSection, type FaqItem } from '@/components/FaqSection';
 import { webApplicationSchema } from '@/lib/schema';
 import { formatCurrency } from '@/lib/utils';
@@ -101,6 +102,7 @@ export default function VARefinancePage() {
         name: 'VA Refinance Calculator 2026',
         description: DESC,
         url: CANONICAL,
+        reviewed: true,
       })} />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
@@ -130,6 +132,7 @@ export default function VARefinancePage() {
                 Compare your current VA loan to a new rate. See the monthly payment change, the months to recover closing costs, the cost over the full term, and whether an IRRRL meets VA&apos;s requirements.
               </p>
 
+              <ReviewedBy path="/calculators/va-refinance" className="mt-2" />
             </div>
           </div>
 

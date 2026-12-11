@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { FaqSection } from '@/components/FaqSection';
 import { BaseNames, breakable } from '@/components/bah-stations/BahAreaLabel';
 import { BahChangesTable } from '@/components/bah-stations/BahChangesTable';
-import { breadcrumbListSchema } from '@/lib/schema';
+import { breadcrumbListSchema, reviewedWebPageSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
 import { formatBahDate } from '@/data/bah/midYear';
 import { currentBahChanges } from '@/lib/calculations/bahChangesData';
@@ -378,6 +379,7 @@ export default function BahChangesPage() {
         ])}
       />
       <JsonLdScript schema={bahChangesDatasetSchema(C)} />
+      <JsonLdScript schema={reviewedWebPageSchema({ name: TITLE, url: BAH_CHANGES_PATH })} />
 
       {/* ── Hero ────────────────────────────────────────────────────────── */}
       <section
@@ -403,6 +405,7 @@ export default function BahChangesPage() {
             )}
             {lead.after}
           </p>
+          <ReviewedBy path={BAH_CHANGES_PATH} className="mb-3" />
           <nav aria-label="On this page" className="text-sm" data-testid="bah-changes-jump-links">
             {JUMP_LINKS.map((l, i) => (
               <span key={l.href}>

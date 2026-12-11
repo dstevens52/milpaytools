@@ -8,6 +8,7 @@ import { TotalCompensationCalculator } from '@/components/calculators/total-comp
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { DesktopHeroImage } from '@/components/DesktopHeroImage';
 import { JsonLdScript } from '@/components/JsonLdScript';
+import { ReviewedBy } from '@/components/ReviewedBy';
 import { FaqSection, type FaqItem } from '@/components/FaqSection';
 import { webApplicationSchema } from '@/lib/schema';
 import { calculateTotalCompensation } from '@/lib/calculations/total-compensation';
@@ -86,7 +87,7 @@ export default function TotalCompensationPage() {
 
   return (
     <>
-      <JsonLdScript schema={webApplicationSchema({ name: 'Military Pay Calculator 2026', description: TC_DESC, url: '/calculators/total-compensation' })} />
+      <JsonLdScript schema={webApplicationSchema({ name: 'Military Pay Calculator 2026', description: TC_DESC, url: '/calculators/total-compensation', reviewed: true })} />
       {/* ── Hero ─────────────────────────────────────────────────────── */}
       <section
         className="relative overflow-hidden border-b border-zinc-200 md:min-h-[340px]"
@@ -133,6 +134,7 @@ export default function TotalCompensationPage() {
                 Your total compensation: base pay, BAH, BAS, TSP match, and tax advantage.
               </p>
 
+              <ReviewedBy path="/calculators/total-compensation" className="mt-2" />
             </div>
           </div>
 
