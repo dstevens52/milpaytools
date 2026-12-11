@@ -17,7 +17,7 @@ import {
 import type { DutyStation } from '@/data/duty-stations/stations';
 import type { StateTaxInfo } from '@/data/compare/stateTax';
 import { YoYDelta } from '@/components/calculators/bah/YoYDelta';
-import { bahVsRentClause, hudFmrCardLabel, hudFmrSourceLabel } from '@/lib/rentCompare';
+import { bahVsRentClause, fmrRangeIsFlat, hudFmrCardLabel, hudFmrSourceLabel, HUD_FMR_EXPLAINER } from '@/lib/rentCompare';
 import { fireShareEvent, fireDeepLinkEvent, fireStationRateLookup } from '@/lib/analytics';
 import { gradeToParam } from '@/lib/urlParams';
 import { COLA_SOURCE, DATA_YEAR as COLA_YEAR } from '@/data/cola/2026/constants';
@@ -959,9 +959,21 @@ export function StationPageClient({
           {hasRates && fmr2br && fmrYear && selectedBAH > 0 && (
             <div className="bg-white rounded-lg border border-zinc-200 p-6">
               <h2 className="text-lg font-semibold text-zinc-900 mb-3">BAH vs. Local Rent</h2>
+              {/* Same words as fmrRangeSentence (FAQ answer, BAH kit), with <strong> figures.
+                  The figures are spread across ZIP-code benchmarks, not individual rentals. */}
               <p className="text-sm text-zinc-700 leading-relaxed mb-4">
-                Across this area, 2-bedroom Fair Market Rent runs about{' '}
-                <strong>{fmt(fmr2br.p25)}–{fmt(fmr2br.p75)}</strong> (median <strong>{fmt(fmr2br.median)}</strong>).
+                {fmrRangeIsFlat(fmr2br) ? (
+                  <>
+                    HUD&apos;s 2-bedroom Fair Market Rent is <strong>{fmt(fmr2br.median)}</strong>{' '}
+                    in at least half of this area&apos;s ZIP codes.
+                  </>
+                ) : (
+                  <>
+                    In the middle half of this area&apos;s ZIP codes, HUD&apos;s 2-bedroom Fair Market Rent runs
+                    about <strong>{fmt(fmr2br.p25)}–{fmt(fmr2br.p75)}</strong> (median{' '}
+                    <strong>{fmt(fmr2br.median)}</strong>).
+                  </>
+                )}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4">
@@ -981,21 +993,24 @@ export function StationPageClient({
                     {fmt(fmr2br.median)}
                     <span className="text-sm font-normal text-zinc-500"> median</span>
                   </p>
-                  <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
-                    {fmt(fmr2br.p25)}–{fmt(fmr2br.p75)} range
-                  </p>
+                  {!fmrRangeIsFlat(fmr2br) && (
+                    <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
+                      {fmt(fmr2br.p25)}–{fmt(fmr2br.p75)}, middle half of ZIPs
+                    </p>
+                  )}
                 </div>
               </div>
               <p className="text-sm text-zinc-600 leading-relaxed mb-3">
                 {bahVsRentClause(selectedBAH, fmr2br, `${selectedGrade} ${hasDependents ? 'with dependents' : 'without dependents'}`)}
               </p>
+              <p className="text-sm text-zinc-500 leading-relaxed mb-3">{HUD_FMR_EXPLAINER}</p>
               <p className="text-sm text-zinc-500 leading-relaxed mb-3">
                 BAH is designed to cover about 95% of typical local housing costs — rent plus utilities —
                 for a member&apos;s pay grade and dependency status, leaving a roughly 5% member cost share.
               </p>
               <p className="text-xs text-zinc-400 leading-relaxed">
                 {/* One text node (a template literal), so the HTML matches the old static text. */}
-                {`${hudFmrSourceLabel(fmrYear)}. 2-bedroom is the reference point closest to junior- and mid-grade housing; larger households and senior grades typically need more space. Rent figures are HUD Small Area Fair Market Rents matched to this installation's Military Housing Area by ZIP code. MHA boundaries and HUD rent areas don't align perfectly, so these are area-level reference figures, not a personalized rent estimate. FMR is a gross-rent figure that includes tenant-paid utilities — the same basis BAH is built on.`}
+                {`${hudFmrSourceLabel(fmrYear)}. 2-bedroom is the reference point closest to junior- and mid-grade housing; larger households and senior grades typically need more space. Rent figures are HUD Small Area Fair Market Rents matched to this installation's Military Housing Area by ZIP code. MHA boundaries and HUD rent areas don't align perfectly, so these are area-level reference figures, not a personalized rent estimate. The range and median describe ZIP-code benchmarks, not individual listings. FMR is a gross-rent figure that includes tenant-paid utilities — the same basis BAH is built on.`}
               </p>
             </div>
           )}
