@@ -25,6 +25,13 @@ export interface BahRelease {
 
 export const BAH_RELEASE_HISTORY: readonly BahRelease[] = [
   {
+    ratesYear: 2027,
+    avgIncreasePct: 2.3,
+    releasedDate: '2026-12-10',
+    sourceUrl: 'https://www.war.gov/News/Releases/Release/Article/4673062/dow-releases-2027-basic-allowance-for-housing-rates/',
+    sourceLabel: 'Department of War release, December 10, 2026',
+  },
+  {
     ratesYear: 2026,
     avgIncreasePct: 4.2,
     releasedDate: '2025-12-11',

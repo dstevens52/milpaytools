@@ -42,15 +42,9 @@ export function formatMhaName(name: string): string {
  * fails once DTMO fixes the name, so the entry gets removed.
  */
 export const MHA_DISPLAY_OVERRIDES: Readonly<Record<string, { dtmoName: string; display: string; reason: string }>> = {
-  // DTMO's names file (data/sources/dtmo/2026/mhanames26.txt, line 74) lists
-  // "GA073;FORT GORDON, AL". Fort Gordon (now Fort Eisenhower) is in Augusta,
-  // Georgia, and every GA073 ZIP is a Georgia or South Carolina ZIP, so the "AL"
-  // is a DTMO typo. Shown as published on /bah/changes until S8 (2026-11-18).
-  GA073: {
-    dtmoName: 'Fort Gordon, AL',
-    display: 'Fort Gordon, GA',
-    reason: 'DTMO typo: state AL for an Augusta, GA housing area (mhanames26.txt line 74)',
-  },
+  // None today. The one entry, GA073 ("FORT GORDON, AL" in mhanames26.txt line 74,
+  // an Augusta, GA housing area), was removed when DTMO's 2027 names file
+  // corrected it to "FORT GORDON, GA" (2026-12-10).
 };
 
 /**

@@ -10,7 +10,7 @@
  *   - /pay/dates ("Last checked" and dateModified)
  * /pay/raise has its own date, PAY_RAISE_LAST_CHECKED, below.
  */
-export const DATA_LAST_CHECKED = '2026-12-09';
+export const DATA_LAST_CHECKED = '2026-12-10';
 
 /**
  * The "last checked" date of the 2027 raise status: on /pay/raise the status
