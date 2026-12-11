@@ -13,7 +13,7 @@ import { BahYearLookup, type BahYearLookupInitial } from '@/components/bah-stati
 import {
   CURRENT_BAH_YEAR,
   PRIOR_BAH_YEAR,
-  getLocationName,
+  getLocationDisplayName,
   getMHACode,
   getMHARates,
   getMHARatesForYear,
@@ -22,7 +22,6 @@ import {
 import { getStationPagesForZip } from '@/data/bah/mhaToStationPage';
 import { BAH_MID_YEAR_CHANGES_BY_YEAR } from '@/data/bah/registry';
 import { DUTY_STATIONS } from '@/data/duty-stations/stations';
-import { displayMhaName } from '@/lib/mhaDisplay';
 import { KEY_DATES_2027, weekdayDate } from '@/data/calendar-2027';
 import { formatIsoDate } from '@/lib/calculations/payRaise';
 import {
@@ -78,12 +77,11 @@ function lookupInitial(): BahYearLookupInitial {
   const mha = getMHACode(zip);
   const priorMha = mhaForZipInYear(zip, PRIOR_BAH_YEAR);
   if (!mha || !priorMha) throw new Error(`/bah/changes lookup: ${zip} has no ${CURRENT_BAH_YEAR}/${PRIOR_BAH_YEAR} MHA`);
-  const raw = getLocationName(zip);
   const base = {
     valid: true,
     territory: false,
     mha,
-    locationName: raw ? displayMhaName(mha, raw) : null,
+    locationName: getLocationDisplayName(zip),
     stationPages: getStationPagesForZip(zip),
   };
   return {
