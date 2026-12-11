@@ -47,6 +47,11 @@ Each calculator reads the settings below from its URL, so a link can open a fill
 - `zipb`: 5-digit ZIP code of the second location (compare mode). Default: none.
 - Example (E-5 with dependents at Fort Bragg (ZIP 28310)): https://www.milpaytools.com/bah?zip=28310&rank=e5&dependents=yes
 
+### BAH Rates and Changes lookup (/bah/changes)
+- `rank`: pay grade e1–e9, w1–w5, o1–o10 or o1e–o3e; any case, hyphen optional (e5 and E-5 both work). Default: E-5.
+- `dep`: yes or no (1/0 and true/false also work). Default: yes.
+- Example (O-3 without dependents, at the default station (Fort Hood)): https://www.milpaytools.com/bah/changes?rank=o3&dep=no
+
 ### VA Disability Calculator (/calculators/va-disability)
 - `r`: ratings, comma-separated, each 0–100 in steps of 10; add a body location for the bilateral factor: .lue / .rue (left / right arm), .lle / .rle (left / right leg), e.g. 50,30.lle,20.rle. Default: none (no ratings entered).
 - `sp`: 1 = spouse. Default: no spouse.

@@ -23,8 +23,10 @@ import {
   RATE_PROTECTION_PROMOTION,
   RATE_PROTECTION_RULE,
   TEMPORARY_INCREASE_EXCEPTION,
+  rateProtectionNewArrivalsText,
 } from '@/data/bah/rateProtection';
 import { displayMhaName } from '@/lib/mhaDisplay';
+import { toChicagoMidnight } from '@/lib/schema';
 
 export const BAH_CHANGES_PATH = '/bah/changes';
 export const BAH_CHANGES_GRADE = 'E-5';
@@ -246,16 +248,80 @@ export function bahChangesUnrankedNote(c: Pick<BahChanges, 'unranked'>): string 
   return `Not ranked: ${list}. DTMO changed ${names.length === 1 ? "this area's rate" : "these areas' rates"} during the year, so ${names.length === 1 ? "it's" : "they're"} shown only in the full table.`;
 }
 
-export function bahChangesTitle(year: string): string {
-  return `${year} BAH Changes: Biggest Increases and Decreases by Area`;
+// ─── Head, headings and lead (2027 BAH SEO build, approved by Dan 2026-12-10) ─
+// The page targets "{year} BAH rates" searches; the average and release date come
+// from DoD's release for the year (releaseHistory.ts), never typed.
+
+/** "2.3% Average Increase" / "1.1% Average Decrease"; null without DoD's figure. */
+function averagePhrase(release: BahRelease | undefined, cap: boolean): string | null {
+  if (!release) return null;
+  const pct = release.avgIncreasePct;
+  const dir = pct < 0 ? 'decrease' : 'increase';
+  return `${Math.abs(pct)}% ${cap ? 'Average ' + dir[0].toUpperCase() + dir.slice(1) : `average ${dir}`}`;
+}
+
+/** "2027 BAH Rates: 2.3% Average Increase, Every Area" (≤ 60 characters). */
+export function bahChangesTitle(c: Pick<BahChanges, 'year' | 'release'>): string {
+  const avg = averagePhrase(c.release, true);
+  return avg ? `${c.year} BAH Rates: ${avg}, Every Area` : `${c.year} BAH Rates and Changes for Every Area`;
 }
 
 export function bahChangesH1(year: string): string {
-  return `${year} BAH Changes by Military Housing Area`;
+  return `${year} BAH Rates and Changes for Every Military Housing Area`;
 }
 
-export function bahChangesDescription(c: Pick<BahChanges, 'year' | 'priorYear' | 'count'>): string {
-  return `How ${c.year} BAH changed from ${c.priorYear} in all ${c.count} military housing areas: E-5 with dependents, biggest increases and decreases. Official DTMO rates.`;
+/** Breadcrumb (visible and JSON-LD) and OG image title. */
+export function bahChangesShortName(year: string): string {
+  return `${year} BAH Rates and Changes`;
+}
+
+export function bahChangesDescription(c: Pick<BahChanges, 'year' | 'release'>): string {
+  const avg = averagePhrase(c.release, false);
+  return `${c.year} BAH rates by housing area: ${avg ? `a ${avg}, ` : ''}the biggest increases and decreases, and a lookup by base, rank and dependents. Effective Jan 1, ${c.year}.`;
+}
+
+/**
+ * The lead paragraph, in parts: the page renders `linkText` as a link to `sourceUrl`.
+ * "DoD released 2027 BAH rates on December 10, 2026. Rates rise an average of 2.3%
+ * on January 1, 2027, according to the [Department of War release]." + the
+ * rate-protection rule + the lookup sentence.
+ */
+export function bahChangesLead(c: Pick<BahChanges, 'year' | 'release'>): {
+  before: string;
+  linkText: string | null;
+  sourceUrl: string | null;
+  after: string;
+} {
+  const tail = ` ${RATE_PROTECTION_RULE} Look up your own ${c.year} rate by base or ZIP code, grade and dependents below.`;
+  const r = c.release;
+  if (!r) {
+    return { before: `DTMO published ${c.year} BAH rates, effective January 1, ${c.year}.`, linkText: null, sourceUrl: null, after: tail };
+  }
+  const pct = r.avgIncreasePct;
+  const move = pct < 0 ? `fall an average of ${Math.abs(pct)}%` : `rise an average of ${pct}%`;
+  return {
+    before: `DoD released ${c.year} BAH rates on ${formatBahDate(r.releasedDate)}. Rates ${move} on January 1, ${c.year}, according to the `,
+    // "Department of War release, December 10, 2026" → "Department of War release"
+    linkText: r.sourceLabel.split(',')[0],
+    sourceUrl: r.sourceUrl,
+    after: `.${tail}`,
+  };
+}
+
+export function bahChangesLookupHeading(year: string): string {
+  return `Look up your ${year} BAH`;
+}
+
+export function bahChangesIncreasesHeading(year: string): string {
+  return `Biggest ${year} BAH increases`;
+}
+
+export function bahChangesDecreasesHeading(year: string): string {
+  return `Biggest ${year} BAH decreases`;
+}
+
+export function bahChangesAllHeading(c: Pick<BahChanges, 'year' | 'count'>): string {
+  return `${c.year} BAH by housing area (all ${c.count})`;
 }
 
 export function bahChangesScopeLine(c: Pick<BahChanges, 'year' | 'priorYear' | 'count'>): string {
@@ -285,6 +351,7 @@ function listDates(releases: readonly BahRelease[]): string {
 export function bahChangesFaqs(
   c: BahChanges,
   history: readonly BahRelease[] = BAH_RELEASE_HISTORY,
+  paydays: BahChangesPaydays | null = null,
 ): { question: string; answer: string }[] {
   const next = String(Number(c.year) + 1);
   const nextRelease = history.find((r) => r.ratesYear === Number(next));
@@ -297,18 +364,43 @@ export function bahChangesFaqs(
         allDecember ? `The last ${past.length} releases all came out in December: ` : 'The last releases came out on '
       }${listDates(past)}. When DTMO publishes the ${next} rates, this page will compare ${c.year} with ${next}, and the [BAH calculator](/bah) will show them.`;
 
+  const r = c.release;
+  const howMuch = r
+    ? `DoD's national average ${r.avgIncreasePct < 0 ? 'decrease' : 'increase'} for ${c.year} is ${Math.abs(r.avgIncreasePct)}%, across all areas, pay grades and dependency statuses ([${r.sourceLabel.split(',')[0]}](${r.sourceUrl})). Your area can differ: for an E-5 with dependents, ${c.up} of the ${c.count} housing areas went up, ${c.same} stayed the same and ${c.down} went down. See the [biggest increases and decreases](${BAH_CHANGES_PATH}#increases-h).`
+    : `For an E-5 with dependents, ${c.up} of the ${c.count} housing areas went up for ${c.year}, ${c.same} stayed the same and ${c.down} went down. See the [biggest increases and decreases](${BAH_CHANGES_PATH}#increases-h).`;
+
+  const takeEffect =
+    `January 1, ${c.year}.` +
+    (paydays
+      ? ` The first payday at ${c.year} rates is ${paydays.firstPayday} (it covers ${paydays.firstPaydayCovers}); the ${paydays.lastPriorPayday} payday covers ${paydays.lastPriorPaydayCovers} at ${c.priorYear} rates.`
+      : '');
+
   return [
     {
-      question: `When do ${next} BAH rates come out?`,
-      answer: whenAnswer,
+      question: `How much is the ${c.year} BAH raise?`,
+      answer: howMuch,
+    },
+    {
+      question: `When do ${c.year} BAH rates take effect?`,
+      answer: takeEffect,
+    },
+    {
+      question: `Will my BAH go down in ${c.year}?`,
+      answer: `It can: for an E-5 with dependents, ${c.down} of the ${c.count} areas have a lower ${c.year} rate. ${RATE_PROTECTION_RULE} ${RATE_PROTECTION_PROMOTION} ${rateProtectionNewArrivalsText(c.year)} ${TEMPORARY_INCREASE_EXCEPTION}`,
+    },
+    {
+      question: `How do I look up my ${c.year} BAH rate?`,
+      answer: `Use the [lookup at the top of this page](${BAH_CHANGES_PATH}#lookup): pick your duty station or enter a ZIP code, your pay grade and whether you have dependents. It shows your ${c.year} and ${c.priorYear} rates and the change. DoD's official source is the [DTMO BAH rate lookup](${DTMO_BAH_LOOKUP_URL}).`,
+    },
+    {
+      question: `Is the ${c.year} BAH increase the same as the military pay raise?`,
+      answer: `No. BAH is set separately from basic pay, from housing costs by location, pay grade and dependency status${
+        r ? `; DoD's ${c.year} average BAH ${r.avgIncreasePct < 0 ? 'decrease' : 'increase'} is ${Math.abs(r.avgIncreasePct)}%` : ''
+      }. The basic pay raise is separate: see [the ${c.year} military pay raise](/pay/raise).`,
     },
     {
       question: 'Why did BAH go down in some areas?',
       answer: `For an E-5 with dependents, ${c.down} of the ${c.count} housing areas have a lower ${c.year} rate than in ${c.priorYear}. DTMO sets each area's rate from its yearly survey of local rents and utilities, so a published rate can fall as well as rise. ${RATE_PROTECTION_RULE} ${RATE_PROTECTION_PROMOTION}`,
-    },
-    {
-      question: "Does BAH change if I'm already stationed there?",
-      answer: `A higher rate applies from January 1 to everyone receiving BAH in that area. When a rate goes down, rate protection decides who keeps the old one. ${RATE_PROTECTION_RULE} ${RATE_PROTECTION_PROMOTION} ${TEMPORARY_INCREASE_EXCEPTION}`,
     },
     {
       question: 'Where do these numbers come from?',
@@ -316,7 +408,23 @@ export function bahChangesFaqs(
         c.release ? ` The national average increase (${c.release.avgIncreasePct}%) is DoD's own figure for all pay grades, from its ${c.year} release.` : ''
       }`,
     },
+    {
+      question: `When do ${next} BAH rates come out?`,
+      answer: whenAnswer,
+    },
   ];
+}
+
+/** Payday facts for the "take effect" FAQ, from the site's pay-dates data (the page passes them). */
+export interface BahChangesPaydays {
+  /** "Friday, January 15, 2027" */
+  firstPayday: string;
+  /** "January 1–15" */
+  firstPaydayCovers: string;
+  /** "December 31, 2026" */
+  lastPriorPayday: string;
+  /** "December 16–31" */
+  lastPriorPaydayCovers: string;
 }
 
 /** Dataset JSON-LD: only fields we can fill truthfully. */
@@ -324,10 +432,12 @@ export function bahChangesDatasetSchema(c: BahChanges) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
-    name: `${c.year} BAH changes by Military Housing Area`,
-    description: `Monthly Basic Allowance for Housing (BAH) for an E-5 with dependents in each of the ${c.count} Military Housing Areas, ${c.priorYear} and ${c.year}, with the dollar and percent change. Rates are DTMO's published figures.`,
+    name: `${c.year} BAH rates and changes by Military Housing Area`,
+    description: `Monthly Basic Allowance for Housing (BAH) for an E-5 with dependents in each of the ${c.count} Military Housing Areas for ${c.year} and ${c.priorYear}, with the dollar and percent change from ${c.priorYear} to ${c.year}. Rates are DTMO's published figures.`,
     url: `${SITE}${BAH_CHANGES_PATH}`,
     temporalCoverage: `${c.priorYear}-01-01/${c.year}-12-31`,
+    // The day DoD released the year's rates (this page's data changed then).
+    ...(c.release ? { dateModified: toChicagoMidnight(c.release.releasedDate) } : {}),
     spatialCoverage: { '@type': 'Place', name: 'United States' },
     variableMeasured: 'Monthly BAH, E-5 with dependents (U.S. dollars)',
     creator: {

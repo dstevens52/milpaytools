@@ -49,7 +49,7 @@ import { CalculatorEmailSignup } from '@/components/CalculatorEmailSignup';
 import { KeyDates2027 } from '@/components/KeyDates2027';
 import { vaRatesPageLinkBlurb } from '@/lib/calculations/vaRatesPage';
 import { PayRaiseCalculator } from '@/components/calculators/pay-raise/PayRaiseCalculator';
-import { payRaiseSignupHeadline } from '@/data/bah/2027-status';
+import { payRaiseSignupHeadline, raiseBahCard } from '@/data/bah/2027-status';
 import { RaiseChartTabs } from '@/components/calculators/pay-raise/RaiseChartTabs';
 
 // Static route: takes precedence over /pay/[rank] (dynamicParams = false there),
@@ -302,7 +302,7 @@ export default function PayRaisePage() {
             Your 2027 base pay
           </h2>
           <p className="text-sm text-zinc-600 mb-4">{calculatorIntroText(config)}</p>
-          <PayRaiseCalculator />
+          <PayRaiseCalculator bahCard={raiseBahCard()} />
         </section>
 
         {/* ── Full chart. "Compare earlier proposals" is CSS only (globals.css → .raise-chart) ── */}

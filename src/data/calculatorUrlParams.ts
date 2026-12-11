@@ -95,6 +95,18 @@ export const CALCULATOR_URL_PARAMS = {
       params: { zip: '28310', rank: 'e5', dependents: 'yes' },
     },
   },
+  // Not a calculator page: the "Look up your 2027 BAH" box on /bah/changes. It reads
+  // grade and dependents from the URL (the /pay/raise BAH card links with ?rank=).
+  'bah-changes': {
+    title: 'BAH Rates and Changes lookup',
+    path: '/bah/changes',
+    sources: ['src/components/bah-stations/BahYearLookup.tsx'],
+    params: [
+      { name: 'rank', values: GRADE, default: 'E-5' },
+      { name: 'dep', values: YES_NO, default: 'yes' },
+    ],
+    example: { label: 'O-3 without dependents, at the default station (Fort Hood)', params: { rank: 'o3', dep: 'no' } },
+  },
   'va-disability': {
     title: 'VA Disability Calculator',
     path: '/calculators/va-disability',
@@ -497,7 +509,7 @@ export function exampleHref(calc: CalculatorKey): string {
 
 /** Order of the calculators in llms.txt. */
 export const LLMS_CALCULATOR_ORDER: readonly CalculatorKey[] = [
-  'total-compensation', 'bah', 'va-disability', 'tsp', 'retirement', 'pcs', 'guard-reserve', 'education',
+  'total-compensation', 'bah', 'bah-changes', 'va-disability', 'tsp', 'retirement', 'pcs', 'guard-reserve', 'education',
   'cola', 'compare', 'deployment', 'pay-raise', 'dual-military-bah', 'transition-readiness',
   'separation-timeline', 'healthcare-comparison', 'va-loan', 'va-entitlement', 'va-refinance',
 ];
