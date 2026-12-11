@@ -3,7 +3,7 @@ import { REVIEWER, reviewDateFor } from '@/data/reviewedBy';
 import { formatReviewedDate } from '@/data/lastReviewed';
 
 /**
- * "Reviewed by Lt. Col. Ryan Durand, USAF/USSF (Ret.) · December 11, 2026"
+ * "Reviewed by Lt. Col. Ryan Durand, USAF/USSF (Ret.) · {date}"
  * under a content page's H1. The date comes from src/data/reviewedBy.ts, never
  * from the page. No hooks: it renders the same on the server and inside the
  * client station templates.
