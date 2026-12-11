@@ -9,7 +9,8 @@ import { STATION_BY_SLUG } from '../../src/data/duty-stations/stations';
 
 /**
  * Documented display-name overrides for DTMO typos (src/lib/mhaDisplay.ts), S8.
- * Today: GA073, which DTMO's names file lists as "FORT GORDON, AL".
+ * None today: GA073 ("FORT GORDON, AL" in the 2026 file) was removed when DTMO's
+ * 2027 names file corrected it to "FORT GORDON, GA".
  * Data part runs without a server; the page part needs the dev server.
  */
 
@@ -19,8 +20,9 @@ const GORDON = STATION_BY_SLUG['fort-gordon'];
 
 /** The DTMO names file for the current BAH year, as [1-based line number, code, name]. */
 function dtmoNames(): [number, string, string][] {
-  const file = readdirSync(DTMO_DIR).find((f) => /^mhanames\d{2}\.txt$/i.test(f));
-  expect(file, `no mhanamesYY.txt in ${DTMO_DIR}`).toBeTruthy();
+  // DTMO spells it with or without an underscore before the year (see scripts/bah-import.mjs).
+  const file = readdirSync(DTMO_DIR).find((f) => /^mhanames_?\d{2}\.txt$/i.test(f));
+  expect(file, `no mhanames[_]YY.txt in ${DTMO_DIR}`).toBeTruthy();
   const lines = readFileSync(path.join(DTMO_DIR, file!), 'utf8').split(/\r?\n/);
   return lines
     .map((l, i) => [i + 1, ...l.split(';')] as [number, string, string])
@@ -32,7 +34,8 @@ test.describe('MHA display overrides — data', () => {
     const rows = dtmoNames();
     expect(rows.length).toBeGreaterThan(300); // control: the real names file
     const codes = Object.keys(MHA_DISPLAY_OVERRIDES);
-    expect(codes).toContain('GA073');
+    // GA073 left the list when DTMO fixed it; it must stay fixed.
+    if ((BAH_YEAR as string) !== '2026') expect(rows.find(([, c]) => c === 'GA073')?.[2]).toBe('FORT GORDON, GA');
     for (const code of codes) {
       const row = rows.find(([, c]) => c === code);
       expect(row, `${code} missing from DTMO's ${BAH_YEAR} names file`).toBeTruthy();
@@ -49,13 +52,12 @@ test.describe('MHA display overrides — data', () => {
     expect(row).toEqual([74, 'GA073', 'FORT GORDON, AL']);
   });
 
-  test('the stored name stays identical to DTMO; only the display changes', () => {
-    expect(currentMhaNames()['GA073']).toBe('Fort Gordon, AL');
+  test('the stored name stays identical to DTMO; the display follows it', () => {
+    const dtmo = dtmoNames().find(([, c]) => c === 'GA073')![2];
+    expect(currentMhaNames()['GA073'].toUpperCase()).toBe(dtmo.toUpperCase());
     expect(currentZipToMha()[GORDON.zip]).toBe('GA073'); // control: the station's ZIP is in GA073
-    expect(getLocationName(GORDON.zip)).toBe('Fort Gordon, AL');
+    expect(getLocationName(GORDON.zip)).toBe(currentMhaNames()['GA073']);
     expect(getLocationDisplayName(GORDON.zip)).toBe('Fort Gordon, GA');
-    expect(displayMhaName('GA073', 'Fort Gordon, AL')).toBe('Fort Gordon, GA');
-    expect(displayMhaName('GA073', 'FORT GORDON, AL')).toBe('Fort Gordon, GA');
   });
 
   test('the override is keyed by code and stops once the stored name changes', () => {
@@ -78,9 +80,10 @@ test.describe('MHA display overrides — data', () => {
     expect(formatMhaName("St. Mary'S/Pax River Nas, MD")).toBe("St. Mary's/Pax River NAS, MD");
     // A capital that starts a longer word after an apostrophe stays.
     expect(formatMhaName("O'Hare, IL")).toBe("O'Hare, IL");
-    // Stored name unchanged; the display form is fixed.
+    // The importer's titleCase writes "Martha's" since W4 (the 2026 file kept "Martha'S");
+    // either way the display form is right.
     const names = currentMhaNames();
-    expect(names['MA151']).toBe("Martha'S Vineyard, MA");
+    expect(names['MA151']).toMatch(/^Martha'[sS] Vineyard, MA$/);
     expect(displayMhaName('MA151', names['MA151'])).toBe("Martha's Vineyard, MA");
     // No current display name keeps a capital single letter after an apostrophe.
     for (const [code, n] of Object.entries(names)) expect(displayMhaName(code, n), code).not.toMatch(/\w['’][A-Z]\b/);
@@ -131,7 +134,7 @@ test.describe('MHA display overrides — pages', () => {
   test('ZIP lookup result shows "Fort Gordon, GA"; the API keeps DTMO\'s name', async ({ page, request }) => {
     const api = await (await request.get(`/api/bah/lookup?zip=${GORDON.zip}`)).json();
     expect(api.mha).toBe('GA073');
-    expect(api.locationName).toBe('Fort Gordon, AL');
+    expect(api.locationName).toBe(currentMhaNames()['GA073']); // DTMO's name as stored
 
     await page.goto('/bah');
     await page.getByLabel('Duty Station').pressSequentially(GORDON.zip, { delay: 50 });

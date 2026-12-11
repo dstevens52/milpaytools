@@ -13,14 +13,16 @@
  *   React can't render the page components inside a spec; this runs them under
  *   tsx instead (tests/e2e/bah-kit-unit.spec.ts).
  */
-import { BAH_RATES_BY_YEAR, BAH_LOOKUP_TABLES, BAH_MID_YEAR_CHANGES_BY_YEAR } from '../../../src/data/bah/registry';
+import { BAH_RATES_BY_YEAR, BAH_MID_YEAR_CHANGES_BY_YEAR } from '../../../src/data/bah/registry';
 import { getPairedFMR } from '../../../src/lib/calculations/fmr';
 import { LIVE_BAH_KIT_SOURCE, type BahKitSource } from '../../../src/lib/bahKit';
+// Frozen inputs of the synthetic flip: since the 2027 release the registry no longer
+// carries 2025 rates or the 2026 ZIP map, so read them from their year files.
+import { mhaRates as rates2025 } from '../../../src/data/bah/2025/mhaRates';
+import { zipToMha as MAP_2026 } from '../../../src/data/bah/2026/zipToMha';
 
 export const MOCK_BUMP = 30;
 const rates2026 = BAH_RATES_BY_YEAR['2026'];
-const rates2025 = BAH_RATES_BY_YEAR['2025'];
-const MAP_2026 = BAH_LOOKUP_TABLES['2026']!.zipToMha;
 
 /** Mocked 2027 rates for an MHA (w = with dependents, wo = without). */
 export function mock2027(mha: string, dep: 'w' | 'wo'): Record<string, number> | null {

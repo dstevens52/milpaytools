@@ -4,7 +4,10 @@ import { formatCurrency } from './helpers/format';
 import { BAH_EXPECTED as X, yoy, usd } from './fixtures/bah-expected';
 import { fmrYearForBahYear } from '../../src/lib/calculations/fmr';
 import { hudFmrCardLabel, hudFmrSourceLabel } from '../../src/lib/rentCompare';
-import { BAH_YEAR } from '../../src/data/bah/current';
+import { BAH_YEAR, BAH_PRIOR_YEAR } from '../../src/data/bah/current';
+import { BAH_MID_YEAR_CHANGES_BY_YEAR } from '../../src/data/bah/registry';
+import { DUTY_STATIONS } from '../../src/data/duty-stations/stations';
+import { readDtmoYear } from './helpers/dtmoRaw';
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const BRAGG_YOY = yoy(X.bragg.e5W, X.bragg.priorE5W);
@@ -95,19 +98,24 @@ test.describe('BAH Station Page — Fort Hood (upgraded, rich data)', () => {
 });
 
 test.describe('BAH Station Page — Year-over-year deltas', () => {
-  // Fort Bragg (MHA NC182) E-5 with dependents, from the year-keyed fixture
-  // (2026: 2025 $1,785 → 2026 $1,806 = +$21 (1.2%)). These assume an increase.
-  test('selector card shows the E-5 w/dep YoY increase with correct sign + value', async ({ page }) => {
+  // Fort Bragg (MHA NC182) E-5 with dependents, from the year-keyed fixture. The sign is
+  // the year's data (2026: +$21, an increase; 2027: a decrease).
+  const up = BRAGG_YOY.abs > 0;
+  const absUsd = usd(Math.abs(BRAGG_YOY.abs));
+  const pct1 = Math.abs(BRAGG_YOY.pct).toFixed(1);
+  test('selector card shows the E-5 w/dep YoY change with correct sign + value', async ({ page }) => {
+    test.skip(BRAGG_YOY.abs === 0, 'Fort Bragg E-5 unchanged this year');
     await page.goto(FORT_BRAGG); // ?rank=E-5&dep=yes
     await expect(page.getByText('Year over year:', { exact: false })).toBeVisible();
-    await expect(page.getByText(new RegExp(esc(`+${usd(BRAGG_YOY.abs)} (${BRAGG_YOY.pct.toFixed(1)}%)`))).first()).toBeVisible();
+    await expect(page.getByText(new RegExp(esc(`${up ? '+' : '−'}${absUsd} (${pct1}%)`))).first()).toBeVisible();
     await expect(page.getByText(new RegExp(`vs ${X.priorYear}`)).first()).toBeVisible();
   });
 
   test('direct-answer FAQ states the YoY change for E-5 with dependents', async ({ page }) => {
+    test.skip(BRAGG_YOY.abs === 0, 'Fort Bragg E-5 unchanged this year');
     await page.goto(FORT_BRAGG);
     // Phase-1 reworded YoY into a dedicated "How much did … change" FAQ + summary line.
-    await expect(page.getByText(new RegExp(esc(`rose ${usd(BRAGG_YOY.abs)} (+${BRAGG_YOY.pct.toFixed(1)}%)`))).first()).toBeVisible();
+    await expect(page.getByText(new RegExp(esc(up ? `rose ${absUsd} (+${pct1}%)` : `fell ${absUsd} (−${pct1}%)`))).first()).toBeVisible();
     await expect(page.getByText(new RegExp(`from ${X.priorYear}.s ${esc(usd(X.bragg.priorE5W))}`)).first()).toBeVisible();
   });
 
@@ -224,10 +232,30 @@ test.describe('BAH Station Page — Phase 1.5 YoY framing', () => {
     await expect(page.getByText(new RegExp(`below the national average BAH increase of ${esc(String(X.nationalAvgIncreasePct))}%`)).first()).toBeVisible();
   });
 
-  test('mixed page: E-5 rose with tax framing AND a decrease block (Fort Bragg)', async ({ page }) => {
-    await page.goto('/bah/fort-bragg');
-    await expect(page.getByText(new RegExp(`${esc(usd(BRAGG_YOY.annual))} more over the year, excluded from federal taxable income`)).first()).toBeVisible();
-    await expect(page.getByText(new RegExp(`Some pay grades at Fort Bragg decreased for ${X.year}`)).first()).toBeVisible();
+  // A station whose E-5 with-dependents rate rose while some other cell fell, found in DTMO's
+  // raw files for both years (2026: Fort Bragg; 2027: Fort Bragg's E-5 fell). Areas with a
+  // DTMO mid-year change either year are left out (their prior rate isn't the January file).
+  const MIXED = (() => {
+    const cur = readDtmoYear(BAH_YEAR);
+    const pri = readDtmoYear(BAH_PRIOR_YEAR);
+    const mid = new Set([
+      ...Object.keys(BAH_MID_YEAR_CHANGES_BY_YEAR[BAH_YEAR as keyof typeof BAH_MID_YEAR_CHANGES_BY_YEAR] ?? {}),
+      ...Object.keys(BAH_MID_YEAR_CHANGES_BY_YEAR[BAH_PRIOR_YEAR as keyof typeof BAH_MID_YEAR_CHANGES_BY_YEAR] ?? {}),
+    ]);
+    for (const st of DUTY_STATIONS.filter((x) => !x.oconus)) {
+      const m = cur.zipToMha[st.zip];
+      if (!m || mid.has(m) || pri.zipToMha[st.zip] !== m || !pri.w[m]) continue;
+      const e5 = cur.w[m][4] - pri.w[m][4];
+      const fell = cur.w[m].some((v, i) => v < pri.w[m][i]) || cur.wo[m].some((v, i) => v < pri.wo[m][i]);
+      if (e5 > 0 && fell) return { slug: st.slug, name: st.name, annual: e5 * 12 };
+    }
+    return null;
+  })();
+  test(`mixed page: E-5 rose with tax framing AND a decrease block (${MIXED?.name ?? 'none this year'})`, async ({ page }) => {
+    expect(MIXED, 'a station with a mixed change exists in the data').not.toBeNull();
+    await page.goto(`/bah/${MIXED!.slug}`);
+    await expect(page.getByText(new RegExp(`${esc(usd(MIXED!.annual))} more over the year, excluded from federal taxable income`)).first()).toBeVisible();
+    await expect(page.getByText(new RegExp(`Some pay grades at ${esc(MIXED!.name)} decreased for ${X.year}`)).first()).toBeVisible();
   });
 });
 

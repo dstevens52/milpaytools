@@ -30,6 +30,7 @@ import {
   type BahKitSource,
 } from '../../src/lib/bahKit';
 import { MOCK_2027_KIT_SOURCE as MOCK, MOCK_BUMP as BUMP, mock2027 } from './helpers/bahKitMock';
+import { mhaRates as RATES_2025 } from '../../src/data/bah/2025/mhaRates'; // frozen mock input (no longer registered)
 
 type Year = keyof typeof BAH_RATES_BY_YEAR;
 const CONUS = DUTY_STATIONS.filter((s) => !s.oconus);
@@ -52,6 +53,13 @@ function renderAll(mode: 'live' | 'mock2027' | 'norent'): Record<string, string>
   });
   expect(r.status, r.stderr).toBe(0);
   return JSON.parse(r.stdout);
+}
+
+/** "is $X a month", or "will be $X a month starting January 1, YYYY" between DoD's release and Jan 1 (BAH_EFFECTIVE_NOTICE). */
+function rateVerb(e5: number): string {
+  return BAH_EFFECTIVE_NOTICE
+    ? `will be ${formatCurrency(e5)} a month starting January 1, ${BAH_YEAR}`
+    : `is ${formatCurrency(e5)} a month`;
 }
 
 function sentence(d: BahKitData, id: string): string | undefined {
@@ -87,8 +95,8 @@ test.describe('Kit data (live year)', () => {
     expect(bahKitData('not-a-station')).toBeNull();
   });
 
-  // Fort Bragg and Naval Station Norfolk (increases), JB San Antonio and Luke AFB
-  // (decreases). Every figure from the registry, through the ZIP map.
+  // Fort Bragg, Naval Station Norfolk, JB San Antonio and Luke AFB: a mix of increases
+  // and decreases (checked below). Every figure from the registry, through the ZIP map.
   for (const slug of ['fort-bragg', 'naval-station-norfolk', 'joint-base-san-antonio', 'luke-afb']) {
     test(`${slug}: headline, protection and rent sentences match the ${BAH_YEAR} data`, () => {
       const s = station(slug);
@@ -102,7 +110,7 @@ test.describe('Kit data (live year)', () => {
 
       expect(d.mhaCode).toBe(mha);
       expect(sentence(d, 'headline')).toBe(
-        `The ${BAH_YEAR} BAH at ${s.name} for an E-5 with dependents is ${formatCurrency(e5)} a month, ${expectedMove(e5, prior.w['E-5'])} from ${BAH_PRIOR_YEAR}. ${KIT_SOURCE_DTMO}`,
+        `The ${BAH_YEAR} BAH at ${s.name} for an E-5 with dependents ${rateVerb(e5)}, ${expectedMove(e5, prior.w['E-5'])} from ${BAH_PRIOR_YEAR}. ${KIT_SOURCE_DTMO}`,
       );
       const fell = e5 < prior.w['E-5'];
       expect(sentence(d, 'protection')).toBe(fell ? `${RATE_PROTECTION_RULE} ${KIT_SOURCE_DTMO}` : undefined);
@@ -123,12 +131,20 @@ test.describe('Kit data (live year)', () => {
       const s = station(slug);
       return [BAH_RATES_BY_YEAR[BAH_YEAR as Year][ZIP_TO_MHA[s.zip]].w['E-5'], BAH_RATES_BY_YEAR[BAH_PRIOR_YEAR as Year][ZIP_TO_MHA[s.zip]].w['E-5']];
     };
-    for (const slug of ['fort-bragg', 'naval-station-norfolk']) expect(e5(slug)[0], slug).toBeGreaterThan(e5(slug)[1]);
-    for (const slug of ['joint-base-san-antonio', 'luke-afb']) expect(e5(slug)[0], slug).toBeLessThan(e5(slug)[1]);
+    // Which ones rose and fell is the year's data (2026: Bragg and Norfolk up; 2027: Bragg down).
+    const set = ['fort-bragg', 'naval-station-norfolk', 'joint-base-san-antonio', 'luke-afb'].map(e5);
+    expect(set.filter(([c, p]) => c > p).length, 'an increase in the set').toBeGreaterThan(0);
+    expect(set.filter(([c, p]) => c < p).length, 'a decrease in the set').toBeGreaterThan(0);
   });
 
   test('decrease wording is plain: "down $N (N.N%)", no alarm words or minus sign', () => {
-    for (const slug of ['joint-base-san-antonio', 'luke-afb']) {
+    const fell = CONUS.filter((s) => {
+      const mha = ZIP_TO_MHA[s.zip];
+      const prior = BAH_RATES_BY_YEAR[BAH_PRIOR_YEAR as Year][PRIOR_BY_ZIP[s.zip] ?? mha]?.w['E-5'];
+      return prior !== undefined && BAH_RATES_BY_YEAR[BAH_YEAR as Year][mha].w['E-5'] < prior && !BAH_MID_YEAR_CHANGES_BY_YEAR[BAH_YEAR as Year]?.[mha];
+    }).map((s) => s.slug);
+    expect(fell.length).toBeGreaterThan(0); // control
+    for (const slug of fell.slice(0, 5)) {
       const h = sentence(bahKitData(slug)!, 'headline')!;
       expect(h, slug).toMatch(/, down \$\d[\d,]* \(\d+\.\d%\) from /);
       expect(h, slug).not.toMatch(ALARM);
@@ -142,7 +158,7 @@ test.describe('Kit data (live year)', () => {
     test.skip(e5 !== BAH_RATES_BY_YEAR[BAH_PRIOR_YEAR as Year][mha].w['E-5'], `MacDill E-5 changed in ${BAH_YEAR}`);
     const d = bahKitData('macdill-afb')!;
     expect(sentence(d, 'headline')).toBe(
-      `The ${BAH_YEAR} BAH at ${s.name} for an E-5 with dependents is ${formatCurrency(e5)} a month, unchanged from ${BAH_PRIOR_YEAR}. ${KIT_SOURCE_DTMO}`,
+      `The ${BAH_YEAR} BAH at ${s.name} for an E-5 with dependents ${rateVerb(e5)}, unchanged from ${BAH_PRIOR_YEAR}. ${KIT_SOURCE_DTMO}`,
     );
     expect(sentence(d, 'protection')).toBeUndefined();
   });
@@ -166,9 +182,13 @@ test.describe('Kit data (live year)', () => {
   test('no HUD rent row: the rent sentence and the rent source lines are left out', () => {
     const noRent: BahKitSource = { ...LIVE_BAH_KIT_SOURCE, rent: () => null };
     const d = bahKitData('fort-bragg', noRent)!;
-    expect(d.sentences.map((s) => s.id)).toEqual(['headline']);
+    // Headline, plus the protection sentence in a year Fort Bragg's E-5 rate fell; never rent.
+    const ids = d.sentences.map((s) => s.id);
+    expect(ids[0]).toBe('headline');
+    expect(ids).not.toContain('rent');
+    expect(ids).toEqual(bahKitData('fort-bragg')!.sentences.map((s) => s.id).filter((id) => id !== 'rent'));
     expect(d.rentSourceLabel).toBeNull();
-    expect(d.allText).toBe(sentence(d, 'headline'));
+    expect(d.allText).toBe(d.sentences.map((s) => s.text).join('\n\n'));
     const html = renderAll('norent')['fort-bragg'];
     expect(html).toContain('Fort Bragg BAH'); // control: the page rendered
     expect(html).not.toContain('Fair Market Rent');
@@ -223,7 +243,7 @@ test.describe('Kit data (live year)', () => {
 
   test('next-year line under the H1: shown only while 2027 BAH is pending and not loaded', () => {
     // Expected state from current.ts + 2027-status.ts directly, not through bahNoticeMode.
-    const pending = BAH_YEAR === '2026' && !BAH_EFFECTIVE_NOTICE && BAH_2027_STATUS.status === 'pending';
+    const pending = (BAH_YEAR as string) === '2026' && !BAH_EFFECTIVE_NOTICE && BAH_2027_STATUS.status === 'pending';
     const want = pending
       ? "These are the 2026 rates. DoD usually releases 2027 BAH in mid-December, and this kit switches to the new rates once they're released."
       : null;
@@ -246,7 +266,7 @@ test.describe('Kit data (live year)', () => {
 test.describe('Year flip (mocked 2027 data year)', () => {
   // MOCK (helpers/bahKitMock.ts): 2027 = 2026 + $30, TX270's temporary increase ends.
   const rates2026 = BAH_RATES_BY_YEAR['2026'];
-  const rates2025 = BAH_RATES_BY_YEAR['2025'];
+  const rates2025 = RATES_2025;
 
   test('every CONUS station: 2027 labels, compared with 2026, FY2027 rents', () => {
     for (const s of CONUS) {

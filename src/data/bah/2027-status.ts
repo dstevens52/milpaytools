@@ -3,8 +3,8 @@
  * and every CONUS /bah/[slug] page (not OCONUS: overseas uses OHA), the /bah
  * "#2027" section and its FAQs.
  *
- * Facts verified Nov 13, 2026:
- *   - 2027 BAH rates are not yet published; DoD has not announced a date.
+ * Facts verified Dec 10, 2026 (Claude Chat):
+ *   - DoD published 2027 BAH rates on Dec 10, 2026 (docs/sources/bah-2027.md).
  *   - Past releases (dates and DoD's national average increases) come from
  *     src/data/bah/releaseHistory.ts (docs/sources/bah-release-history.md).
  *     This file keeps no copy of its own.
@@ -51,10 +51,10 @@ export interface Bah2027StatusConfig {
 }
 
 export const BAH_2027_STATUS: Bah2027StatusConfig = {
-  status: 'pending',
-  releasedDate: null,
-  avgIncreasePct: null,
-  releaseSourceUrl: null,
+  status: 'released',
+  releasedDate: '2026-12-10',
+  avgIncreasePct: 2.3,
+  releaseSourceUrl: 'https://www.war.gov/News/Releases/Release/Article/4673062/dow-releases-2027-basic-allowance-for-housing-rates/',
   pastReleases: BAH_RELEASE_HISTORY.filter((r) => r.ratesYear < Y)
     .slice(0, 3)
     .map(({ ratesYear, releasedDate }) => ({ ratesYear, releasedDate })),
@@ -110,6 +110,17 @@ export function bahPayRaiseCrossLinkText(): string {
   return PAY_RAISE_2027.status === 'pending' || PAY_RAISE_2027.status === 'law-ceiling'
     ? 'Also changing January 1: the 2027 base pay raise →'
     : 'Also changing January 1: your official 2027 base pay →';
+}
+
+/**
+ * Heading of the /pay/raise email signup. Once DoD has released 2027 BAH the
+ * "and when 2027 BAH rates are out" part is dropped (Claude Chat, 2026-12-10).
+ * Heading only: the form, fields and placement values don't change.
+ */
+export function payRaiseSignupHeadline(config: Bah2027StatusConfig = BAH_2027_STATUS): string {
+  return config.status === 'released'
+    ? 'Get an email when the 2027 raise is final'
+    : 'Get an email when the 2027 raise is final and when 2027 BAH rates are out';
 }
 
 // ─── /bah "#2027" section + FAQs ─────────────────────────────────────────────

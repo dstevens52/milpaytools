@@ -74,7 +74,7 @@ test.describe('combinedPayYear: the three states', () => {
   test("the site's current state: pay table and BAH year as configured", () => {
     expect(CURRENT_PAY_BAH_YEARS).toEqual({ payYear: PAY_YEAR, bahYear: BAH_YEAR });
     expect(combinedBahYear()).toBe(combinedPayBahYear());
-    if (BAH_YEAR === PAY_YEAR) {
+    if ((BAH_YEAR as string) === PAY_YEAR) {
       // Today: nothing pending, and every combined figure reads the same BAH as before.
       expect(pendingBahYear()).toBeNull();
       expect(pendingBahForZip('28310', 'E-5', true)).toBeNull();

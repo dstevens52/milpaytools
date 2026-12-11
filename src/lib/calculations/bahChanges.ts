@@ -65,6 +65,12 @@ export interface BahChangesInput {
   stationPages: Readonly<Record<string, { slug: string; name: string }[]>>;
   midYearCurrent?: BahMidYearChanges;
   midYearPrior?: BahMidYearChanges;
+  /**
+   * DTMO moved ZIP codes into or out of County Cost Groups between the two years
+   * (from the year's priorMhaByZip map), so a group's code covers different
+   * counties in each year.
+   */
+  ccgRegrouped?: boolean;
 }
 
 export interface BahChanges {
@@ -78,15 +84,17 @@ export interface BahChanges {
   down: number;
   /** MHAs with no prior-year rate (new areas); not in up/same/down. */
   noPrior: number;
-  /** Top 10 by % change, mid-year-changed areas left out. */
+  /** Top 10 by % change; mid-year-changed areas and County Cost Groups left out. */
   topIncreases: BahChangeRow[];
   topDecreases: BahChangeRow[];
   largestIncrease: BahChangeRow | null;
   largestDecrease: BahChangeRow | null;
   /** Areas left out of the tile and top 10s because DTMO changed a rate mid-year. */
   unranked: BahChangeRow[];
-  /** County Cost Group areas (DTMO code prefix ZZ). */
+  /** County Cost Group areas (DTMO code prefix ZZ). In the full table, never ranked. */
   countyCostGroups: number;
+  /** DTMO regrouped County Cost Groups between the two years (BahChangesInput.ccgRegrouped). */
+  ccgRegrouped: boolean;
   /** DoD's release for `year` (national average increase), if recorded. */
   release: BahRelease | undefined;
 }
@@ -124,6 +132,11 @@ function noteFor(
   return null;
 }
 
+/** DTMO County Cost Group code (ZZ prefix): not a named housing area. */
+export function isCountyCostGroup(mha: string): boolean {
+  return mha.startsWith('ZZ');
+}
+
 /** % change descending; ties: larger $ change, then name. Rows without a prior rate last. */
 export function comparePctDesc(a: BahChangeRow, b: BahChangeRow): number {
   if (a.pct === null || b.pct === null) {
@@ -159,9 +172,12 @@ export function buildBahChanges(input: BahChangesInput): BahChanges {
   const withPrior = rows.filter((r) => r.abs !== null);
   const increases = withPrior.filter((r) => r.abs! > 0); // already % desc
   const decreases = withPrior.filter((r) => r.abs! < 0).reverse(); // % asc: largest fall first
-  // Rankings leave out mid-year-changed areas; the counts above include them.
-  const rankedUp = increases.filter((r) => !r.midYear);
-  const rankedDown = decreases.filter((r) => !r.midYear);
+  // Rankings (top 10s, "Largest changes" tile, PNG) leave out mid-year-changed areas and
+  // County Cost Groups (Claude Chat, 2026-12-10: DoD regrouped them for 2027, so a code's
+  // change compares different counties; matches /bah/vs-rent). The counts include both.
+  const ranked = (r: BahChangeRow) => !r.midYear && !isCountyCostGroup(r.mha);
+  const rankedUp = increases.filter(ranked);
+  const rankedDown = decreases.filter(ranked);
   return {
     year: input.year,
     priorYear: input.priorYear,
@@ -176,7 +192,8 @@ export function buildBahChanges(input: BahChangesInput): BahChanges {
     largestIncrease: rankedUp[0] ?? null,
     largestDecrease: rankedDown[0] ?? null,
     unranked: withPrior.filter((r) => r.midYear && r.abs !== 0),
-    countyCostGroups: rows.filter((r) => r.mha.startsWith('ZZ')).length,
+    countyCostGroups: rows.filter((r) => isCountyCostGroup(r.mha)).length,
+    ccgRegrouped: !!input.ccgRegrouped,
     release: bahRelease(input.year),
   };
 }
@@ -210,9 +227,15 @@ export const DTMO_CCG_FAQ = {
   label: 'DTMO FAQ: BAH Data Collection & Rate Determination',
 };
 
-/** Under the full table; worded from DTMO's FAQ only. */
-export function bahChangesCcgNote(count: number): string {
-  return `"County Cost Group" areas: DTMO groups remote or low-population counties with similar housing costs into ${count} County Cost Groups, using HUD Fair Market Rent estimates. The groups are based on housing cost similarity, not geographic proximity.`;
+/**
+ * Under the full table (approved wording, Claude Chat 2026-12-10). The second sentence
+ * shows only when the data shows DTMO regrouped them between the two years.
+ */
+export function bahChangesCcgNote(c: Pick<BahChanges, 'year' | 'ccgRegrouped'>): string {
+  const base = 'County cost groups cover ZIP codes outside named military housing areas.';
+  return c.ccgRegrouped
+    ? `${base} DoD regrouped them for ${c.year}, so their year-over-year change compares different counties.`
+    : base;
 }
 
 /** Under the tiles and top 10s while any area is left out of the rankings. */

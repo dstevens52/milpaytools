@@ -22,6 +22,15 @@ import {
   toTableRows,
   type BahChangeRow,
 } from '../../src/lib/calculations/bahChanges';
+import { BAH_RELEASE_HISTORY } from '../../src/data/bah/releaseHistory';
+import { formatIsoDate } from '../../src/lib/calculations/payRaise';
+import { DTMO_COL, readDtmoYear } from './helpers/dtmoRaw';
+import { changesImageData } from '../../src/lib/bahRankingImage';
+
+/** County Cost Groups as DTMO's own names file calls them (not the lib's ZZ rule). */
+const RAW_CUR = readDtmoYear(BAH_YEAR);
+const RAW_PRI = readDtmoYear(BAH_PRIOR_YEAR);
+const RAW_CCG = new Set(Object.keys(RAW_CUR.names).filter((m) => /^COUNTY COST GROUP\b/i.test(RAW_CUR.names[m])));
 
 /**
  * /bah/changes — data-only (no browser or server):
@@ -50,39 +59,31 @@ test.describe('/bah/changes data', () => {
   });
 
   test('five MHAs through the accuracy chain: ZIP → MHA code → MHA name → rate file, both years', () => {
-    // 2026 leg: DTMO's raw ASCII files in data/sources/dtmo/2026 (the January package).
-    // 2025 leg: no raw file in the repo; the stored file src/data/bah/2025/mhaRates.ts
-    // (DTMO 2025_BAH_Rates.pdf) — expected values below are typed from it.
-    const dir = path.join(ROOT, 'data', 'sources', 'dtmo', '2026');
-    const zipMha = new Map(
-      readFileSync(path.join(dir, 'sorted_zipmha26.txt'), 'utf8').trim().split(/\r?\n/).map((l) => l.trim().split(/\s+/) as [string, string]),
-    );
-    const names = new Map(
-      readFileSync(path.join(dir, 'mhanames26.txt'), 'utf8').trim().split(/\r?\n/).map((l) => l.split(';') as [string, string]),
-    );
-    const e5w = new Map(
-      readFileSync(path.join(dir, 'bahw26.txt'), 'utf8').trim().split(/\r?\n/).map((l) => {
-        const f = l.split(',');
-        return [f[0], Number(f[5])] as [string, number]; // code, E-1..E-4, E-5
-      }),
-    );
+    // Both legs from DTMO's raw ASCII files (data/sources/dtmo/{year}), never lib output.
+    // The prior-year January file equals the rates as shipped for these five MHAs (only
+    // TX270 had a mid-year change in 2026). Names are DTMO's, as published.
+    const cur = readDtmoYear(BAH_YEAR);
+    const pri = readDtmoYear(BAH_PRIOR_YEAR);
     const CASES = [
-      { zip: '28310', mha: 'NC182', name: 'FORT BRAGG/POPE, NC', e5_2025: 1785, e5_2026: 1806, abs: 21, pct: '1.2' },
-      { zip: '92134', mha: 'CA038', name: 'SAN DIEGO, CA', e5_2025: 3987, e5_2026: 3975, abs: -12, pct: '-0.3' },
-      { zip: '76544', mha: 'TX286', name: 'FORT HOOD, TX', e5_2025: 1581, e5_2026: 1695, abs: 114, pct: '7.2' },
-      { zip: '35203', mha: 'AL007', name: 'BIRMINGHAM, AL', e5_2025: 2106, e5_2026: 2439, abs: 333, pct: '15.8' },
-      { zip: '78520', mha: 'TX281', name: 'BROWNSVILLE, TX', e5_2025: 1623, e5_2026: 1503, abs: -120, pct: '-7.4' },
+      { zip: '28310', mha: 'NC182', name: 'FORT BRAGG/POPE, NC' },
+      { zip: '92134', mha: 'CA038', name: 'SAN DIEGO, CA' },
+      { zip: '76544', mha: 'TX286', name: 'FORT HOOD, TX' },
+      { zip: '35203', mha: 'AL007', name: 'BIRMINGHAM, AL' },
+      { zip: '78520', mha: 'TX281', name: 'BROWNSVILLE, TX' },
     ];
+    const midYearPrior = Object.keys(BAH_MID_YEAR_CHANGES_BY_YEAR[BAH_PRIOR_YEAR as keyof typeof BAH_MID_YEAR_CHANGES_BY_YEAR] ?? {});
     for (const k of CASES) {
-      expect(zipMha.get(k.zip), k.zip).toBe(k.mha);
-      expect(names.get(k.mha)?.toUpperCase(), k.mha).toBe(k.name.toUpperCase());
-      expect(currentMhaNames()[k.mha].toUpperCase()).toBe(names.get(k.mha)!.toUpperCase());
+      expect(midYearPrior, k.mha).not.toContain(k.mha);
+      expect(cur.zipToMha[k.zip], k.zip).toBe(k.mha);
+      expect(cur.names[k.mha]?.toUpperCase(), k.mha).toBe(k.name);
+      expect(currentMhaNames()[k.mha].toUpperCase()).toBe(cur.names[k.mha].toUpperCase());
       const row = C.rows.find((r) => r.mha === k.mha)!;
-      expect(row.current, `${k.mha} 2026 = raw bahw26.txt`).toBe(e5w.get(k.mha));
-      expect(row.current).toBe(k.e5_2026);
-      expect(row.prior, `${k.mha} 2025`).toBe(k.e5_2025);
-      expect(row.abs).toBe(k.abs);
-      expect(row.pct!.toFixed(1)).toBe(k.pct);
+      const e5cur = cur.w[k.mha][DTMO_COL['E-5']];
+      const e5pri = pri.w[k.mha][DTMO_COL['E-5']];
+      expect(row.current, `${k.mha} ${BAH_YEAR} = raw DTMO file`).toBe(e5cur);
+      expect(row.prior, `${k.mha} ${BAH_PRIOR_YEAR} = raw DTMO file`).toBe(e5pri);
+      expect(row.abs).toBe(e5cur - e5pri);
+      expect(row.pct!.toFixed(1)).toBe((((e5cur - e5pri) / e5pri) * 100).toFixed(1));
     }
   });
 
@@ -97,13 +98,23 @@ test.describe('/bah/changes data', () => {
     }
     expect(diff).toEqual(Object.keys(BAH_MID_YEAR_CHANGES_BY_YEAR['2026'] ?? {}));
     const tx = C.rows.find((r) => r.mha === 'TX270')!;
-    expect(tx.note?.kind).toBe('temporary-current');
-    expect(tx.note?.text).toBe("The 2026 rate includes DTMO's temporary increase effective May 16, 2026, which expires December 31, 2026.");
+    if ((BAH_YEAR as string) === '2026') {
+      expect(tx.note?.kind).toBe('temporary-current');
+      expect(tx.note?.text).toBe("The 2026 rate includes DTMO's temporary increase effective May 16, 2026, which expires December 31, 2026.");
+    } else {
+      // 2026 is the prior year: its temporary increase has ended.
+      expect(tx.note?.kind).toBe('temporary-prior');
+      expect(tx.note?.text).toBe(
+        "The 2026 rate was DTMO's temporary increase effective May 16, 2026, which expired December 31, 2026. Rate protection doesn't cover temporary increases.",
+      );
+    }
   });
 
-  test('top-10 lists match an independent sort of the full data, mid-year-changed areas left out', () => {
+  test('top-10 lists match an independent sort of the full data, mid-year-changed areas and County Cost Groups left out', () => {
     // Rule (Claude Chat, 2026-11-18): an area whose rate DTMO changed mid-year in
     // either year compared stays in the full table but out of the tile and top 10s.
+    // Rule (Claude Chat, 2026-12-10): so do County Cost Groups (from DTMO's names file).
+    expect(RAW_CCG.size).toBeGreaterThan(0); // control: the names file has them
     const midYear = new Set([
       ...Object.keys(BAH_MID_YEAR_CHANGES_BY_YEAR[BAH_YEAR as keyof typeof BAH_MID_YEAR_CHANGES_BY_YEAR] ?? {}),
       ...Object.keys(BAH_MID_YEAR_CHANGES_BY_YEAR[BAH_PRIOR_YEAR as keyof typeof BAH_MID_YEAR_CHANGES_BY_YEAR] ?? {}),
@@ -114,12 +125,25 @@ test.describe('/bah/changes data', () => {
       const pri = BAH_RATES_BY_YEAR[BAH_PRIOR_YEAR][m].w['E-5'];
       return { m, abs: cur - pri, pct: ((cur - pri) / pri) * 100 };
     });
-    const ranked = all.filter((x) => !midYear.has(x.m));
+    const ranked = all.filter((x) => !midYear.has(x.m) && !RAW_CCG.has(x.m));
     const ups = ranked.filter((x) => x.abs > 0).sort((a, b) => b.pct - a.pct).slice(0, 10).map((x) => x.m);
     const downs = ranked.filter((x) => x.abs < 0).sort((a, b) => a.pct - b.pct).slice(0, 10).map((x) => x.m);
-    expect(ups[0]).toBe('AL007'); // Birmingham, AL +15.8% (TX270 is unranked)
+    // Independent leg: the same ranking from DTMO's raw files for both years (the
+    // prior-year January file equals the shipped rates outside the mid-year areas).
+    const cur = RAW_CUR;
+    const pri = RAW_PRI;
+    const raw = Object.keys(cur.w)
+      .filter((m) => !midYear.has(m) && !RAW_CCG.has(m) && pri.w[m])
+      .map((m) => {
+        const c = cur.w[m][DTMO_COL['E-5']];
+        const p = pri.w[m][DTMO_COL['E-5']];
+        return { m, abs: c - p, pct: ((c - p) / p) * 100 };
+      });
+    expect(raw.length).toBeGreaterThan(250); // control: the real files
+    expect(ups).toEqual(raw.filter((x) => x.abs > 0).sort((a, b) => b.pct - a.pct).slice(0, 10).map((x) => x.m));
+    expect(downs).toEqual(raw.filter((x) => x.abs < 0).sort((a, b) => a.pct - b.pct).slice(0, 10).map((x) => x.m));
     expect(C.unranked.map((r) => r.mha)).toEqual(['TX270']);
-    expect(C.rows.find((r) => r.mha === 'TX270')?.note?.kind).toBe('temporary-current');
+    expect(C.rows.find((r) => r.mha === 'TX270')?.note?.kind).toBe((BAH_YEAR as string) === '2026' ? 'temporary-current' : 'temporary-prior');
     expect(bahChangesUnrankedNote(C)).toBe(
       "Not ranked: Abilene/Dyess AFB, TX. DTMO changed this area's rate during the year, so it's shown only in the full table.",
     );
@@ -143,11 +167,35 @@ test.describe('/bah/changes data', () => {
     expect(C.rows.filter((r) => r.station).length).toBe(Object.keys(MHA_TO_STATION_PAGES).length);
   });
 
-  test("County Cost Group note: count from the data, wording from DTMO's FAQ", () => {
-    expect(C.countyCostGroups).toBe(39);
-    expect(bahChangesCcgNote(C.countyCostGroups)).toBe(
-      '"County Cost Group" areas: DTMO groups remote or low-population counties with similar housing costs into 39 County Cost Groups, using HUD Fair Market Rent estimates. The groups are based on housing cost similarity, not geographic proximity.',
+  test('no County Cost Group in either top-10 list, the tile or the PNG; all stay in the full table', () => {
+    expect(RAW_CCG.size).toBeGreaterThan(0);
+    const ranked = [...C.topIncreases, ...C.topDecreases, C.largestIncrease, C.largestDecrease].filter(Boolean) as BahChangeRow[];
+    expect(ranked.length).toBeGreaterThan(10); // control: the lists are filled
+    for (const r of ranked) expect(RAW_CCG.has(r.mha), `${r.mha} ${r.name}`).toBe(false);
+    for (const m of RAW_CCG) expect(C.rows.some((r) => r.mha === m), m).toBe(true);
+    const img = changesImageData(C);
+    const imgNames = img.sections.flatMap((s) => s.rows.map((r) => r.name));
+    expect(imgNames).toEqual([...C.topIncreases, ...C.topDecreases].map((r) => r.name));
+    for (const m of RAW_CCG) expect(imgNames, m).not.toContain(C.rows.find((r) => r.mha === m)!.name);
+    expect(img.note).toBe('County Cost Groups excluded.');
+  });
+
+  test('County Cost Group note: count and regrouping from the data', () => {
+    expect(C.countyCostGroups).toBe(RAW_CCG.size);
+    // Regrouped = some ZIP's MHA changed between the two years' raw ZIP files, into or out of a CCG.
+    const regrouped = Object.entries(RAW_CUR.zipToMha).some(([zip, m]) => {
+      const was = RAW_PRI.zipToMha[zip];
+      return was !== undefined && was !== m && (RAW_CCG.has(m) || /^COUNTY COST GROUP\b/i.test(RAW_PRI.names[was] ?? ''));
+    });
+    expect(C.ccgRegrouped).toBe(regrouped);
+    const base = 'County cost groups cover ZIP codes outside named military housing areas.';
+    expect(bahChangesCcgNote(C)).toBe(
+      regrouped ? `${base} DoD regrouped them for ${C.year}, so their year-over-year change compares different counties.` : base,
     );
+    expect(bahChangesCcgNote({ year: '2027', ccgRegrouped: true })).toBe(
+      'County cost groups cover ZIP codes outside named military housing areas. DoD regrouped them for 2027, so their year-over-year change compares different counties.',
+    );
+    expect(bahChangesCcgNote({ year: '2027', ccgRegrouped: false })).toBe(base);
   });
 
   test('the client table gets only the slim rows', () => {
@@ -159,30 +207,37 @@ test.describe('/bah/changes data', () => {
 
 test.describe('/bah/changes text', () => {
   test('title, H1, description and scope line', () => {
-    expect(bahChangesTitle(C.year)).toBe('2026 BAH Changes: Biggest Increases and Decreases by Area');
+    const [Y, P, N] = [BAH_YEAR, BAH_PRIOR_YEAR, BAH_MHA_COUNT];
+    expect(bahChangesTitle(C.year)).toBe(`${Y} BAH Changes: Biggest Increases and Decreases by Area`);
     expect(bahChangesTitle(C.year).length).toBe(57);
-    expect(bahChangesH1(C.year)).toBe('2026 BAH Changes by Military Housing Area');
+    expect(bahChangesH1(C.year)).toBe(`${Y} BAH Changes by Military Housing Area`);
     const d = bahChangesDescription(C);
-    expect(d).toBe('How 2026 BAH changed from 2025 in all 338 military housing areas: E-5 with dependents, biggest increases and decreases. Official DTMO rates.');
+    expect(d).toBe(`How ${Y} BAH changed from ${P} in all ${N} military housing areas: E-5 with dependents, biggest increases and decreases. Official DTMO rates.`);
     expect(d.length).toBeLessThanOrEqual(160);
-    expect(bahChangesScopeLine(C)).toBe('338 housing areas · E-5 with dependents · 2025 → 2026 · source DTMO');
+    expect(bahChangesScopeLine(C)).toBe(`${N} housing areas · E-5 with dependents · ${P} → ${Y} · source DTMO`);
   });
 
   test('FAQ: four questions; release timing only from past release dates; rate protection is the approved text', () => {
     const faqs = bahChangesFaqs(C);
+    const next = Number(BAH_YEAR) + 1;
     expect(faqs.map((f) => f.question)).toEqual([
-      'When do 2027 BAH rates come out?',
+      `When do ${next} BAH rates come out?`,
       'Why did BAH go down in some areas?',
       "Does BAH change if I'm already stationed there?",
       'Where do these numbers come from?',
     ]);
-    expect(faqs[0].answer).toContain('December 11, 2025 (2026 rates), December 13, 2024 (2025 rates) and December 14, 2023 (2024 rates)');
-    expect(faqs[0].answer).not.toMatch(/expected|likely|around|mid-December 2026/i);
+    // The last three releases, from releaseHistory.ts (docs/sources/bah-release-history.md).
+    const last3 = BAH_RELEASE_HISTORY.filter((r) => r.ratesYear <= Number(BAH_YEAR)).slice(0, 3)
+      .map((r) => `${formatIsoDate(r.releasedDate)} (${r.ratesYear} rates)`);
+    expect(last3).toHaveLength(3);
+    expect(faqs[0].answer).toContain(`${last3[0]}, ${last3[1]} and ${last3[2]}`);
+    expect(faqs[0].answer).not.toMatch(new RegExp(`expected|likely|around|mid-December ${BAH_YEAR}`, 'i'));
     expect(faqs[1].answer).toContain(RATE_PROTECTION_RULE);
     expect(faqs[2].answer).toContain(RATE_PROTECTION_RULE);
     expect(faqs[2].answer).toContain(TEMPORARY_INCREASE_EXCEPTION);
     expect(faqs[3].answer).toContain('(https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/)');
-    expect(faqs[3].answer).toContain('(4.2%)');
+    const pct = BAH_RELEASE_HISTORY.find((r) => r.ratesYear === Number(BAH_YEAR))!.avgIncreasePct;
+    expect(faqs[3].answer).toContain(`(${pct}%)`);
     // No dollar figure in the FAQ at all.
     expect(faqs.map((f) => f.answer).join(' ')).not.toContain('$');
   });
@@ -191,7 +246,7 @@ test.describe('/bah/changes text', () => {
     const s = bahChangesDatasetSchema(C);
     expect(s['@type']).toBe('Dataset');
     expect(s.creator.name).toBe('Defense Travel Management Office');
-    expect(s.temporalCoverage).toBe('2025-01-01/2026-12-31');
+    expect(s.temporalCoverage).toBe(`${BAH_PRIOR_YEAR}-01-01/${BAH_YEAR}-12-31`);
     expect(s.distribution.contentUrl).toBe('https://www.milpaytools.com/bah/changes');
     expect(s.description.length).toBeGreaterThanOrEqual(50);
   });
@@ -238,7 +293,8 @@ test.describe('/bah/changes — release-day flip (fixture data)', () => {
     expect(bahChangesDescription(F)).toContain('How 2027 BAH changed from 2026 in all 338');
     expect(bahChangesScopeLine(F)).toBe('338 housing areas · E-5 with dependents · 2026 → 2027 · source DTMO');
     expect([F.up, F.same, F.down]).toEqual([335, 1, 2]);
-    expect(F.release).toBeUndefined(); // no 2027 row in releaseHistory.ts yet
+    // The release row follows releaseHistory.ts (none before release day).
+    expect(F.release).toEqual(BAH_RELEASE_HISTORY.find((r) => r.ratesYear === 2027));
   });
 
   test('rows and top lists use the fixture; TX270 is marked and left out of the rankings', () => {

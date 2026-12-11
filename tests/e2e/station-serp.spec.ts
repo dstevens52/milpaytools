@@ -14,8 +14,10 @@ import { test, expect, type APIRequestContext } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DUTY_STATIONS } from '../../src/data/duty-stations/stations';
-import { stationSerpArm } from '../../src/data/bah/serpTest';
-import { CURRENT_BAH_YEAR } from '../../src/lib/calculations/bah';
+import { SERP_TEST_MODE, stationSerpArm } from '../../src/data/bah/serpTest';
+import { CURRENT_BAH_YEAR, PRIOR_BAH_YEAR } from '../../src/lib/calculations/bah';
+import { formatCurrency } from '../../src/lib/utils';
+import { readDtmoYear } from './helpers/dtmoRaw';
 
 type Snap = { title: string; description: string; ogTitle: string; ogDescription: string; twitterTitle: string; twitterDescription: string };
 const SNAPSHOT: Record<string, Snap> = JSON.parse(
@@ -65,6 +67,9 @@ async function fetchPage(request: APIRequestContext, slug: string) {
 
 test.describe('station SERP test: served pages', () => {
   test('arm A: head metadata byte-identical to main on every A page', async ({ request }) => {
+    // The A snapshot is main's 2026 output; since the Dec 9 read-out ('all-b', release day)
+    // no page is on A (station-serp-data.spec.ts checks the flag).
+    test.skip(SERP_TEST_MODE === 'all-b', "arm A is retired ('all-b'); its snapshot is 2026 main");
     test.slow();
     const a = CONUS.filter((s) => stationSerpArm(s.slug) === 'A');
     expect(a).toHaveLength(69);
@@ -78,7 +83,7 @@ test.describe('station SERP test: served pages', () => {
   test('arm B: limits, site name only in og/twitter, and the range equals the rendered rate table', async ({ request }) => {
     test.slow();
     const b = CONUS.filter((s) => stationSerpArm(s.slug) === 'B');
-    expect(b).toHaveLength(73);
+    expect(b).toHaveLength(SERP_TEST_MODE === 'all-b' ? CONUS.length : 73);
     for (const s of b) {
       const html = await fetchPage(request, s.slug);
       const m = head(html);
@@ -110,13 +115,18 @@ test.describe('station SERP test: served pages', () => {
   });
 
   test('Fort Bragg (B): title, description, H1; former name stays in the hero', async ({ page }) => {
+    // Range from DTMO's raw ASCII file: Fort Bragg's MHA, 24 grade columns, both statuses.
+    const raw = readDtmoYear(CURRENT_BAH_YEAR);
+    const mha = raw.zipToMha[CONUS.find((s) => s.slug === 'fort-bragg')!.zip];
+    const v = [...raw.w[mha].slice(0, 24), ...raw.wo[mha].slice(0, 24)];
+    const [Y, P] = [CURRENT_BAH_YEAR, PRIOR_BAH_YEAR];
     await page.goto('/bah/fort-bragg');
-    await expect(page).toHaveTitle('Fort Bragg BAH 2026: E-1 to O-7, With & Without Dependents');
+    await expect(page).toHaveTitle(`Fort Bragg BAH ${Y}: E-1 to O-7, With & Without Dependents`);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute(
       'content',
-      '2026 BAH at Fort Bragg, NC (Fayetteville): $1,341–$2,646/mo across 24 pay grades. Pick your rank to see your rate, the change from 2025 and local rent.',
+      `${Y} BAH at Fort Bragg, NC (Fayetteville): ${formatCurrency(Math.min(...v))}–${formatCurrency(Math.max(...v))}/mo across 24 pay grades. Pick your rank to see your rate, the change from ${P} and local rent.`,
     );
-    await expect(page.locator('h1')).toHaveText('Fort Bragg BAH Rates 2026');
+    await expect(page.locator('h1')).toHaveText(`Fort Bragg BAH Rates ${Y}`);
     await expect(page.getByText('Formerly Fort Liberty (2023–2025)')).toBeVisible();
   });
 });

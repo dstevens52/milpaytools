@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { PAY_PAGE_RANKS } from '@/data/pay-pages/ranks';
 import { bahNoticeMode } from '@/lib/calculations/bahTransition';
 import { bah2027Calendar, rankKeyDatesLine } from '@/data/calendar-2027';
+import { BAH_2027_STATUS, payRaiseSignupHeadline } from '@/data/bah/2027-status';
 import { formatIsoDate } from '@/lib/calculations/payRaise';
 
 // The 2027 BAH date once DoD has released (status 'released' or the 2027 history row), else null.
@@ -34,10 +35,19 @@ test.describe('/pay/raise key dates', () => {
     await expect(page.locator('section[aria-labelledby="raise-summary-h"] + section#key-dates')).toHaveCount(1);
   });
 
-  test('email signup sits directly after #key-dates with the new headline', async ({ page }) => {
+  test('signup headline: the BAH clause drops once 2027 BAH is released', () => {
+    const pending = payRaiseSignupHeadline({ ...BAH_2027_STATUS, status: 'pending' });
+    const released = payRaiseSignupHeadline({ ...BAH_2027_STATUS, status: 'released' });
+    expect(pending).toBe('Get an email when the 2027 raise is final and when 2027 BAH rates are out');
+    expect(released).toBe('Get an email when the 2027 raise is final');
+  });
+
+  test('email signup sits directly after #key-dates with the status-aware headline', async ({ page }) => {
     await page.goto('/pay/raise');
     const next = page.locator('section#key-dates + *');
-    await expect(next).toContainText('Get an email when the 2027 raise is final and when 2027 BAH rates are out');
+    const headline = payRaiseSignupHeadline();
+    await expect(next.getByText(headline, { exact: true })).toBeVisible();
+    if (BAH_2027_STATUS.status === 'released') await expect(next).not.toContainText('2027 BAH rates are out');
     // The old page-level headline is gone (the site footer keeps its own signup with that text).
     await expect(page.locator('main').getByText('Get notified when 2027 military pay data is updated')).toHaveCount(0);
   });

@@ -17,7 +17,7 @@ import { estimateAnnualFederalTax, FILING_STATUS_LABEL } from '@/lib/calculation
 import * as TR from '@/lib/calculations/transition-readiness';
 import { TR_EXAMPLE_INPUT, getTransitionReadinessExample } from '@/lib/calculations/transition-readiness-example';
 import { lookupBasePay } from '@/lib/calculations/total-compensation';
-import { getMHACode, getMHARates } from '@/lib/calculations/bah';
+import { combinedBahForZip } from '@/lib/calculations/bah';
 import { formatCurrency } from '@/lib/utils';
 import { DEPLOYMENT_RATES_2026 } from '@/data/deployment/2026/constants';
 import { SENIOR_ENLISTED_BASIC_PAY } from '@/data/pay-tables/2026';
@@ -290,10 +290,9 @@ test.describe('Transition readiness — unchanged by the shared federal tax modu
 
 // ─── UI: worked example, hero strip, results, officer note ───────────────────
 
-const bragBah = () => {
-  const mha = getMHACode('28310');
-  return (mha && getMHARates(mha, true)?.['E-5']) || 0;
-};
+// The page adds pay to BAH, so it uses the one-year rule's BAH year (combinedBahForZip:
+// 2026 BAH with the 2026 pay table, even after 2027 BAH is loaded).
+const bragBah = () => combinedBahForZip('28310', 'E-5', true);
 
 test.describe('Deployment page — figures come from the lib', () => {
   test('worked example: CZTE alone saves the marginal MFJ figure', async ({ page }) => {
@@ -355,8 +354,7 @@ const results = (page: Page) => page.getByTestId('deployment-results');
 
 test.describe('Deployment calculator — UI', () => {
   test('E-6 over 10, single, no combat zone: FICA row and take-home after FICA', async ({ page }) => {
-    const mha = getMHACode('28310');
-    const bah = (mha && getMHARates(mha, true)?.['E-6']) || 0;
+    const bah = combinedBahForZip('28310', 'E-6', true);
     const r = calculateDeployment(input({
       payGrade: 'E-6', yearsOfService: 10, hasDependents: true, hasFSA: true, filingStatus: 'single', isCombatZone: false, monthlyBAH: bah,
       deploymentMonths: 9, receivingIDP: true, hdpLevel: 100, tspContributionPct: 10,

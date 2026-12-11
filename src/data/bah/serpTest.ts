@@ -19,7 +19,7 @@
  */
 export type SerpTestMode = 'split' | 'all-a' | 'all-b';
 
-export const SERP_TEST_MODE: SerpTestMode = 'split';
+export const SERP_TEST_MODE: SerpTestMode = 'all-b'; // Dec 9 read-out: B (docs/seo/2026-11-station-serp-test.md)
 
 /** Arm B, in the read-out: 68 pages, in impression order. */
 export const SERP_TEST_B_SLUGS: readonly string[] = [

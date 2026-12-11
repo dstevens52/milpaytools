@@ -32,7 +32,9 @@ test.describe('/bah/vs-rent', () => {
     const html = await (await request.get('/bah/vs-rent')).text();
     const ids = [...html.matchAll(/<tr[^>]*\bid="mha-([A-Z]{2}\d{3})"/g)].map((m) => m[1]);
     expect(ids).toEqual(D.rows.map((r) => r.mha));
-    expect(ids).not.toContain('TX270');
+    // This year's temporary-increase areas are not compared (2026: TX270; 2027: none, TX270 back).
+    for (const t of D.temporary) expect(ids).not.toContain(t.mha);
+    if (!D.temporary.some((t) => t.mha === 'TX270')) expect(ids).toContain('TX270');
   });
 
   test('top and bottom lists show the data', async ({ page }) => {
@@ -108,7 +110,10 @@ test.describe('/bah/vs-rent', () => {
     await expect(m).toContainText('unweighted median');
     await expect(m).toContainText('cost-of-living allowance (COLA)');
     for (const r of D.belowMedian) await expect(m).toContainText(r.name);
-    await expect(page.getByTestId('vs-rent-exclusions')).toContainText('Abilene/Dyess AFB');
+    const exclusions = page.getByTestId('vs-rent-exclusions');
+    await expect(exclusions).toContainText(`HUD FY${D.fmrYear}`); // control: the block rendered
+    for (const t of D.temporary) await expect(exclusions).toContainText(t.name);
+    if (D.temporary.length === 0) await expect(exclusions).not.toContainText('Abilene/Dyess AFB');
     await expect(page.getByTestId('vs-rent-credit')).toHaveText('Source: DTMO and HUD, via MilPayTools (https://www.milpaytools.com/bah/vs-rent)');
     await expect(page.getByTestId('vs-rent-use').locator('a[href="/bah/changes"]')).toHaveCount(1);
   });

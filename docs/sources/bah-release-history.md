@@ -6,6 +6,7 @@ No estimates or projections in this file.
 
 | Rates year | Avg increase | Released | Official source |
 |---|---|---|---|
+| 2027 | 2.3% | 2026-12-10 | Department of War release, Dec. 10, 2026 (war.gov; verified by Claude Chat 2026-12-10): https://www.war.gov/News/Releases/Release/Article/4673062/dow-releases-2027-basic-allowance-for-housing-rates/ . Effective January 1, 2027. An estimated $30.4B to approximately 1M members; 299 MHAs surveyed. |
 | 2026 | 4.2% | 2025-12-11 | Department of War release, dateline "WASHINGTON, December 11, 2025" (myairforcebenefits.us.af.mil): https://myairforcebenefits.us.af.mil/Department-of-War-Releases-2026-Basic-Allowance-for-Housing-Rates . About $29.9B to about 1M members. |
 | 2025 | 5.4% | 2024-12-13 | DoD release / DOD News, Dec 13, 2024: https://www.army.mil/article/282083 . About $29.2B; 299 MHAs surveyed. |
 | 2024 | 5.4% | 2023-12-14 | DoD release, dateline "WASHINGTON, December 14, 2023" (myairforcebenefits.us.af.mil): https://www.myairforcebenefits.us.af.mil/News/DOD-Releases-2024-Basic-Allowance-for-Housing-Rates . About $27.9B. |
