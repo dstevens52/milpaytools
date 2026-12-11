@@ -61,7 +61,8 @@ test.describe('/pay/raise result signup card', () => {
     const html = await (await request.get('/pay/raise', { timeout: 60_000 })).text();
     expect(html).toContain('data-testid="raise-calculator"'); // control: the calculator is there
     expect(html).not.toContain('result-signup-card');
-    expect(html).not.toContain(raiseSignupCopy('E-5', '6 years').heading);
+    // Not the heading: the mid-page form shares it (payRaiseSignupHeadline).
+    expect(html).not.toContain(raiseSignupCopy('E-5', '6 years').microcopy);
 
     await setup(page);
     await open(page);

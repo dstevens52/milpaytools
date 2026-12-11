@@ -112,59 +112,28 @@ export function bahPayRaiseCrossLinkText(): string {
     : 'Also changing January 1: your official 2027 base pay →';
 }
 
-/**
- * Heading of the /pay/raise email signup. Once DoD has released 2027 BAH the
- * "and when 2027 BAH rates are out" part is dropped (Claude Chat, 2026-12-10).
- * Heading only: the form, fields and placement values don't change.
- */
-export function payRaiseSignupHeadline(config: Bah2027StatusConfig = BAH_2027_STATUS): string {
-  return config.status === 'released'
-    ? 'Get an email when the 2027 raise is final'
-    : 'Get an email when the 2027 raise is final and when 2027 BAH rates are out';
-}
-
-// ─── /pay/raise result card: 2027 BAH version ────────────────────────────────
+// ─── /pay/raise result card: 2027 BAH link ───────────────────────────────────
 //
-// While 2027 BAH is new, the card under the /pay/raise result leads with BAH
-// (2027 BAH SEO build, approved by Dan 2026-12-10) and keeps the full-pay link
-// second. It shows while the status is 'released' and before RAISE_BAH_CARD_UNTIL;
-// after that the card is the total-pay version again on its own: the page decides
-// at build time and the calculator re-checks the visitor's date after load (like
-// NextPayday), so a build made before the date still switches back.
+// While 2027 BAH is new, the card under the /pay/raise result carries one text link
+// to the 2027 BAH lookup, under its full-pay button. It shows while the status is
+// 'released' and before RAISE_BAH_LINK_UNTIL: the page decides at build time and the
+// calculator re-checks the visitor's date after load (like NextPayday), so a build
+// made before the date still drops the link.
 
-/** First day the /pay/raise card is the total-pay version again. */
-export const RAISE_BAH_CARD_UNTIL = '2027-02-15';
-
-export interface RaiseBahCard {
-  heading: string;
-  body: string;
-  /** ISO date the card switches back (RAISE_BAH_CARD_UNTIL). */
-  until: string;
-  /** Show the BAH version in the prerendered HTML (build date before `until`). */
-  showAtBuild: boolean;
-}
+/** First day the /pay/raise card has no 2027 BAH link. */
+export const RAISE_BAH_LINK_UNTIL = '2027-02-15';
 
 /** Today's date in America/Chicago, YYYY-MM-DD. */
 function chicagoToday(now: Date = new Date()): string {
   return now.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 }
 
-/** The card's text from DoD's release, or null while 2027 BAH isn't released (or DoD's average isn't recorded). */
-export function raiseBahCard(
+/** The ISO date the link stops showing, or null when the page is built without it. */
+export function raiseBahLinkUntil(
   config: Bah2027StatusConfig = BAH_2027_STATUS,
   today: string = chicagoToday(),
-  history: readonly BahRelease[] = BAH_RELEASE_HISTORY,
-): RaiseBahCard | null {
-  if (config.status !== 'released') return null;
-  const facts = bah2027Facts(config, history);
-  if (!facts.releasedDate || facts.avgIncreasePct === null) return null;
-  const pct = facts.avgIncreasePct;
-  return {
-    heading: `2027 BAH is out: ${pct < 0 ? 'down' : 'up'} ${Math.abs(pct)}% on average`,
-    body: `DoD released 2027 housing allowance rates on ${formatIsoDate(facts.releasedDate)}. They take effect January 1, 2027, and change by location, so yours may be higher or lower than the average. BAH is set separately from this raise.`,
-    until: RAISE_BAH_CARD_UNTIL,
-    showAtBuild: today < RAISE_BAH_CARD_UNTIL,
-  };
+): string | null {
+  return config.status === 'released' && today < RAISE_BAH_LINK_UNTIL ? RAISE_BAH_LINK_UNTIL : null;
 }
 
 // ─── /bah "#2027" section + FAQs ─────────────────────────────────────────────

@@ -178,10 +178,8 @@ in a full-suite run, re-run it in isolation before treating it as a regression.
   in a Firefox `--repeat-each=10` run, the new spec passed 190/190.)
   The `bah` case (firefox) above and the CI-only `va-disability` case (webkit) below are separate
   entries and stay listed.
-- `deployment-math.spec.ts:425` — round trip: every input survives copy link → reload — webkit.
-  Failed once in the 2026-11-15 Build 04 gate: right after the reload the BAH line read $3,054
-  instead of $2,427 (looks like a BAH lookup race). The spec file alone on WebKit passed 105/105
-  (×3). The Deployment calculator wasn't touched.
+  (The `deployment-math` share-link round trip, webkit, was removed 2026-12-11: the test read the
+  page before both BAH lookups had finished. Fixed in PR #129; passed on all browsers since.)
 
 ### Intermittently swapping flake pair (verified 2026-07-10)
 
