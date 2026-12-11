@@ -294,7 +294,8 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
                   data-testid="raise-bah-link"
                   className="text-zinc-700 underline underline-offset-2 hover:text-zinc-900"
                 >
-                  {`2027 BAH is out: look up yours as ${gradeArticle(grade)} ${grade} →`}
+                  {`2027 BAH is out: look up yours as ${gradeArticle(grade)} `}
+                  <span className="whitespace-nowrap">{`${grade} →`}</span>
                 </Link>
               </p>
             )}
