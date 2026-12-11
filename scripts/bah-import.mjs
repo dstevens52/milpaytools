@@ -8,8 +8,9 @@
  *
  * --src is a directory holding the four files, or DTMO's BAH-ASCII-{YYYY}.zip.
  * File names come from the year: bahw{YY}.txt, bahwo{YY}.txt,
- * sorted_zipmha{YY}.txt, mhanames{YY}.txt (matched case-insensitively, at any
- * depth inside a zip).
+ * sorted_zipmha{YY}.txt, mhanames{YY}.txt, each with or without an underscore
+ * before the year (DTMO's 2027 package: bahw_27.txt, bahwo_27.txt), matched
+ * case-insensitively, at any depth inside a zip.
  *
  * Writes src/data/bah/{year}/zipToMha.ts, mhaRates.ts, mhaNames.ts in the same
  * byte format the 2026 files were generated with, zipPriorMha.ts (ZIPs whose MHA
@@ -106,40 +107,49 @@ function readZip(buf) {
   return entries;
 }
 
-/** The four input files as Buffers, keyed by their expected names. */
-function loadSources(src, names) {
+/**
+ * DTMO's four ASCII files for a year. DTMO has spelled the rate files both
+ * bahw26.txt and bahw_27.txt (2027 package), so each name accepts an optional
+ * underscore before the two-digit year, case-insensitively. Anchored: DTMO's
+ * leftover "bahw27 - old.txt" files never match.
+ */
+const DTMO_STEMS = { w: 'bahw', wo: 'bahwo', zip: 'sorted_zipmha', names: 'mhanames' };
+const dtmoPattern = (stem, yy) => new RegExp(`^${stem}_?${yy}\\.txt$`, 'i');
+const dtmoLabel = (stem, yy) => `${stem}[_]${yy}.txt`;
+
+/**
+ * The four input files as Buffers. Returns { files: { w, wo, zip, names },
+ * fileNames: the name each was found under, ... }. Two spellings of one file
+ * in the same place is an error, never a silent pick.
+ */
+function loadSources(src, yy) {
   const srcPath = abs(src);
   if (!fs.existsSync(srcPath)) die(`--src not found: ${src}`);
-  const out = { files: {}, zipSha: null, origin: rel(srcPath) };
-  let lookup;
+  const out = { files: {}, fileNames: {}, zipSha: null, origin: rel(srcPath) };
+  let candidates; // [{ name (base name), read() }]
   if (fs.statSync(srcPath).isDirectory()) {
     const dirFiles = fs.readdirSync(srcPath);
     const zips = dirFiles.filter((f) => f.toLowerCase().endsWith('.zip'));
-    const hasTxt = names.every((n) => dirFiles.some((f) => f.toLowerCase() === n));
-    if (!hasTxt && zips.length === 1) return loadSources(path.join(src, zips[0]), names);
-    lookup = (n) => {
-      const f = dirFiles.find((x) => x.toLowerCase() === n);
-      return f ? fs.readFileSync(path.join(srcPath, f)) : null;
-    };
+    const hasTxt = Object.values(DTMO_STEMS).every((s) => dirFiles.some((f) => dtmoPattern(s, yy).test(f)));
+    if (!hasTxt && zips.length === 1) return loadSources(path.join(src, zips[0]), yy);
+    candidates = dirFiles.map((f) => ({ name: f, read: () => fs.readFileSync(path.join(srcPath, f)) }));
   } else {
     const buf = fs.readFileSync(srcPath);
     out.zipSha = sha256(buf);
     const entries = readZip(buf);
-    lookup = (n) => {
-      // Entry names may use either separator (zips made on Windows use a backslash).
-      const hits = [...entries.keys()].filter((k) => k.split(/[\\/]/).pop().toLowerCase() === n);
-      if (hits.length > 1) die(`zip has more than one ${n}: ${hits.join(', ')}`);
-      return hits.length ? entries.get(hits[0]) : null;
-    };
+    // Entry names may use either separator (zips made on Windows use a backslash).
+    candidates = [...entries.keys()].map((k) => ({ name: k.split(/[\\/]/).pop(), full: k, read: () => entries.get(k) }));
     out.zipEntries = [...entries.keys()];
   }
   const missing = [];
-  for (const n of names) {
-    const b = lookup(n);
-    if (!b) missing.push(n);
-    else out.files[n] = b;
+  for (const [kind, stem] of Object.entries(DTMO_STEMS)) {
+    const hits = candidates.filter((c) => dtmoPattern(stem, yy).test(c.name));
+    if (hits.length > 1) die(`${src} has more than one ${dtmoLabel(stem, yy)}: ${hits.map((h) => h.full ?? h.name).join(', ')}`);
+    if (!hits.length) { missing.push(dtmoLabel(stem, yy)); continue; }
+    out.files[kind] = hits[0].read();
+    out.fileNames[kind] = hits[0].name;
   }
-  if (missing.length) die(`missing input file(s) in ${src}: ${missing.join(', ')}`);
+  if (missing.length) die(`missing input file(s) in ${src}: ${missing.join(', ')} ([_] = optional underscore)`);
   return out;
 }
 
@@ -295,11 +305,11 @@ async function loadStations() {
 
 // ─── Generated files (byte format of the 2026 generation) ────────────────────
 
-function genZipToMha(year, yy, zipToMha) {
+function genZipToMha(year, fn, zipToMha) {
   const entries = Object.keys(zipToMha).sort().map((z) => `"${z}":"${zipToMha[z]}"`).join(',');
   return `/**
  * FY${year} ZIP code → Military Housing Area (MHA) code mapping.
- * Source: DTMO sorted_zipmha${yy}.txt (official ${year} BAH ASCII data)
+ * Source: DTMO ${fn.zip} (official ${year} BAH ASCII data)
  *
  * XX499 entries are U.S. territories (Puerto Rico, etc.) that receive
  * Overseas Housing Allowance (OHA), not BAH. The BAH lookup returns
@@ -312,14 +322,14 @@ export const zipToMha: Record<string, string> = {${entries}};
 `;
 }
 
-function genRates(year, yy, w, wo) {
+function genRates(year, fn, w, wo) {
   const rows = Object.keys(w).sort().map((mha) => {
     const g = (set) => Object.entries(set).map(([k, v]) => `"${k}":${v}`).join(',');
     return `"${mha}":{w:{${g(w[mha])}},wo:{${g(wo[mha])}}}`;
   }).join(',\n  ');
   return `/**
  * FY${year} BAH monthly rates by Military Housing Area (MHA) code.
- * Source: DTMO bahw${yy}.txt (with dependents) and bahwo${yy}.txt (without dependents)
+ * Source: DTMO ${fn.w} (with dependents) and ${fn.wo} (without dependents)
  * Effective: January 1, ${year}
  *
  * w  = withDependents rates
@@ -342,11 +352,11 @@ export const mhaRates: Record<string, MHARateSet> = {
 `;
 }
 
-function genNames(year, yy, names) {
+function genNames(year, fn, names) {
   const rows = Object.keys(names).sort().map((c) => `"${c}":${JSON.stringify(names[c])}`).join(',\n  ');
   return `/**
  * FY${year} Military Housing Area (MHA) code → display name mapping.
- * Source: DTMO mhanames${yy}.txt
+ * Source: DTMO ${fn.names}
  */
 
 export const mhaNames: Record<string, string> = {
@@ -403,21 +413,16 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const { year, prior } = args;
   const yy = year.slice(2);
-  const names = {
-    w: `bahw${yy}.txt`,
-    wo: `bahwo${yy}.txt`,
-    zip: `sorted_zipmha${yy}.txt`,
-    names: `mhanames${yy}.txt`,
-  };
   console.log(`bah-import: ${year} from ${args.src} (prior ${prior})`);
-  const src = loadSources(args.src, Object.values(names));
+  const src = loadSources(args.src, yy);
+  const names = src.fileNames; // DTMO's own spelling, e.g. bahw_27.txt
 
   const errors = [];
   const warnings = [];
-  const zipToMha = parseZips(src.files[names.zip], names.zip, errors);
-  const mhaNames = parseNames(src.files[names.names], names.names, errors);
-  const w = parseRates(src.files[names.w], names.w, errors);
-  const wo = parseRates(src.files[names.wo], names.wo, errors);
+  const zipToMha = parseZips(src.files.zip, names.zip, errors);
+  const mhaNames = parseNames(src.files.names, names.names, errors);
+  const w = parseRates(src.files.w, names.w, errors);
+  const wo = parseRates(src.files.wo, names.wo, errors);
 
   // Cross-file validation
   const wSet = new Set(Object.keys(w));
@@ -488,8 +493,9 @@ async function main() {
   R.push(`Source: \`${src.origin}\`${src.zipSha ? ` (zip SHA-256 \`${src.zipSha}\`)` : ''}`);
   R.push('');
   R.push('| file | bytes | lines | SHA-256 |', '|---|---|---|---|');
-  for (const n of Object.values(names)) {
-    const b = src.files[n];
+  for (const k of Object.keys(DTMO_STEMS)) {
+    const n = names[k];
+    const b = src.files[k];
     R.push(`| ${n} | ${b.length.toLocaleString('en-US')} | ${lines(b).length.toLocaleString('en-US')} | \`${sha256(b)}\` |`);
   }
   h('## Counts');
@@ -626,7 +632,7 @@ async function main() {
   }
 
   // Spot-check sample
-  const seed = sha256(Buffer.concat([src.files[names.w], src.files[names.wo]]));
+  const seed = sha256(Buffer.concat([src.files.w, src.files.wo]));
   const rand = rng(seed);
   const mhaList = [...wSet].sort();
   const grades = Object.keys(w[mhaList[0]]);
@@ -661,9 +667,9 @@ async function main() {
     die(`${rel(outDir)}/mhaRates.ts already exists. Use --out <dir> for a scratch import, or --force to overwrite (that would also drop any hand-applied mid-year change).`);
   }
   fs.mkdirSync(outDir, { recursive: true });
-  fs.writeFileSync(path.join(outDir, 'zipToMha.ts'), genZipToMha(year, yy, zipToMha));
-  fs.writeFileSync(path.join(outDir, 'mhaRates.ts'), genRates(year, yy, w, wo));
-  fs.writeFileSync(path.join(outDir, 'mhaNames.ts'), genNames(year, yy, mhaNames));
+  fs.writeFileSync(path.join(outDir, 'zipToMha.ts'), genZipToMha(year, names, zipToMha));
+  fs.writeFileSync(path.join(outDir, 'mhaRates.ts'), genRates(year, names, w, wo));
+  fs.writeFileSync(path.join(outDir, 'mhaNames.ts'), genNames(year, names, mhaNames));
   fs.writeFileSync(path.join(outDir, 'zipPriorMha.ts'), genZipPriorMha(year, prior, zipPriorMha, !!p?.zipToMha));
   console.log(`  → wrote ${rel(outDir)}/zipToMha.ts, mhaRates.ts, mhaNames.ts, zipPriorMha.ts (${Object.keys(zipPriorMha).length} remapped ZIPs)`);
 }

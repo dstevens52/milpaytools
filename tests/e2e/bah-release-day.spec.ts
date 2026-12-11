@@ -159,6 +159,64 @@ test.describe('Importer (scripts/bah-import.mjs)', () => {
     }
   });
 
+  // DTMO's 2027 package spells the rate files bahw_27.txt / bahwo_27.txt (2026: bahw26.txt).
+  // Every file name accepts an optional underscore before the year, in any case.
+  const SPELLINGS: Record<string, string[]> = {
+    'no underscore (2026 style)': ['bahw27.txt', 'bahwo27.txt', 'sorted_zipmha27.txt', 'mhanames27.txt'],
+    'DTMO 2027 package': ['bahw_27.txt', 'bahwo_27.txt', 'sorted_zipmha27.txt', 'mhanames27.txt'],
+    'underscore everywhere, upper case': ['BAHW_27.TXT', 'BAHWO_27.TXT', 'SORTED_ZIPMHA_27.TXT', 'MHANAMES_27.TXT'],
+  };
+  const FROM_2026 = ['bahw26.txt', 'bahwo26.txt', 'sorted_zipmha26.txt', 'mhanames26.txt'];
+
+  test('accepts DTMO file names with or without the underscore before the year, in any case', () => {
+    const tmp = mkdtempSync(path.join(tmpdir(), 'bah-names-'));
+    try {
+      const from = path.join(ROOT, 'data', 'sources', 'dtmo', '2026');
+      const rates: string[] = [];
+      for (const [label, names] of Object.entries(SPELLINGS)) {
+        const dir = path.join(tmp, label.replace(/\W+/g, '-'));
+        mkdirSync(path.join(dir, 'src'), { recursive: true });
+        names.forEach((n, i) => copyFileSync(path.join(from, FROM_2026[i]), path.join(dir, 'src', n)));
+        // A leftover "old" file next to the real one must not count as a second spelling.
+        copyFileSync(path.join(from, 'bahw26.txt'), path.join(dir, 'src', 'bahw27 - old.txt'));
+        const r = node([
+          'scripts/bah-import.mjs', '--year', '2027', '--src', path.join(dir, 'src'), '--prior', '2026',
+          '--out', path.join(dir, 'out'), '--report', path.join(dir, 'report.md'),
+        ]);
+        expect(r.status, `${label}: ${r.stderr}${r.stdout}`).toBe(0);
+        const report = readFileSync(path.join(dir, 'report.md'), 'utf8');
+        for (const n of names) expect(report, `${label}: the report names DTMO's own file`).toContain(`| ${n} |`);
+        const ratesTs = readFileSync(path.join(dir, 'out', 'mhaRates.ts'), 'utf8');
+        expect(ratesTs, label).toContain(`Source: DTMO ${names[0]} (with dependents) and ${names[1]} (without dependents)`);
+        rates.push(ratesTs.slice(ratesTs.indexOf('export const mhaRates')));
+      }
+      expect(rates[0].length).toBeGreaterThan(10000); // control: real rate tables
+      expect(rates[1]).toBe(rates[0]);
+      expect(rates[2]).toBe(rates[0]);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  test('two spellings of the same file is an error, never a silent pick', () => {
+    const tmp = mkdtempSync(path.join(tmpdir(), 'bah-names-dup-'));
+    try {
+      const from = path.join(ROOT, 'data', 'sources', 'dtmo', '2026');
+      SPELLINGS['DTMO 2027 package'].forEach((n, i) => copyFileSync(path.join(from, FROM_2026[i]), path.join(tmp, n)));
+      copyFileSync(path.join(from, 'bahw26.txt'), path.join(tmp, 'bahw27.txt'));
+      const r = node([
+        'scripts/bah-import.mjs', '--year', '2027', '--src', tmp, '--prior', '2026', '--dry-run',
+        '--report', path.join(tmp, 'report.md'),
+      ]);
+      expect(r.status).toBe(1);
+      expect(r.stderr).toContain('more than one bahw[_]27.txt');
+      expect(r.stderr).toContain('bahw_27.txt');
+      expect(r.stderr).toContain('bahw27.txt');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   test('refuses to overwrite an existing year folder without --force', () => {
     const out = mkdtempSync(path.join(tmpdir(), 'bah-import-'));
     try {

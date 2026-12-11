@@ -19,8 +19,9 @@ const GORDON = STATION_BY_SLUG['fort-gordon'];
 
 /** The DTMO names file for the current BAH year, as [1-based line number, code, name]. */
 function dtmoNames(): [number, string, string][] {
-  const file = readdirSync(DTMO_DIR).find((f) => /^mhanames\d{2}\.txt$/i.test(f));
-  expect(file, `no mhanamesYY.txt in ${DTMO_DIR}`).toBeTruthy();
+  // DTMO spells it with or without an underscore before the year (see scripts/bah-import.mjs).
+  const file = readdirSync(DTMO_DIR).find((f) => /^mhanames_?\d{2}\.txt$/i.test(f));
+  expect(file, `no mhanames[_]YY.txt in ${DTMO_DIR}`).toBeTruthy();
   const lines = readFileSync(path.join(DTMO_DIR, file!), 'utf8').split(/\r?\n/);
   return lines
     .map((l, i) => [i + 1, ...l.split(';')] as [number, string, string])
