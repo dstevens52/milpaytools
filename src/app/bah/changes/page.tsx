@@ -278,7 +278,7 @@ export default function BahChangesPage() {
           <Notes rows={C.rows} />
           {C.countyCostGroups > 0 && (
             <p className="text-xs text-zinc-600 mt-2" data-testid="bah-changes-ccg-note">
-              {bahChangesCcgNote(C.countyCostGroups)}{' '}
+              {bahChangesCcgNote(C)}{' '}
               <a href={DTMO_CCG_FAQ.url} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
                 {DTMO_CCG_FAQ.label}
               </a>

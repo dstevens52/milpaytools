@@ -4,7 +4,7 @@ import { BAH_YEAR, BAH_PRIOR_YEAR } from '../../src/data/bah/current';
 import { BAH_RATES_BY_YEAR } from '../../src/data/bah/registry';
 import { BAH_MHA_COUNT } from '../../src/lib/calculations/bah';
 import { currentBahChanges } from '../../src/lib/calculations/bahChangesData';
-import { bahChangesDescription, bahChangesH1, bahChangesTitle } from '../../src/lib/calculations/bahChanges';
+import { bahChangesCcgNote, bahChangesDescription, bahChangesH1, bahChangesTitle } from '../../src/lib/calculations/bahChanges';
 
 /** /bah/changes in the browser. Data checks: bah-changes-unit.spec.ts. */
 
@@ -97,8 +97,17 @@ test.describe('/bah/changes', () => {
     }
     await expect(page.getByTestId('bah-changes-tile-largest')).toContainText(C.largestIncrease!.name);
     if (C.unranked.length) await expect(page.getByTestId('bah-changes-unranked')).toContainText('Not ranked:');
+    // County Cost Groups: in the full table, never in the top 10s.
+    const ccgRows = C.rows.filter((r) => r.mha.startsWith('ZZ'));
+    expect(ccgRows.length).toBeGreaterThan(0);
+    for (const id of ['bah-changes-top-increases', 'bah-changes-top-decreases']) {
+      const mhas = await page.getByTestId(id).locator('[data-mha]').evaluateAll((els) => els.map((e) => e.getAttribute('data-mha')));
+      expect(mhas.length, id).toBeGreaterThan(0);
+      expect(mhas.filter((m) => m?.startsWith('ZZ')), id).toEqual([]);
+    }
+    await expect(page.locator(`#mha-${ccgRows[0].mha}`)).toHaveCount(1);
     const ccg = page.getByTestId('bah-changes-ccg-note');
-    await expect(ccg).toContainText('County Cost Groups');
+    await expect(ccg).toContainText(bahChangesCcgNote(C));
     await expect(ccg.locator('a')).toHaveAttribute('href', 'https://www.travel.dod.mil/Support/ALL-FAQs/Article/2980103/');
   });
 

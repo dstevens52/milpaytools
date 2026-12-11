@@ -25,6 +25,12 @@ import {
 import { BAH_RELEASE_HISTORY } from '../../src/data/bah/releaseHistory';
 import { formatIsoDate } from '../../src/lib/calculations/payRaise';
 import { DTMO_COL, readDtmoYear } from './helpers/dtmoRaw';
+import { changesImageData } from '../../src/lib/bahRankingImage';
+
+/** County Cost Groups as DTMO's own names file calls them (not the lib's ZZ rule). */
+const RAW_CUR = readDtmoYear(BAH_YEAR);
+const RAW_PRI = readDtmoYear(BAH_PRIOR_YEAR);
+const RAW_CCG = new Set(Object.keys(RAW_CUR.names).filter((m) => /^COUNTY COST GROUP\b/i.test(RAW_CUR.names[m])));
 
 /**
  * /bah/changes — data-only (no browser or server):
@@ -104,9 +110,11 @@ test.describe('/bah/changes data', () => {
     }
   });
 
-  test('top-10 lists match an independent sort of the full data, mid-year-changed areas left out', () => {
+  test('top-10 lists match an independent sort of the full data, mid-year-changed areas and County Cost Groups left out', () => {
     // Rule (Claude Chat, 2026-11-18): an area whose rate DTMO changed mid-year in
     // either year compared stays in the full table but out of the tile and top 10s.
+    // Rule (Claude Chat, 2026-12-10): so do County Cost Groups (from DTMO's names file).
+    expect(RAW_CCG.size).toBeGreaterThan(0); // control: the names file has them
     const midYear = new Set([
       ...Object.keys(BAH_MID_YEAR_CHANGES_BY_YEAR[BAH_YEAR as keyof typeof BAH_MID_YEAR_CHANGES_BY_YEAR] ?? {}),
       ...Object.keys(BAH_MID_YEAR_CHANGES_BY_YEAR[BAH_PRIOR_YEAR as keyof typeof BAH_MID_YEAR_CHANGES_BY_YEAR] ?? {}),
@@ -117,21 +125,21 @@ test.describe('/bah/changes data', () => {
       const pri = BAH_RATES_BY_YEAR[BAH_PRIOR_YEAR][m].w['E-5'];
       return { m, abs: cur - pri, pct: ((cur - pri) / pri) * 100 };
     });
-    const ranked = all.filter((x) => !midYear.has(x.m));
+    const ranked = all.filter((x) => !midYear.has(x.m) && !RAW_CCG.has(x.m));
     const ups = ranked.filter((x) => x.abs > 0).sort((a, b) => b.pct - a.pct).slice(0, 10).map((x) => x.m);
     const downs = ranked.filter((x) => x.abs < 0).sort((a, b) => a.pct - b.pct).slice(0, 10).map((x) => x.m);
     // Independent leg: the same ranking from DTMO's raw files for both years (the
     // prior-year January file equals the shipped rates outside the mid-year areas).
-    const cur = readDtmoYear(BAH_YEAR);
-    const pri = readDtmoYear(BAH_PRIOR_YEAR);
+    const cur = RAW_CUR;
+    const pri = RAW_PRI;
     const raw = Object.keys(cur.w)
-      .filter((m) => !midYear.has(m) && pri.w[m])
+      .filter((m) => !midYear.has(m) && !RAW_CCG.has(m) && pri.w[m])
       .map((m) => {
         const c = cur.w[m][DTMO_COL['E-5']];
         const p = pri.w[m][DTMO_COL['E-5']];
         return { m, abs: c - p, pct: ((c - p) / p) * 100 };
       });
-    expect(raw.length).toBeGreaterThan(300); // control: the real files
+    expect(raw.length).toBeGreaterThan(250); // control: the real files
     expect(ups).toEqual(raw.filter((x) => x.abs > 0).sort((a, b) => b.pct - a.pct).slice(0, 10).map((x) => x.m));
     expect(downs).toEqual(raw.filter((x) => x.abs < 0).sort((a, b) => a.pct - b.pct).slice(0, 10).map((x) => x.m));
     expect(C.unranked.map((r) => r.mha)).toEqual(['TX270']);
@@ -159,11 +167,35 @@ test.describe('/bah/changes data', () => {
     expect(C.rows.filter((r) => r.station).length).toBe(Object.keys(MHA_TO_STATION_PAGES).length);
   });
 
-  test("County Cost Group note: count from the data, wording from DTMO's FAQ", () => {
-    expect(C.countyCostGroups).toBe(39);
-    expect(bahChangesCcgNote(C.countyCostGroups)).toBe(
-      '"County Cost Group" areas: DTMO groups remote or low-population counties with similar housing costs into 39 County Cost Groups, using HUD Fair Market Rent estimates. The groups are based on housing cost similarity, not geographic proximity.',
+  test('no County Cost Group in either top-10 list, the tile or the PNG; all stay in the full table', () => {
+    expect(RAW_CCG.size).toBeGreaterThan(0);
+    const ranked = [...C.topIncreases, ...C.topDecreases, C.largestIncrease, C.largestDecrease].filter(Boolean) as BahChangeRow[];
+    expect(ranked.length).toBeGreaterThan(10); // control: the lists are filled
+    for (const r of ranked) expect(RAW_CCG.has(r.mha), `${r.mha} ${r.name}`).toBe(false);
+    for (const m of RAW_CCG) expect(C.rows.some((r) => r.mha === m), m).toBe(true);
+    const img = changesImageData(C);
+    const imgNames = img.sections.flatMap((s) => s.rows.map((r) => r.name));
+    expect(imgNames).toEqual([...C.topIncreases, ...C.topDecreases].map((r) => r.name));
+    for (const m of RAW_CCG) expect(imgNames, m).not.toContain(C.rows.find((r) => r.mha === m)!.name);
+    expect(img.note).toBe('County Cost Groups excluded.');
+  });
+
+  test('County Cost Group note: count and regrouping from the data', () => {
+    expect(C.countyCostGroups).toBe(RAW_CCG.size);
+    // Regrouped = some ZIP's MHA changed between the two years' raw ZIP files, into or out of a CCG.
+    const regrouped = Object.entries(RAW_CUR.zipToMha).some(([zip, m]) => {
+      const was = RAW_PRI.zipToMha[zip];
+      return was !== undefined && was !== m && (RAW_CCG.has(m) || /^COUNTY COST GROUP\b/i.test(RAW_PRI.names[was] ?? ''));
+    });
+    expect(C.ccgRegrouped).toBe(regrouped);
+    const base = 'County cost groups cover ZIP codes outside named military housing areas.';
+    expect(bahChangesCcgNote(C)).toBe(
+      regrouped ? `${base} DoD regrouped them for ${C.year}, so their year-over-year change compares different counties.` : base,
     );
+    expect(bahChangesCcgNote({ year: '2027', ccgRegrouped: true })).toBe(
+      'County cost groups cover ZIP codes outside named military housing areas. DoD regrouped them for 2027, so their year-over-year change compares different counties.',
+    );
+    expect(bahChangesCcgNote({ year: '2027', ccgRegrouped: false })).toBe(base);
   });
 
   test('the client table gets only the slim rows', () => {

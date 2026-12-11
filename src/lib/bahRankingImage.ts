@@ -48,7 +48,7 @@ export interface RankingImageData {
   headline: string;
   sub: string;
   sections: RankingImageSection[];
-  /** Who the lists rank, shown above the source (vs-rent images). */
+  /** Who the lists rank, shown above the source. */
   note?: string;
   /** "Source: DTMO and HUD. milpaytools.com/bah/vs-rent" */
   source: string;
@@ -120,6 +120,7 @@ export function changesImageData(c: BahChanges): RankingImageData {
       { title: `TOP ${c.topIncreases.length} INCREASES`, columns: ['$', '%'], rows: changeRows(c.topIncreases) },
       { title: `TOP ${c.topDecreases.length} DECREASES`, columns: ['$', '%'], rows: changeRows(c.topDecreases) },
     ],
+    ...(c.countyCostGroups > 0 ? { note: 'County Cost Groups excluded.' } : {}),
     source: CHANGES_SOURCE,
   };
 }
