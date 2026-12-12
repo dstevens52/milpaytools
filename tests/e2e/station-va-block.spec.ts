@@ -332,7 +332,7 @@ test.describe('Station VA loan block: full monthly payment', () => {
     await page.goto(`/bah/${HOOD.slug}`);
     const block = page.getByTestId(BLOCK);
     const year = await pageYear(page);
-    const select = page.getByTestId('bah-rate-card').getByRole('combobox');
+    const select = page.getByTestId('bah-rate-card').getByTestId('bah-grade-select');
     await waitForHydration(select);
     const bahE5 = await rateCardBah(page);
     await expect(block.getByTestId('station-va-empty')).toHaveText(emptyLine(bahE5, year));

@@ -257,6 +257,7 @@ function RankSelector({ availableGrades, selectedGrade, hasDependents, onGradeCh
         </label>
         <select
           id="station-pay-grade"
+          data-testid="bah-grade-select"
           ref={selectRef}
           value={selectedGrade}
           onChange={(e) => onGradeChange(e.target.value as PayGrade)}

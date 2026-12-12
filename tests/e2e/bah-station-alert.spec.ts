@@ -62,8 +62,8 @@ test.describe('copy and fields follow the rate card', () => {
     const who = alert.getByTestId('bah-station-alert-who');
     await expect(who).toHaveText('E-5 with dependents at Fort Hood'); // server-rendered default
 
-    await waitForHydration(card.getByRole('combobox'));
-    await card.getByRole('combobox').selectOption('O-3');
+    await waitForHydration(card.getByTestId('bah-grade-select'));
+    await card.getByTestId('bah-grade-select').selectOption('O-3');
     await card.getByRole('button', { name: 'Without', exact: true }).click();
     await expect(who).toHaveText('O-3 without dependents at Fort Hood');
     const o3 = stationAlertCopy('Fort Hood', 'O-3', false);

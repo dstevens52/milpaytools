@@ -75,7 +75,7 @@ test.describe('BAH Station Page — Fort Bragg (upgraded, rich data)', () => {
   test('rank selector updates the displayed BAH value when grade changes to E-7', async ({ page }) => {
     const e7Rate = getBAH('28301', 'E-7', true);
     if (!e7Rate) return test.skip();
-    await page.getByRole('combobox').selectOption('E-7');
+    await page.getByTestId('bah-grade-select').selectOption('E-7');
     // The E-7 rate surfaces in the visible rent-comparison section (scoped there:
     // the rate card and table show it too; the card is checked in station-first-screen.spec.ts).
     const rentSection = page
@@ -357,7 +357,7 @@ test.describe('BAH Station Page — Phase 2B HUD FMR rent comparison', () => {
   test('picker drives the BAH side of the rent section (grade change)', async ({ page }) => {
     await page.goto('/bah/fort-bragg');
     await expect(page.getByText('E-5 w/dep BAH').first()).toBeVisible();
-    await page.getByRole('combobox').selectOption('E-9');
+    await page.getByTestId('bah-grade-select').selectOption('E-9');
     await expect(page.getByText('E-9 w/dep BAH').first()).toBeVisible();
   });
 

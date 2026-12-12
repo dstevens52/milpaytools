@@ -111,8 +111,8 @@ test.describe('station_rate_lookup', () => {
     await settle(page);
     expect(ga.events('station_rate_lookup')).toEqual([]);
 
-    await page.getByRole('combobox').selectOption('E-7');
-    await page.getByRole('combobox').selectOption('O-3');
+    await page.getByTestId('bah-grade-select').selectOption('E-7');
+    await page.getByTestId('bah-grade-select').selectOption('O-3');
     await page.getByRole('button', { name: 'Without', exact: true }).click();
     await settle(page);
     expect(ga.events('station_rate_lookup')).toEqual([{ station: 'fort-bragg', grade: 'e7', dependents: 'yes' }]);
@@ -130,7 +130,7 @@ test.describe('station_rate_lookup', () => {
   test('URL prefill (?rank=e7&dep=no) does not count as a lookup', async ({ page }) => {
     const ga = await recordGa(page);
     await page.goto('/bah/fort-bragg?rank=e7&dep=no');
-    await expect(page.getByRole('combobox')).toHaveValue('E-7');
+    await expect(page.getByTestId('bah-grade-select')).toHaveValue('E-7');
     await settle(page);
     expect(ga.events('station_rate_lookup')).toEqual([]);
   });
@@ -140,8 +140,8 @@ test.describe('calc_deeplink_click', () => {
   test('station page → total compensation (mid-page section)', async ({ page }) => {
     const ga = await recordGa(page);
     await page.goto('/bah/fort-bragg');
-    await waitForHydration(page.getByRole('combobox'));
-    await page.getByRole('combobox').selectOption('E-7');
+    await waitForHydration(page.getByTestId('bah-grade-select'));
+    await page.getByTestId('bah-grade-select').selectOption('E-7');
     await page.getByRole('link', { name: /Calculate your total compensation/ }).click();
     await expect(page).toHaveURL(/\/calculators\/total-compensation\?rank=e7/);
     await settle(page);
@@ -154,8 +154,8 @@ test.describe('calc_deeplink_click', () => {
   test('station page → total compensation (rate card button)', async ({ page }) => {
     const ga = await recordGa(page);
     await page.goto('/bah/fort-bragg');
-    await waitForHydration(page.getByRole('combobox'));
-    await page.getByRole('combobox').selectOption('O-3');
+    await waitForHydration(page.getByTestId('bah-grade-select'));
+    await page.getByTestId('bah-grade-select').selectOption('O-3');
     await page.getByTestId('bah-rate-card').getByRole('link', { name: /See total pay at Fort Bragg: base pay \+ BAH \+ BAS/ }).click();
     await expect(page).toHaveURL(/\/calculators\/total-compensation\?rank=o3&zip=\d{5}&dependents=yes/);
     await settle(page);
@@ -398,11 +398,11 @@ test.describe('page_view: in-site navigation, cleaned URLs', () => {
   test('station page: ?rank= rewrite sends nothing; link to total comp sends one without the ZIP', async ({ page }) => {
     const ga = await recordGa(page);
     await page.goto('/bah/fort-bragg');
-    await waitForHydration(page.getByRole('combobox'));
+    await waitForHydration(page.getByTestId('bah-grade-select'));
     const origin = new URL(page.url()).origin;
-    await page.getByRole('combobox').selectOption('E-7');
+    await page.getByTestId('bah-grade-select').selectOption('E-7');
     await expect(page).toHaveURL(/\/bah\/fort-bragg\?rank=E-7&dep=yes$/);
-    await page.getByRole('combobox').selectOption('O-3');
+    await page.getByTestId('bah-grade-select').selectOption('O-3');
     await expect(page).toHaveURL(/\/bah\/fort-bragg\?rank=O-3&dep=yes$/);
     await settle(page);
     expect(ga.events('page_view'), 'query-only changes').toEqual([]);
@@ -466,8 +466,8 @@ test.describe('opt-out (/internal/disable-analytics)', () => {
   test('flag set: no GA events at all', async ({ page }) => {
     const ga = await recordGa(page, { optedOut: true });
     await page.goto('/bah/fort-bragg');
-    await waitForHydration(page.getByRole('combobox')); // before hydration nothing could fire, so the test would prove nothing
-    await page.getByRole('combobox').selectOption('E-7');
+    await waitForHydration(page.getByTestId('bah-grade-select')); // before hydration nothing could fire, so the test would prove nothing
+    await page.getByTestId('bah-grade-select').selectOption('E-7');
     const card = page.getByTestId('bah-station-alert');
     await card.getByRole('textbox').fill('test@example.com');
     await card.getByRole('button', { name: STATION_ALERT_BUTTON }).click();

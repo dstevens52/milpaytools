@@ -37,7 +37,7 @@ async function copiedUrl(page: Page): Promise<URL> {
 test.describe('Station page → total compensation deep link', () => {
   test('Fort Bragg, E-7 with dependents carries rank, ZIP and dependents', async ({ page }) => {
     await page.goto('/bah/fort-bragg');
-    await page.getByRole('combobox').selectOption('E-7');
+    await page.getByTestId('bah-grade-select').selectOption('E-7');
     await page.getByRole('button', { name: 'With', exact: true }).click();
 
     const link = page.getByRole('link', { name: /Calculate your total compensation/ });
