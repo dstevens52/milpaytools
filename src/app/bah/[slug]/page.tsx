@@ -351,8 +351,10 @@ export default async function StationPage({
   // StationPageClient is a client component, so every field of `station` is
   // serialized into the page's HTML payload. The page no longer renders the
   // retired home-buying / surplus / cost-of-living / neighborhood-steering copy,
-  // so strip those fields here to keep them out of the shipped HTML entirely
-  // (only stateTaxNote is still rendered).
+  // so strip those fields here to keep them out of the shipped HTML entirely.
+  // stateTaxNote is no longer rendered either: it gave the duty state's rate, but
+  // military pay is taxed by the state of legal residence (SCRA). The state tax
+  // card now comes from src/lib/stateTaxResidency.ts.
   const clientStation: DutyStation = {
     ...station,
     description: '',
@@ -360,7 +362,7 @@ export default async function StationPage({
     rentalNote: '',
     bahVsHousing: undefined,
     localHousingTips: station.localHousingTips
-      ? { coliNote: '', stateTaxNote: station.localHousingTips.stateTaxNote, neighborhoods: [], mistakeToAvoid: '' }
+      ? { coliNote: '', stateTaxNote: '', neighborhoods: [], mistakeToAvoid: '' }
       : undefined,
   };
 
