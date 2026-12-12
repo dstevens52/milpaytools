@@ -200,3 +200,67 @@ test.describe('Deployment — FSA requires dependents (UI)', () => {
     await expect(tourTotal(page)).toHaveText(usd0(expected.tour.totalTourBenefit));
   });
 });
+
+// Wording and small fixes (build 1): house tax wording, SDP explained as interest (not an
+// investment pitch or an instruction), the collapsed rate-change note, and the results link.
+test.describe('Deployment Pay Calculator — wording and path to results', () => {
+  const SDP_PCT = Number((DEPLOYMENT_RATES_2026.sdpInterestRate * 100).toFixed(2));
+
+  test('no "Non-taxable", no SDP "return", no "Deposit $10,000"', async ({ page }) => {
+    await page.goto('/calculators/deployment');
+    const main = page.locator('main');
+    // The SDP toggle states interest at the constant's rate.
+    const sdpYes = page.getByRole('button', { name: `Yes — ${SDP_PCT}% interest` });
+    await expect(sdpYes).toBeVisible();
+    // Turn SDP off so the SDP action step renders too.
+    await sdpYes.locator('..').getByRole('button', { name: 'No' }).click();
+    await expect(page.getByText('Look into the Savings Deposit Program')).toBeVisible();
+    await expect(main).toContainText(
+      `SDP pays ${SDP_PCT}% annual interest on deposits up to $${DEPLOYMENT_RATES_2026.sdpMaxDeposit.toLocaleString('en-US')}.`,
+    );
+    await expect(main).toContainText(`a government savings program that pays ${SDP_PCT}% annual interest`);
+
+    const text = await main.innerText();
+    expect(text).not.toMatch(/non-taxable/i);
+    expect(text).not.toContain('Deposit $10,000');
+    expect(text).not.toMatch(/(SDP|Savings Deposit Program)[^.\n]*\breturns?\b/i);
+    expect(text).not.toMatch(/\d+% (annual )?return/i);
+    expect(text).not.toContain('one of the highest fixed returns');
+    // FSA in the house wording (form hint, result row and the FSA section).
+    await expect(main).toContainText('FSA is excluded from federal taxable income.');
+    const fsaRow = page.getByText('Family Separation', { exact: true }).locator('xpath=../..');
+    await expect(fsaRow).toContainText('Excluded from federal taxable income');
+  });
+
+  test('"What changed" is one collapsed line; the full note and source stay in the HTML', async ({ page }) => {
+    await page.goto('/calculators/deployment');
+    const box = page.getByTestId('deployment-what-changed');
+    await expect(box).not.toHaveAttribute('open');
+    // innerText: the hidden "Hide details" span isn't part of what the visitor reads.
+    await expect(box.locator('summary')).toHaveText(
+      `What changed on ${DEPLOYMENT_RATES_2026.ratesEffectiveDate}: HFP and IDP rose to $${DEPLOYMENT_RATES_2026.hfp}/month and $${DEPLOYMENT_RATES_2026.idp}/month. Details`,
+      { useInnerText: true },
+    );
+    // Source line is in the element (crawlable) but hidden until opened.
+    const source = box.getByText(/^Source: Assistant Secretary of War/);
+    await expect(source).toHaveCount(1);
+    await expect(source).toBeHidden();
+    await box.locator('summary').click();
+    await expect(box).toHaveAttribute('open', '');
+    await expect(source).toBeVisible();
+    await expect(box.locator('summary')).toContainText('Hide details');
+  });
+
+  test('"Jump to your results" scrolls #results to the top on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/calculators/deployment');
+    const results = page.locator('#results');
+    await expect(page.getByTestId('deployment-results')).toBeVisible();
+    await expect(results).not.toBeInViewport();
+    await page.getByRole('link', { name: 'Jump to your results ↓' }).click();
+    await expect(page).toHaveURL(/#results$/);
+    await expect(results).toBeInViewport();
+    // Lands just under the sticky header (scroll-mt-20), not somewhere mid-screen.
+    await expect.poll(async () => Math.round((await results.boundingBox())!.y)).toBeLessThanOrEqual(100);
+  });
+});

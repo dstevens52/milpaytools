@@ -218,7 +218,11 @@ test.describe('Deployment Pay — known answers', () => {
   });
 
   test('Deployment: HFP = $450/mo in rate-change note', async ({ page }) => {
-    await expect(page.getByText(/Hostile Fire Pay rose to \$450\/month/).first()).toBeVisible();
+    // The note is collapsed to one visible line (wording build 1); the full sentence
+    // stays in the HTML inside the <details>.
+    const note = page.getByTestId('deployment-what-changed');
+    await expect(note.locator('summary')).toContainText('HFP and IDP rose to $450/month and $275/month.');
+    await expect(note.getByText(/Hostile Fire Pay rose to \$450\/month/)).toHaveCount(1);
   });
 
   // FSA = $300/month (FY2026 NDAA — first increase since 2002, up from $250)

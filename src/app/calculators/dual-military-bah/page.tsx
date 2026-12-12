@@ -283,7 +283,7 @@ export default function DualMilitaryBAHPage() {
             </p>
             <p className="text-zinc-600 text-sm leading-relaxed">
               When members are stationed at different installations, each receives BAH based on their
-              own duty station&apos;s MHA. This can work in a couple&apos;s favor if one is in a
+              own duty station&apos;s housing area. This can work in a couple&apos;s favor if one is in a
               high-BAH market. Use the &ldquo;Different Stations&rdquo; mode to compare.
             </p>
           </div>

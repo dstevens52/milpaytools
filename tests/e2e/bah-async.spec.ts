@@ -43,7 +43,7 @@ test.describe('BAH Calculator — async route migration', () => {
   test('out-of-dataset ZIP shows not-found feedback — no crash, no undefined/NaN', async ({ page }) => {
     await page.goto('/bah');
     await page.getByLabel('Duty Station').pressSequentially('00000', { delay: 30 });
-    await expect(page.getByText('ZIP code not found in BAH dataset').first()).toBeVisible();
+    await expect(page.getByText("We couldn't find that ZIP in DoD's BAH data. Check the number, or search by base name.").first()).toBeVisible();
     const body = await page.locator('main').innerText();
     expect(body).not.toContain('undefined');
     expect(body).not.toContain('NaN');

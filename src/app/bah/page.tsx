@@ -308,7 +308,7 @@ export default function BahHubPage() {
             <h2 className="text-xl font-semibold text-zinc-900 mb-3">BAH and PCS moves</h2>
             <p className="text-zinc-600 text-sm leading-relaxed mb-3">
               When you PCS to a new duty station, your BAH transitions to the rate for your new
-              MHA. Use the Compare mode above to see the difference between your current and gaining
+              housing area. Use the Compare mode above to see the difference between your current and gaining
               stations before you move — this is essential input for your housing budget.
             </p>
             <p className="text-zinc-600 text-sm leading-relaxed mb-3">

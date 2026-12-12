@@ -243,7 +243,7 @@ export default function TSPPage() {
               <strong>Combat zone triple tax advantage (Roth TSP only):</strong> If you contribute to Roth TSP from combat zone pay, you get a rare benefit — combat pay is already excluded from income tax, so you pay no tax going in, no tax on the growth, and no tax on the withdrawal. This is a significant tax advantage that applies specifically to Roth TSP in qualifying combat zones.
             </p>
             <p className="text-zinc-600 text-sm leading-relaxed">
-              <strong>Traditional TSP in a combat zone:</strong> Contributions made from excluded combat pay are not subject to income tax withholding at the time of contribution — but all growth and withdrawals from Traditional TSP are still taxed in retirement. The full triple tax-free benefit only applies to Roth TSP.
+              <strong>Traditional TSP in a combat zone:</strong>{' '}Contributions made from excluded combat pay are not subject to income tax withholding at the time of contribution — but all growth and withdrawals from Traditional TSP are still taxed in retirement. Roth TSP is different: contributions from excluded pay aren&apos;t taxed going in, and qualified withdrawals, earnings included, aren&apos;t taxed coming out.
             </p>
           </div>
 
@@ -341,7 +341,7 @@ export default function TSPPage() {
             <li><strong>Front-loading contributions under BRS:</strong> If you hit the annual limit ({formatCurrency(TSP_CONSTANTS_2026.electiveDeferralLimit)} for 2026; {formatCurrency(TSP_CONSTANTS_2027.electiveDeferralLimit)} for 2027) before December, you stop receiving BRS matching contributions for the rest of the year. Spread contributions evenly across all 12 months to capture the full match.</li>
             <li><strong>Moving to the G Fund during market downturns:</strong> Selling out of stock funds when the market drops locks in losses and misses the recovery. Historically, staying invested has outperformed market-timing attempts.</li>
             <li><strong>Taking TSP loans:</strong> A TSP loan removes money from compound growth, and if you separate before repaying it, the outstanding balance becomes a taxable distribution with potential penalties.</li>
-            <li><strong>Ignoring the Roth option in low-income years:</strong> Early career — especially in tax-free combat zones — is often the best time to use Roth TSP, since your marginal tax rate is lower and growth compounds tax-free for decades.</li>
+            <li><strong>Ignoring the Roth option in low-income years:</strong> Early career — especially when combat-zone pay is excluded from federal taxable income — is often the best time to use Roth TSP, since your marginal tax rate is lower and growth compounds tax-free for decades.</li>
             <li><strong>Not keeping beneficiary designations current:</strong> TSP beneficiaries are determined by your TSP designation on file, not your will. Review your designation after major life events (marriage, divorce, birth of a child).</li>
           </ul>
         </div>

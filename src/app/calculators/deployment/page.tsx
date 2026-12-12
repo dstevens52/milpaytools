@@ -160,9 +160,18 @@ export default function DeploymentPage() {
 
       {/* ── What changed (October 1, 2026 rate change) ─────────────────── */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-zinc-700 leading-relaxed">
-          <p>
+        {/* Collapsed to one line; the full note and source stay in the HTML (no JS needed). */}
+        <details
+          className="group rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-zinc-700 leading-relaxed"
+          data-testid="deployment-what-changed"
+        >
+          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
             <span className="font-semibold text-zinc-900">What changed on {R.ratesEffectiveDate}:</span>{' '}
+            HFP and IDP rose to {formatCurrency(R.hfp)}/month and {formatCurrency(R.idp)}/month.{' '}
+            <span className="text-blue-600 hover:underline group-open:hidden">Details</span>
+            <span className="hidden text-blue-600 hover:underline group-open:inline">Hide details</span>
+          </summary>
+          <p className="mt-2">
             Hostile Fire Pay rose to {formatCurrency(R.hfp)}/month and Imminent Danger Pay to{' '}
             {formatCurrency(R.idp)}/month (prorated at {formatCurrency(R.idpDaily, true)}/day) — the first
             change since {R.hfpIdpUnchangedSince}, when both were set at the same flat monthly rate. Consistent with the maximum allowed for
@@ -179,7 +188,7 @@ export default function DeploymentPage() {
             </a>
             , war.gov, October 1, 2026.
           </p>
-        </div>
+        </details>
       </div>
 
       {/* ── Calculator ─────────────────────────────────────────────────── */}
@@ -277,7 +286,7 @@ export default function DeploymentPage() {
               Savings Deposit Program (SDP)
             </h2>
             <p className="text-zinc-600 text-sm leading-relaxed mb-3">
-              The SDP is a government-backed savings account offering a 10% annual return
+              The SDP is a government savings program that pays {Number((R.sdpInterestRate * 100).toFixed(2))}% annual interest
               — available only to service members deployed to designated combat zones for 30 or more
               consecutive days. The maximum deposit is {formatCurrency(R.sdpMaxDeposit)}; interest compounds monthly
               and is paid quarterly (DFAS).
@@ -315,7 +324,7 @@ export default function DeploymentPage() {
             <p className="text-zinc-600 text-sm leading-relaxed mb-3">
               FSA is authorized when a service member with dependents is deployed away from them for
               30 or more consecutive days. The FY2026 NDAA increased FSA from $250 to $300/month —
-              the first increase since 2002. FSA is a non-taxable allowance.
+              the first increase since 2002. FSA is excluded from federal taxable income.
             </p>
             <p className="text-zinc-600 text-sm leading-relaxed">
               FSA requires dependents to be enrolled — it is not paid to single members without

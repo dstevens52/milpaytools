@@ -42,6 +42,9 @@ function fmtDec(n: number): string {
 // EMPLOYEE_FICA_RATE (6.2% Social Security + 1.45% Medicare) as a percent label.
 const FICA_PCT = `${Number((EMPLOYEE_FICA_RATE * 100).toFixed(2))}%`;
 
+// SDP interest rate as a whole-number percent (DEPLOYMENT_RATES_2026.sdpInterestRate).
+const SDP_RATE_PCT = Number((DEPLOYMENT_RATES_2026.sdpInterestRate * 100).toFixed(2));
+
 function fmtSign(n: number): string {
   const abs = fmt(Math.abs(n));
   return n >= 0 ? `+${abs}` : `-${abs.slice(1)}`;
@@ -203,15 +206,15 @@ function buildActionSteps(
 
   if (isCombatZone && !usingSDP) {
     steps.push({
-      label: 'Deposit $10,000 in the Savings Deposit Program',
-      description: `SDP pays a 10% annual return on up to $10,000 — one of the highest fixed returns available anywhere. Enroll through your finance office immediately upon arrival in theater. Interest continues for 90 days after you return.`,
+      label: 'Look into the Savings Deposit Program',
+      description: `SDP pays ${SDP_RATE_PCT}% annual interest on deposits up to ${fmt(DEPLOYMENT_RATES_2026.sdpMaxDeposit)}. Members enroll through their unit finance office or myPay once they're in a qualifying combat zone. Interest continues for ${DEPLOYMENT_RATES_2026.sdpInterestContinuesDays} days after you leave the combat zone.`,
       priority: 'high',
     });
   }
 
   steps.push({
-    label: 'Your BAH continues — save the difference if housing costs are lower',
-    description: `Your housing allowance continues at your home station rate during deployment, and BAH is not taxable income. If your family's housing costs are below your BAH rate, the difference is yours to save.`,
+    label: 'Your BAH continues during deployment',
+    description: `Your housing allowance continues at your home station rate during deployment, and BAH is excluded from federal taxable income. If your family's housing costs are below your BAH rate, the difference stays with you.`,
     priority: 'medium',
   });
 
@@ -396,6 +399,12 @@ export function DeploymentCalculator() {
       <div className="bg-white rounded-lg border border-zinc-200 shadow-sm">
         <div className="p-5 border-b border-zinc-100">
           <h2 className="text-base font-semibold text-zinc-900">Deployment Details</h2>
+          <p className="text-xs text-zinc-500 mt-1">
+            Results update as you go.{' '}
+            <a href="#results" className="text-blue-600 hover:underline" data-testid="deployment-jump-results">
+              Jump to your results ↓
+            </a>
+          </p>
         </div>
 
         <div className="p-5 space-y-6">
@@ -549,7 +558,7 @@ export function DeploymentCalculator() {
               </div>
 
               <div>
-                <Label hint={`${fmt(DEPLOYMENT_RATES_2026.fsa)}/month — requires separation from dependents for 30+ days. Non-taxable.`}>
+                <Label hint={`${fmt(DEPLOYMENT_RATES_2026.fsa)}/month — requires separation from dependents for 30+ days. Excluded from federal taxable income.`}>
                   Family Separation Allowance?
                 </Label>
                 <Toggle
@@ -605,7 +614,7 @@ export function DeploymentCalculator() {
                 <Toggle
                   value={usingSDP && isCombatZone}
                   onChange={(v) => setUsingSDP(v && isCombatZone)}
-                  labelOn="Yes — 10% return"
+                  labelOn={`Yes — ${SDP_RATE_PCT}% interest`}
                   labelOff="No"
                 />
               </div>
@@ -639,6 +648,8 @@ export function DeploymentCalculator() {
         </div>
       </div>
 
+      {/* Results anchor: the form's "Jump to your results" link points here. */}
+      <div id="results" className="scroll-mt-20 space-y-6">
       {/* ── Validation message ──────────────────────────────────────────── */}
       {!isValidZip && (
         <p className="text-sm text-zinc-500 text-center py-4">
@@ -711,7 +722,7 @@ export function DeploymentCalculator() {
                 />
               )}
               {result.during.monthlyFSA > 0 && (
-                <PayRow label="Family Separation" value={`+${fmt(result.during.monthlyFSA)}`} sub="Non-taxable" positive />
+                <PayRow label="Family Separation" value={`+${fmt(result.during.monthlyFSA)}`} sub="Excluded from federal taxable income" positive />
               )}
               <PayRow label="Gross monthly" value={fmt(result.during.grossMonthly)} highlight />
               <PayRow
@@ -899,6 +910,7 @@ export function DeploymentCalculator() {
           </div>
         </>
       )}
+      </div>
     </div>
   );
 }

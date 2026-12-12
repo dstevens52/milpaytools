@@ -204,7 +204,7 @@ export default function ColaPage() {
                   {[
                     ['Purpose', 'Offset housing costs', 'Offset high non-housing costs'],
                     ['Who receives it', 'All members assigned to CONUS duty stations', `Members in the ${AREA_COUNT} qualifying military housing areas only`],
-                    ['Taxable?', 'No — tax-free', 'Yes — taxable income'],
+                    ['Taxable?', 'No — excluded from taxable income', 'Yes — taxable income'],
                     ['Basis', 'Pay grade + ZIP code + dependency status', 'Qualifying area + pay grade + years of service + dependents'],
                     ['Updated', 'January 1 each year', 'Annually by DTMO'],
                     ['Paid together?', 'Yes — both can be paid simultaneously', 'Yes — paid in addition to BAH'],

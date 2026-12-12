@@ -191,13 +191,13 @@ export function mhaRankSentence(mhaLabel: string, p: MhaPercentile, rateLabel = 
   const areas = `of the ${p.total} military housing areas tracked nationwide`;
   const rate = `for the ${rateLabel} rate`;
   if (p.topPercent <= 50) {
-    return `That ranks the ${mhaLabel} MHA ${ordinal(p.rankFromTop)}-highest ${areas} (top ${p.topPercent}%) ${rate}.`;
+    return `That ranks the ${mhaLabel} housing area ${ordinal(p.rankFromTop)}-highest ${areas} (top ${p.topPercent}%) ${rate}.`;
   }
   if (p.strictlyLower === 0) {
-    return `That ranks the ${mhaLabel} MHA the lowest ${areas} ${rate}.`;
+    return `That ranks the ${mhaLabel} housing area the lowest ${areas} ${rate}.`;
   }
   const above = p.strictlyLower < 10 ? `above only ${p.strictlyLower} of them` : `above about ${p.abovePercent}% of them`;
-  return `That ranks the ${mhaLabel} MHA ${ordinal(p.rankFromTop)}-highest ${areas} ${rate}, ${above}.`;
+  return `That ranks the ${mhaLabel} housing area ${ordinal(p.rankFromTop)}-highest ${areas} ${rate}, ${above}.`;
 }
 
 export interface YoYChange {

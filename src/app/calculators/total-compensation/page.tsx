@@ -167,7 +167,10 @@ export default function TotalCompensationPage() {
       </section>
 
       {/* ── Calculator ───────────────────────────────────────────────── */}
-      <TotalCompensationCalculator />
+      {/* id="calculator": the worked example below links here. */}
+      <div id="calculator" className="scroll-mt-20">
+        <TotalCompensationCalculator />
+      </div>
 
       <CalculatorSummary calc="total-compensation" />
 
@@ -280,6 +283,10 @@ export default function TotalCompensationPage() {
           <h2 className="text-xl font-bold text-zinc-900 mb-2">
             What Does an E-5 with 8 Years Really Make?
           </h2>
+          <p className="text-sm text-zinc-600 leading-relaxed mb-2" data-testid="tc-example-intro">
+            A worked example with fixed numbers. Your own result is in the{' '}
+            <a href="#calculator" className="text-blue-600 hover:underline">calculator above</a>.
+          </p>
           <p className="text-sm text-zinc-600 leading-relaxed mb-0">
             Scenario: E-5 (Sergeant / Petty Officer 2nd Class), 8 years of service, stationed at Fort Bragg, NC (ZIP 28310), married with dependents, enrolled in BRS and contributing 5% to TSP.
           </p>

@@ -135,14 +135,14 @@ test.describe('bahStats — mhaRankSentence', () => {
 
   test('top half keeps "(top X%)"', () => {
     expect(mhaRankSentence('San Diego, CA', p({ rankFromTop: 12, topPercent: 4, strictlyLower: 326, abovePercent: 96 }))).toBe(
-      'That ranks the San Diego, CA MHA 12th-highest of the 338 military housing areas tracked nationwide (top 4%) for the E-5 with-dependents rate.',
+      'That ranks the San Diego, CA housing area 12th-highest of the 338 military housing areas tracked nationwide (top 4%) for the E-5 with-dependents rate.',
     );
   });
 
   test(`percent case (strictlyLower ≥ 10): Fort Bragg (${X.year} data)`, () => {
     const s = mhaRankSentence(X.bragg.locationName, mhaPercentile(NC182, 'E-5', true)!);
     expect(s).toBe(
-      `That ranks the ${X.bragg.locationName} MHA ${X.bragg.nationalRankE5W}${ordinalSuffix(X.bragg.nationalRankE5W)}-highest of the ${X.mhaCount} military housing areas tracked nationwide for the E-5 with-dependents rate, above about ${X.bragg.nationalAbovePercentE5W}% of them.`,
+      `That ranks the ${X.bragg.locationName} housing area ${X.bragg.nationalRankE5W}${ordinalSuffix(X.bragg.nationalRankE5W)}-highest of the ${X.mhaCount} military housing areas tracked nationwide for the E-5 with-dependents rate, above about ${X.bragg.nationalAbovePercentE5W}% of them.`,
     );
     expect(s).not.toContain('(top');
   });
@@ -157,7 +157,7 @@ test.describe('bahStats — mhaRankSentence', () => {
 
   test('count case of one says "only 1 of them"', () => {
     expect(mhaRankSentence('Y', p({ rankFromTop: 337, topPercent: 100, strictlyLower: 1, abovePercent: 0 }))).toBe(
-      'That ranks the Y MHA 337th-highest of the 338 military housing areas tracked nationwide for the E-5 with-dependents rate, above only 1 of them.',
+      'That ranks the Y housing area 337th-highest of the 338 military housing areas tracked nationwide for the E-5 with-dependents rate, above only 1 of them.',
     );
   });
 
@@ -169,7 +169,7 @@ test.describe('bahStats — mhaRankSentence', () => {
 
   test('lowest (mock rates, alone and tied for last)', () => {
     const RATES = [3000, 2800, 2600, 2400, 2200, 2000, 1800, 1600, 1400, 1200];
-    const lowest = 'That ranks the Z MHA the lowest of the 10 military housing areas tracked nationwide for the E-5 with-dependents rate.';
+    const lowest = 'That ranks the Z housing area the lowest of the 10 military housing areas tracked nationwide for the E-5 with-dependents rate.';
     expect(mhaRankSentence('Z', percentileFromRates(1200, RATES)!)).toBe(lowest);
     expect(mhaRankSentence('Z', percentileFromRates(1200, [...RATES.slice(0, 9), 1200])!)).toBe(lowest);
   });

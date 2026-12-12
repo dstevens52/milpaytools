@@ -71,7 +71,7 @@ export function DeploymentTourTable() {
     [`BAH with dependents (${place}, ZIP ${DEPLOYMENT_TOUR_EXAMPLE.zipCode})`, usd(d.monthlyBAH), 'Already excluded'],
     ['BAS (enlisted)', usd(d.monthlyBAS), 'Already excluded'],
     ['Imminent Danger Pay', usd(d.monthlyIDP), 'Excluded (CZTE)'],
-    ['Family Separation Allowance', usd(d.monthlyFSA), 'Non-taxable'],
+    ['Family Separation Allowance', usd(d.monthlyFSA), 'Excluded from taxable income'],
     ['Total monthly pay', usd(d.grossMonthly), '', true],
     ['Federal income tax', usd(d.monthlyFederalTax), 'Combat zone month'],
     ['Social Security + Medicare on base pay', `−${usd(d.monthlyFICA)}`, 'Still withheld in a combat zone'],

@@ -594,7 +594,7 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
             <Link href="/calculators/total-compensation" className="text-blue-700 underline hover:text-blue-800">
               Total Compensation Calculator
             </Link>
-            {' '}— add BAH, BAS, and tax-free allowances to your base pay
+            {' '}— add BAH and BAS, which are excluded from federal taxable income
           </li>
           <li>
             <Link href="/bah" className="text-blue-700 underline hover:text-blue-800">
