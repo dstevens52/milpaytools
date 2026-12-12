@@ -194,14 +194,27 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
     : null;
 
   const diff = result ? result.total - Math.round(bah) : 0;
+  // With taxes or insurance blank the total is partial: say so, and keep the sentence neutral grey.
+  // Red/green only once both are entered.
+  const partial = !!result && (result.taxes === null || result.insurance === null);
+  const comparison =
+    diff > 0
+      ? `this payment is ${formatCurrency(diff)}/month more than your BAH.`
+      : diff < 0
+        ? `your BAH is ${formatCurrency(-diff)}/month more than this payment.`
+        : 'this payment matches your BAH.';
   const sentence = !result
     ? ''
+    : partial
+      ? `Before taxes and insurance, ${comparison}`
+      : comparison.charAt(0).toUpperCase() + comparison.slice(1);
+  const sentenceColor = partial
+    ? 'text-zinc-600'
     : diff > 0
-      ? `This payment is ${formatCurrency(diff)}/month more than your BAH.`
+      ? 'text-down'
       : diff < 0
-        ? `Your BAH is ${formatCurrency(-diff)}/month more than this payment.`
-        : 'This payment matches your BAH.';
-  const sentenceColor = diff > 0 ? 'text-down' : diff < 0 ? 'text-up' : 'text-zinc-900';
+        ? 'text-up'
+        : 'text-zinc-900';
 
   return (
     <section

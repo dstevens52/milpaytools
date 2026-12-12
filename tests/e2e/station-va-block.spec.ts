@@ -102,14 +102,23 @@ async function expectResult(block: Locator, e: Entry, bah: number, year: string,
   await expect(row('bah')).toHaveText(m(bah));
   const diff = r.total - bah;
   const sentence = block.getByTestId('station-va-sentence');
-  if (diff > 0) {
-    await expect(sentence).toHaveText(`This payment is ${formatCurrency(diff)}/month more than your BAH.`);
-    await expect(sentence).toHaveClass(/text-down/);
-  } else if (diff < 0) {
-    await expect(sentence).toHaveText(`Your BAH is ${formatCurrency(-diff)}/month more than this payment.`);
-    await expect(sentence).toHaveClass(/text-up/);
+  // Taxes or insurance blank: "Before taxes and insurance, …" in neutral grey, never red or green.
+  const partial = r.taxes === null || r.insurance === null;
+  const comparison =
+    diff > 0
+      ? `this payment is ${formatCurrency(diff)}/month more than your BAH.`
+      : diff < 0
+        ? `your BAH is ${formatCurrency(-diff)}/month more than this payment.`
+        : 'this payment matches your BAH.';
+  if (partial) {
+    await expect(sentence).toHaveText(`Before taxes and insurance, ${comparison}`);
+    await expect(sentence).toHaveClass(/text-zinc-600/);
+    await expect(sentence).not.toHaveClass(/text-(up|down)/);
   } else {
-    await expect(sentence).toHaveText('This payment matches your BAH.');
+    await expect(sentence).toHaveText(comparison.charAt(0).toUpperCase() + comparison.slice(1));
+    if (diff > 0) await expect(sentence).toHaveClass(/text-down/);
+    else if (diff < 0) await expect(sentence).toHaveClass(/text-up/);
+    else await expect(sentence).toHaveClass(/text-zinc-900/);
   }
   return r;
 }
@@ -207,12 +216,19 @@ test.describe('Station VA loan block: full monthly payment', () => {
     });
     expect(follows).toBe('station-va-amber');
 
+    const sentence = block.getByTestId('station-va-sentence');
     await block.getByTestId('station-va-insurance').fill('1500');
     await expect(amber).toBeVisible(); // taxes still blank
+    await expectResult(block, { price: '350000', insurance: '1500' }, bah, year); // grey, "Before taxes and insurance, …"
     await block.getByTestId('station-va-taxes').fill('3000');
     await expect(amber).toHaveCount(0);
+    await expectResult(block, { price: '350000', taxes: '3000', insurance: '1500' }, bah, year); // colored once both are in
+    await expect(sentence).toHaveClass(/text-(up|down|zinc-900)/);
+    await expect(sentence).not.toHaveText(/^Before/);
     await block.getByTestId('station-va-taxes').fill('');
     await expect(amber).toBeVisible();
+    await expect(sentence).toHaveText(/^Before taxes and insurance, /);
+    await expect(sentence).toHaveClass(/text-zinc-600/);
   });
 
   test(`/bah/${NORFOLK.slug}: no amounts reach GA; one station_buy_payment_used; the link prefills the calculator`, async ({ page }) => {
