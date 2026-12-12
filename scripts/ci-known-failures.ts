@@ -1,12 +1,17 @@
 // Classifies a merged Playwright JSON report against tests/known-failures.json.
 //
 //   npx tsx scripts/ci-known-failures.ts <merged-report.json> [--expected <list.json>] [--summary <file>]
+//                                        [--projects chromium,firefox,webkit]
 //
 // <merged-report.json>  `npx playwright merge-reports --reporter=json` output (or any JSON-reporter run)
 // --expected <list.json> `npx playwright test --list --reporter=json` output for the same commit.
 //                        Every listed test must appear in the report; a missing one fails the gate
 //                        (a shard that crashed or timed out is not a pass).
 // --summary <file>       Also append the markdown result here (CI: $GITHUB_STEP_SUMMARY).
+// --projects <list>      Comma-separated browsers (Playwright projects) that ran. Known failures for
+//                        other browsers are ignored: neither "still failing" nor "now passing" nor
+//                        "match no test". A report or --list row from another project fails the gate
+//                        (the run and the list disagree). Omitted: every browser in known-failures.json.
 //
 // Prints, per CLAUDE.md "Verification Conventions" (an empty result is evidence of nothing):
 //   - the total test count and the verbatim `stats` block
@@ -56,14 +61,17 @@ interface Test {
 
 function args() {
   const a = process.argv.slice(2);
-  const out: { report?: string; expected?: string; summary?: string } = {};
+  const out: { report?: string; expected?: string; summary?: string; projects?: string[] } = {};
   for (let i = 0; i < a.length; i++) {
     if (a[i] === '--expected') out.expected = a[++i];
     else if (a[i] === '--summary') out.summary = a[++i];
+    else if (a[i] === '--projects') out.projects = (a[++i] ?? '').split(/[,\s]+/).filter(Boolean);
     else if (!out.report) out.report = a[i];
   }
-  if (!out.report) {
-    console.error('usage: ci-known-failures.ts <merged-report.json> [--expected <list.json>] [--summary <file>]');
+  if (!out.report || (out.projects && out.projects.length === 0)) {
+    console.error(
+      'usage: ci-known-failures.ts <merged-report.json> [--expected <list.json>] [--summary <file>] [--projects chromium,firefox,webkit]',
+    );
     process.exit(2);
   }
   return out;
@@ -97,7 +105,12 @@ const key = (project: string, file: string, title: string) => `${project}\u0000$
 function main() {
   const opt = args();
   const report = JSON.parse(readFileSync(opt.report!, 'utf8'));
-  const known: KnownEntry[] = JSON.parse(readFileSync('tests/known-failures.json', 'utf8')).entries;
+  const allKnown: KnownEntry[] = JSON.parse(readFileSync('tests/known-failures.json', 'utf8')).entries;
+  // Only the browsers that ran: a known failure for a browser that didn't run says nothing here.
+  const ran = opt.projects ? new Set(opt.projects) : null;
+  const known: KnownEntry[] = allKnown
+    .map((k) => ({ ...k, browsers: ran ? k.browsers.filter((b) => ran.has(b)) : k.browsers }))
+    .filter((k) => k.browsers.length > 0);
   const rows = flatten(report.suites ?? []);
   const lines: string[] = [];
   const say = (s = '') => lines.push(s);
@@ -135,6 +148,16 @@ function main() {
   say('## E2E gate — known-failure classification');
   say();
   say(`**Total tests in report: ${rows.length}**`);
+  if (ran) {
+    const skippedEntries = allKnown.length - known.length;
+    say(`Browsers classified: ${[...ran].join(', ')} (known-failure entries for other browsers only: ${skippedEntries}, not checked)`);
+    const stray = rows.filter((r) => !ran.has(r.project));
+    if (stray.length) {
+      say();
+      say(`**FAIL: ${stray.length} test(s) in the report are from browsers not in --projects** (${[...new Set(stray.map((r) => r.project))].join(', ')}).`);
+      gateFail = true;
+    }
+  }
   if (rows.length === 0) {
     say();
     say('**FAIL: the report contains zero tests.** An empty result is evidence of nothing.');
@@ -145,6 +168,11 @@ function main() {
   if (opt.expected) {
     const list = JSON.parse(readFileSync(opt.expected, 'utf8'));
     const listed = flatten(list.suites ?? []);
+    const strayListed = ran ? listed.filter((l) => !ran.has(l.project)) : [];
+    if (strayListed.length) {
+      say(`**FAIL: the expected-test list has ${strayListed.length} test(s) from browsers not in --projects** — \`--list\` must use the same \`--project\` set as the run.`);
+      gateFail = true;
+    }
     const missing = listed.filter((l) => !byKey.has(key(l.project, l.file, l.title)));
     say(`Expected (from \`--list\`): ${listed.length} · in report: ${rows.length} · missing: ${missing.length}`);
     if (listed.length === 0) {
