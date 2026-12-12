@@ -144,6 +144,8 @@ Claude Code never waits for, watches or polls CI.
    it): after a merge that changes pages, Dan pastes a one-line IndexNow request to Claude Code.
 5. If Claude Chat reports a CI failure: fix it, re-run the local checks for the changed files,
    push, and HOLD again.
+6. When a build changes the station page template, run `bah-station`, `ga-events`, `grade-deeplinks`
+   and `station-va-block` on Chromium locally before pushing.
 
 ### Reference
 - Which tests to run where: see "What runs where" above
