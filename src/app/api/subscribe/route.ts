@@ -3,6 +3,9 @@ import { beehiivSubscriptionBody, type SubscribeExtras } from '@/lib/subscribeFi
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/** What the visitor sees when Beehiiv refuses a signup. */
+const SIGNUP_FAILED_MESSAGE = "We couldn't sign you up right now. Please try again in a few minutes.";
+
 export async function POST(req: NextRequest) {
   let body: { email?: unknown; source?: unknown } & SubscribeExtras;
   try {
@@ -62,9 +65,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true });
     }
 
-    const data = await res.json().catch(() => ({}));
+    // Beehiiv's own message is never passed to the visitor: it can be technical.
+    // Log the status only (its message could echo the email).
+    console.warn('[subscribe] Beehiiv refused the signup, status', res.status);
     return NextResponse.json(
-      { success: false, error: (data as { message?: string }).message ?? 'Subscription failed' },
+      { success: false, error: SIGNUP_FAILED_MESSAGE },
       { status: res.status }
     );
   } catch {

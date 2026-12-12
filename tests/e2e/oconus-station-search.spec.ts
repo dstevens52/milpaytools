@@ -87,7 +87,7 @@ test.describe('Total Comp — overseas station search', () => {
   test('2. "09094" → APO note with browse + DTMO links; no red error; no amber box', async ({ page }) => {
     await page.getByLabel('Duty Station').pressSequentially('09094', { delay: 30 });
     await expectGenericNote(page, 'That looks like an overseas military mail ZIP.');
-    await expect(page.getByText('ZIP code not found in BAH dataset')).toHaveCount(0);
+    await expect(page.getByText("We couldn't find that ZIP in DoD's BAH data. Check the number, or search by base name.")).toHaveCount(0);
     await expect(page.getByText("We couldn't match that location")).toHaveCount(0);
   });
 

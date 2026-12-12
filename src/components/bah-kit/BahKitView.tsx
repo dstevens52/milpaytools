@@ -150,7 +150,7 @@ export function BahKitView({ kit }: { kit: BahKitData }) {
           {kit.rentSourceLabel && (
             <>
               <p>
-                {`${kit.rentSourceLabel}. Rent figures are HUD Small Area Fair Market Rents matched to this installation's Military Housing Area by ZIP code. MHA boundaries and HUD rent areas don't align perfectly, so these are area-level reference figures, not a personalized rent estimate. FMR is a gross-rent figure that includes tenant-paid utilities — the same basis BAH is built on.`}
+                {`${kit.rentSourceLabel}. Rent figures are HUD Small Area Fair Market Rents matched to this installation's Military Housing Area by ZIP code. Housing area boundaries and HUD rent areas don't align perfectly, so these are area-level reference figures, not a personalized rent estimate. FMR is a gross-rent figure that includes tenant-paid utilities — the same basis BAH is built on.`}
               </p>
               <p>
                 Rent and cost figures on this page are approximate and provided for informational and educational purposes only. They reflect market estimates at time of publication and may not reflect current conditions. This is not financial, tax, or housing advice. Always verify figures independently and consult a qualified professional before making financial commitments.

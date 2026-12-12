@@ -130,7 +130,7 @@ export function BahStationAlert({ stationSlug, stationName, grade, hasDependents
           {status === 'loading' ? 'Sending…' : copy.button}
         </button>
       </form>
-      {status === 'error' && <p className="text-xs mt-1.5 text-red-600">{errorMsg}</p>}
+      {status === 'error' && <p className="text-xs mt-1.5 text-red-600" role="alert">{errorMsg}</p>}
       <p className="text-xs text-zinc-600 mt-2">{copy.microcopy}</p>
     </section>
   );

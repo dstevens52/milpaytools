@@ -41,7 +41,7 @@ test.describe('Station first screen: server HTML (JavaScript off)', () => {
     await expect(card(page)).toBeVisible();
     await expect(card(page).getByRole('heading', { level: 2 })).toHaveText(`Your ${CURRENT_BAH_YEAR} BAH at Fort Bragg`);
     await expect(page.getByTestId('bah-rate-card-amount')).toHaveText(`${formatCurrency(e5)}/month`);
-    await expect(card(page)).toContainText(`E-5 with dependents · ${MHA_LABEL} MHA`);
+    await expect(card(page)).toContainText(`E-5 with dependents · ${MHA_LABEL} housing area`);
     await expect(page.getByTestId('bah-rate-card-yoy')).toHaveText(`Year over year: ${yoyText(e5, rate(PW, 'E-5'))}`);
     await expect(card(page)).toContainText(`BAH is excluded from federal taxable income. Source: DTMO ${CURRENT_BAH_YEAR} BAH rates.`);
 
@@ -258,4 +258,27 @@ test.describe('Overseas station pages are unchanged', () => {
       await expect(page.getByRole('heading', { name: 'What to do next' })).toBeVisible();
     });
   }
+});
+
+// Wording and small fixes (build 1): the rate card says "housing area"; the FAQ (and its
+// JSON-LD) keeps its "MHA" wording, byte for byte as main (42d633f) served it.
+// FAQPage JSON-LD sha256 for /bah/fort-bragg captured from production (main 42d633f,
+// 2026-12-11). The answers carry BAH figures, so this moves on a BAH release or an
+// intended FAQ edit: recompute it then (JSON.stringify of the parsed FAQPage block).
+const BRAGG_FAQ_JSONLD_SHA256 = '4b5ff3c6fba3bbb428aa9f009da28dcb114aa5d102f5c6da2da1a8d1aaea5ab2';
+
+test.describe('Station page — "housing area" in visible text, FAQ JSON-LD unchanged', () => {
+  test('Fort Bragg: rate card says housing area; FAQ JSON-LD matches main', async ({ page, request }) => {
+    await page.goto('/bah/fort-bragg');
+    await expect(card(page)).toContainText(`· ${MHA_LABEL} housing area`);
+    await expect(card(page)).not.toContainText(`${MHA_LABEL} MHA`);
+
+    const html = await (await request.get('/bah/fort-bragg')).text();
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const faq = blocks.find((j) => j['@type'] === 'FAQPage');
+    expect(faq, 'FAQPage JSON-LD').toBeTruthy();
+    const { createHash } = await import('node:crypto');
+    expect(createHash('sha256').update(JSON.stringify(faq)).digest('hex')).toBe(BRAGG_FAQ_JSONLD_SHA256);
+    expect(JSON.stringify(faq)).toContain('Military Housing Area (MHA)');
+  });
 });

@@ -96,7 +96,7 @@ export function EmailSignup({
         </button>
       </form>
       {status === 'error' && (
-        <p className={`text-xs mt-1.5 ${errorClass}`}>{errorMsg}</p>
+        <p className={`text-xs mt-1.5 ${errorClass}`} role="alert">{errorMsg}</p>
       )}
       <p className={`text-xs mt-2 ${consentClass}`}>
         We&apos;ll only email you when official rates change or new tools launch. Unsubscribe anytime.

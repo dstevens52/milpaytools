@@ -625,7 +625,7 @@ export function GuardReserveCalculator() {
             )}
             <Row label="Total military income" value={fmt(output.totalMilitaryPay)} highlight />
             <p className="text-xs text-zinc-400 mt-3 leading-relaxed">
-              Drill and AT basic pay are generally taxable income; BAS is not. Figures shown are gross pay before taxes, deductions, SGLI, and TSP contributions.
+              Drill and AT basic pay are generally taxable income; BAS is excluded from federal taxable income. Figures shown are gross pay before taxes, deductions, SGLI, and TSP contributions.
             </p>
           </div>
 

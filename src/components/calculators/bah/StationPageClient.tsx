@@ -505,13 +505,13 @@ export function StationPageClient({
               )}
               <p className="text-sm text-zinc-600 leading-relaxed">
                 BAH is set by Military Housing Area (MHA), not by your specific ZIP code or
-                neighborhood. {station.name} falls in the <strong>{mhaLabel ?? locationName}</strong> MHA —
-                every installation and address in that MHA receives the same rate for a given pay grade
+                neighborhood. {station.name} falls in the <strong>{mhaLabel ?? locationName}</strong> housing area —
+                every installation and address in that housing area receives the same rate for a given pay grade
                 and dependency status, so multiple bases can share one rate.
               </p>
               {siblings.length > 0 && (
                 <p className="text-sm text-zinc-600 leading-relaxed mt-3">
-                  {station.name} shares the {mhaLabel ?? locationName} MHA with{' '}
+                  {station.name} shares the {mhaLabel ?? locationName} housing area with{' '}
                   {siblings.map((s, i) => (
                     <span key={s.slug}>
                       <Link href={`/bah/${s.slug}`} className="text-red-700 hover:text-red-800 underline underline-offset-2">
@@ -702,8 +702,8 @@ export function StationPageClient({
             <p className="font-semibold text-slate-600 mb-1">Data Source &amp; Disclaimer</p>
             <p>
               {`BAH rates are from the Defense Travel Management Office (DTMO) ${currentYear} BAH data, effective`}{' '}
-              {ratesEffectiveLabel}. Rates are set by Military Housing Area (MHA), not individual ZIP code —
-              all ZIPs in the same MHA receive identical rates. This page is for informational purposes
+              {ratesEffectiveLabel}. Rates are set by Military Housing Area, not individual ZIP code —
+              all ZIPs in the same housing area receive identical rates. This page is for informational purposes
               only and is not affiliated with DoD, DTMO, or any government agency. Verify your
               entitlement at{' '}
               <a
@@ -775,7 +775,7 @@ export function StationPageClient({
                     <span className="text-lg sm:text-xl font-semibold text-zinc-500">/month</span>
                   </p>
                   <p className="text-sm text-zinc-600 mt-2">
-                    {selectedGrade} {hasDependents ? 'with dependents' : 'without dependents'} · {mhaDisplay} MHA
+                    {selectedGrade} {hasDependents ? 'with dependents' : 'without dependents'} · {mhaDisplay} housing area
                   </p>
                   {selectedBAH > 0 && selectedPrevBAH !== undefined && (
                     <p className="text-sm text-zinc-500 mt-1" data-testid="bah-rate-card-yoy">
@@ -875,7 +875,7 @@ export function StationPageClient({
                 </div>
                 {locationName && (
                   <div>
-                    <p className="text-xs text-zinc-500 mb-0.5 uppercase tracking-wide">MHA</p>
+                    <p className="text-xs text-zinc-500 mb-0.5 uppercase tracking-wide">Housing area</p>
                     <p className="text-sm font-medium text-zinc-800">{locationName}</p>
                   </div>
                 )}

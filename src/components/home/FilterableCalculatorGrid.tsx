@@ -175,7 +175,7 @@ const CALCULATORS: CalcCard[] = [
   {
     href: '/calculators/deployment',
     name: 'Deployment Pay',
-    description: 'Calculate tax-free pay, special pays, and SDP earnings during deployment.',
+    description: 'Calculate the combat zone tax exclusion, special pays, and SDP earnings during deployment.',
     iconBg: 'bg-rose-700',
     categories: ['pay'],
     icon: (

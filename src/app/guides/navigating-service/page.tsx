@@ -61,7 +61,7 @@ const SITUATION_CARDS = [
     id: 'deployment',
     category: 'Deployment',
     headline: 'Deploying soon?',
-    body: 'Understand tax-free pay, special pays, SDP, and TSP moves before you leave.',
+    body: 'Understand the combat zone tax exclusion, special pays, SDP, and TSP moves before you leave.',
     cta: { label: 'Review deployment money', href: '/calculators/deployment' },
     secondaryLink: { label: 'Combat-zone TSP', href: '/blog/roth-tsp-deployment-strategy' },
     image: '/images/soldier-helicopter.png',

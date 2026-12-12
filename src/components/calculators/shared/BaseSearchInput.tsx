@@ -104,7 +104,7 @@ export function BaseSearchInput({
     if (lookup.territory)
       return { kind: 'error', msg: 'U.S. territory ZIP — BAH does not apply (OHA area)' };
     if (!lookup.valid)
-      return { kind: 'error', msg: 'ZIP code not found in BAH dataset' };
+      return { kind: 'error', msg: "We couldn't find that ZIP in DoD's BAH data. Check the number, or search by base name." };
     return lookup.locationName
       ? { kind: 'location', msg: `📍 ${lookup.locationName}` }
       : { kind: null, msg: '' };

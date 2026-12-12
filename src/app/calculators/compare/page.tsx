@@ -247,7 +247,7 @@ export default function ComparePage() {
             </h2>
             <p className="text-zinc-600 mb-3">
               BAH is calculated to cover approximately 95% of local median housing costs for your
-              grade and dependency status. Because it&apos;s tax-free, a service member in the 22%
+              grade and dependency status. Because it&apos;s excluded from federal taxable income, a service member in the 22%
               federal bracket effectively needs to earn $1.28 in civilian wages to equal $1.00 of BAH.
             </p>
             <p className="text-zinc-600">

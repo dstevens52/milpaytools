@@ -71,7 +71,7 @@ test.describe('BAH Calculator', () => {
 
   test('invalid ZIP shows error message', async ({ page }) => {
     await page.getByLabel('Duty Station').pressSequentially('00000', { delay: 50 });
-    await expect(page.getByText('ZIP code not found in BAH dataset').first()).toBeVisible();
+    await expect(page.getByText("We couldn't find that ZIP in DoD's BAH data. Check the number, or search by base name.").first()).toBeVisible();
   });
 
   test('Compare mode shows two ZIP inputs', async ({ page }) => {

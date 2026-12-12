@@ -435,7 +435,9 @@ test.describe('/bah/changes email signup under the lookup result', () => {
     const card = page.getByTestId('bah-lookup-signup');
     await card.getByLabel('Email address').fill('test@example.com');
     await input.fill('00000');
-    await expect(page.getByTestId('bah-lookup-message')).toContainText("isn't in DTMO's");
+    // One message only: the input's error; the result box steps aside (no second "not found").
+    await expect(page.getByText("We couldn't find that ZIP in DoD's BAH data. Check the number, or search by base name.")).toHaveCount(1);
+    await expect(page.getByTestId('bah-lookup-output')).toHaveCount(0);
     await expect(card).toBeHidden();
     await input.fill(HOOD.zip);
     await expect(card).toBeVisible();
@@ -535,5 +537,20 @@ test.describe('links in', () => {
       .poll(async () => (await page.locator('#mha-NC182').boundingBox())!.y, { timeout: 10_000 })
       .toBeGreaterThanOrEqual(header.y + header.height);
     await expect(page.locator('#mha-NC182')).toBeInViewport();
+  });
+});
+
+// Wording and small fixes (build 1): an unknown ZIP gets one message (the input's), not two.
+test.describe('/bah/changes lookup: unknown ZIP code', () => {
+  test('99999 shows exactly one error message', async ({ page }) => {
+    expect(getMHACode('99999'), '99999 must be outside the BAH data for this check').toBeNull();
+    await page.goto('/bah/changes');
+    const input = page.locator('#bah-lookup-station');
+    await waitForHydration(input);
+    await input.fill('99999');
+    const lookup = page.getByTestId('bah-lookup');
+    await expect(lookup.getByText("We couldn't find that ZIP in DoD's BAH data. Check the number, or search by base name.")).toHaveCount(1);
+    await expect(page.getByTestId('bah-lookup-output')).toHaveCount(0);
+    await expect(lookup.getByText(/couldn't find that ZIP|isn't in DTMO's|not found/i)).toHaveCount(1);
   });
 });

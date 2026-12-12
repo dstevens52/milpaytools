@@ -626,7 +626,7 @@ export function PCSCalculator() {
                     </p>
                     {routeType === 'ak-hi' && (
                       <p className="text-xs text-amber-700 leading-relaxed">
-                        Alaska and Hawaii routes may involve ferry, port, or air travel — this straight-line estimate may differ significantly from your DTOD mileage.
+                        Alaska and Hawaii routes may involve ferry, port, or air travel — this straight-line estimate may differ significantly from your DTOD (DoD&apos;s official distance table) mileage.
                       </p>
                     )}
                     <p className="text-xs text-zinc-400 leading-relaxed">
@@ -685,7 +685,7 @@ export function PCSCalculator() {
                     ) : (
                       <p className="text-xs text-zinc-400 mt-1">
                         Or select stations above for an automatic estimate. Verify official mileage with{' '}
-                        <a href="https://www.dtod.sddc.army.mil" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">DTOD</a>.
+                        <a href="https://www.dtod.sddc.army.mil" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">DTOD (DoD&apos;s official distance table)</a>.
                       </p>
                     )}
                   </div>

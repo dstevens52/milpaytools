@@ -161,7 +161,7 @@ export function CollapsibleRateTable({ locationName, ratesW, ratesWO, selectedGr
           {`${currentYear} BAH Rates — `}{locationName}
         </h2>
         <p className="text-sm text-zinc-500">
-          {`Monthly rates for all pay grades. Source: DTMO ${currentYear} BAH data. BAH is not taxable income.`}
+          {`Monthly rates for all pay grades. Source: DTMO ${currentYear} BAH data. BAH is excluded from federal taxable income.`}
         </p>
       </div>
 

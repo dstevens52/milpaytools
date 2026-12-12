@@ -109,11 +109,17 @@ export function BahYearLookup({
   const fell = rate !== null && priorRate !== null && rate < priorRate;
   const temporaryPrior = current?.mha ? temporaryPriorMhas.includes(current.mha) : false;
 
+  // An unknown ZIP: the input already says so (BaseSearchInput runs the same lookup),
+  // so the result box stays out of the way instead of repeating it.
+  const unknownZip = zip !== '' && !loading && !current?.territory && !current?.valid;
+
   let message: string | null = null;
   if (zip === '') message = 'Enter a base name or a 5-digit ZIP code.';
   else if (loading) message = 'Looking up…';
   else if (current?.territory) message = 'This ZIP is in a U.S. territory: BAH does not apply there (OHA area).';
-  else if (!current?.valid || rate === null) message = `This ZIP code isn't in DTMO's ${year} BAH data.`;
+  else if (unknownZip) message = null;
+  // A known area with no rate for the grade (not in the data today): the input shows no error.
+  else if (rate === null) message = `We couldn't find that ZIP in DoD's ${year} BAH data.`;
 
   // The picked base itself, never the area's first base for a ZIP code the visitor typed.
   const pickedStation = station && picked === station.name ? station : null;
@@ -180,6 +186,7 @@ export function BahYearLookup({
         </div>
       </div>
 
+      {!unknownZip && (
       <div className="mt-4 rounded-md bg-zinc-50 border border-zinc-200 px-4 py-3 min-h-[92px]" aria-live="polite" data-testid="bah-lookup-output">
         {message ? (
           <p className="text-sm text-zinc-600" data-testid="bah-lookup-message">{message}</p>
@@ -229,6 +236,7 @@ export function BahYearLookup({
           </>
         )}
       </div>
+      )}
 
       {visitorPicked && signupYear && (
         <BahLookupSignup
@@ -237,7 +245,7 @@ export function BahYearLookup({
           hasDependents={dep}
           stationSlug={pickedStation?.slug ?? null}
           who={signupBase && !ABOVE_O7.has(grade) ? `${grade} ${dep ? 'with' : 'without'} dependents at ${signupBase}` : null}
-          display={!message ? 'shown' : loading || zip === '' ? 'held' : 'hidden'}
+          display={unknownZip ? 'hidden' : !message ? 'shown' : loading || zip === '' ? 'held' : 'hidden'}
         />
       )}
     </div>

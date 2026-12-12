@@ -181,7 +181,7 @@ test.describe('BAH Station Page — Phase 1 universal enrichment (DoD-data-only)
 
   test('same-MHA sibling callout renders where siblings exist (Norfolk)', async ({ page }) => {
     await page.goto('/bah/naval-station-norfolk');
-    await expect(page.getByText(/shares the .* MHA with/).first()).toBeVisible();
+    await expect(page.getByText(/shares the .* housing area with/).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Naval Air Station Oceana' }).first()).toBeVisible();
   });
 
@@ -202,7 +202,7 @@ test.describe('BAH Station Page — ranking sentence', () => {
 
   test(`percent case: Fort Bragg says "above about ${X.bragg.nationalAbovePercentE5W}% of them", no "(top ${X.bragg.nationalTopPercentE5W}%)"`, async ({ page }) => {
     await page.goto(FORT_BRAGG);
-    const sentence = page.getByText(/That ranks the .+ MHA \d+\w\w-highest of the/).first();
+    const sentence = page.getByText(/That ranks the .+ housing area \d+\w\w-highest of the/).first();
     await expect(sentence).toBeVisible();
     await expect(sentence).toContainText(
       `${X.mhaCount} military housing areas tracked nationwide for the E-5 with-dependents rate, above about ${X.bragg.nationalAbovePercentE5W}% of them.`,

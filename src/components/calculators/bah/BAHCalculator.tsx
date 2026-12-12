@@ -584,7 +584,7 @@ export function BAHCalculator() {
                 <p className="text-xs text-zinc-500 mt-3 border-t border-zinc-100 pt-3">
                   {diff > 0
                     ? `Your BAH drops by ${fmt(diff)}/month at the destination. If you currently live below your BAH, that buffer shrinks. Factor this into your PCS housing budget.`
-                    : `Your BAH increases by ${fmt(Math.abs(diff))}/month at the destination. That's an extra ${fmt(Math.abs(diff) * 12)}/year in tax-free housing allowance — a meaningful improvement in your total compensation.`}
+                    : `Your BAH increases by ${fmt(Math.abs(diff))}/month at the destination. That's an extra ${fmt(Math.abs(diff) * 12)}/year in housing allowance, excluded from federal taxable income — a meaningful improvement in your total compensation.`}
                 </p>
               )}
             </Card>
