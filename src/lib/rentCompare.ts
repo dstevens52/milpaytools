@@ -32,6 +32,13 @@ export const HUD_FMR_EXPLAINER =
   "Fair Market Rent is HUD's benchmark for a modest, standard-quality rental, including utilities. It's HUD's estimate of the 40th percentile of what recent movers pay, so many rentals in an area cost more.";
 
 /**
+ * The share of typical local rent plus utilities BAH is set to cover (DoD's BAH
+ * methodology; the remaining 5% is the member cost share). One number for every
+ * place that states it on station pages and in the "Use your BAH" rental check.
+ */
+export const BAH_RENT_COVERAGE_PCT = 95;
+
+/**
  * p25 === p75: the middle half of the area's ZIP codes share one figure, so the
  * wording gives that figure ("in at least half of … ZIP codes") instead of a range.
  */

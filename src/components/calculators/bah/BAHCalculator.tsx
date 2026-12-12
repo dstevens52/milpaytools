@@ -17,6 +17,7 @@ import { parseGrade, gradeToParam, parseDependents, parseZip } from '@/lib/urlPa
 import { readUrlParams } from '@/data/calculatorUrlParams';
 import { StationPageCard } from '@/components/calculators/shared/StationPageCard';
 import { VaLoanBahCard } from '@/components/calculators/shared/VaLoanBahCard';
+import { UseYourBah } from '@/components/calculators/bah/UseYourBah';
 import { BAH_YEAR } from '@/data/bah/current';
 import { bahPriorRateSubline } from '@/lib/calculations/bahTransition';
 import { RATE_PROTECTION_CALC_TAIL } from '@/data/bah/rateProtection';
@@ -496,6 +497,20 @@ export function BAHCalculator() {
           <Card variant="result">
             <LocationResult zip={zip} result={result} loading={lookupA.loading} errorMsg={errA} hasDependents={hasDependents} />
           </Card>
+
+          {/* "Use your BAH": rental check + PCS move. No buying row here: the
+              VaLoanBahCard right below already opens the VA loan calculator. */}
+          {result && (
+            <UseYourBah
+              fromPageType="bah-calculator"
+              year={DATA_YEAR}
+              bah={result.monthlyRate}
+              grade={grade}
+              hasDependents={hasDependents}
+              zip={zip}
+              stationSlug={stationPagesSingle[0]?.slug}
+            />
+          )}
 
           {/* V3b: VA loan vs. this BAH — any ZIP lookup with a BAH rate (CONUS, AK, HI; not OHA) */}
           {result && (

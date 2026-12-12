@@ -36,6 +36,9 @@ export interface StationVaLoanBlockProps {
 
 const DEFAULT_RATE_TEXT = String(VA_LOAN_EXAMPLE_RATE_PCT);
 
+/** The block's anchor: the "Use your BAH" section's "Payment math using your BAH ↓" link. */
+export const STATION_VA_BLOCK_ID = 'station-va-block';
+
 /** "6", "6.25": the rate as the visitor typed it, normalized (no trailing zeros). */
 function rateLabel(rate: number): string {
   return String(Number(rate.toFixed(3)));
@@ -60,7 +63,8 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
   return (
     <section
       ref={rootRef}
-      className="bg-white rounded-lg border border-zinc-200 p-6"
+      id={STATION_VA_BLOCK_ID}
+      className="bg-white rounded-lg border border-zinc-200 p-6 scroll-mt-20"
       aria-labelledby={`${inputId}-h`}
       data-testid="station-va-block"
     >
