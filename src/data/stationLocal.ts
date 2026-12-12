@@ -50,7 +50,7 @@ export const STATION_LOCAL: Record<string, StationLocal> = {
     heading: 'Housing first steps at Naval Station Norfolk',
     facts: [
       {
-        text: 'Navy members reporting to commands in the Hampton Roads area must report to the Navy Housing Service Center before negotiating a lease or rental agreement.',
+        text: 'All service members, married or single, reporting to sea or shore commands in the Hampton Roads area must report to the Navy Housing Service Center before negotiating a lease or rental agreement.',
         sourceName: 'Military OneSource: Naval Station Norfolk government housing',
         sourceUrl: `${MOS_NORFOLK}/housing/government-housing`,
       },
@@ -92,7 +92,7 @@ export const STATION_LOCAL: Record<string, StationLocal> = {
       phone: '757-445-2832',
       url: CNIC_NSA_HAMPTON_ROADS,
     },
-    leaseNote: 'In this area, check in with the Navy Housing Service Center before you sign a lease.',
+    leaseNote: 'In this area, all service members check in with the Navy Housing Service Center before signing a lease.',
     checked: '2026-12-12',
   },
 };

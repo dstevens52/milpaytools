@@ -145,7 +145,7 @@ test.describe('/bah/naval-station-norfolk: local first steps', () => {
     const note = useYourBah.getByTestId('use-your-bah-local-note');
     await expect(note).toBeVisible();
     await expect(note).toHaveText(
-      'In this area, check in with the Navy Housing Service Center before you sign a lease. See local first steps ↓',
+      'In this area, all service members check in with the Navy Housing Service Center before signing a lease. See local first steps ↓',
     );
     await expect(note.getByRole('link', { name: 'See local first steps ↓' })).toHaveAttribute('href', `#${STATION_LOCAL_ID}`);
     // Below the rental check's output.

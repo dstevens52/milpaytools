@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { REVIEWER, reviewDateFor } from '@/data/reviewedBy';
+import { REVIEWER, REVIEW_DATES, reviewDateFor } from '@/data/reviewedBy';
 import { formatReviewedDate } from '@/data/lastReviewed';
 
 // "Reviewed by" line (trust/reviewed-by): one line under the H1 on each
@@ -30,6 +30,7 @@ const PAGES: { path: string; block: 'Article' | 'WebApplication' | 'WebPage' }[]
   { path: '/bah/changes', block: 'WebPage' },
   { path: '/bah/vs-rent', block: 'Article' },
   { path: '/bah/fort-bragg', block: 'Article' },
+  { path: '/bah/naval-station-norfolk', block: 'Article' }, // single-page override (PR #141)
   { path: '/bah/camp-humphreys', block: 'Article' },
   { path: '/calculators/deployment', block: 'WebApplication' },
   { path: '/calculators/total-compensation', block: 'WebApplication' },
@@ -39,6 +40,11 @@ const PAGES: { path: string; block: 'Article' | 'WebApplication' | 'WebPage' }[]
   { path: '/guides/starting-service', block: 'WebPage' },
   { path: '/blog/bah-rates-2026-complete-guide', block: 'Article' },
 ];
+
+test('Norfolk override: Ryan reviewed the local first-steps section on 2026-12-12; other pages keep the default', () => {
+  expect(reviewDateFor('/bah/naval-station-norfolk')).toBe('2026-12-12');
+  expect(reviewDateFor('/bah/fort-bragg')).toBe(REVIEW_DATES.default);
+});
 
 test.describe('Reviewed by line', () => {
   for (const { path, block } of PAGES) {
