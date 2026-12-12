@@ -243,7 +243,7 @@ export default function TSPPage() {
               <strong>Combat zone triple tax advantage (Roth TSP only):</strong> If you contribute to Roth TSP from combat zone pay, you get a rare benefit — combat pay is already excluded from income tax, so you pay no tax going in, no tax on the growth, and no tax on the withdrawal. This is a significant tax advantage that applies specifically to Roth TSP in qualifying combat zones.
             </p>
             <p className="text-zinc-600 text-sm leading-relaxed">
-              <strong>Traditional TSP in a combat zone:</strong> Contributions made from excluded combat pay are not subject to income tax withholding at the time of contribution — but all growth and withdrawals from Traditional TSP are still taxed in retirement. Roth TSP is different: contributions from excluded pay aren&apos;t taxed going in, and qualified withdrawals, earnings included, aren&apos;t taxed coming out.
+              <strong>Traditional TSP in a combat zone:</strong>{' '}Contributions made from excluded combat pay are not subject to income tax withholding at the time of contribution — but all growth and withdrawals from Traditional TSP are still taxed in retirement. Roth TSP is different: contributions from excluded pay aren&apos;t taxed going in, and qualified withdrawals, earnings included, aren&apos;t taxed coming out.
             </p>
           </div>
 
