@@ -22,19 +22,23 @@ for (const viewport of [{ width: 1280, height: 900 }, { width: 375, height: 812 
   test.describe(`placement at ${viewport.width}px`, () => {
     test.use({ viewport });
 
-    test('first form after the rate card, within 250px of it; the only email form in main', async ({ page }) => {
+    test('first form after the rate card, directly after "Use your BAH"; the only email form in main', async ({ page }) => {
       await page.goto('/bah/fort-hood');
       const card = page.getByTestId('bah-rate-card');
       const alert = page.getByTestId('bah-station-alert');
       await expect(alert).toHaveCount(1);
       await expect(page.locator('main input[type="email"]')).toHaveCount(1);
-      const gap = await page.evaluate(() => {
-        const c = document.querySelector('[data-testid="bah-rate-card"]')!.getBoundingClientRect();
-        const a = document.querySelector('[data-testid="bah-station-alert"]')!.getBoundingClientRect();
-        return a.top - c.bottom;
+      // Housing next-steps build: rate card → "Use your BAH" (closed) → alert.
+      const gaps = await page.evaluate(() => {
+        const box = (id: string) => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();
+        const c = box('bah-rate-card');
+        const u = box('use-your-bah');
+        const a = box('bah-station-alert');
+        return { cardToAlert: a.top - c.bottom, sectionToAlert: a.top - u.bottom };
       });
-      expect(gap).toBeGreaterThanOrEqual(0);
-      expect(gap).toBeLessThanOrEqual(250);
+      expect(gaps.sectionToAlert).toBeGreaterThanOrEqual(0);
+      expect(gaps.sectionToAlert).toBeLessThanOrEqual(16);
+      expect(gaps.cardToAlert).toBeLessThanOrEqual(300);
       // The first <form> after the rate card in document order is the alert's.
       const firstFormIsAlert = await page.evaluate(() => {
         const c = document.querySelector('[data-testid="bah-rate-card"]')!;

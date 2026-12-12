@@ -315,7 +315,9 @@ export type DeepLinkToCalculator =
   | 'bah-changes'
   | 'bah-station'
   // /bah/changes table rows without a station page: the BAH calculator.
-  | 'bah';
+  | 'bah'
+  // "Use your BAH" section: "Plan the move" (PCS calculator, destination filled in).
+  | 'pcs';
 /**
  * Which link on the page, where a page has more than one (station pages, Build
  * 04: the rate card's button and the mid-page total-comp section; Build 04b: the
@@ -337,7 +339,9 @@ export type DeepLinkPlacement =
   | 'hub'
   | 'bah-2027-lookup'
   | 'raise-bah-2027'
-  | 'bah-changes-row';
+  | 'bah-changes-row'
+  // The "Use your BAH" section under a BAH result (station pages and /bah).
+  | 'use-your-bah';
 
 /**
  * calc_deeplink_click — a click on a page-to-calculator link (usually one that
@@ -377,6 +381,33 @@ export function fireKitImageDownload(station: string, year: string): void {
 /** kit_copy — a successful copy from a kit Copy button. */
 export function fireKitCopy(item: KitCopyItem, station: string, year: string): void {
   sendGaEvent('kit_copy', { item, station, year });
+}
+
+// ─── "Use your BAH" section (station pages and /bah) ─────────────────────────
+// Plain events (not key events). Never a rent, utilities amount or ZIP.
+
+/** Which non-navigating step of the section was used. */
+export type UseYourBahStep = 'rental-check-open' | 'buying';
+
+/**
+ * use_your_bah_step — the rental check opened (first time per page view) or the
+ * station page's "Payment math using your BAH" jump to the VA block. Calculator
+ * links in the section send calc_deeplink_click (placement 'use-your-bah') instead.
+ */
+export function fireUseYourBahStep(step: UseYourBahStep, grade: PayGrade, station?: string): void {
+  const params: Record<string, string> = { step, grade: gradeToParam(grade) };
+  if (station) params.station = station;
+  sendGaEvent('use_your_bah_step', params);
+}
+
+/**
+ * bah_rent_check_used — once per page view, the first time the rental check has a
+ * rent above $0. Station slug and grade only: the amounts never leave the page.
+ */
+export function fireBahRentCheckUsed(grade: PayGrade, station?: string): void {
+  const params: Record<string, string> = { grade: gradeToParam(grade) };
+  if (station) params.station = station;
+  sendGaEvent('bah_rent_check_used', params);
 }
 
 /**

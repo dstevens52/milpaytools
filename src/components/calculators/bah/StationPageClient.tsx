@@ -17,14 +17,15 @@ import {
 import type { DutyStation } from '@/data/duty-stations/stations';
 import type { StateTaxInfo } from '@/data/compare/stateTax';
 import { YoYDelta } from '@/components/calculators/bah/YoYDelta';
-import { bahVsRentClause, fmrRangeIsFlat, hudFmrCardLabel, hudFmrSourceLabel, HUD_FMR_EXPLAINER } from '@/lib/rentCompare';
+import { bahVsRentClause, BAH_RENT_COVERAGE_PCT, fmrRangeIsFlat, hudFmrCardLabel, hudFmrSourceLabel, HUD_FMR_EXPLAINER } from '@/lib/rentCompare';
 import { fireShareEvent, fireDeepLinkEvent, fireStationRateLookup } from '@/lib/analytics';
 import { gradeToParam } from '@/lib/urlParams';
 import { COLA_SOURCE, DATA_YEAR as COLA_YEAR } from '@/data/cola/2026/constants';
 import { BAH_YEAR, BAH_PRIOR_YEAR, BAH_EFFECTIVE_DATE_LABEL } from '@/data/bah/current';
 import { rateProtectionCardNote } from '@/data/bah/rateProtection';
 import { BahStationAlert } from '@/components/bah-stations/BahStationAlert';
-import { StationVaLoanBlock } from '@/components/calculators/bah/StationVaLoanBlock';
+import { StationVaLoanBlock, STATION_VA_BLOCK_ID } from '@/components/calculators/bah/StationVaLoanBlock';
+import { UseYourBah } from '@/components/calculators/bah/UseYourBah';
 import { ReviewedBy } from '@/components/ReviewedBy';
 import { TOGGLE } from '@/lib/colorRule';
 
@@ -813,6 +814,20 @@ export function StationPageClient({
                   {`BAH is excluded from federal taxable income. Source: DTMO ${currentYear} BAH rates.`}
                 </p>
               </section>
+              {/* "Use your BAH": rental check, buying (jump to the VA block), PCS move.
+                  Server-rendered (closed) so nothing below shifts on hydration. */}
+              {selectedBAH > 0 && (
+                <UseYourBah
+                  fromPageType="bah-station"
+                  year={currentYear}
+                  bah={selectedBAH}
+                  grade={selectedGrade}
+                  hasDependents={hasDependents}
+                  zip={station.zip}
+                  stationSlug={station.slug}
+                  vaBlockId={STATION_VA_BLOCK_ID}
+                />
+              )}
               {alert && (
                 <BahStationAlert
                   stationSlug={station.slug}
@@ -1006,8 +1021,7 @@ export function StationPageClient({
               </p>
               <p className="text-sm text-zinc-500 leading-relaxed mb-3">{HUD_FMR_EXPLAINER}</p>
               <p className="text-sm text-zinc-500 leading-relaxed mb-3">
-                BAH is designed to cover about 95% of typical local housing costs — rent plus utilities —
-                for a member&apos;s pay grade and dependency status, leaving a roughly 5% member cost share.
+                {`BAH is designed to cover about ${BAH_RENT_COVERAGE_PCT}% of typical local housing costs — rent plus utilities — for a member's pay grade and dependency status, leaving a roughly ${100 - BAH_RENT_COVERAGE_PCT}% member cost share.`}
               </p>
               <p className="text-xs text-zinc-400 leading-relaxed">
                 {/* One text node (a template literal), so the HTML matches the old static text. */}
