@@ -325,7 +325,7 @@ export function CompareCalculator() {
             <select
               value={payGrade}
               onChange={(e) => setPayGrade(e.target.value as PayGrade)}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
             >
               {PAY_GRADES.map(({ group, grades }) => (
                 <optgroup key={group} label={group}>
@@ -348,7 +348,7 @@ export function CompareCalculator() {
               max={40}
               value={yos}
               onChange={(e) => setYos(Math.max(0, Math.min(40, Number(e.target.value))))}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
             />
           </div>
 
@@ -402,7 +402,7 @@ export function CompareCalculator() {
                   setResidenceState(v);
                   if (!v) setChangeResidence(false);
                 }}
-                className="w-full sm:w-80 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                className="w-full sm:w-80 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
               >
                 <option value="">Not sure / don&apos;t include state tax</option>
                 {RESIDENCE_OPTIONS.map(({ code, name }) => (

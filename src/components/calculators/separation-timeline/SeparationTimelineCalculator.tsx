@@ -272,7 +272,7 @@ export function SeparationTimelineCalculator() {
               type="date"
               value={sepDateStr}
               onChange={(e) => setSepDateStr(e.target.value)}
-              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700"
+              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus"
             />
           </div>
 
@@ -314,7 +314,7 @@ export function SeparationTimelineCalculator() {
               id="tamp-select"
               value={tamp}
               onChange={(e) => setTamp(e.target.value as TampOption)}
-              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700"
+              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus"
             >
               <option value="unknown">Not sure</option>
               <option value="yes">Yes</option>
@@ -331,7 +331,7 @@ export function SeparationTimelineCalculator() {
               id="va-select"
               value={vaFiled}
               onChange={(e) => setVaFiled(e.target.value as VaOption)}
-              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700"
+              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus"
             >
               <option value="unknown">Not sure</option>
               <option value="no">No, not yet</option>

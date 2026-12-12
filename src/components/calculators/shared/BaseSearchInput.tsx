@@ -216,8 +216,8 @@ export function BaseSearchInput({
           'w-full rounded-md border bg-white px-3 py-2 text-sm text-zinc-900',
           'placeholder:text-zinc-400 focus:outline-none focus:ring-1 transition-colors',
           hasError
-            ? 'border-red-400 focus:ring-red-400 focus:border-red-400'
-            : 'border-zinc-300 focus:ring-red-600 focus:border-red-600',
+            ? 'border-red-400 focus:ring-focus focus:border-focus'
+            : 'border-zinc-300 focus:ring-focus focus:border-focus',
         ].join(' ')}
       />
 

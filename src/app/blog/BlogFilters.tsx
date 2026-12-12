@@ -104,7 +104,7 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
             onChange={(e) => setRawQuery(e.target.value)}
             placeholder="Search posts..."
             aria-label="Search blog posts"
-            className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-9 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 transition-colors"
+            className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-9 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus transition-colors"
           />
           {rawQuery && (
             <button

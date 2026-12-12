@@ -153,7 +153,7 @@ export function BahYearLookup({
               setGrade(e.target.value as PayGrade);
               setVisitorPicked(true);
             }}
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
           >
             {GRADE_GROUPS.map((g) => (
               <optgroup key={g.label} label={g.label}>
@@ -178,7 +178,7 @@ export function BahYearLookup({
               setDep(e.target.value === 'yes');
               setVisitorPicked(true);
             }}
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
           >
             <option value="yes">With dependents</option>
             <option value="no">Without dependents</option>

@@ -40,6 +40,16 @@ MilPayTools.com is a free military financial calculator and education platform f
 - Calculator URL settings: `src/data/calculatorUrlParams.ts` is the one list of the query parameters each calculator reads. Calculators read their URL with `readUrlParams('<key>', window.location.search)` (get() is typed to the declared names). After changing a parameter, run `npm run llms:params` to rewrite the llms.txt "Calculator link settings" section; `tests/e2e/llms-url-params.spec.ts` fails if llms.txt, the list and the code disagree.
 - `CalculatorSummary` — server-rendered "What this calculator does" block after each calculator (`/calculators/*` and `/bah`). Copy and lib-computed example figures live in `src/lib/calculatorSummaries.ts`; the example link comes from the URL-settings list. `tests/e2e/calculator-summary.spec.ts` checks the figure in the server HTML and in the calculator opened from the link.
 
+## Color rule (build 2, 2026-12-12)
+Each color means one thing. Tokens live in `src/app/globals.css` `@theme`; shared class strings in `src/lib/colorRule.ts` (`ACTION_BUTTON`, `SECONDARY_BUTTON`, `SIGNUP_BUTTON`, `TOGGLE`, `LINK`). Use the token classes, never raw `red-700`/`blue-700` for these jobs.
+- **Red fill** (`bg-action`): the ONE primary action per screen or section. Every other button is secondary (white, zinc-300 border). Calculator pages have at most one.
+- **Red text** (`text-down`): decreases and errors only. **Green** (`text-up`): increases. A positive figure is never red: zinc-900 or green.
+- **Link blue** (`text-link`, underlined): every in-text link. Nav and menu links may skip the underline, but are neutral or link blue, never red.
+- **Navy** (`bg-selected`): selected toggles, segments, radio cards (use `TOGGLE`/`toggleClass`). Unselected: white, zinc border.
+- **Blue fill** (`bg-signup`): email signup submit buttons. **Focus** (`ring-focus`, `:focus-visible`): blue-700.
+- **Brand red** (`bg-brand`/`text-brand`): logo wordmark and decoration (eyebrow bars, bullets, step numbers, stripes, H1 highlight words). Not an action.
+- Unchanged: amber box = status/notice; blue card = signup; dark box = hero plan and "Free · No account" pill. Charts, category tags and blue explainer boxes are outside the rule for now. `tests/e2e/color-rule.spec.ts` checks it.
+
 ## Content Guidelines
 - NEVER imply first-person military service. Dan writes from "someone who builds financial tools" perspective.
 - NEVER give financial, tax, legal, or housing advice. Present data and let users decide.
@@ -130,7 +140,8 @@ Claude Code never waits for, watches or polls CI.
 3. On Dan's approval: `gh pr ready <n>`, then `gh pr merge <n> --auto --merge --delete-branch`,
    and stop. GitHub merges when `report` passes (auto-merge is on for the repo). Marking a PR
    ready does **not** re-run CI: the run on the same commit already counts.
-4. Claude Chat confirms production and sends IndexNow, unless Dan asks Claude Code to.
+4. Claude Chat confirms production. Claude Chat **cannot** send IndexNow (its browser tool blocks
+   it): after a merge that changes pages, Dan pastes a one-line IndexNow request to Claude Code.
 5. If Claude Chat reports a CI failure: fix it, re-run the local checks for the changed files,
    push, and HOLD again.
 

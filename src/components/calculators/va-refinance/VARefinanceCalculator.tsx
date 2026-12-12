@@ -50,7 +50,7 @@ const TERM_OPTIONS = [
 ];
 
 const INPUT_CLS =
-  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500';
+  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus';
 
 const usd = (n: number) => formatCurrency(n);
 

@@ -422,7 +422,7 @@ export function EducationCalculator() {
               <select
                 value={serviceTier}
                 onChange={(e) => setServiceTier(e.target.value as ServiceTier)}
-                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
               >
                 {Object.entries(SERVICE_TIER_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>{label}</option>
@@ -440,7 +440,7 @@ export function EducationCalculator() {
               <select
                 value={vaRating}
                 onChange={(e) => setVaRating(Number(e.target.value))}
-                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
               >
                 <option value={0}>None</option>
                 {VA_RATINGS.filter((r) => r > 0).map((r) => (
@@ -496,7 +496,7 @@ export function EducationCalculator() {
                   className={[
                     'w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2',
                     zipValid || schoolZip.length < 5
-                      ? 'border-zinc-300 focus:ring-red-700'
+                      ? 'border-zinc-300 focus:ring-focus'
                       : 'border-amber-400 focus:ring-amber-400',
                   ].join(' ')}
                 />
@@ -528,7 +528,7 @@ export function EducationCalculator() {
                   step={1000}
                   value={annualTuition}
                   onChange={(e) => setAnnualTuition(Math.max(0, parseInt(e.target.value) || 0))}
-                  className="w-full rounded-md border border-zinc-300 pl-7 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                  className="w-full rounded-md border border-zinc-300 pl-7 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                 />
               </div>
               <p className="text-xs text-zinc-400 mt-1">
@@ -542,7 +542,7 @@ export function EducationCalculator() {
                 <select
                   value={programYears}
                   onChange={(e) => setProgramYears(Number(e.target.value))}
-                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                 >
                   <option value={2}>2 years (Associate/Master's)</option>
                   <option value={4}>4 years (Bachelor's)</option>
@@ -556,7 +556,7 @@ export function EducationCalculator() {
                 <select
                   value={enrollment}
                   onChange={(e) => setEnrollment(e.target.value as EnrollmentStatus)}
-                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                 >
                   <option value="full">Full-time</option>
                   <option value="three-quarter">Three-quarter time</option>

@@ -222,7 +222,7 @@ export function HealthcareComparisonCalculator() {
     return url.toString();
   }
 
-  const selectCls = 'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600';
+  const selectCls = 'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus';
 
   // After the URL effect: input made before hydration wins over URL params (build 1c).
   const hydrated = usePreHydrationSync(gaRoot, { calculator: 'healthcare-comparison', shareUrl: getShareUrl });
@@ -491,7 +491,7 @@ export function HealthcareComparisonCalculator() {
                       type="checkbox"
                       checked={tampEligible}
                       onChange={(e) => setTampEligible(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-red-700 focus:ring-red-600"
+                      className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-red-700 focus:ring-focus"
                       aria-label="I qualify for TAMP — show first-year split"
                     />
                     <span className="text-sm text-zinc-700 group-hover:text-zinc-900">

@@ -367,7 +367,7 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
               <select
                 value={selectedGrade}
                 onChange={(e) => setSelectedGrade(e.target.value as PayGrade)}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
               >
                 {Object.entries(gradesByGroup).map(([group, options]) => (
                   <optgroup key={group} label={group}>
@@ -390,7 +390,7 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
               <select
                 value={selectedYOS}
                 onChange={(e) => setSelectedYOS(Number(e.target.value))}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
               >
                 {Array.from({ length: 41 }, (_, i) => i).map((y) => (
                   <option key={y} value={y}>

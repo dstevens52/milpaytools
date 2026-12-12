@@ -256,7 +256,7 @@ function RankSelector({ availableGrades, selectedGrade, hasDependents, onGradeCh
           ref={selectRef}
           value={selectedGrade}
           onChange={(e) => onGradeChange(e.target.value as PayGrade)}
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
         >
           {GRADE_GROUPS.map(({ label, grades }) => {
             const groupGrades = grades.filter((g) => availableGrades.includes(g));

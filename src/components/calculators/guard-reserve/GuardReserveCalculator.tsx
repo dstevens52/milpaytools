@@ -299,7 +299,7 @@ export function GuardReserveCalculator() {
                     id="gr-rank"
                     value={rank}
                     onChange={(e) => setRank(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   >
                     {GRADE_GROUPS.map((g) => (
                       <optgroup key={g.label} label={g.label}>
@@ -321,7 +321,7 @@ export function GuardReserveCalculator() {
                     max={40}
                     value={yearsOfService}
                     onChange={(e) => setYearsOfService(Math.max(0, Math.min(40, parseInt(e.target.value) || 0)))}
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   />
                 </div>
 
@@ -342,7 +342,7 @@ export function GuardReserveCalculator() {
                     max={52}
                     value={weekendsPerYear}
                     onChange={(e) => setWeekendsPerYear(Math.max(0, Math.min(52, parseInt(e.target.value) || 0)))}
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   />
                   <p className="text-xs text-zinc-400 mt-1">Standard assumption: 12/year — varies by unit</p>
                 </div>
@@ -353,7 +353,7 @@ export function GuardReserveCalculator() {
                     id="gr-muta"
                     value={periodsPerWeekend}
                     onChange={(e) => setPeriodsPerWeekend(Number(e.target.value) as 4 | 6 | 8)}
-                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   >
                     {MUTA_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -371,7 +371,7 @@ export function GuardReserveCalculator() {
                     max={365}
                     value={atDays}
                     onChange={(e) => setAtDays(Math.max(0, Math.min(365, parseInt(e.target.value) || 0)))}
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   />
                   <p className="text-xs text-zinc-400 mt-1">Standard assumption: 15 days/year — varies by unit</p>
                 </div>
@@ -385,7 +385,7 @@ export function GuardReserveCalculator() {
                     max={365}
                     value={additionalDays}
                     onChange={(e) => setAdditionalDays(Math.max(0, Math.min(365, parseInt(e.target.value) || 0)))}
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   />
                   <p className="text-xs text-zinc-400 mt-1">RMPs, AFTPs, schools, ADOS, etc.</p>
                 </div>

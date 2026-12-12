@@ -33,9 +33,9 @@ const COE_URL = 'https://www.va.gov/housing-assistance/home-loans/how-to-request
 type FullAnswer = 'yes' | 'no' | 'unsure';
 
 const INPUT_CLS =
-  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500';
+  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus';
 const SELECT_CLS =
-  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-700 disabled:bg-zinc-50 disabled:text-zinc-400';
+  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus disabled:bg-zinc-50 disabled:text-zinc-400';
 
 /** Digits only; '' when nothing typed. */
 function digits(s: string): string {

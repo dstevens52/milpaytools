@@ -157,7 +157,7 @@ export function ResultSignupCard({ hookVariant, grade, yos, yosLabel, placement,
           autoComplete="email"
           required
           disabled={status === 'loading'}
-          className="w-full sm:flex-1 min-w-0 rounded-md border border-zinc-300 px-3 py-2.5 text-sm text-zinc-900 bg-white placeholder:text-zinc-400 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none disabled:opacity-60"
+          className="w-full sm:flex-1 min-w-0 rounded-md border border-zinc-300 px-3 py-2.5 text-sm text-zinc-900 bg-white placeholder:text-zinc-400 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"

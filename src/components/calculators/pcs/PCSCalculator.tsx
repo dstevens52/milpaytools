@@ -483,7 +483,7 @@ export function PCSCalculator() {
                     id="rank"
                     value={rank}
                     onChange={(e) => setRank(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus"
                   >
                     {GRADE_GROUPS.map((g) => (
                       <optgroup key={g.label} label={g.label}>
@@ -534,7 +534,7 @@ export function PCSCalculator() {
                           max={MAX_DEPS}
                           value={depsAge12Plus}
                           onChange={(e) => setDepsAge12Plus(Math.max(0, Math.min(MAX_DEPS, parseInt(e.target.value) || 0)))}
-                          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                         />
                       </div>
                       <div>
@@ -546,7 +546,7 @@ export function PCSCalculator() {
                           max={MAX_DEPS}
                           value={depsUnder12}
                           onChange={(e) => setDepsUnder12(Math.max(0, Math.min(MAX_DEPS, parseInt(e.target.value) || 0)))}
-                          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                         />
                       </div>
                     </div>
@@ -671,7 +671,7 @@ export function PCSCalculator() {
                       max={5000}
                       value={manualMiles}
                       onChange={(e) => { setManualMiles(Math.max(0, parseInt(e.target.value) || 0)); setMilesEntered(true); }}
-                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                     />
                     {autoDistance !== null ? (
                       <button
@@ -698,7 +698,7 @@ export function PCSCalculator() {
                     id="numPOVs"
                     value={numPOVs}
                     onChange={(e) => setNumPOVs(Number(e.target.value) as 1 | 2)}
-                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   >
                     <option value={1}>1 vehicle</option>
                     <option value={2}>2 vehicles</option>
@@ -725,7 +725,7 @@ export function PCSCalculator() {
                       value={hhgWeight}
                       onChange={(e) => setHhgWeight(Math.max(0, parseInt(e.target.value) || 0))}
                       className={[
-                        'w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700',
+                        'w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus',
                         weightExceedsAllowance ? 'border-red-400 bg-red-50' : 'border-zinc-300',
                       ].join(' ')}
                     />
@@ -754,7 +754,7 @@ export function PCSCalculator() {
                       max={R.tle.maxDaysConus}
                       value={tleOldDays}
                       onChange={(e) => setTleOldDays(Math.max(0, Math.min(R.tle.maxDaysConus, parseInt(e.target.value) || 0)))}
-                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                     />
                   </div>
                   <div>
@@ -766,7 +766,7 @@ export function PCSCalculator() {
                       max={R.tle.maxDaysConus}
                       value={tleNewDays}
                       onChange={(e) => setTleNewDays(Math.max(0, Math.min(R.tle.maxDaysConus, parseInt(e.target.value) || 0)))}
-                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                     />
                   </div>
                 </div>

@@ -82,7 +82,7 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? ''}
-        className="worksheet-input w-full bg-transparent border-0 border-b-2 border-zinc-300 text-sm text-zinc-900 py-0.5 px-0 focus:outline-none focus:border-red-600 placeholder:text-zinc-300 transition-colors"
+        className="worksheet-input w-full bg-transparent border-0 border-b-2 border-zinc-300 text-sm text-zinc-900 py-0.5 px-0 focus:outline-none focus:border-focus placeholder:text-zinc-300 transition-colors"
       />
       {hint && <p className="text-xs text-zinc-400 mt-0.5">{hint}</p>}
     </div>
@@ -112,7 +112,7 @@ function ResultField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? ''}
-        className="worksheet-input worksheet-input-result w-full bg-zinc-50 border-0 border-b-2 border-zinc-900 text-sm font-semibold text-zinc-900 py-1 px-1.5 focus:outline-none focus:border-red-700 placeholder:text-zinc-300 transition-colors"
+        className="worksheet-input worksheet-input-result w-full bg-zinc-50 border-0 border-b-2 border-zinc-900 text-sm font-semibold text-zinc-900 py-1 px-1.5 focus:outline-none focus:border-focus placeholder:text-zinc-300 transition-colors"
       />
       {hint && <p className="text-xs text-zinc-400 mt-0.5">{hint}</p>}
     </div>
@@ -309,7 +309,7 @@ export function WorksheetInteractive() {
                       value={fields[key]}
                       onChange={(e) => set(key)(e.target.value)}
                       placeholder="Write your next step here"
-                      className="worksheet-input w-full bg-transparent border-0 border-b-2 border-zinc-300 text-sm text-zinc-900 py-0.5 px-0 focus:outline-none focus:border-red-600 placeholder:text-zinc-300 transition-colors"
+                      className="worksheet-input w-full bg-transparent border-0 border-b-2 border-zinc-300 text-sm text-zinc-900 py-0.5 px-0 focus:outline-none focus:border-focus placeholder:text-zinc-300 transition-colors"
                     />
                   </div>
                 </div>
@@ -332,7 +332,7 @@ export function WorksheetInteractive() {
                     value={fields[key]}
                     onChange={(e) => set(key)(e.target.value)}
                     placeholder=""
-                    className="worksheet-input w-full bg-transparent border-0 border-b border-zinc-300 text-sm text-zinc-700 py-0.5 px-0 focus:outline-none focus:border-red-600 placeholder:text-zinc-200 transition-colors"
+                    className="worksheet-input w-full bg-transparent border-0 border-b border-zinc-300 text-sm text-zinc-700 py-0.5 px-0 focus:outline-none focus:border-focus placeholder:text-zinc-200 transition-colors"
                   />
                 ))}
               </div>

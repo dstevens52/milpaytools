@@ -1,22 +1,45 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* ─── Design tokens ──────────────────────────────────────────────────────────
-   Primary:    red-700  (#B91C1C) — actions, active states, key highlights
-   Hover:      red-800  (#991B1B)
-   Background: zinc-50  (#FAFAFA) — page bg
-   Card:       white    (#FFFFFF)
-   Text:       zinc-900 (#18181B) primary, zinc-600 (#52525B) secondary
-   Borders:    zinc-200 (#E4E4E7)
-   Success:    green-700 (#15803D)
-   Info:       blue-700  (#1D4ED8)
-   Result bg:  red-50   (#FEF2F2)
+/* ─── Design tokens: the color rule ──────────────────────────────────────────
+   Each color means one thing everywhere. Use the token classes below
+   (bg-action, text-link, bg-selected, …), not raw red/blue utilities.
+   Action:     red-700 fill, red-800 hover — the ONE primary action per screen
+               or section ("Do this next"). Everything else is secondary:
+               white, zinc-300 border.
+   Down:       red-700 text — decreases, losses and errors. Never a positive.
+   Up:         green-700 text — increases and gains.
+   Link:       blue-700, blue-800 hover, underlined — every in-text link.
+   Selected:   slate-800 fill, white text — the picked toggle/segment/radio.
+               Unselected stays white with a zinc border (TOGGLE in
+               src/lib/colorRule.ts).
+   Signup:     blue-700 fill — email signup submit buttons (blue signup card).
+   Focus:      blue-700 ring/outline — keyboard focus (red reads as an error).
+   Brand:      red-700 — logo wordmark and decorative accents (eyebrow bars,
+               bullets, step numbers, stripes, H1 highlight words). Not action.
+   Unchanged:  amber box = status/notice; blue card = email signup;
+               dark box = hero plan and the "Free · No account" pill.
+   Neutral:    zinc-50 page bg, white cards, zinc-200 borders, zinc-900 text
+               (zinc-600 secondary). Positive figures are zinc-900 or green.
    ────────────────────────────────────────────────────────────────────────── */
 
 @theme {
   /* Custom tokens (standard Tailwind colors handle most of the palette) */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, monospace;
+
+  /* Color rule (see the comment above). One place for each meaning. */
+  --color-action: var(--color-red-700);
+  --color-action-hover: var(--color-red-800);
+  --color-link: var(--color-blue-700);
+  --color-link-hover: var(--color-blue-800);
+  --color-selected: var(--color-slate-800);
+  --color-up: var(--color-green-700);
+  --color-down: var(--color-red-700);
+  --color-focus: var(--color-blue-700);
+  --color-signup: var(--color-blue-700);
+  --color-signup-hover: var(--color-blue-800);
+  --color-brand: var(--color-red-700);
 }
 
 /* ─── Base ───────────────────────────────────────────────────────────────── */
@@ -35,7 +58,7 @@ body {
 /* ─── Focus ──────────────────────────────────────────────────────────────── */
 
 :focus-visible {
-  outline: 2px solid #b91c1c;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 

@@ -59,7 +59,7 @@ export function StationSearch({ cards }: Props) {
           placeholder="Search by base name, city, state, or branch…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full max-w-lg px-4 py-2.5 text-sm border border-zinc-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-transparent bg-white"
+          className="w-full max-w-lg px-4 py-2.5 text-sm border border-zinc-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent bg-white"
         />
         {query && (
           <p className="text-xs text-zinc-500 mt-2">

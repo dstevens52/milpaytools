@@ -418,7 +418,7 @@ export function DeploymentCalculator() {
                   id="pay-grade"
                   value={payGrade}
                   onChange={(e) => setPayGrade(e.target.value as PayGrade)}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                 >
                   {PAY_GRADES.map(({ group, grades }) => (
                     <optgroup key={group} label={group}>
@@ -438,7 +438,7 @@ export function DeploymentCalculator() {
                   max={40}
                   value={yos}
                   onChange={(e) => setYos(Math.max(0, Math.min(40, parseInt(e.target.value) || 0)))}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                 />
               </div>
 
@@ -452,7 +452,7 @@ export function DeploymentCalculator() {
                   placeholder="e.g. 28310"
                   value={zip}
                   onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                 />
               </div>
 
@@ -477,7 +477,7 @@ export function DeploymentCalculator() {
                   id="filing-status"
                   value={filingStatus}
                   onChange={(e) => setFilingStatusOverride(e.target.value as FilingStatus)}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                 >
                   {FILING_STATUSES.map((s) => (
                     <option key={s} value={s}>{FILING_STATUS_LABEL[s]}</option>
@@ -549,7 +549,7 @@ export function DeploymentCalculator() {
                   id="hdp"
                   value={hdpLevel}
                   onChange={(e) => setHdpLevel(parseInt(e.target.value) as HDPLevel)}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                 >
                   {DEPLOYMENT_RATES_2026.hdpLevels.map((level) => (
                     <option key={level} value={level}>{level === 0 ? 'None' : `${fmt(level)}/month`}</option>
@@ -639,7 +639,7 @@ export function DeploymentCalculator() {
                         Math.max(0, Math.min(DEPLOYMENT_RATES_2026.sdpMaxDeposit, parseInt(e.target.value) || 0))
                       )
                     }
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                   />
                 </div>
               )}

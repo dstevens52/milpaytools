@@ -357,7 +357,7 @@ export function RetirementCalculator() {
             <select
               value={currentGrade}
               onChange={(e) => setCurrentGrade(e.target.value as PayGrade)}
-              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus"
             >
               {GRADE_GROUPS.map((group) => (
                 <optgroup key={group.label} label={group.label}>
@@ -394,7 +394,7 @@ export function RetirementCalculator() {
             <select
               value={retirementGrade}
               onChange={(e) => setRetirementGrade(e.target.value as PayGrade)}
-              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus"
             >
               {GRADE_GROUPS.map((group) => (
                 <optgroup key={group.label} label={group.label}>
@@ -435,7 +435,7 @@ export function RetirementCalculator() {
                   value={String(input.retirementMonths ?? 0)}
                   onChange={(e) => setRetirementMonths(Number(e.target.value))}
                   disabled={retirementYOS >= 40}
-                  className="rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:bg-zinc-50 disabled:text-zinc-400"
+                  className="rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus disabled:bg-zinc-50 disabled:text-zinc-400"
                 >
                   {Array.from({ length: 12 }, (_, m) => (
                     <option key={m} value={String(m)}>+{m} mo</option>
@@ -486,7 +486,7 @@ export function RetirementCalculator() {
                     step={1000}
                     value={tspCurrentBalance}
                     onChange={(e) => setTspCurrentBalance(Number(e.target.value))}
-                    className="w-full rounded-md border border-zinc-300 bg-white pl-7 pr-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500"
+                    className="w-full rounded-md border border-zinc-300 bg-white pl-7 pr-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus"
                   />
                 </div>
               </div>
@@ -497,7 +497,7 @@ export function RetirementCalculator() {
                 <select
                   value={String(tspAnnualReturnPct)}
                   onChange={(e) => setTspAnnualReturnPct(Number(e.target.value))}
-                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500"
+                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus"
                 >
                   {TSP_RETURN_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -518,7 +518,7 @@ export function RetirementCalculator() {
             <select
               value={String(vaRating)}
               onChange={(e) => setVaRating(Number(e.target.value) as VADisabilityRatingOption)}
-              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus"
             >
               {VA_RATING_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
