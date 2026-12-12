@@ -29,7 +29,21 @@ import { UseYourBah } from '@/components/calculators/bah/UseYourBah';
 import { StationLocalInfo } from '@/components/calculators/bah/StationLocalInfo';
 import { STATION_LOCAL, STATION_LOCAL_ID } from '@/data/stationLocal';
 import { ReviewedBy } from '@/components/ReviewedBy';
-import { TOGGLE } from '@/lib/colorRule';
+import { TOGGLE, LINK } from '@/lib/colorRule';
+import { STATE_TAX_RESIDENCY_LEAD, STATE_TAX_RESIDENCY_SOURCE, stateTaxResidencyDetail } from '@/lib/stateTaxResidency';
+
+// ─── State income tax (SCRA: state of legal residence, not duty station) ─────
+
+function StateTaxResidencyText({ stateName, taxInfo }: { stateName: string; taxInfo: StateTaxInfo }) {
+  return (
+    <>
+      {STATE_TAX_RESIDENCY_LEAD} {stateTaxResidencyDetail(stateName, taxInfo)}{' '}
+      <a href={STATE_TAX_RESIDENCY_SOURCE.url} target="_blank" rel="noopener" className={LINK}>
+        {STATE_TAX_RESIDENCY_SOURCE.label} →
+      </a>
+    </>
+  );
+}
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -577,18 +591,21 @@ export function StationPageClient({
             </div>
           )}
 
-          {/* State income tax */}
-          {station.localHousingTips?.stateTaxNote && (
-            <div className="bg-white rounded-lg border border-zinc-200 p-6">
+          {/* State income tax: taxed by state of legal residence (SCRA), not the duty
+              station. Rich pages only; basic pages carry it in Key Insights. */}
+          {hasRichData && taxInfo && (
+            <div className="bg-white rounded-lg border border-zinc-200 p-6" data-testid="station-state-tax">
               <p className="text-xs text-zinc-500 uppercase tracking-wide font-semibold mb-3">
                 State income tax
               </p>
-              <p className="text-sm text-zinc-600">{station.localHousingTips.stateTaxNote}</p>
+              <p className="text-sm text-zinc-600">
+                <StateTaxResidencyText stateName={station.stateName} taxInfo={taxInfo} />
+              </p>
             </div>
           )}
       </>
     ),
-    [hasRates, station.localHousingTips?.stateTaxNote],
+    [hasRates, hasRichData, station.stateName, taxInfo],
   );
   // Disclaimer, FAQ, calculator CTAs, nearby stations, data source.
   const staticTail = useMemo(
@@ -911,14 +928,6 @@ export function StationPageClient({
                     <p className="text-sm font-bold text-zinc-900">{fmt(selectedBAH)}/mo</p>
                   </div>
                 )}
-                {taxInfo && (
-                  <div>
-                    <p className="text-xs text-zinc-500 mb-0.5 uppercase tracking-wide">State Tax</p>
-                    <p className="text-sm font-medium text-zinc-800">
-                      {taxInfo.noTax ? 'No state income tax' : `${(taxInfo.rate * 100).toFixed(1)}% (${taxInfo.name})`}
-                    </p>
-                  </div>
-                )}
                 {colaArea && (
                   <div>
                     <p className="text-xs text-zinc-500 mb-0.5 uppercase tracking-wide">CONUS COLA</p>
@@ -1107,22 +1116,11 @@ export function StationPageClient({
                   </p>
                 </li>
               )}
-              {taxInfo?.noTax && (
-                <li className="flex items-start gap-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-700 flex-none mt-1.5" />
-                  <p className="text-sm text-zinc-600">
-                    <strong>{station.stateName} has no state income tax</strong> on military pay, so your
-                    BAH, base pay, and special pays are not reduced by state withholding here.
-                  </p>
-                </li>
-              )}
-              {taxInfo && !taxInfo.noTax && (
-                <li className="flex items-start gap-3">
+              {taxInfo && (
+                <li className="flex items-start gap-3" data-testid="station-state-tax">
                   <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 flex-none mt-1.5" />
                   <p className="text-sm text-zinc-600">
-                    {station.stateName} taxes military base pay at approximately{' '}
-                    <strong>{(taxInfo.rate * 100).toFixed(1)}%</strong>. BAH and BAS are excluded from
-                    federal taxable income; state treatment varies.
+                    <StateTaxResidencyText stateName={station.stateName} taxInfo={taxInfo} />
                   </p>
                 </li>
               )}
