@@ -12,10 +12,12 @@
  *
  * Wording (approved by Dan, 2026-11-27): no possessives ("The 2026 BAH at Fort
  * Bragg for…"), factual only, no advice. Rate protection reuses
- * RATE_PROTECTION_RULE. The rent sentence states the HUD range and median and
- * whether the E-5 with-dependents rate is above, within or below it: nothing
- * about what that buys. Temporary increases (TX270) state the dates instead of
- * a bare percentage.
+ * RATE_PROTECTION_RULE. The rent sentence uses the station page's words
+ * (src/lib/rentCompare.ts, 2026-12-11): the HUD range across the middle half of
+ * the area's ZIP codes and the median, then bahVsRentClause: nothing about what
+ * that buys. Temporary increases (TX270) state the dates instead of a bare
+ * percentage. The rent sentence is the one exception to "no possessives": it
+ * keeps the station page's "area's" and "HUD's" so both say the same thing.
  *
  * SERVER / BUILD ONLY (reads the full BAH and FMR datasets).
  */
@@ -27,8 +29,8 @@ import { RATE_PROTECTION_RULE } from '@/data/bah/rateProtection';
 import { getLocationDisplayName, getMHARatesForYear, isBahYear } from '@/lib/calculations/bah';
 import { BAH_STATUS_NOTICE_YEAR, bahNoticeMode, type BahYearConfig } from '@/lib/calculations/bahTransition';
 import type { PairedFmr } from '@/lib/calculations/fmr';
-import { hudFmrSourceLabel } from '@/lib/rentCompare';
-import { stationRent } from '@/lib/stationRent';
+import { bahVsRentClause, fmrRangeSentence, hudFmrSourceLabel } from '@/lib/rentCompare';
+import { STATION_RENT_GRADE_LABEL, stationRent } from '@/lib/stationRent';
 import { formatCurrency } from '@/lib/utils';
 import {
   BAH_SHARE_FORMATS,
@@ -124,13 +126,6 @@ function temporaryOf(change: BahMidYearChange | null): (BahMidYearChange & { tem
   return change?.temporary ? (change as BahMidYearChange & { temporary: NonNullable<BahMidYearChange['temporary']> }) : null;
 }
 
-/** "above" / "within" / "below" the p25–p75 range. */
-export function rentPosition(rate: number, range: { p25: number; p75: number }): 'above' | 'within' | 'below' {
-  if (rate > range.p75) return 'above';
-  if (rate < range.p25) return 'below';
-  return 'within';
-}
-
 /** Stations with a kit page: CONUS stations whose ZIP has a rate (all 142 today). */
 export function bahKitStations(source: BahKitSource = LIVE_BAH_KIT_SOURCE) {
   return bahShareStations().filter((s) => bahShareData(s.slug, source) !== null);
@@ -186,7 +181,7 @@ export function bahKitData(slug: string, source: BahKitSource = LIVE_BAH_KIT_SOU
     sentences.push({
       id: 'rent',
       label: 'Rent comparison',
-      text: `Across the ${mhaLabel} area, ${rentSourceLabel} runs about ${formatCurrency(r.p25)}–${formatCurrency(r.p75)} a month (median ${formatCurrency(r.median)}). The ${year} BAH at ${name} for an E-5 with dependents (${e5.rateText}) is ${rentPosition(e5.rate, r)} that range. ${KIT_SOURCE_DTMO_HUD}`,
+      text: `${fmrRangeSentence(r, mhaLabel, rentSourceLabel, ' a month')} ${bahVsRentClause(e5.rate, r, STATION_RENT_GRADE_LABEL, year)} ${KIT_SOURCE_DTMO_HUD}`,
     });
   }
 

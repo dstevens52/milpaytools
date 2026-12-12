@@ -307,46 +307,98 @@ test.describe('H1 station rent — paired with the BAH year the page shows', () 
     expect(stationRent(null, CFG_TRANSITION)).toBeNull();
   });
 
-  test("today's FAQ answer is unchanged (FY2026 wording, figures from the data)", () => {
-    test.skip((BAH_YEAR as string) !== '2026', 'checks the pre-release-day wording');
-    const r = MHA_FMR_2026.NC182.br2;
+  test("today's FAQ answer, word for word (current BAH year, figures from the data)", () => {
+    const fy = fmrYearForBahYear(BAH_YEAR)!;
+    const r = FMR_BY_YEAR[fy].data.NC182.br2;
+    const e5 = BAH_RATES_BY_YEAR[BAH_YEAR as keyof typeof BAH_RATES_BY_YEAR].NC182.w['E-5'];
+    expect(e5 >= r.p75, 'Fort Bragg E-5 w/dep is in the top tier (BAH ≥ 2BR p75)').toBe(true);
+    expect(r.p25).not.toBe(r.p75); // a range, not the flat variant
     const rent = stationRent('NC182')!;
-    expect(stationRentFaqAnswer(CURRENT_BAH_CONFIG, 'Fort Bragg', 'Fort Bragg/Pope, NC', 1806, rent)).toBe(
-      `For 2026, an E-5 with dependents at Fort Bragg receives $1,806/month in BAH. Across the Fort Bragg/Pope, NC area, 2-bedroom Fair Market Rent (HUD, FY2026) runs about ${formatCurrency(r.p25)}–${formatCurrency(r.p75)} (median ${formatCurrency(r.median)}). The 2026 BAH for an E-5 with dependents ($1,806) is above the area's 75th-percentile 2-bedroom rent — it covers a 2-bedroom across most of this area. BAH is designed to cover about 95% of typical local housing costs — rent plus utilities — for a member's pay grade and dependency status.`,
+    const lead = CURRENT_BAH_CONFIG.effectiveNotice
+      ? `Starting January 1, ${BAH_YEAR}, an E-5 with dependents at Fort Bragg will receive`
+      : `For ${BAH_YEAR}, an E-5 with dependents at Fort Bragg receives`;
+    expect(stationRentFaqAnswer(CURRENT_BAH_CONFIG, 'Fort Bragg', 'Fort Bragg/Pope, NC', e5, rent)).toBe(
+      `${lead} ${formatCurrency(e5)}/month in BAH. In the middle half of the Fort Bragg/Pope, NC area's ZIP codes, 2-bedroom Fair Market Rent (HUD, FY${fy}) runs about ${formatCurrency(r.p25)}–${formatCurrency(r.p75)} (median ${formatCurrency(r.median)}). The ${BAH_YEAR} BAH for E-5 with dependents (${formatCurrency(e5)}) is at or above HUD's 2-bedroom Fair Market Rent in most of this area's ZIP codes. Fair Market Rent is HUD's benchmark for a modest, standard-quality rental, including utilities. It's HUD's estimate of the 40th percentile of what recent movers pay, so many rentals in an area cost more. BAH is designed to cover about 95% of typical local housing costs — rent plus utilities — for a member's pay grade and dependency status.`,
     );
+  });
+
+  test('flat range (p25 = p75): FAQ gives the one figure "in at least half" of the ZIP codes, no range', () => {
+    const fy = fmrYearForBahYear(BAH_YEAR)!;
+    const flat = Object.entries(FMR_BY_YEAR[fy].data).find(([, m]) => m.br2.p25 === m.br2.p75);
+    expect(flat, 'an MHA with a flat 2BR range exists in the data').toBeTruthy();
+    const [mha, m] = flat!;
+    const faq = stationRentFaqAnswer(CURRENT_BAH_CONFIG, 'Test Base', 'Test Area', 1500, { fmrYear: fy, range: m.br2 });
+    expect(faq).toContain(
+      `2-bedroom Fair Market Rent (HUD, FY${fy}) is ${formatCurrency(m.br2.median)} in at least half of the Test Area area's ZIP codes.`,
+    );
+    expect(faq, mha).not.toContain('middle half');
+    expect(faq, mha).not.toContain('runs about');
+    expect(faq, mha).not.toMatch(/\bmost of the Test Area/);
   });
 });
 
 // ─── Phase 2B: BAH-vs-rent comparison clause (pure, no surplus framing) ──────
-import { bahVsRentClause } from '../../src/lib/rentCompare';
+import { bahVsRentClause, fmrRangeSentence, HUD_FMR_EXPLAINER } from '../../src/lib/rentCompare';
 
-test.describe('rentCompare — bahVsRentClause (3 branches, no surplus language)', () => {
+test.describe('rentCompare — bahVsRentClause (3 branches, ZIP-code wording, no surplus language)', () => {
   const FMR = { p25: 1000, median: 1200, p75: 1400 };
+  const TOP = (y: string, b: string) => `The ${y} BAH for E-5 with dependents (${b}) is at or above HUD's 2-bedroom Fair Market Rent in most of this area's ZIP codes.`;
+  const MID = (y: string, b: string) => `The ${y} BAH for E-5 with dependents (${b}) is above HUD's 2-bedroom Fair Market Rent in some of this area's ZIP codes and below it in others.`;
+  const LOW = (y: string, b: string) => `The ${y} BAH for E-5 with dependents (${b}) is below HUD's 2-bedroom Fair Market Rent in most of this area's ZIP codes.`;
 
-  test('BAH ≥ p75 → "above the 75th-percentile / covers across most of this area"', () => {
-    expect(bahVsRentClause(1500, FMR, 'E-5 with dependents')).toContain("above the area's 75th-percentile 2-bedroom rent");
-    expect(bahVsRentClause(1400, FMR, 'E-5 with dependents')).toContain('covers a 2-bedroom across most of this area'); // boundary: >= p75
+  test('BAH ≥ p75 → "at or above … in most of this area\'s ZIP codes"', () => {
+    expect(bahVsRentClause(1500, FMR, 'E-5 with dependents')).toBe(TOP(BAH_YEAR, '$1,500'));
+    expect(bahVsRentClause(1400, FMR, 'E-5 with dependents')).toBe(TOP(BAH_YEAR, '$1,400')); // boundary: bah === p75 → top tier
   });
 
-  test('p25 ≤ BAH < p75 → "falls within the area\'s 2-bedroom rent range"', () => {
-    expect(bahVsRentClause(1200, FMR, 'E-5 with dependents')).toContain("falls within the area's 2-bedroom rent range");
-    expect(bahVsRentClause(1000, FMR, 'E-5 with dependents')).toContain('falls within'); // boundary: >= p25
-    expect(bahVsRentClause(1399, FMR, 'E-5 with dependents')).toContain('falls within'); // < p75
+  test('p25 ≤ BAH < p75 → "above … in some … and below it in others"', () => {
+    expect(bahVsRentClause(1200, FMR, 'E-5 with dependents')).toBe(MID(BAH_YEAR, '$1,200'));
+    expect(bahVsRentClause(1000, FMR, 'E-5 with dependents')).toBe(MID(BAH_YEAR, '$1,000')); // boundary: >= p25
+    expect(bahVsRentClause(1399, FMR, 'E-5 with dependents')).toBe(MID(BAH_YEAR, '$1,399')); // < p75
   });
 
-  test('BAH < p25 → "2-bedroom rent runs above the {BAH_YEAR} BAH"', () => {
-    expect(bahVsRentClause(900, FMR, 'E-5 with dependents')).toContain(`2-bedroom rent runs above the ${BAH_YEAR} BAH`);
-    expect(bahVsRentClause(999, FMR, 'E-5 with dependents')).toContain(`runs above the ${BAH_YEAR} BAH`);
+  test('BAH < p25 → "below … in most of this area\'s ZIP codes"', () => {
+    expect(bahVsRentClause(900, FMR, 'E-5 with dependents')).toBe(LOW(BAH_YEAR, '$900'));
+    expect(bahVsRentClause(999, FMR, 'E-5 with dependents')).toBe(LOW(BAH_YEAR, '$999'));
     // The year is a parameter (defaults to BAH_YEAR).
-    expect(bahVsRentClause(999, FMR, 'E-5 with dependents', '2031')).toContain('runs above the 2031 BAH');
+    expect(bahVsRentClause(999, FMR, 'E-5 with dependents', '2031')).toBe(LOW('2031', '$999'));
   });
 
-  test('includes the BAH dollar amount + the grade label; never surplus/you-keep', () => {
-    for (const b of [1500, 1200, 900]) {
-      const s = bahVsRentClause(b, FMR, 'E-5 with dependents');
+  test('flat range (p25 = p75): only the top or bottom tier is possible', () => {
+    const FLAT = { p25: 1990, median: 1990, p75: 1990 };
+    expect(bahVsRentClause(1990, FLAT, 'E-5 with dependents')).toBe(TOP(BAH_YEAR, '$1,990'));
+    expect(bahVsRentClause(2100, FLAT, 'E-5 with dependents')).toBe(TOP(BAH_YEAR, '$2,100'));
+    expect(bahVsRentClause(1971, FLAT, 'E-5 with dependents')).toBe(LOW(BAH_YEAR, '$1,971'));
+  });
+
+  test('includes the BAH dollar amount + the grade label; never surplus/you-keep, "covers", percentile rent or "may fit"', () => {
+    for (const [b, fmr] of [
+      [1500, FMR], [1400, FMR], [1200, FMR], [1000, FMR], [900, FMR],
+      [1990, { p25: 1990, median: 1990, p75: 1990 }], [1971, { p25: 1990, median: 1990, p75: 1990 }],
+    ] as const) {
+      const s = bahVsRentClause(b, fmr, 'E-5 with dependents');
       expect(s).toContain('E-5 with dependents');
       expect(s).toMatch(/\$\d/);
       expect(s).not.toMatch(/surplus|you keep|you pocket|pocket|you'?d keep/i);
+      expect(s).not.toMatch(/covers|75th|percentile rent|may fit/i);
     }
+  });
+});
+
+test.describe('rentCompare — HUD_FMR_EXPLAINER and fmrRangeSentence', () => {
+  test('the explainer says "estimate" and the 40th percentile, and makes no "covers" claim', () => {
+    expect(HUD_FMR_EXPLAINER).toBe(
+      "Fair Market Rent is HUD's benchmark for a modest, standard-quality rental, including utilities. It's HUD's estimate of the 40th percentile of what recent movers pay, so many rentals in an area cost more.",
+    );
+    expect(HUD_FMR_EXPLAINER).not.toMatch(/covers|75th|may fit/i);
+  });
+
+  test('range and flat variants', () => {
+    expect(fmrRangeSentence({ p25: 1530, median: 1710, p75: 1915 }, 'Norfolk/Portsmouth, VA', 'SRC', ' a month')).toBe(
+      "In the middle half of the Norfolk/Portsmouth, VA area's ZIP codes, SRC runs about $1,530–$1,915 a month (median $1,710).",
+    );
+    expect(fmrRangeSentence({ p25: 1990, median: 1990, p75: 1990 }, 'Fort Irwin, CA', 'SRC')).toBe(
+      "SRC is $1,990 in at least half of the Fort Irwin, CA area's ZIP codes.",
+    );
   });
 });

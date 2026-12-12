@@ -19,6 +19,7 @@ import { formatBahDate } from '../../src/data/bah/midYear';
 import { RATE_PROTECTION_RULE } from '../../src/data/bah/rateProtection';
 import { FMR_BY_YEAR } from '../../src/lib/calculations/fmr';
 import { formatCurrency } from '../../src/lib/utils';
+import { bahVsRentClause } from '../../src/lib/rentCompare';
 import {
   KIT_SOURCE_DTMO,
   KIT_SOURCE_DTMO_HUD,
@@ -72,12 +73,19 @@ function expectedMove(current: number, prior: number): string {
   return `${abs > 0 ? 'up' : 'down'} ${formatCurrency(Math.abs(abs))} (${Math.abs((abs / prior) * 100).toFixed(1)}%)`;
 }
 
-/** Expected rent sentence from the FMR registry (HUD FY = BAH year). */
-function expectedRent(name: string, mhaLabel: string, mha: string, year: string, e5: number): string {
+/**
+ * Expected rent sentence from the FMR registry (HUD FY = BAH year): the station
+ * page's range wording (ZIP codes; flat variant when p25 = p75), then the station
+ * page's clause (bahVsRentClause, whose tiers bah-fmr.spec.ts pins word for word).
+ */
+function expectedRent(mhaLabel: string, mha: string, year: string, e5: number): string {
   const fy = FMR_BY_YEAR[year as keyof typeof FMR_BY_YEAR];
   const r = fy.data[mha].br2;
-  const pos = e5 > r.p75 ? 'above' : e5 < r.p25 ? 'below' : 'within';
-  return `Across the ${mhaLabel} area, 2-bedroom Fair Market Rent (HUD, FY${fy.year}) runs about ${formatCurrency(r.p25)}–${formatCurrency(r.p75)} a month (median ${formatCurrency(r.median)}). The ${year} BAH at ${name} for an E-5 with dependents (${formatCurrency(e5)}) is ${pos} that range. ${KIT_SOURCE_DTMO_HUD}`;
+  const src = `2-bedroom Fair Market Rent (HUD, FY${fy.year})`;
+  const range = r.p25 === r.p75
+    ? `${src} is ${formatCurrency(r.median)} a month in at least half of the ${mhaLabel} area's ZIP codes.`
+    : `In the middle half of the ${mhaLabel} area's ZIP codes, ${src} runs about ${formatCurrency(r.p25)}–${formatCurrency(r.p75)} a month (median ${formatCurrency(r.median)}).`;
+  return `${range} ${bahVsRentClause(e5, r, 'E-5 with dependents', year)} ${KIT_SOURCE_DTMO_HUD}`;
 }
 
 // Kit sentences are pasted under someone else's name: facts only.
@@ -114,7 +122,7 @@ test.describe('Kit data (live year)', () => {
       );
       const fell = e5 < prior.w['E-5'];
       expect(sentence(d, 'protection')).toBe(fell ? `${RATE_PROTECTION_RULE} ${KIT_SOURCE_DTMO}` : undefined);
-      expect(sentence(d, 'rent')).toBe(expectedRent(s.name, d.mhaLabel, mha, BAH_YEAR, e5));
+      expect(sentence(d, 'rent')).toBe(expectedRent(d.mhaLabel, mha, BAH_YEAR, e5));
       expect(d.rentSourceLabel).toBe(`2-bedroom Fair Market Rent (HUD, FY${BAH_YEAR})`);
 
       // The table: every grade, both statuses, both years.
@@ -125,6 +133,20 @@ test.describe('Kit data (live year)', () => {
       expect(d.effectiveLabel).toBe(`January 1, ${BAH_YEAR}`);
     });
   }
+
+  test('fort-irwin (flat 2BR range): one figure "in at least half" of the ZIP codes, no range', () => {
+    const s = station('fort-irwin');
+    const mha = ZIP_TO_MHA[s.zip];
+    const fy = FMR_BY_YEAR[BAH_YEAR as keyof typeof FMR_BY_YEAR];
+    const r = fy.data[mha].br2;
+    expect(r.p25, `${mha}: flat 2BR range in FY${fy.year}`).toBe(r.p75);
+    const d = bahKitData('fort-irwin')!;
+    const e5 = BAH_RATES_BY_YEAR[BAH_YEAR as Year][mha].w['E-5'];
+    const rent = sentence(d, 'rent')!;
+    expect(rent).toBe(expectedRent(d.mhaLabel, mha, BAH_YEAR, e5));
+    expect(rent).toContain(`is ${formatCurrency(r.median)} a month in at least half of the ${d.mhaLabel} area's ZIP codes.`);
+    expect(rent).not.toMatch(/middle half|runs about|covers|75th|may fit/);
+  });
 
   test('the spot-check set has increases and decreases', () => {
     const e5 = (slug: string) => {
@@ -175,7 +197,7 @@ test.describe('Kit data (live year)', () => {
     );
     expect(sentence(d, 'headline')).not.toContain('%');
     expect(sentence(d, 'protection')).toBeUndefined();
-    expect(sentence(d, 'rent')).toBe(expectedRent(s.name, d.mhaLabel, mha, BAH_YEAR, e5));
+    expect(sentence(d, 'rent')).toBe(expectedRent(d.mhaLabel, mha, BAH_YEAR, e5));
     expect(d.effectiveLabel).toBe(`${formatBahDate(midYear!.effective)} (DTMO mid-year change)`);
   });
 
@@ -212,7 +234,10 @@ test.describe('Kit data (live year)', () => {
       for (const x of d.sentences) {
         expect(x.text.endsWith(x.id === 'rent' ? KIT_SOURCE_DTMO_HUD : KIT_SOURCE_DTMO), `${s.slug} ${x.id}`).toBe(true);
         expect(x.text, `${s.slug} ${x.id}`).not.toMatch(ADVICE);
-        expect(x.text, `${s.slug} ${x.id}`).not.toMatch(/\b\w+'s\b/); // no possessives
+        // No possessives. The rent sentence uses the station page's wording (Dan, 2026-12-11),
+        // which says "the {MHA} area's ZIP codes" and "HUD's … Fair Market Rent": only those two pass.
+        const checked = x.id === 'rent' ? x.text.replace(/\barea's\b|\bHUD's\b/g, '') : x.text;
+        expect(checked, `${s.slug} ${x.id}`).not.toMatch(/\b\w+'s\b/);
       }
     }
     expect(fell).toBeGreaterThan(5); // control: decreases exist in this year's data
@@ -286,7 +311,7 @@ test.describe('Year flip (mocked 2027 data year)', () => {
       }
       const rent = sentence(d!, 'rent');
       if (FMR_BY_YEAR['2027'].data[d!.mhaCode]?.br2) {
-        expect(rent, s.slug).toBe(expectedRent(s.name, d!.mhaLabel, d!.mhaCode, '2027', e5));
+        expect(rent, s.slug).toBe(expectedRent(d!.mhaLabel, d!.mhaCode, '2027', e5));
       } else {
         expect(rent, s.slug).toBeUndefined();
       }

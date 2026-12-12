@@ -3,7 +3,9 @@ import { getBAH } from './helpers/data';
 import { formatCurrency } from './helpers/format';
 import { BAH_EXPECTED as X, yoy, usd } from './fixtures/bah-expected';
 import { fmrYearForBahYear } from '../../src/lib/calculations/fmr';
-import { hudFmrCardLabel, hudFmrSourceLabel } from '../../src/lib/rentCompare';
+import { bahVsRentClause, hudFmrCardLabel, hudFmrSourceLabel, HUD_FMR_EXPLAINER } from '../../src/lib/rentCompare';
+import { stationRent } from '../../src/lib/stationRent';
+import { getMHACode, getMHARates } from '../../src/lib/calculations/bah';
 import { BAH_YEAR, BAH_PRIOR_YEAR } from '../../src/data/bah/current';
 import { BAH_MID_YEAR_CHANGES_BY_YEAR } from '../../src/data/bah/registry';
 import { DUTY_STATIONS } from '../../src/data/duty-stations/stations';
@@ -263,8 +265,8 @@ test.describe('BAH Station Page — Phase 2B HUD FMR rent comparison', () => {
   test('renders statically for the E-5 default (Fort Bragg, BAH above 2BR p75)', async ({ page }) => {
     await page.goto('/bah/fort-bragg');
     await expect(page.getByRole('heading', { name: 'BAH vs. Local Rent' })).toBeVisible();
-    await expect(page.getByText(/2-bedroom Fair Market Rent runs about/).first()).toBeVisible();
-    await expect(page.getByText(/above the area's 75th-percentile 2-bedroom rent/).first()).toBeVisible();
+    await expect(page.getByText(/In the middle half of this area's ZIP codes, HUD's 2-bedroom Fair Market Rent runs about/).first()).toBeVisible();
+    await expect(page.getByText(/is at or above HUD's 2-bedroom Fair Market Rent in most of this area's ZIP codes/).first()).toBeVisible();
     await expect(page.getByText(/about 95% of typical local housing costs/).first()).toBeVisible();
     await expect(page.getByText(/HUD Small Area Fair Market Rents/).first()).toBeVisible();
   });
@@ -284,15 +286,65 @@ test.describe('BAH Station Page — Phase 2B HUD FMR rent comparison', () => {
     }
   });
 
-  test('"within range" branch renders at a high-cost base (Presidio of Monterey)', async ({ page }) => {
+  test('middle branch renders at a high-cost base (Presidio of Monterey)', async ({ page }) => {
     await page.goto('/bah/presidio-of-monterey');
-    await expect(page.getByText(/falls within the area's 2-bedroom rent range/).first()).toBeVisible();
+    await expect(page.getByText(/above HUD's 2-bedroom Fair Market Rent in some of this area's ZIP codes and below it in others/).first()).toBeVisible();
+  });
+
+  test('Norfolk: ZIP-code wording, HUD explainer, FAQ answer carries the visible clause word for word', async ({ page }) => {
+    await page.goto('/bah/naval-station-norfolk');
+    const section = page.locator('div').filter({ has: page.getByRole('heading', { name: 'BAH vs. Local Rent' }) }).last();
+    const text = await section.innerText();
+    expect(text).toContain("In the middle half of this area's ZIP codes, HUD's 2-bedroom Fair Market Rent runs about");
+    expect(text).toContain('middle half of ZIPs');
+    expect(text).toContain(HUD_FMR_EXPLAINER);
+    expect(text).toContain('The range and median describe ZIP-code benchmarks, not individual listings.');
+    const clause = (await section.getByText(/^The \d{4} BAH for E-5 with dependents \(\$[\d,]+\) is /).innerText()).trim();
+    expect(clause).toMatch(/in most of this area's ZIP codes\.$/);
+
+    // The rent FAQ answer in the JSON-LD.
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const answers: string[] = [];
+    const walk = (n: unknown): void => {
+      if (Array.isArray(n)) return n.forEach(walk);
+      if (n && typeof n === 'object') {
+        const o = n as Record<string, unknown>;
+        if (o['@type'] === 'Question' && typeof o.name === 'string' && /compare with local rent\?$/.test(o.name)) {
+          answers.push(String((o.acceptedAnswer as Record<string, unknown>)?.text ?? ''));
+        }
+        Object.values(o).forEach(walk);
+      }
+    };
+    blocks.forEach(walk);
+    expect(answers).toHaveLength(1);
+    expect(answers[0]).toContain(clause);
+    expect(answers[0]).toContain(HUD_FMR_EXPLAINER);
+    expect(answers[0]).toContain("In the middle half of the ");
+
+    const html = await page.content();
+    expect(html).not.toContain('covers a 2-bedroom');
+    expect(html).not.toContain('75th-percentile');
+  });
+
+  test('flat range (Fort Irwin): one figure "in at least half" of the ZIP codes, no range line', async ({ page }) => {
+    const irwin = DUTY_STATIONS.find((s) => s.slug === 'fort-irwin')!;
+    const mha = getMHACode(irwin.zip)!;
+    const r = stationRent(mha)!.range;
+    expect(r.p25, `${mha}: Fort Irwin's 2BR range is flat in the data`).toBe(r.p75);
+    const e5 = getMHARates(mha, true)!['E-5'];
+    await page.goto('/bah/fort-irwin');
+    const section = page.locator('div').filter({ has: page.getByRole('heading', { name: 'BAH vs. Local Rent' }) }).last();
+    const text = await section.innerText();
+    expect(text).toContain(`HUD's 2-bedroom Fair Market Rent is ${formatCurrency(r.median)} in at least half of this area's ZIP codes.`);
+    expect(text).not.toContain('middle half');
+    expect(text).not.toContain('runs about');
+    expect(text).toContain(bahVsRentClause(e5, r, 'E-5 with dependents'));
   });
 
   test('OCONUS has NO rent section (Yokota), degrades cleanly', async ({ page }) => {
     await page.goto('/bah/yokota-air-base');
     await expect(page.getByRole('heading', { name: 'BAH vs. Local Rent' })).toHaveCount(0);
-    await expect(page.getByText('2-bedroom Fair Market Rent runs about')).toHaveCount(0);
+    await expect(page.getByText(/2-bedroom Fair Market Rent runs about|in at least half of this area's ZIP codes/)).toHaveCount(0);
     const body = await page.locator('main').innerText();
     expect(body).not.toContain('$undefined');
     expect(body).not.toContain('NaN');
