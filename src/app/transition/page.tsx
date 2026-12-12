@@ -130,7 +130,7 @@ const COMPARISON_ROWS: { active: string; after: string }[] = [
     after: 'Leave TSP in place, roll to a civilian IRA, or start employer 401(k) — TSP stays invested either way',
   },
   {
-    active: 'BAH and BAS excluded from federal taxable income, the combat zone tax exclusion, housing allowance exclusion',
+    active: 'BAH and BAS excluded from federal taxable income, plus the combat zone tax exclusion',
     after: 'Standard civilian tax rules — your effective tax rate often increases at separation',
   },
   {

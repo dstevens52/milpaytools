@@ -1010,7 +1010,7 @@ export function StationPageClient({
               </p>
               <p className="text-xs text-zinc-400 leading-relaxed">
                 {/* One text node (a template literal), so the HTML matches the old static text. */}
-                {`${hudFmrSourceLabel(fmrYear)}. 2-bedroom is the reference point closest to junior- and mid-grade housing; larger households and senior grades typically need more space. Rent figures are HUD Small Area Fair Market Rents matched to this installation's Military Housing Area by ZIP code. MHA boundaries and HUD rent areas don't align perfectly, so these are area-level reference figures, not a personalized rent estimate. The range and median describe ZIP-code benchmarks, not individual listings. FMR is a gross-rent figure that includes tenant-paid utilities — the same basis BAH is built on.`}
+                {`${hudFmrSourceLabel(fmrYear)}. 2-bedroom is the reference point closest to junior- and mid-grade housing; larger households and senior grades typically need more space. Rent figures are HUD Small Area Fair Market Rents matched to this installation's Military Housing Area by ZIP code. Housing area boundaries and HUD rent areas don't align perfectly, so these are area-level reference figures, not a personalized rent estimate. The range and median describe ZIP-code benchmarks, not individual listings. FMR is a gross-rent figure that includes tenant-paid utilities — the same basis BAH is built on.`}
               </p>
             </div>
           )}
