@@ -59,7 +59,11 @@ test.describe('BAH Station Page — Fort Bragg (upgraded, rich data)', () => {
 
   test('secondary CTAs exist below primary', async ({ page }) => {
     await expect(page.getByRole('link', { name: /total military compensation/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /PCS move costs/i })).toBeVisible();
+    // "Use your BAH" has its own PCS link (destination prefilled) with the same name; this is the
+    // plain secondary CTA in the dark box.
+    await expect(
+      page.getByRole('link', { name: /PCS move costs/i }).and(page.locator('a[href="/calculators/pcs"]')),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: /long-term wealth/i })).toBeVisible();
   });
 

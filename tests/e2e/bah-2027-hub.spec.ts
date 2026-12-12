@@ -291,7 +291,7 @@ test.describe('Station pages (rendered)', () => {
     await expect(t.locator('a[href*="3167951"]')).toHaveCount(1);
   });
 
-  test('/bah/fort-hood: one alert signup, under the rate card, source bah-alert-fort-hood; no dark-box signup', async ({ page }) => {
+  test('/bah/fort-hood: one alert signup, under the rate card and "Use your BAH", source bah-alert-fort-hood; no dark-box signup', async ({ page }) => {
     await page.goto('/bah/fort-hood');
     const alert = page.getByTestId('bah-station-alert');
     await expect(alert).toHaveCount(1);
@@ -299,8 +299,10 @@ test.describe('Station pages (rendered)', () => {
     const copy = bahStationAlertCopy('Fort Hood', 'E-5', true, bahAlertPending(noticeMode, BAH_2027_STATUS.status === 'released'));
     await expect(alert.getByRole('heading')).toHaveText(copy.heading);
     await expect(page.locator('main').getByText(/Get notified when 20\d\d BAH rates update/)).toHaveCount(0);
-    // Directly after the rate card (alert move build).
-    await expect(page.locator('[data-testid="bah-rate-card"] + [data-testid="bah-station-alert"]')).toHaveCount(1);
+    // Rate card → "Use your BAH" → alert (alert move build, then the housing next-steps build).
+    await expect(
+      page.locator('[data-testid="bah-rate-card"] + [data-testid="use-your-bah"] + [data-testid="bah-station-alert"]'),
+    ).toHaveCount(1);
     if (noticeMode === 'next-year-status' && BAH_2027_STATUS.status === 'pending') {
       // The station "When will…" FAQ cites the corrected 2024 release date.
       await expect(page.getByText(/the 2024 rates, December 14, 2023/).first()).toBeVisible();
