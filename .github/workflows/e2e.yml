@@ -4,12 +4,9 @@ name: E2E gate
 # production build (`next start` on localhost), plus the data-only checks. Tier 1 stays local.
 # Which browsers run is decided in the `versions` job:
 #   - PR to main:                       chromium only, 3 shards (the PR gate)
-#   - PR with the `all-browsers` label: chromium, firefox, webkit, 2 shards each
 #   - push to main (post-merge):        chromium, firefox, webkit, 2 shards each
 #   - manual run with `specs` empty:    chromium, firefox, webkit, 2 shards each
-# Adding the `all-browsers` label re-runs the gate. Removing a label never starts a run (no
-# `unlabeled` trigger). Adding any other label starts a run whose jobs all skip (the trigger can't
-# filter by label name); that run has its own concurrency group, so it never cancels a real run.
+# All three browsers on a PR: a manual full run on the branch, `gh workflow run e2e.yml --ref <branch>`.
 #
 # The `report` job is the gate: it merges every shard's blob report, classifies
 # failures against tests/known-failures.json (scripts/ci-known-failures.ts) and
@@ -34,7 +31,7 @@ name: E2E gate
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
   workflow_dispatch:
@@ -53,10 +50,8 @@ on:
         default: 10
 
 # For pushes to main the group is the ref: a newer merge cancels an older main run.
-# A label event for any label but `all-browsers` gets a group of its own (the run id): its jobs
-# skip, and it must not cancel the PR's real run.
 concurrency:
-  group: e2e-${{ (github.event.action == 'labeled' && github.event.label.name != 'all-browsers') && format('skip-{0}', github.run_id) || (github.event.pull_request.number || github.ref) }}
+  group: e2e-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -71,9 +66,6 @@ jobs:
   # Also decides the mode: `full` (PRs, pushes to main, manual runs with no specs) or `repeat`,
   # and for `full`, the browsers and shards (see the table at the top).
   versions:
-    # Labels: only adding `all-browsers` runs the gate. Every other job needs `versions`, so a
-    # skipped `versions` skips the run.
-    if: ${{ github.event.action != 'labeled' || github.event.label.name == 'all-browsers' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -102,16 +94,14 @@ jobs:
           BROWSERS: ${{ github.event_name == 'workflow_dispatch' && inputs.browsers || '' }}
           REPEAT: ${{ github.event_name == 'workflow_dispatch' && inputs.repeat_each || '' }}
           EVENT: ${{ github.event_name }}
-          ALL_BROWSERS_LABEL: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'all-browsers') }}
         run: |
           specs=$(echo "$SPECS" | xargs)
           if [ -z "$specs" ]; then
-            if [ "$EVENT" = "pull_request" ] && [ "$ALL_BROWSERS_LABEL" != "true" ]; then
+            if [ "$EVENT" = "pull_request" ]; then
               browsers='chromium'; shards=3; kind='PR gate'
             else
               browsers='chromium firefox webkit'; shards=2
               case "$EVENT" in
-                pull_request) kind='PR gate (all-browsers label)' ;;
                 push) kind='post-merge' ;;
                 *) kind='manual run' ;;
               esac
@@ -330,10 +320,9 @@ jobs:
 
   # `!= 'repeat'`, not `== 'full'`: if `versions` fails, mode is empty and `report` must still
   # run (and fail on zero tests). A skipped required check counts as passing.
-  # `needs.versions.result != 'skipped'`: a label event for another label skips the whole run.
   report:
     needs: [versions, e2e]
-    if: ${{ always() && needs.versions.result != 'skipped' && needs.versions.outputs.mode != 'repeat' }}
+    if: ${{ always() && needs.versions.outputs.mode != 'repeat' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:

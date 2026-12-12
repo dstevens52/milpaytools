@@ -85,15 +85,13 @@ The suite runs in GitHub Actions (`.github/workflows/e2e.yml`) against a product
 | Run | Browsers | Shards |
 |---|---|---|
 | PR to `main` (opened, new commits; drafts included) | Chromium | 3 |
-| PR with the `all-browsers` label | Chromium, Firefox, WebKit | 2 each |
 | Push to `main` (post-merge) | Chromium, Firefox, WebKit | 2 each |
-| Manual run with `specs` empty | Chromium, Firefox, WebKit | 2 each |
+| Manual full run (`specs` empty), e.g. on a PR's branch | Chromium, Firefox, WebKit | 2 each |
 
-- **PR gate:** Chromium only, 3 shards, unless the PR has the `all-browsers` label. Add the label
-  (`gh pr edit <n> --add-label all-browsers`) only when the PR changes layout/CSS, client-side
-  behavior, or test or Playwright setup. Never for wording or data changes. Adding `all-browsers`
-  re-runs the gate on all three browsers; removing a label never starts a run, and adding any other
-  label starts a run whose jobs all skip.
+- **PR gate:** Chromium only, 3 shards. For all three browsers on a PR, start a manual full run on
+  its branch: `gh workflow run e2e.yml --ref <branch>` (empty `specs`). Do this only when the PR
+  changes layout/CSS, client-side behavior, or test or Playwright setup. Never for wording or data
+  changes. Claude Code doesn't wait on it (see "Build flow and merging").
 - **Post-merge run:** every push to `main` runs all three browsers. If it reports a new failure,
   fix it in the next PR. Add it to `tests/KNOWN_FAILURES.md` and `tests/known-failures.json` only
   if it's a real browser-specific known issue. Don't revert unless Dan asks. A newer merge cancels
@@ -103,7 +101,7 @@ The suite runs in GitHub Actions (`.github/workflows/e2e.yml`) against a product
   Runs only those specs, `--repeat-each=N`, `--retries=0`, on each chosen browser against a
   production build. The `repeat` job fails on any failure (no known-failures allowance); its job
   summary has the stats block. A flake counts as fixed after a clean repeat run plus a clean run
-  that includes its browser (the post-merge run, or a PR run with `all-browsers`).
+  that includes its browser (the post-merge run, or a manual full run on the branch).
 - **`report` is a required status check on `main`** (branch protection, set 2026-11-18): a PR
   can't merge until it passes.
 - **The gate is the `report` job.** Its job summary starts with a line naming the browsers and
