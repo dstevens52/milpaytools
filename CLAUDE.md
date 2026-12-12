@@ -66,8 +66,8 @@ local ones on builds 9a and 1b; the old local gate steps are retired.)
    - The 1–3 spec files being changed, **Chromium only**, on the default `next dev` server:
      `npx playwright test <specs> --project=chromium --reporter=json`.
 2. **Not local:** no production builds (`npm run build`), no full suite, no Firefox/WebKit or
-   multi-browser runs, no `--repeat-each`. Those are CI's job (the full gate on every PR; repeat
-   runs via the workflow's manual run, below). This machine has run out of memory on local gates.
+   multi-browser runs, no `--repeat-each`. Those are CI's job (the PR gate, the post-merge run on
+   `main`, and repeat runs via the workflow's manual run, below). This machine has run out of memory on local gates.
 3. **Finish all review before pushing.** Fold in every pending fix, data spot-check and copy edit
    first, so CI runs once. If code changes after a CI run, re-run the local checks (item 1) for the changed files and
    push; CI runs again on the new commit.
@@ -78,41 +78,72 @@ local ones on builds 9a and 1b; the old local gate steps are retired.)
    stale build).
 6. Baseline failures and their root causes are in `tests/KNOWN_FAILURES.md`.
 
-### CI gate (GitHub Actions, added 2026-11-18)
-The full suite runs in GitHub Actions (`.github/workflows/e2e.yml`) whenever a PR to `main` is
-opened or gets new commits, drafts included.
+### CI gate (GitHub Actions, added 2026-11-18; Chromium-only PR gate since 2026-12-11)
+The suite runs in GitHub Actions (`.github/workflows/e2e.yml`) against a production build. The
+`versions` job picks the browsers for each run:
+
+| Run | Browsers | Shards |
+|---|---|---|
+| PR to `main` (opened, new commits, label change; drafts included) | Chromium | 3 |
+| PR with the `all-browsers` label | Chromium, Firefox, WebKit | 2 each |
+| Push to `main` (post-merge) | Chromium, Firefox, WebKit | 2 each |
+| Manual run with `specs` empty | Chromium, Firefox, WebKit | 2 each |
+
+- **PR gate:** Chromium only, 3 shards, unless the PR has the `all-browsers` label. Add the label
+  (`gh pr edit <n> --add-label all-browsers`) only when the PR changes layout/CSS, client-side
+  behavior, or test or Playwright setup. Never for wording or data changes. Adding or removing any
+  label re-runs the gate.
+- **Post-merge run:** every push to `main` runs all three browsers. If it reports a new failure,
+  fix it in the next PR. Add it to `tests/KNOWN_FAILURES.md` and `tests/known-failures.json` only
+  if it's a real browser-specific known issue. Don't revert unless Dan asks. A newer merge cancels
+  an older `main` run (same concurrency group).
 - **Build flow:** run the local checks (item 1) → push the branch → open a **draft** PR (a draft
-  creates only a Vercel preview, never a production deploy) → CI runs the full suite on all three
-  browsers against a production build → the PR is marked ready only after Claude Chat signs off
-  (unless Dan says otherwise for that PR). Marking a PR ready does **not** re-run CI: the run on
-  the same commit already counts.
+  creates only a Vercel preview, never a production deploy) → start the CI watch (below) → report
+  the HOLD with the preview URL without waiting for CI → the PR is marked ready only after Claude
+  Chat signs off (unless Dan says otherwise for that PR). Marking a PR ready does **not** re-run
+  CI: the run on the same commit already counts.
 - **Repeat runs (proving a flake fixed):** Actions → "E2E gate" → Run workflow, or
   `gh workflow run e2e.yml --ref <branch> -f specs="tests/e2e/a.spec.ts tests/e2e/b.spec.ts" -f browsers="webkit" -f repeat_each=10`.
   Runs only those specs, `--repeat-each=N`, `--retries=0`, on each chosen browser against a
   production build. The `repeat` job fails on any failure (no known-failures allowance); its job
-  summary has the stats block. A flake counts as fixed after a clean repeat run plus a clean PR run.
-- **Stuck "pending" check:** GitHub occasionally leaves a finished job listed as `in_progress` (seen
-  once on `versions`, run 44334615844: every step completed, conclusion `success`). It's on GitHub's
-  side; only `report` is required, so it doesn't block a merge. `gh pr checks --watch` waits on it
-  forever, so read the run with `gh run view <id>` instead.
+  summary has the stats block. A flake counts as fixed after a clean repeat run plus a clean run
+  that includes its browser (the post-merge run, or a PR run with `all-browsers`).
 - **`report` is a required status check on `main`** (branch protection, set 2026-11-18): a PR
   can't merge until it passes.
-- **The gate is the `report` job.** It merges every shard and runs `scripts/ci-known-failures.ts`
-  against `tests/known-failures.json` (the machine-readable twin of `KNOWN_FAILURES.md`; keep both
-  in step). It fails on any new failure, a report with zero tests, or tests missing versus
-  `--list` (a crashed or timed-out shard). The shard jobs stay green when tests fail.
-- **Reading results:** `gh pr checks <PR>`; the job summary of the `report` job holds the stats
-  block and the three lists; `gh run download <run-id> -n merged-report` gets `merged-report.json`
-  (and `-n html-report` the HTML report). Paste the merged `stats` block verbatim and the
-  classifier's three lists (new / known still failing / known now passing) into the build report.
+- **The gate is the `report` job.** Its job summary starts with a line naming the browsers and
+  shards (e.g. `Browsers: chromium (3 shards) — PR gate`). It merges every shard, lists the tests
+  with the same `--project` set as the run, and runs `scripts/ci-known-failures.ts --projects <the
+  browsers that ran>` against `tests/known-failures.json` (the machine-readable twin of
+  `KNOWN_FAILURES.md`; keep both in step). Known failures for browsers that didn't run are ignored.
+  It fails on any new failure, a report with zero tests, or tests missing versus `--list` (a
+  crashed or timed-out shard). The shard jobs stay green when tests fail.
+- **Reading results:** `gh run view <id> --json conclusion,jobs`; the job summary of the `report`
+  job holds the stats block and the three lists; `gh run download <run-id> -n merged-report` gets
+  `merged-report.json` (and `-n html-report` the HTML report). Paste the merged `stats` block
+  verbatim and the classifier's three lists (new / known still failing / known now passing) into
+  the build report.
 - **Setup:** build and browser jobs run in the `mcr.microsoft.com/playwright` image whose tag is
   read from `package-lock.json` (upgrading Playwright upgrades the image), on `ubuntu-24.04`
-  (`ubuntu-latest` is 26.04, which Playwright 1.59.1 doesn't support). 2 shards per browser,
-  `--workers=2`, `--retries=0`. No secrets or env vars are needed.
+  (`ubuntu-latest` is 26.04, which Playwright 1.59.1 doesn't support). `--workers=2`,
+  `--retries=0`. No secrets or env vars are needed.
+
+### Waiting for CI (replaces every polling rule)
+1. After pushing, get the run id:
+   `gh run list --branch <branch> --workflow e2e.yml --limit 1 --json databaseId -q '.[0].databaseId'`.
+2. Start **one background command**: `gh run watch <id> --exit-status --interval 60`. Use the
+   tool's background mode, so you're notified when it ends.
+3. Don't poll, loop, sleep or re-check while it runs. Don't open a second watch on the same run.
+4. Report the HOLD (preview URL and the PR description) without waiting for CI.
+5. When the watch ends, or when Dan replies, read the result **once**:
+   `gh run view <id> --json conclusion,jobs`, and the `report` job summary for the stats block.
+6. If the run is still listed in progress after 45 minutes, read `gh run view <id>` once and
+   report what's stuck. GitHub sometimes leaves a finished job as `in_progress` (seen once on
+   `versions`, run 44334615844: every step completed, conclusion `success`); only `report` is
+   required, so it doesn't block a merge. Don't wait longer than that.
 
 ### Reference
 - Which tests to run where: see "What runs where" above
-- ~1,440 Playwright tests per browser (4,330+ across Chromium/Firefox/WebKit) covering all calculators and BAH pages
+- ~2,630 Playwright tests in Chromium alone (~7,900 across Chromium/Firefox/WebKit) covering all calculators and BAH pages
 - Fort Bragg and Fort Hood are commonly used as test reference pages
 - **Any run reported as evidence uses the JSON reporter** (CI does): `npx playwright test <specs> --reporter=json > results.json`
   The `--reporter=line` reporter silently drops failures from its counts (verified 2026-07-10:
