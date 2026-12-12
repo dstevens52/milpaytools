@@ -97,7 +97,7 @@ test.describe('Station first screen: interaction', () => {
     if (CURRENT_BAH_YEAR === '2026') await expect(page.getByTestId('bah-rate-card-amount')).toHaveText('$2,094/month');
     const table = page.getByTestId('bah-rate-table');
     await expect(table.locator('tr[data-grade="E-7"]')).toHaveAttribute('aria-current', 'true');
-    await expect(table.locator('tr[data-grade="E-7"]')).toHaveClass(/bg-red-50/);
+    await expect(table.locator('tr[data-grade="E-7"]')).toHaveClass(/bg-slate-100/);
     await expect(table.locator('tr[data-grade="E-5"]')).not.toHaveAttribute('aria-current', 'true');
     const link = card(page).getByRole('link', { name: `See total pay at Fort Bragg: base pay + BAH + BAS →` });
     await expect(link).toHaveAttribute('href', /rank=e7&zip=28301&dependents=yes/);

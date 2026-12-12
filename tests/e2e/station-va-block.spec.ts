@@ -131,10 +131,10 @@ test.describe('Station VA loan block (S-VA)', () => {
     await expect(page).toHaveURL(new RegExp(`/calculators/va-loan\\?bah=yes&zip=${HOOD.zip}&rank=o3&dep=no&rate=6\\.75$`));
     await expect(page.getByText(/BAH vs\. Estimated Payment/i)).toBeVisible();
     const bahGroup = page.getByRole('group', { name: 'Are you currently receiving BAH?' });
-    await expect(bahGroup.getByRole('button', { name: 'Yes' })).toHaveClass(/bg-red-700/);
+    await expect(bahGroup.getByRole('button', { name: 'Yes' })).toHaveClass(/bg-selected/);
     await expect(page.getByLabel('Duty Station')).toHaveValue(HOOD.zip);
     await expect(page.getByLabel('Pay Grade')).toHaveValue('O-3');
-    await expect(page.getByRole('button', { name: 'Without', exact: true })).toHaveClass(/bg-red-700/);
+    await expect(page.getByRole('button', { name: 'Without', exact: true })).toHaveClass(/bg-selected/);
     await expect(page.locator('label:has-text("Interest rate") + div input')).toHaveValue('6.75');
     await expect
       .poll(() => ga.events('calc_deeplink_click'))

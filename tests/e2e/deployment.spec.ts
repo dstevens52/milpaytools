@@ -160,7 +160,7 @@ test.describe('Deployment — FSA requires dependents (UI)', () => {
 
     await expect(fsaYes(page)).toBeDisabled();
     await expect(fsaNo(page)).toBeDisabled();
-    await expect(fsaNo(page)).toHaveClass(/bg-red-700/);
+    await expect(fsaNo(page)).toHaveClass(/bg-selected/);
     await expect(page.getByTestId('fsa-requires-dependents')).toHaveText('FSA requires dependents.');
     await expect(page.getByText('Family Separation', { exact: true })).toHaveCount(0);
 
@@ -175,7 +175,7 @@ test.describe('Deployment — FSA requires dependents (UI)', () => {
 
     await page.getByRole('button', { name: 'With deps', exact: true }).click();
     await expect(fsaYes(page)).toBeEnabled();
-    await expect(fsaYes(page)).toHaveClass(/bg-red-700/);
+    await expect(fsaYes(page)).toHaveClass(/bg-selected/);
     await expect(page.getByTestId('fsa-requires-dependents')).toHaveCount(0);
 
     const expected = calculateDeployment(uiDefaults({ hasDependents: true, hasFSA: true }));

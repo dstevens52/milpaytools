@@ -245,7 +245,7 @@ test.describe('/bah/changes page', () => {
     await expect(first).toContainText(`Tier ${CCG[0].slice(2)}`);
     await expect(first).toContainText(formatRate(CUR.w[CCG[0]][E5]));
     await expect(page.getByTestId('bah-ccg-table')).not.toContainText(/County Cost Group \d/i);
-    await expect(page.getByTestId('bah-ccg-table').locator('.text-green-700, .text-red-700')).toHaveCount(0);
+    await expect(page.getByTestId('bah-ccg-table').locator('.text-green-700, .text-down')).toHaveCount(0);
     await expect(page.getByTestId('bah-ccg-calculator-link')).toHaveAttribute('href', '/bah');
     const intro = page.getByTestId('bah-ccg-intro');
     const t = bahCcgIntro(C);

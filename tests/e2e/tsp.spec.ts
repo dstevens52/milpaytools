@@ -34,7 +34,7 @@ test.describe('TSP Growth Projector', () => {
 
   test('aggressive allocation is selectable', async ({ page }) => {
     await page.getByRole('button', { name: 'Aggressive', exact: true }).first().click();
-    await expect(page.getByRole('button', { name: 'Aggressive', exact: true }).first()).toHaveClass(/bg-red-700|text-white/);
+    await expect(page.getByRole('button', { name: 'Aggressive', exact: true }).first()).toHaveClass(/bg-selected/);
   });
 
   test('Roth vs Traditional comparison section is visible', async ({ page }) => {
@@ -90,7 +90,7 @@ test.describe('TSP Growth Projector', () => {
 
     // Target the projected balance directly via its unique CSS classes.
     // This locator survives React re-renders better than the chained parent/child approach.
-    const balanceLocator = page.locator('p.text-4xl.text-red-700').first();
+    const balanceLocator = page.getByTestId('tsp-final-balance');
     const balanceBefore = await balanceLocator.textContent();
 
     // click() + press('Tab') is more reliable than fill() + blur() on webkit
@@ -131,7 +131,7 @@ test.describe('TSP Growth Projector', () => {
     // Set target age to 40 (yearsToProject = 14) then moreYearsToServe = 20,
     // so separation (26+20=46) > target (40) → the engine caps at yearsToProject.
     const targetInput = page.getByLabel(/Target Retirement Age/i);
-    const balanceLocator = page.locator('p.text-4xl.text-red-700').first();
+    const balanceLocator = page.getByTestId('tsp-final-balance');
     const balanceBefore = await balanceLocator.textContent();
 
     await targetInput.click();
