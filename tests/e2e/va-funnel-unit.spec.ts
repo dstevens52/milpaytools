@@ -7,16 +7,17 @@
  *   the browser).
  * - The result-card link (vaLoanBahHref).
  * - /bah reads dep= as an alias for dependents= (parseDependents).
+ * - Station VA block ("buying full payment"): fullMonthlyPayment, the prefilled link,
+ *   station_buy_payment_used, and the Vercel Analytics URL strip.
  */
 
 import { test, expect } from '@playwright/test';
-import { fireDeepLinkEvent } from '../../src/lib/analytics';
+import { fireDeepLinkEvent, fireStationBuyPaymentUsed, stripQueryForVercel } from '../../src/lib/analytics';
 import { vaLoanBahHref } from '../../src/lib/vaFunnel';
 import { parseDependents } from '../../src/lib/urlParams';
 import {
-  loanForMonthlyPI,
   calcMonthlyPI,
-  bahVaLoanExample,
+  fullMonthlyPayment,
   isValidVaLoanRate,
   VA_LOAN_EXAMPLE_RATE_PCT,
   VA_LOAN_DEFAULTS,
@@ -94,38 +95,128 @@ test.describe('result-card link', () => {
     }
     expect(vaLoanBahHref('78234', 'E-5', true, undefined)).toBe(vaLoanBahHref('78234', 'E-5', true));
   });
+
+  test('buying full payment: prefill only what was entered, whole dollars; fee use as the calculator reads it', () => {
+    const base = '/calculators/va-loan?bah=yes&zip=23511&rank=e5&dep=yes';
+    // Nothing entered, first use: the rate-only URL, byte for byte.
+    expect(vaLoanBahHref('23511', 'E-5', true, 6, { price: null, down: null, taxesYear: null, insuranceYear: null, feeUse: 'first' })).toBe(
+      vaLoanBahHref('23511', 'E-5', true, 6),
+    );
+    expect(
+      vaLoanBahHref('23511', 'E-5', true, 6.25, { price: 350000, down: 17500.4, taxesYear: 4200, insuranceYear: 1499.6, feeUse: 'first' }),
+    ).toBe(`${base}&rate=6.25&price=350000&down=17500&tax=4200&ins=1500`);
+    // Taxes and insurance only when entered (left out, the calculator uses its own); 0 entered is sent.
+    expect(vaLoanBahHref('23511', 'E-5', true, 6, { price: 300000, down: 0, taxesYear: null, insuranceYear: 0, feeUse: 'subsequent' })).toBe(
+      `${base}&rate=6&price=300000&ins=0&firstUse=no`,
+    );
+    expect(vaLoanBahHref('23511', 'E-5', true, 6, { price: 300000, feeUse: 'exempt' })).toBe(`${base}&rate=6&price=300000&fee=comp`);
+    // Down payment needs a price; negative or not-a-number amounts are dropped.
+    expect(vaLoanBahHref('23511', 'E-5', true, undefined, { price: 0, down: 5000, taxesYear: -1, insuranceYear: NaN })).toBe(base);
+  });
 });
 
-test.describe('S-VA: loanForMonthlyPI and the station block math', () => {
-  test('6%, 30 years: $1,500 / $2,000 / $2,526', () => {
-    expect(loanForMonthlyPI(1500, 6, 30)!.toFixed(2)).toBe('250187.42');
-    expect(loanForMonthlyPI(2000, 6, 30)!.toFixed(2)).toBe('333583.23');
-    expect(loanForMonthlyPI(2526, 6, 30)!.toFixed(2)).toBe('421315.62');
+test.describe('Buying full payment: fullMonthlyPayment (hand-computed)', () => {
+  // P&I = L·r(1+r)^n / ((1+r)^n − 1), r = rate/12, n = 360. Fee on price − down, financed,
+  // rounded to whole dollars (VA's table: first use 2.15% / 1.5% / 1.25%, subsequent 3.3%).
+  // Each monthly line is rounded to whole dollars and the total is their sum.
+  const base = { years: 30, hoaMonth: null } as const;
+
+  test('$0 down, first use: $350,000 at 6%, taxes $4,200, insurance $1,500, HOA $50', () => {
+    const r = fullMonthlyPayment({ ...base, price: 350000, down: 0, ratePct: 6, feeUse: 'first', taxesYear: 4200, insuranceYear: 1500, hoaMonth: 50 })!;
+    expect(r.feeRate).toBe(0.0215);
+    expect(r.feeAmount).toBe(7525);
+    expect(r.loan).toBe(357525);
+    expect(r.principalInterest).toBe(2144); // 2,143.54
+    expect([r.taxes, r.insurance, r.hoa]).toEqual([350, 125, 50]);
+    expect(r.total).toBe(2669);
   });
 
-  test('home price at $2,000 and 6%: loan ÷ (1 + first-use fee) = $326,562.14; shown rounded down to $1,000', () => {
-    const e = bahVaLoanExample(2000, 6)!;
-    expect(e.firstUseFeeRate).toBe(getFundingFeeRate(true, 0));
-    expect(e.homePrice.toFixed(2)).toBe('326562.14');
-    expect(e.loanRounded).toBe(333000);
-    expect(e.homePriceRounded).toBe(326000);
+  test('10% down: $400,000 with $40,000 down at 6.5%, taxes $4,800, insurance $1,800, no HOA', () => {
+    const r = fullMonthlyPayment({ ...base, price: 400000, down: 40000, ratePct: 6.5, feeUse: 'first', taxesYear: 4800, insuranceYear: 1800 })!;
+    expect(r.feeRate).toBe(0.0125);
+    expect(r.feeAmount).toBe(4500);
+    expect(r.loan).toBe(364500);
+    expect(r.principalInterest).toBe(2304); // 2,303.89
+    expect([r.taxes, r.insurance, r.hoa]).toEqual([400, 150, null]);
+    expect(r.total).toBe(2854);
   });
 
-  test('0% or blank rate (or none above 0 and below 30): nothing, no error', () => {
-    expect(loanForMonthlyPI(2000, 0, 30)).toBeNull();
-    expect(loanForMonthlyPI(2000, NaN, 30)).toBeNull();
-    expect(loanForMonthlyPI(0, 6, 30)).toBeNull();
-    for (const r of [0, NaN, Number(''), -2, 30, 99]) expect(bahVaLoanExample(2000, r), String(r)).toBeNull();
-    expect(bahVaLoanExample(0, 6)).toBeNull();
+  test('exempt: $300,000 at 6%, no fee, HOA $0 entered', () => {
+    const r = fullMonthlyPayment({ ...base, price: 300000, down: 0, ratePct: 6, feeUse: 'exempt', taxesYear: 3600, insuranceYear: 1200, hoaMonth: 0 })!;
+    expect(r.feeRate).toBe(0);
+    expect(r.feeAmount).toBe(0);
+    expect(r.loan).toBe(300000);
+    expect(r.principalInterest).toBe(1799); // 1,798.65
+    expect([r.taxes, r.insurance, r.hoa]).toEqual([300, 100, 0]);
+    expect(r.total).toBe(2199);
+  });
+
+  test('blank taxes and insurance: $250,000 at 7%, first use: the total is principal and interest alone', () => {
+    const r = fullMonthlyPayment({ ...base, price: 250000, down: 0, ratePct: 7, feeUse: 'first', taxesYear: null, insuranceYear: null })!;
+    expect(r.loan).toBe(255375);
+    expect(r.principalInterest).toBe(1699); // 1,699.02
+    expect([r.taxes, r.insurance, r.hoa]).toEqual([null, null, null]);
+    expect(r.total).toBe(1699);
+  });
+
+  test('subsequent use, $0 down: total is the sum of the whole-dollar lines (2,274, not 2,275)', () => {
+    const r = fullMonthlyPayment({ ...base, price: 300000, down: 0, ratePct: 6, feeUse: 'subsequent', taxesYear: 4000, insuranceYear: 1000 })!;
+    expect(r.feeRate).toBe(0.033);
+    expect(r.loan).toBe(309900);
+    expect(r.principalInterest).toBe(1858); // 1,858.01
+    expect([r.taxes, r.insurance]).toEqual([333, 83]); // 333.33, 83.33
+    expect(r.total).toBe(2274); // unrounded sum 2,274.67
+  });
+
+  test('5% down, first use: the middle fee band', () => {
+    const r = fullMonthlyPayment({ ...base, price: 300000, down: 15000, ratePct: 6, feeUse: 'first', taxesYear: null, insuranceYear: 1200 })!;
+    expect(r.feeRate).toBe(0.015);
+    expect(r.loan).toBe(289275);
+    expect(r.total).toBe(1734 + 100);
+  });
+
+  test('invalid input: nothing, no error', () => {
+    const ok = { ...base, price: 300000, down: 0, ratePct: 6, feeUse: 'first' as const, taxesYear: null, insuranceYear: null };
+    expect(fullMonthlyPayment(ok)).not.toBeNull();
+    for (const price of [0, -1, NaN]) expect(fullMonthlyPayment({ ...ok, price }), `price ${price}`).toBeNull();
+    for (const down of [-1, 300001, NaN]) expect(fullMonthlyPayment({ ...ok, down }), `down ${down}`).toBeNull();
+    for (const ratePct of [0, NaN, -2, 30, 99]) expect(fullMonthlyPayment({ ...ok, ratePct }), `rate ${ratePct}`).toBeNull();
+    expect(fullMonthlyPayment({ ...ok, taxesYear: -5 })).toBeNull();
+    expect(fullMonthlyPayment({ ...ok, hoaMonth: NaN })).toBeNull();
     expect(isValidVaLoanRate(29.99)).toBe(true);
+    // Down payment equal to the price: no loan, no payment beyond what was entered.
+    expect(fullMonthlyPayment({ ...ok, down: 300000, taxesYear: 1200 })!.total).toBe(100);
   });
 
-  test('round trip with calcMonthlyPI within $0.01', () => {
-    for (const p of [800, 1500, 2000, 2526, 4321.5]) {
-      for (const r of [3.25, 6, 7.125, 9.9]) {
-        expect(Math.abs(calcMonthlyPI(loanForMonthlyPI(p, r, 30)!, r, 30) - p), `${p} @ ${r}`).toBeLessThan(0.01);
-      }
-    }
+  test('same math as the calculator: P&I from calcVaLoan / calcMonthlyPI', () => {
+    const r = fullMonthlyPayment({ ...base, price: 350000, down: 0, ratePct: 6, feeUse: 'first', taxesYear: null, insuranceYear: null })!;
+    expect(r.principalInterest).toBe(Math.round(calcMonthlyPI(350000 * (1 + getFundingFeeRate(true, 0)), 6, 30)));
+  });
+});
+
+test.describe('Vercel Analytics URLs: no query string', () => {
+  test('stripQueryForVercel drops every parameter, keeps the path and anchor', () => {
+    expect(stripQueryForVercel('https://www.milpaytools.com/calculators/va-loan?bah=yes&price=350000&tax=4200')).toBe(
+      'https://www.milpaytools.com/calculators/va-loan',
+    );
+    expect(stripQueryForVercel('https://www.milpaytools.com/bah/fort-hood?rank=O-3&utm_source=x#station-va-block')).toBe(
+      'https://www.milpaytools.com/bah/fort-hood#station-va-block',
+    );
+    expect(stripQueryForVercel('https://www.milpaytools.com/pay')).toBe('https://www.milpaytools.com/pay');
+    expect(stripQueryForVercel('/x?price=1#a')).toBe('/x#a');
+  });
+
+  test('AnalyticsWrapper passes every URL through it', () => {
+    const src = readFileSync('src/components/AnalyticsWrapper.tsx', 'utf8');
+    expect(src).toContain('url: stripQueryForVercel(event.url)');
+  });
+});
+
+test.describe('S-VA: the station block shares the calculator default rate', () => {
+  test('station_buy_payment_used: station slug and short grade only', () => {
+    const calls = recordGa();
+    fireStationBuyPaymentUsed('naval-station-norfolk', 'E-5');
+    expect(calls).toEqual([['event', 'station_buy_payment_used', { station: 'naval-station-norfolk', grade: 'e5' }]]);
   });
 
   test('one default rate: the calculator, its page example and the station block share VA_LOAN_EXAMPLE_RATE_PCT', () => {

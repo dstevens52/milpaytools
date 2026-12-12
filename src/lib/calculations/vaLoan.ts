@@ -8,16 +8,23 @@
 
 import {
   type FeeStatus,
+  bandDownPct,
   fundingFeeAmount,
   fundingFeeRateFor,
   getFundingFeeRate,
 } from '@/lib/calculations/vaLoanFees';
 
-import { VA_LOAN_EXAMPLE_RATE_PCT, VA_LOAN_BLOCK_TERM_YEARS, isValidVaLoanRate } from '@/data/va-loan/exampleRate';
+import {
+  VA_LOAN_EXAMPLE_RATE_PCT,
+  VA_LOAN_BLOCK_TERM_YEARS,
+  isValidVaLoanRate,
+  type VaFeeUse,
+} from '@/data/va-loan/exampleRate';
 
-// The default/example rate, the block's term and the rate rule live in a dependency-free
-// module (see there).
+// The default/example rate, the block's term, the rate rule and the station block's fee
+// choices live in a dependency-free module (see there).
 export { VA_LOAN_EXAMPLE_RATE_PCT, VA_LOAN_BLOCK_TERM_YEARS, isValidVaLoanRate };
+export type { VaFeeUse };
 
 /** Monthly principal and interest on a fixed-rate, fully amortizing loan. */
 export function calcMonthlyPI(loanAmount: number, annualRatePct: number, termYears: number): number {
@@ -26,56 +33,6 @@ export function calcMonthlyPI(loanAmount: number, annualRatePct: number, termYea
   const n = termYears * 12;
   if (r === 0) return loanAmount / n;
   return (loanAmount * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1);
-}
-
-/**
- * The inverse of calcMonthlyPI: the loan a monthly principal-and-interest payment
- * pays off at a fixed rate over the term (same monthly-rate and month-count
- * conventions). Null for a rate of 0, blank or not a number, or a payment ≤ 0:
- * the station block then shows no figures.
- */
-export function loanForMonthlyPI(payment: number, annualRatePct: number, termYears: number): number | null {
-  if (!Number.isFinite(payment) || payment <= 0) return null;
-  if (!Number.isFinite(annualRatePct) || annualRatePct <= 0) return null;
-  if (!Number.isFinite(termYears) || termYears <= 0) return null;
-  const r = annualRatePct / 100 / 12;
-  const n = termYears * 12;
-  return (payment * (Math.pow(1 + r, n) - 1)) / (r * Math.pow(1 + r, n));
-}
-
-export interface BahVaLoanExample {
-  /** Loan a P&I payment equal to the BAH pays off. */
-  loan: number;
-  /** First-use funding fee rate with $0 down (vaLoanFees.ts). */
-  firstUseFeeRate: number;
-  /** Home price with $0 down and that fee financed: loan ÷ (1 + fee rate). */
-  homePrice: number;
-  /** Both rounded down to the nearest $1,000, as the block shows them. */
-  loanRounded: number;
-  homePriceRounded: number;
-}
-
-/**
- * Station-page "BAH and a VA Loan" math: payment math only, never a loan amount
- * anyone qualifies for. Null when the rate is invalid (0, blank, ≥ 30) or BAH ≤ 0.
- */
-export function bahVaLoanExample(
-  bah: number,
-  annualRatePct: number,
-  termYears: number = VA_LOAN_BLOCK_TERM_YEARS,
-): BahVaLoanExample | null {
-  if (!isValidVaLoanRate(annualRatePct)) return null;
-  const loan = loanForMonthlyPI(bah, annualRatePct, termYears);
-  if (loan === null) return null;
-  const firstUseFeeRate = getFundingFeeRate(true, 0);
-  const homePrice = loan / (1 + firstUseFeeRate);
-  return {
-    loan,
-    firstUseFeeRate,
-    homePrice,
-    loanRounded: Math.floor(loan / 1000) * 1000,
-    homePriceRounded: Math.floor(homePrice / 1000) * 1000,
-  };
 }
 
 export interface VaLoanInput {
@@ -133,6 +90,84 @@ export function calcVaLoan(i: VaLoanInput): VaLoanResult {
     monthlyIns,
     totalPITI: monthlyPI + monthlyTax + monthlyIns,
     feeFinancedExtra,
+  };
+}
+
+export interface FullMonthlyPaymentInput {
+  /** Home price, dollars. Must be above 0. */
+  price: number;
+  /** Down payment, dollars (0 to the price). */
+  down: number;
+  /** Annual rate, percent (above 0, below 30). */
+  ratePct: number;
+  years: number;
+  feeUse: VaFeeUse;
+  /** Yearly property taxes; null = not entered. */
+  taxesYear: number | null;
+  /** Yearly homeowner's insurance; null = not entered. */
+  insuranceYear: number | null;
+  /** Monthly HOA dues; null = not entered. */
+  hoaMonth: number | null;
+}
+
+export interface FullMonthlyPayment {
+  /** Price minus down payment plus the financed funding fee, whole dollars. */
+  loan: number;
+  /** Funding fee rate charged (0 when exempt) and the fee in whole dollars. */
+  feeRate: number;
+  feeAmount: number;
+  /** Monthly lines in whole dollars; null = not entered. */
+  principalInterest: number;
+  taxes: number | null;
+  insurance: number | null;
+  hoa: number | null;
+  /** The sum of the whole-dollar monthly lines, so the lines shown always add up. */
+  total: number;
+}
+
+/**
+ * Station-page "BAH and a VA Loan" block (build "buying full payment"): the full monthly
+ * cost of a home the visitor enters, for comparing with their BAH. Payment math only,
+ * never a loan amount anyone qualifies for. The funding fee is always financed, as in the
+ * calculator's default; its rate comes from VA's fee table by use and down payment band
+ * (calcVaLoan, vaLoanFees.ts), and "exempt" is VA's disability-compensation exemption
+ * (fee status `comp`). Null when the price is not above 0, the down payment is negative
+ * or above the price, the rate is not one the calculator accepts, the term is not above
+ * 0, or an entered tax, insurance or HOA amount is negative or not a number.
+ */
+export function fullMonthlyPayment(i: FullMonthlyPaymentInput): FullMonthlyPayment | null {
+  if (!Number.isFinite(i.price) || i.price <= 0) return null;
+  if (!Number.isFinite(i.down) || i.down < 0 || i.down > i.price) return null;
+  if (!isValidVaLoanRate(i.ratePct)) return null;
+  if (!Number.isFinite(i.years) || i.years <= 0) return null;
+  for (const v of [i.taxesYear, i.insuranceYear, i.hoaMonth]) {
+    if (v !== null && (!Number.isFinite(v) || v < 0)) return null;
+  }
+  const r = calcVaLoan({
+    homePrice: i.price,
+    downDollars: i.down,
+    bandPct: bandDownPct('dollar', 0, i.down, i.price),
+    rate: i.ratePct,
+    termYears: i.years,
+    annualTax: i.taxesYear ?? 0,
+    annualIns: i.insuranceYear ?? 0,
+    firstUse: i.feeUse !== 'subsequent',
+    feeStatus: i.feeUse === 'exempt' ? 'comp' : 'none',
+    financeFee: true,
+  });
+  const principalInterest = Math.round(r.monthlyPI);
+  const taxes = i.taxesYear === null ? null : Math.round(i.taxesYear / 12);
+  const insurance = i.insuranceYear === null ? null : Math.round(i.insuranceYear / 12);
+  const hoa = i.hoaMonth === null ? null : Math.round(i.hoaMonth);
+  return {
+    loan: Math.round(r.financedLoan),
+    feeRate: r.fundingFeeRate,
+    feeAmount: r.fundingFeeAmount,
+    principalInterest,
+    taxes,
+    insurance,
+    hoa,
+    total: principalInterest + (taxes ?? 0) + (insurance ?? 0) + (hoa ?? 0),
   };
 }
 

@@ -141,6 +141,26 @@ export function cleanGaUrl(href: string): string {
 }
 
 /**
+ * A page URL as Vercel Analytics may see it (AnalyticsWrapper's beforeSend): the query
+ * string removed, every parameter, site-wide. Calculator links and share URLs carry what
+ * visitors type (home prices, taxes, pay), and Vercel Analytics records the URL it's given.
+ * The path and any #anchor stay.
+ */
+export function stripQueryForVercel(url: string): string {
+  try {
+    const u = new URL(url);
+    u.search = '';
+    return u.toString();
+  } catch {
+    const s = String(url);
+    const q = s.indexOf('?');
+    if (q === -1) return s;
+    const h = s.indexOf('#', q);
+    return s.slice(0, q) + (h === -1 ? '' : s.slice(h));
+  }
+}
+
+/**
  * A referrer as GA may see it. Same host as the current page: cleaned like a
  * page URL. Any other site: scheme + host + path only (no query, no hash).
  */
@@ -408,6 +428,16 @@ export function fireBahRentCheckUsed(grade: PayGrade, station?: string): void {
   const params: Record<string, string> = { grade: gradeToParam(grade) };
   if (station) params.station = station;
   sendGaEvent('bah_rent_check_used', params);
+}
+
+/**
+ * station_buy_payment_used — once per page view, the first time the station page's
+ * "BAH and a VA Loan" block shows a full monthly payment (a valid home price entered).
+ * Station slug and grade only: the price, taxes, insurance and HOA never leave the page.
+ * Plain event, not a key event.
+ */
+export function fireStationBuyPaymentUsed(station: string, grade: PayGrade): void {
+  sendGaEvent('station_buy_payment_used', { station, grade: gradeToParam(grade) });
 }
 
 /**

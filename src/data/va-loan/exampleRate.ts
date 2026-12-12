@@ -14,6 +14,13 @@ export const VA_LOAN_EXAMPLE_RATE_PCT = 6.0;
 export const VA_LOAN_BLOCK_TERM_YEARS = 30;
 
 /**
+ * The station block's VA funding fee choice: first use, subsequent use, or exempt (VA's
+ * disability-compensation exemption, the calculator's `fee=comp`). Here so vaFunnel.ts can
+ * build the prefilled calculator link without shipping the VA loan lib.
+ */
+export type VaFeeUse = 'first' | 'subsequent' | 'exempt';
+
+/**
  * Rates the station block (and the calculator's `rate` URL setting) accept: above 0 and
  * below 30. Here rather than in vaLoan.ts because vaFunnel.ts uses it, and the V3b card on
  * /bah and the PCS calculator would otherwise ship the VA loan lib.

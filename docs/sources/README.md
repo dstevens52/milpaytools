@@ -77,3 +77,9 @@ Claude Chat's check of 2026-11-20/21 on VA.gov (page last updated Oct 5, 2026; r
 April 7, 2023), copied verbatim from the build pack: the purchase rate table, the five funding
 fee exemptions and the two refund rules. The rates match `src/lib/calculations/vaLoanFees.ts`;
 the exemption statuses (`FEE_STATUSES`) and refund wording there come from this file.
+
+## `va-no-mortgage-insurance.md` — VA purchase loans need no monthly mortgage insurance (buying full payment build)
+
+Checked 2026-12-12 on VA.gov's purchase loan page (last updated Dec 10, 2026): "No need for
+private mortgage insurance (PMI) or mortgage insurance premiums (MIP)." Source for the station
+VA block's small print (`src/components/calculators/bah/StationVaLoanBlock.tsx`).
