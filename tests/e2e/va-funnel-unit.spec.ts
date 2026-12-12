@@ -118,36 +118,36 @@ test.describe('result-card link', () => {
 test.describe('Buying full payment: fullMonthlyPayment (hand-computed)', () => {
   // P&I = L·r(1+r)^n / ((1+r)^n − 1), r = rate/12, n = 360. Fee on price − down, financed,
   // rounded to whole dollars (VA's table: first use 2.15% / 1.5% / 1.25%, subsequent 3.3%).
-  // Each monthly line is rounded to whole dollars and the total is their sum.
-  const base = { years: 30, hoaMonth: null } as const;
+  // Each monthly line is rounded to whole dollars and the total is their sum (PITI, no HOA).
+  const base = { years: 30 } as const;
 
-  test('$0 down, first use: $350,000 at 6%, taxes $4,200, insurance $1,500, HOA $50', () => {
-    const r = fullMonthlyPayment({ ...base, price: 350000, down: 0, ratePct: 6, feeUse: 'first', taxesYear: 4200, insuranceYear: 1500, hoaMonth: 50 })!;
+  test('$0 down, first use: $350,000 at 6%, taxes $4,200, insurance $1,500', () => {
+    const r = fullMonthlyPayment({ ...base, price: 350000, down: 0, ratePct: 6, feeUse: 'first', taxesYear: 4200, insuranceYear: 1500 })!;
     expect(r.feeRate).toBe(0.0215);
     expect(r.feeAmount).toBe(7525);
     expect(r.loan).toBe(357525);
     expect(r.principalInterest).toBe(2144); // 2,143.54
-    expect([r.taxes, r.insurance, r.hoa]).toEqual([350, 125, 50]);
-    expect(r.total).toBe(2669);
+    expect([r.taxes, r.insurance]).toEqual([350, 125]);
+    expect(r.total).toBe(2619); // 2,144 + 350 + 125
   });
 
-  test('10% down: $400,000 with $40,000 down at 6.5%, taxes $4,800, insurance $1,800, no HOA', () => {
+  test('10% down: $400,000 with $40,000 down at 6.5%, taxes $4,800, insurance $1,800', () => {
     const r = fullMonthlyPayment({ ...base, price: 400000, down: 40000, ratePct: 6.5, feeUse: 'first', taxesYear: 4800, insuranceYear: 1800 })!;
     expect(r.feeRate).toBe(0.0125);
     expect(r.feeAmount).toBe(4500);
     expect(r.loan).toBe(364500);
     expect(r.principalInterest).toBe(2304); // 2,303.89
-    expect([r.taxes, r.insurance, r.hoa]).toEqual([400, 150, null]);
+    expect([r.taxes, r.insurance]).toEqual([400, 150]);
     expect(r.total).toBe(2854);
   });
 
-  test('exempt: $300,000 at 6%, no fee, HOA $0 entered', () => {
-    const r = fullMonthlyPayment({ ...base, price: 300000, down: 0, ratePct: 6, feeUse: 'exempt', taxesYear: 3600, insuranceYear: 1200, hoaMonth: 0 })!;
+  test('exempt: $300,000 at 6%, no fee', () => {
+    const r = fullMonthlyPayment({ ...base, price: 300000, down: 0, ratePct: 6, feeUse: 'exempt', taxesYear: 3600, insuranceYear: 1200 })!;
     expect(r.feeRate).toBe(0);
     expect(r.feeAmount).toBe(0);
     expect(r.loan).toBe(300000);
     expect(r.principalInterest).toBe(1799); // 1,798.65
-    expect([r.taxes, r.insurance, r.hoa]).toEqual([300, 100, 0]);
+    expect([r.taxes, r.insurance]).toEqual([300, 100]);
     expect(r.total).toBe(2199);
   });
 
@@ -155,7 +155,7 @@ test.describe('Buying full payment: fullMonthlyPayment (hand-computed)', () => {
     const r = fullMonthlyPayment({ ...base, price: 250000, down: 0, ratePct: 7, feeUse: 'first', taxesYear: null, insuranceYear: null })!;
     expect(r.loan).toBe(255375);
     expect(r.principalInterest).toBe(1699); // 1,699.02
-    expect([r.taxes, r.insurance, r.hoa]).toEqual([null, null, null]);
+    expect([r.taxes, r.insurance]).toEqual([null, null]);
     expect(r.total).toBe(1699);
   });
 
@@ -182,7 +182,9 @@ test.describe('Buying full payment: fullMonthlyPayment (hand-computed)', () => {
     for (const down of [-1, 300001, NaN]) expect(fullMonthlyPayment({ ...ok, down }), `down ${down}`).toBeNull();
     for (const ratePct of [0, NaN, -2, 30, 99]) expect(fullMonthlyPayment({ ...ok, ratePct }), `rate ${ratePct}`).toBeNull();
     expect(fullMonthlyPayment({ ...ok, taxesYear: -5 })).toBeNull();
-    expect(fullMonthlyPayment({ ...ok, hoaMonth: NaN })).toBeNull();
+    expect(fullMonthlyPayment({ ...ok, insuranceYear: NaN })).toBeNull();
+    // No HOA line: lenders show PITI, and the VA loan calculator has no HOA setting.
+    expect(Object.keys(fullMonthlyPayment(ok)!)).not.toContain('hoa');
     expect(isValidVaLoanRate(29.99)).toBe(true);
     // Down payment equal to the price: no loan, no payment beyond what was entered.
     expect(fullMonthlyPayment({ ...ok, down: 300000, taxesYear: 1200 })!.total).toBe(100);

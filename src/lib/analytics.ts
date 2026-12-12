@@ -433,7 +433,7 @@ export function fireBahRentCheckUsed(grade: PayGrade, station?: string): void {
 /**
  * station_buy_payment_used — once per page view, the first time the station page's
  * "BAH and a VA Loan" block shows a full monthly payment (a valid home price entered).
- * Station slug and grade only: the price, taxes, insurance and HOA never leave the page.
+ * Station slug and grade only: the price, taxes and insurance never leave the page.
  * Plain event, not a key event.
  */
 export function fireStationBuyPaymentUsed(station: string, grade: PayGrade): void {

@@ -106,8 +106,6 @@ export interface FullMonthlyPaymentInput {
   taxesYear: number | null;
   /** Yearly homeowner's insurance; null = not entered. */
   insuranceYear: number | null;
-  /** Monthly HOA dues; null = not entered. */
-  hoaMonth: number | null;
 }
 
 export interface FullMonthlyPayment {
@@ -120,27 +118,27 @@ export interface FullMonthlyPayment {
   principalInterest: number;
   taxes: number | null;
   insurance: number | null;
-  hoa: number | null;
   /** The sum of the whole-dollar monthly lines, so the lines shown always add up. */
   total: number;
 }
 
 /**
  * Station-page "BAH and a VA Loan" block (build "buying full payment"): the full monthly
- * cost of a home the visitor enters, for comparing with their BAH. Payment math only,
+ * cost of a home the visitor enters, for comparing with their BAH: principal, interest,
+ * taxes and insurance (PITI, what lenders show; no HOA, as in the calculator). Payment math only,
  * never a loan amount anyone qualifies for. The funding fee is always financed, as in the
  * calculator's default; its rate comes from VA's fee table by use and down payment band
  * (calcVaLoan, vaLoanFees.ts), and "exempt" is VA's disability-compensation exemption
  * (fee status `comp`). Null when the price is not above 0, the down payment is negative
  * or above the price, the rate is not one the calculator accepts, the term is not above
- * 0, or an entered tax, insurance or HOA amount is negative or not a number.
+ * 0, or an entered tax or insurance amount is negative or not a number.
  */
 export function fullMonthlyPayment(i: FullMonthlyPaymentInput): FullMonthlyPayment | null {
   if (!Number.isFinite(i.price) || i.price <= 0) return null;
   if (!Number.isFinite(i.down) || i.down < 0 || i.down > i.price) return null;
   if (!isValidVaLoanRate(i.ratePct)) return null;
   if (!Number.isFinite(i.years) || i.years <= 0) return null;
-  for (const v of [i.taxesYear, i.insuranceYear, i.hoaMonth]) {
+  for (const v of [i.taxesYear, i.insuranceYear]) {
     if (v !== null && (!Number.isFinite(v) || v < 0)) return null;
   }
   const r = calcVaLoan({
@@ -158,7 +156,6 @@ export function fullMonthlyPayment(i: FullMonthlyPaymentInput): FullMonthlyPayme
   const principalInterest = Math.round(r.monthlyPI);
   const taxes = i.taxesYear === null ? null : Math.round(i.taxesYear / 12);
   const insurance = i.insuranceYear === null ? null : Math.round(i.insuranceYear / 12);
-  const hoa = i.hoaMonth === null ? null : Math.round(i.hoaMonth);
   return {
     loan: Math.round(r.financedLoan),
     feeRate: r.fundingFeeRate,
@@ -166,8 +163,7 @@ export function fullMonthlyPayment(i: FullMonthlyPaymentInput): FullMonthlyPayme
     principalInterest,
     taxes,
     insurance,
-    hoa,
-    total: principalInterest + (taxes ?? 0) + (insurance ?? 0) + (hoa ?? 0),
+    total: principalInterest + (taxes ?? 0) + (insurance ?? 0),
   };
 }
 
