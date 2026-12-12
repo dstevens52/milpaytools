@@ -571,7 +571,7 @@ export default function EducationBenefitsGuidePage() {
           </div>
           <p className="text-xs text-zinc-400 mt-4">
             These are starting points, not rules.{' '}
-            <Link href="/calculators/education" className="text-zinc-500 hover:text-zinc-700 underline underline-offset-2 transition-colors">
+            <Link href="/calculators/education" className="text-link underline underline-offset-2 transition-colors hover:text-link-hover">
               Use the Education Benefits Comparison Calculator
             </Link>{' '}
             to see actual dollar values for your situation.

@@ -272,7 +272,7 @@ export default function PayRaisePage() {
               </p>
               <p className="text-xs text-zinc-600 leading-relaxed" data-testid="raise-status-source">
                 {`${GUARANTEED_LINE} Source: `}
-                <a href={compact.source.url} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={compact.source.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   {`${compact.source.name} →`}
                 </a>
               </p>
@@ -399,7 +399,7 @@ export default function PayRaisePage() {
             Sources:{' '}
             {cola.sources.map((src, i, arr) => (
               <span key={src.url}>
-                <a href={src.url} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   {src.name}
                 </a>
                 {i < arr.length - 1 ? '; ' : '.'}
@@ -468,7 +468,7 @@ export default function PayRaisePage() {
               .filter((s, i, arr) => arr.findIndex((x) => x.url === s.url) === i)
               .map((s, i, arr) => (
                 <span key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                     {s.name}
                   </a>
                   {i < arr.length - 1 ? '; ' : '. '}

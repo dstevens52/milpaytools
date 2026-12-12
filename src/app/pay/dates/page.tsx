@@ -312,7 +312,7 @@ export default function PayDatesPage() {
             <strong>Sources:</strong>{' '}
             {sources.map((s, i) => (
               <span key={s.url}>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   {s.name}
                 </a>
                 {i < sources.length - 1 ? '; ' : '. '}

@@ -214,15 +214,15 @@ export function StationTotalPayTable({ data, stationName, stationSlug, zip, sele
         <p>Not included: special pays, allowances like FSA or COLA, and taxes. Basic pay is taxable; BAH and BAS are excluded from federal taxable income. O-8 through O-10 are not shown.</p>
         <p>
           {'Sources: '}
-          <a href="https://www.dfas.mil/Military-Members/payentitlements/Pay-Tables/Basic-Pay/" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-700">
+          <a href="https://www.dfas.mil/Military-Members/payentitlements/Pay-Tables/Basic-Pay/" target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
             {`DFAS ${payYear} basic pay`}
           </a>
           {', '}
-          <a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-700">
+          <a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/" target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
             {`DTMO ${bahYear} BAH`}
           </a>
           {', '}
-          <a href="https://www.dfas.mil/Military-Members/payentitlements/Pay-Tables/bas/" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-700">
+          <a href="https://www.dfas.mil/Military-Members/payentitlements/Pay-Tables/bas/" target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
             DFAS BAS
           </a>
           .

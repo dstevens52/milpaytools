@@ -711,7 +711,7 @@ export function StationPageClient({
                 href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline"
+                className="text-link underline hover:text-link-hover"
               >
                 travel.dod.mil
               </a>

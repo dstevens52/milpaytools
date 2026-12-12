@@ -1052,7 +1052,7 @@ export function TransitionReadinessCalculator() {
                           <> {result.stateTaxRule.conditionNote}{result.grossRetiredPayMonthly > 0 && ' This total assumes it is taxed.'}</>
                         )}{' '}
                         Source:{' '}
-                        <a href={result.stateTaxRule.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-zinc-700">
+                        <a href={result.stateTaxRule.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-2 hover:text-link-hover">
                           {result.stateTaxRule.sourceLabel ?? `${result.stateTaxRule.name} revenue department`}
                         </a>
                         , verified {result.stateTaxRule.lastVerified}.

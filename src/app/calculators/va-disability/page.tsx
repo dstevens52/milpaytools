@@ -373,11 +373,11 @@ export default function VADisabilityPage() {
               <p>{ratesNotice.body}</p>
               <p className="mt-1 text-xs">
                 Sources:{' '}
-                <a href={VA_RATES_2027_STATUS.billUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={VA_RATES_2027_STATUS.billUrl} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   {VA_RATES_2027_STATUS.billCitation} on Congress.gov
                 </a>
                 {' · '}
-                <a href={VA_RATES_2027_STATUS.vaTableUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={VA_RATES_2027_STATUS.vaTableUrl} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   VA.gov compensation rates
                 </a>
               </p>

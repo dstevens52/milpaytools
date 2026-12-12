@@ -48,7 +48,7 @@ function SourceLink({ fact }: { fact: SourcedFact<unknown> }) {
     return <span className="text-[11px] text-amber-700">[source: {fact.sourceUrl}]</span>;
   }
   return (
-    <a href={fact.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-zinc-400 underline hover:text-zinc-600">
+    <a href={fact.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-link underline hover:text-link-hover">
       source
     </a>
   );
@@ -325,7 +325,7 @@ export function OconusStationPage({
             <ul className="space-y-1">
               {verifiedSources.map((u) => (
                 <li key={u} className="break-all">
-                  <a href={u} target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-700">
+                  <a href={u} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                     {u}
                   </a>
                 </li>

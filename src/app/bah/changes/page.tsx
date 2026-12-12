@@ -545,7 +545,7 @@ export default function BahChangesPage() {
           <Notes rows={NAMED_ROWS} />
           <p className="text-xs text-zinc-500 mt-2">
             Source:{' '}
-            <a href={DTMO_BAH_LOOKUP_URL} target="_blank" rel="noopener noreferrer" className="underline">
+            <a href={DTMO_BAH_LOOKUP_URL} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
               DTMO BAH rates
             </a>
             {`, ${C.priorYear} and ${C.year} rate files. Rates take effect January 1.`}

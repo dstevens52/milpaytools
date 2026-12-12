@@ -105,7 +105,7 @@ export function KeyDates2027({
         Sources:{' '}
         {sources.map((s, i) => (
           <span key={s.url}>
-            <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-700">
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
               {s.name}
             </a>
             {i < sources.length - 1 ? '; ' : '.'}

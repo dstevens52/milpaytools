@@ -821,7 +821,7 @@ export default async function RankPayPage({
               href="https://militarypay.defense.gov/Pay/Military-Pay-Charts/"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="text-link underline hover:text-link-hover"
             >
               2026 DFAS military pay tables
             </a>
@@ -830,7 +830,7 @@ export default async function RankPayPage({
               href="https://mypay.dfas.mil"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="text-link underline hover:text-link-hover"
             >
               myPay
             </a>

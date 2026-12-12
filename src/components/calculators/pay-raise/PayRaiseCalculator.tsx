@@ -292,7 +292,7 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
                   href={`/bah/changes?rank=${gradeToParam(grade)}#lookup`}
                   onClick={() => fireDeepLinkEvent('pay-raise', 'bah-changes', { grade, placement: 'raise-bah-2027' })}
                   data-testid="raise-bah-link"
-                  className="text-zinc-700 underline underline-offset-2 hover:text-zinc-900"
+                  className="text-link underline underline-offset-2 hover:text-link-hover"
                 >
                   {`2027 BAH is out: look up yours as ${gradeArticle(grade)} `}
                   <span className="whitespace-nowrap">{`${grade} →`}</span>

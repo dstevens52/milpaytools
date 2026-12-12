@@ -182,7 +182,7 @@ export default function DeploymentPage() {
             Source: Assistant Secretary of War (Manpower &amp; Reserve Affairs) memorandum signed July 14,
             2026, under DoWI 1340.09; DoW 7000.14-R, Volume 7a, Chapters 10 and 17. Statutory authority
             (37 U.S.C. § 351) and the October 2002 history: DoD release,{' '}
-            <a href={R.releaseUrl} className="underline hover:text-zinc-700" target="_blank" rel="noopener noreferrer">
+            <a href={R.releaseUrl} className="text-link underline hover:text-link-hover" target="_blank" rel="noopener noreferrer">
               &ldquo;Statement by Chief Pentagon Spokesman, Sean Parnell, on the Department of War&apos;s
               Historic Increase to Hostile Fire and Imminent Danger Pay&rdquo;
             </a>

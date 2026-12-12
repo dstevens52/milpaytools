@@ -90,7 +90,7 @@ function SourceLine() {
   return (
     <p className="text-xs text-zinc-500 mt-2">
       Source:{' '}
-      <a href={YEAR.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
+      <a href={YEAR.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
         VA.gov, Veterans disability compensation rates
       </a>
       {`, effective ${formatVaDate(YEAR.effectiveDate)}. Monthly amounts in U.S. dollars.`}
@@ -353,7 +353,7 @@ export default function VaDisabilityRatesPage() {
               { name: '38 U.S.C. 5120 (payment dates)', url: 'https://www.law.cornell.edu/uscode/text/38/5120' },
             ].map((s, i, arr) => (
               <span key={s.url}>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   {s.name}
                 </a>
                 {i < arr.length - 1 ? '; ' : '. '}

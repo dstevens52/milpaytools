@@ -274,11 +274,11 @@ export default function TSPPage() {
             </p>
             <p className="text-xs text-zinc-400 mt-2">
               Limits are set by the IRS. Sources:{' '}
-              <a href="https://www.tsp.gov/making-contributions/contribution-limits/" target="_blank" rel="noopener noreferrer" className="underline">TSP.gov</a>
+              <a href="https://www.tsp.gov/making-contributions/contribution-limits/" target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">TSP.gov</a>
               {', '}
-              <a href="https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-401k-and-profit-sharing-plan-contribution-limits" target="_blank" rel="noopener noreferrer" className="underline">IRS.gov</a>
+              <a href="https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-401k-and-profit-sharing-plan-contribution-limits" target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">IRS.gov</a>
               {' '}and, for 2027,{' '}
-              <a href={TSP_LIMITS_2027_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline">{TSP_LIMITS_2027_NOTICE}</a>.
+              <a href={TSP_LIMITS_2027_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">{TSP_LIMITS_2027_NOTICE}</a>.
             </p>
           </div>
 

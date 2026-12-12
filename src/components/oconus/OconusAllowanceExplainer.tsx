@@ -86,7 +86,7 @@ export function OconusAllowanceExplainer({ station }: { station: OconusStation }
         {sources.map((s, i) => (
           <span key={s.label} data-command-sponsorship-source={s.url === station.commandSponsorshipSource?.sourceUrl || undefined}>
             {i > 0 && '; '}
-            <MaybeLink link={s} className="underline" />
+            <MaybeLink link={s} className="text-link underline hover:text-link-hover" />
           </span>
         ))}
         .

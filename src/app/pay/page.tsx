@@ -292,7 +292,7 @@ export default function PayHubPage() {
               href="https://mypay.dfas.mil"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="text-link underline hover:text-link-hover"
             >
               myPay
             </a>
@@ -301,7 +301,7 @@ export default function PayHubPage() {
               href="https://militarypay.defense.gov/Pay/Military-Pay-Charts/"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="text-link underline hover:text-link-hover"
             >
               DFAS Military Pay Charts
             </a>
