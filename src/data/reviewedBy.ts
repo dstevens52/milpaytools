@@ -25,7 +25,10 @@ const DEFAULT_REVIEW_DATE = '2026-12-11';
  * Later reviews of single pages, keyed by path (e.g. '/pay/raise',
  * '/bah/fort-bragg', '/blog/some-post'). Empty until Ryan reviews a page again.
  */
-const REVIEW_DATE_OVERRIDES: Record<string, string> = {};
+const REVIEW_DATE_OVERRIDES: Record<string, string> = {
+  // Ryan reviewed the local first-steps section (PR #141), 2026-12-12.
+  '/bah/naval-station-norfolk': '2026-12-12',
+};
 
 export const REVIEW_DATES = {
   default: DEFAULT_REVIEW_DATE,

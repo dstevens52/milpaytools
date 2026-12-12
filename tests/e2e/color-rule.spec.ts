@@ -3,7 +3,8 @@
  * styles, not class names, on a station page and a calculator at 375 px.
  *
  * - Action red fill: exactly one visible button/link on /bah/fort-bragg (the
- *   rate card's "See total pay at …"), at most one on /calculators/deployment.
+ *   rate card's "See total pay at …") and on /bah/naval-station-norfolk (with
+ *   the local first-steps section), at most one on /calculators/deployment.
  *   Only `a`/`button` count: decorative brand red (bars, bullets, step numbers)
  *   has the same computed color but is not an action.
  * - Signup submit buttons use the signup color.
@@ -118,6 +119,18 @@ test.describe('color rule at 375 px', () => {
     await expect.poll(() => bg(pressed)).toBe(t.white);
 
     await expectSignupButtons(page, t);
+    await expectInTextLinks(page, t);
+  });
+
+  test('/bah/naval-station-norfolk (local first steps): still one action, links in link blue', async ({ page }) => {
+    await page.goto('/bah/naval-station-norfolk');
+    await waitForHydration(page.getByRole('group', { name: /dependents/i }).getByRole('button', { name: 'With', exact: true }));
+    const t = await tokenColors(page);
+    await expect(page.getByTestId('station-local-info')).toBeVisible();
+    const actions = await filledWith(page, t.action);
+    expect(actions, 'action-red buttons/links').toHaveLength(1);
+    expect(actions[0]).toMatch(/^See total pay at Naval Station Norfolk/);
+    // The local section's source, office and phone links are in-text links.
     await expectInTextLinks(page, t);
   });
 
