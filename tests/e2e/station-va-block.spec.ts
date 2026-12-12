@@ -63,7 +63,6 @@ interface Entry {
   down?: string;
   taxes?: string;
   insurance?: string;
-  hoa?: string;
   fee?: VaFeeUse;
 }
 
@@ -72,7 +71,6 @@ async function enter(block: Locator, e: Entry) {
   if (e.down !== undefined) await block.getByTestId('station-va-down').fill(e.down);
   if (e.taxes !== undefined) await block.getByTestId('station-va-taxes').fill(e.taxes);
   if (e.insurance !== undefined) await block.getByTestId('station-va-insurance').fill(e.insurance);
-  if (e.hoa !== undefined) await block.getByTestId('station-va-hoa').fill(e.hoa);
   if (e.fee) await block.getByTestId('station-va-fee').selectOption(e.fee);
 }
 
@@ -88,7 +86,6 @@ async function expectResult(block: Locator, e: Entry, bah: number, year: string,
     feeUse: e.fee ?? 'first',
     taxesYear: num(e.taxes),
     insuranceYear: num(e.insurance),
-    hoaMonth: num(e.hoa),
   })!;
   const m = (n: number | null) => (n === null ? 'not entered' : `${formatCurrency(n)}/month`);
   const row = (id: string) => block.getByTestId(`station-va-row-${id}`).locator('dd');
@@ -96,7 +93,7 @@ async function expectResult(block: Locator, e: Entry, bah: number, year: string,
   await expect(row('pi')).toHaveText(m(r.principalInterest));
   await expect(row('taxes')).toHaveText(m(r.taxes));
   await expect(row('insurance')).toHaveText(m(r.insurance));
-  await expect(row('hoa')).toHaveText(m(r.hoa));
+  await expect(block.getByTestId('station-va-row-hoa')).toHaveCount(0); // PITI only, as lenders show
   await expect(row('total')).toHaveText(m(r.total));
   await expect(block.getByTestId('station-va-row-bah').locator('dt')).toHaveText(`Your ${year} BAH`);
   await expect(row('bah')).toHaveText(m(bah));
@@ -132,7 +129,7 @@ test.describe('Station VA loan block: full monthly payment', () => {
     await expect(block).toHaveCount(1);
     await expect(block.getByRole('heading', { level: 2 })).toHaveText(`BAH and a VA Loan at ${HOOD.name}`);
     await expect(block.getByTestId('station-va-rate')).toHaveValue(String(VA_LOAN_EXAMPLE_RATE_PCT));
-    for (const id of ['price', 'down', 'taxes', 'insurance', 'hoa']) await expect(block.getByTestId(`station-va-${id}`)).toHaveValue('');
+    for (const id of ['price', 'down', 'taxes', 'insurance']) await expect(block.getByTestId(`station-va-${id}`)).toHaveValue('');
     await expect(block.getByTestId('station-va-fee')).toHaveValue('first');
     const bah = await rateCardBah(page);
     await expect(block.getByTestId('station-va-empty')).toHaveText(emptyLine(bah, await pageYear(page)));
@@ -162,7 +159,7 @@ test.describe('Station VA loan block: full monthly payment', () => {
     await expect(block.getByText(/pays off a loan|home price of about/)).toHaveCount(0);
   });
 
-  test(`/bah/${NORFOLK.slug}: price, taxes, insurance and HOA give the lib's total and the sign sentence`, async ({ page }) => {
+  test(`/bah/${NORFOLK.slug}: price, taxes and insurance give the lib's total and the sign sentence`, async ({ page }) => {
     await page.goto(`/bah/${NORFOLK.slug}`);
     const block = page.getByTestId(BLOCK);
     await waitForHydration(block.getByTestId('station-va-price'));
@@ -170,7 +167,8 @@ test.describe('Station VA loan block: full monthly payment', () => {
     const year = await pageYear(page);
 
     // A payment above the BAH: red sentence.
-    const high: Entry = { price: '600000', taxes: '5400', insurance: '1800', hoa: '45' };
+    const high: Entry = { price: '600000', taxes: '5400', insurance: '1800' };
+    await expect(block.getByTestId('station-va-hoa')).toHaveCount(0); // no HOA input
     await enter(block, high);
     const r = await expectResult(block, high, bah, year);
     expect(r.total, 'this entry is meant to sit above the BAH').toBeGreaterThan(bah);
@@ -178,7 +176,7 @@ test.describe('Station VA loan block: full monthly payment', () => {
     await expect(block.getByTestId('station-va-empty')).toHaveCount(0);
 
     // A payment below the BAH, 10% down, exempt: green sentence, no funding fee.
-    const low: Entry = { price: '150000', down: '15000', taxes: '1200', insurance: '900', hoa: '', fee: 'exempt' };
+    const low: Entry = { price: '150000', down: '15000', taxes: '1200', insurance: '900', fee: 'exempt' };
     await enter(block, low);
     const r2 = await expectResult(block, low, bah, year);
     expect(r2.total, 'this entry is meant to sit below the BAH').toBeLessThan(bah);
@@ -191,7 +189,7 @@ test.describe('Station VA loan block: full monthly payment', () => {
 
     // The small print stays, with the sourced mortgage-insurance statement.
     await expect(block.getByTestId('station-va-small-print')).toHaveText(
-      "VA loans don't require monthly mortgage insurance. Budget separately for maintenance and repairs. A lender looks at your whole income and debts; this is payment math, not a loan amount you qualify for.",
+      "VA loans don't require monthly mortgage insurance. HOA dues, if any, aren't included. Budget separately for maintenance and repairs. A lender looks at your whole income and debts; this is payment math, not a loan amount you qualify for.",
     );
   });
 
@@ -236,7 +234,7 @@ test.describe('Station VA loan block: full monthly payment', () => {
     await page.goto(`/bah/${NORFOLK.slug}`);
     const block = page.getByTestId(BLOCK);
     await waitForHydration(block.getByTestId('station-va-price'));
-    const entry: Entry = { price: '412345', down: '12345', taxes: '5123', insurance: '1789', hoa: '77', fee: 'subsequent' };
+    const entry: Entry = { price: '412345', down: '12345', taxes: '5123', insurance: '1789', fee: 'subsequent' };
     await enter(block, entry);
     await expect(block.getByTestId('station-va-result')).toBeVisible();
     await block.getByTestId('station-va-price').fill('398765');
@@ -311,12 +309,12 @@ test.describe('Station VA loan block: full monthly payment', () => {
     expect(page.url()).toMatch(/#station-va-block$/);
   });
 
-  test(`/bah/${NORFOLK.slug} at 375 px: inputs pair up in two columns; rate on its own line`, async ({ page }) => {
+  test(`/bah/${NORFOLK.slug} at 375 px: inputs pair up in two columns; rate and fee on their own lines`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(`/bah/${NORFOLK.slug}`);
     const block = page.getByTestId(BLOCK);
     const box = async (id: string) => (await block.getByTestId(`station-va-${id}`).boundingBox())!;
-    for (const [a, b] of [['price', 'down'], ['taxes', 'insurance'], ['hoa', 'fee']] as const) {
+    for (const [a, b] of [['price', 'down'], ['taxes', 'insurance']] as const) {
       const [ba, bb] = [await box(a), await box(b)];
       expect(Math.abs(ba.y - bb.y), `${a} and ${b} on one line`).toBeLessThan(2);
       expect(bb.x, `${b} right of ${a}`).toBeGreaterThan(ba.x + ba.width);
@@ -324,6 +322,10 @@ test.describe('Station VA loan block: full monthly payment', () => {
     const [rate, price, taxes] = [await box('rate'), await box('price'), await box('taxes')];
     expect(rate.y).toBeGreaterThan(price.y + price.height);
     expect(rate.y + rate.height).toBeLessThan(taxes.y);
+    // The fee select takes the full width below taxes and insurance (its "Exempt (…)" label is long).
+    const [fee, insurance] = [await box('fee'), await box('insurance')];
+    expect(fee.y).toBeGreaterThan(taxes.y + taxes.height);
+    expect(fee.x + fee.width).toBeGreaterThan(insurance.x + insurance.width - 2);
     // Nothing overflows the phone width.
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });

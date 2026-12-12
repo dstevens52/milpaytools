@@ -18,7 +18,7 @@ import {
 // "BAH and a VA Loan at {station}" on CONUS station pages (Alaska and Hawaii included;
 // overseas/OHA pages use another template). Build S-VA added it; the "buying full
 // payment" build replaced its BAH-sized home price with the full monthly cost of a home
-// the visitor enters (price, down payment, rate, taxes, insurance, HOA, fee use), set
+// the visitor enters (price, down payment, rate, taxes, insurance, fee use), set
 // against the selected BAH. Compare only: never a price anyone can buy or a loan anyone
 // qualifies for. Nothing is assumed for taxes or insurance: the visitor enters them.
 // Math: fullMonthlyPayment (src/lib/calculations/vaLoan.ts, on VA's fee table).
@@ -142,7 +142,6 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
   const [rateText, setRateText] = useState(DEFAULT_RATE_TEXT);
   const [taxesText, setTaxesText] = useState('');
   const [insuranceText, setInsuranceText] = useState('');
-  const [hoaText, setHoaText] = useState('');
   const [feeUse, setFeeUse] = useState<VaFeeUse>('first');
   const rootRef = useRef<HTMLElement>(null);
   const usedSentRef = useRef(false);
@@ -160,7 +159,6 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
   const rate = rateText.trim() === '' ? NaN : Number(rateText);
   const taxesYear = amount(taxesText);
   const insuranceYear = amount(insuranceText);
-  const hoaMonth = amount(hoaText);
   const priceEntered = price !== null && price > 0;
   const result = priceEntered
     ? fullMonthlyPayment({
@@ -171,7 +169,6 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
         feeUse,
         taxesYear,
         insuranceYear,
-        hoaMonth,
       })
     : null;
   const hasResult = result !== null;
@@ -269,10 +266,8 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
           </Field>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-          <Field id={`${id}-hoa`} label="HOA dues per month">
-            <DollarInput id={`${id}-hoa`} value={hoaText} onChange={setHoaText} testId="station-va-hoa" />
-          </Field>
+        {/* Full width on phones: the "Exempt (…)" option label is long. */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1">
           <Field id={`${id}-fee`} label="VA funding fee">
             <select
               id={`${id}-fee`}
@@ -315,7 +310,6 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
               <Line label="Principal and interest" value={monthly(result.principalInterest)} testId="station-va-row-pi" />
               <Line label="Property taxes" value={monthly(result.taxes)} testId="station-va-row-taxes" />
               <Line label="Homeowner's insurance" value={monthly(result.insurance)} testId="station-va-row-insurance" />
-              <Line label="HOA dues" value={monthly(result.hoa)} testId="station-va-row-hoa" />
               <Line label="Estimated monthly payment" value={monthly(result.total)} testId="station-va-row-total" strong />
             </dl>
             {(result.taxes === null || result.insurance === null) && (
@@ -336,7 +330,7 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
       {/* Mortgage insurance: VA.gov purchase loan page, "No need for private mortgage
           insurance (PMI) or mortgage insurance premiums (MIP)" (docs/sources/va-no-mortgage-insurance.md). */}
       <p className="text-xs text-zinc-500 leading-relaxed mt-3 mb-4" data-testid="station-va-small-print">
-        {"VA loans don't require monthly mortgage insurance. Budget separately for maintenance and repairs. A lender looks at your whole income and debts; this is payment math, not a loan amount you qualify for."}
+        {"VA loans don't require monthly mortgage insurance. HOA dues, if any, aren't included. Budget separately for maintenance and repairs. A lender looks at your whole income and debts; this is payment math, not a loan amount you qualify for."}
       </p>
       {href && (
         <Link
