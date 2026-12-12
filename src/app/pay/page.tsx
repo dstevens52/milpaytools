@@ -263,7 +263,7 @@ export default function PayHubPage() {
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
               href="/calculators/total-compensation"
-              className="inline-flex items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-md bg-white border border-zinc-300 px-4 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
             >
               Calculate my total compensation →
             </Link>

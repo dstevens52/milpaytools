@@ -618,10 +618,10 @@ export function StationPageClient({
             <p className="text-zinc-400 text-sm mb-5">
               BAH is the starting point. Here are the calculations that matter most for your PCS decision.
             </p>
-            {/* Primary CTA */}
+            {/* Compare CTA (secondary: the rate card holds the page's one action) */}
             <Link
               href="/calculators/compare"
-              className="flex items-center justify-between px-5 py-3.5 rounded-md bg-red-700 text-white text-sm font-semibold hover:bg-red-800 transition-colors mb-4"
+              className="flex items-center justify-between px-5 py-3.5 rounded-md bg-white border border-zinc-300 text-zinc-900 text-sm font-semibold hover:bg-zinc-50 hover:border-zinc-400 transition-colors mb-4"
             >
               <span>Compare {station.name} to another duty station</span>
               <span className="ml-3 flex-none">→</span>
@@ -804,7 +804,7 @@ export function StationPageClient({
                       placement: 'rate-card',
                     })
                   }
-                  className="flex w-full items-center justify-center rounded-lg bg-red-700 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+                  className="flex w-full items-center justify-center rounded-lg bg-action px-5 py-3 text-center text-sm font-semibold text-white hover:bg-action-hover transition-colors"
                 >
                   {`See total pay at ${station.name}: base pay + BAH + BAS →`}
                 </Link>
@@ -1056,7 +1056,7 @@ export function StationPageClient({
                       placement: 'mid-page',
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-zinc-300 px-5 py-2.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
                 >
                   Calculate your total compensation →
                 </Link>

@@ -506,7 +506,7 @@ export default function PcsGuidePage() {
           <div className="flex flex-col sm:flex-row gap-3 mb-5">
             <Link
               href="/calculators/compare"
-              className="inline-flex items-center justify-center rounded-lg bg-red-700 px-7 py-3.5 text-base font-bold text-white hover:bg-red-800 transition-all duration-300 shadow-md hover:shadow-lg"
+              className="inline-flex items-center justify-center rounded-lg bg-action px-7 py-3.5 text-base font-bold text-white hover:bg-action-hover transition-all duration-300 shadow-md hover:shadow-lg"
             >
               Compare My Duty Stations →
             </Link>
@@ -608,7 +608,7 @@ export default function PcsGuidePage() {
               </p>
               <Link
                 href="/calculators/compare"
-                className="inline-flex items-center justify-center rounded-lg bg-red-700 px-7 py-3.5 text-base font-bold text-white hover:bg-red-800 transition-all duration-300 shadow-md hover:shadow-lg"
+                className="inline-flex items-center justify-center rounded-lg bg-action px-7 py-3.5 text-base font-bold text-white hover:bg-action-hover transition-all duration-300 shadow-md hover:shadow-lg"
               >
                 Compare My Stations →
               </Link>

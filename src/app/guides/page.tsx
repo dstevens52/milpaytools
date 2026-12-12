@@ -152,7 +152,7 @@ export default function GuidesIndexPage() {
         <div className="flex flex-wrap gap-3 justify-center">
           <Link
             href="/calculators"
-            className="inline-flex items-center text-sm font-medium text-white bg-red-700 hover:bg-red-800 transition-colors px-4 py-2 rounded-md"
+            className="inline-flex items-center text-sm font-medium text-white bg-action hover:bg-action-hover transition-colors px-4 py-2 rounded-md"
           >
             All Calculators →
           </Link>

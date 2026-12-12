@@ -124,7 +124,7 @@ function HeroSection() {
           <div className="flex flex-col md:flex-row md:items-center gap-3">
             <Link
               href="/calculators/total-compensation"
-              className="inline-block rounded-lg bg-red-700 px-6 py-3 text-sm font-semibold text-white hover:bg-red-800 transition-colors shadow-sm text-center flex-none"
+              className="inline-block rounded-lg bg-action px-6 py-3 text-sm font-semibold text-white hover:bg-action-hover transition-colors shadow-sm text-center flex-none"
             >
               See your real pay →
             </Link>

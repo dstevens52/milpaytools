@@ -181,7 +181,7 @@ function CalculatorHubCard({ href, icon, name, description, features }: Calculat
           </ul>
           <Link
             href={href}
-            className="inline-flex items-center gap-2 rounded-md bg-red-700 px-5 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+            className="inline-flex items-center gap-2 rounded-md bg-white border border-zinc-300 px-5 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
           >
             Use this calculator →
           </Link>

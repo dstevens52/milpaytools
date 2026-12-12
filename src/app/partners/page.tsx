@@ -317,7 +317,7 @@ export default function PartnersPage() {
             <div className="mt-3 flex flex-wrap gap-3">
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+                className="inline-flex items-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
               >
                 Open MilPayTools →
               </Link>

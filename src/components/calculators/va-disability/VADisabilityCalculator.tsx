@@ -362,7 +362,7 @@ export function VADisabilityCalculator() {
             type="button"
             aria-disabled={inert}
             onClick={addDisability}
-            className="px-4 py-2 bg-red-700 text-white text-sm font-semibold rounded-md hover:bg-red-800 transition-colors"
+            className="px-4 py-2 bg-white border border-zinc-300 text-zinc-900 text-sm font-semibold rounded-md hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
           >
             + Add Rating
           </button>

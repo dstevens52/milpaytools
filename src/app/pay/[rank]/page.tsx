@@ -687,7 +687,7 @@ export default async function RankPayPage({
           <div className="flex flex-col sm:flex-row gap-3 mt-4">
             <Link
               href="/calculators/total-compensation"
-              className="inline-flex items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
             >
               Run your own numbers →
             </Link>

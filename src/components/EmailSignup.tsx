@@ -90,7 +90,7 @@ export function EmailSignup({
         <button
           type="submit"
           disabled={!hydrated || status === 'loading'}
-          className="flex-none px-4 py-2 rounded-md bg-red-700 text-white text-sm font-semibold hover:bg-red-800 transition-colors disabled:opacity-60 whitespace-nowrap"
+          className="flex-none px-4 py-2 rounded-md bg-signup text-white text-sm font-semibold hover:bg-signup-hover transition-colors disabled:opacity-60 whitespace-nowrap"
         >
           {status === 'loading' ? 'Sending…' : 'Notify me'}
         </button>

@@ -142,7 +142,7 @@ export default function StartingServicePage() {
             {/* Primary CTA */}
             <TrackedLink
               href="/calculators/total-compensation?rank=e3&yos=2&zip=28310&dependents=no"
-              className="inline-flex items-center gap-2 rounded-md bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-md bg-action px-5 py-2.5 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
               fromPageType="guide"
               toCalculator="total-compensation"
               grade="E-3"
@@ -292,7 +292,7 @@ export default function StartingServicePage() {
               </div>
               {/* CTA pill button */}
               <div className="relative z-10">
-                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 group-hover:bg-green-700 group-hover:text-white group-hover:border-green-700" style={{ background: '#dcfce7', color: '#15803d', borderColor: '#86efac' }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 bg-white border-zinc-300 text-zinc-900 group-hover:bg-zinc-50 group-hover:border-zinc-400">
                   Open calculator <ArrowRight />
                 </span>
               </div>
@@ -340,7 +340,7 @@ export default function StartingServicePage() {
               </div>
               {/* CTA pill button */}
               <div className="relative z-10">
-                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 group-hover:bg-amber-700 group-hover:text-white group-hover:border-amber-700" style={{ background: '#fef3c7', color: '#b45309', borderColor: '#fcd34d' }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 bg-white border-zinc-300 text-zinc-900 group-hover:bg-zinc-50 group-hover:border-zinc-400">
                   Read guide <ArrowRight />
                 </span>
               </div>
@@ -387,7 +387,7 @@ export default function StartingServicePage() {
               {/* Primary CTA */}
               <div className="relative z-10">
                 <Link href="/calculators/tsp">
-                  <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 group-hover:bg-violet-700 group-hover:text-white group-hover:border-violet-700" style={{ background: '#ede9fe', color: '#6d28d9', borderColor: '#c4b5fd' }}>
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 bg-white border-zinc-300 text-zinc-900 group-hover:bg-zinc-50 group-hover:border-zinc-400">
                     Open calculator <ArrowRight />
                   </span>
                 </Link>
@@ -434,7 +434,7 @@ export default function StartingServicePage() {
               </div>
               {/* CTA pill button */}
               <div className="relative z-10">
-                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 group-hover:bg-blue-700 group-hover:text-white group-hover:border-blue-700" style={{ background: '#dbeafe', color: '#1d4ed8', borderColor: '#93c5fd' }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 bg-white border-zinc-300 text-zinc-900 group-hover:bg-zinc-50 group-hover:border-zinc-400">
                   Open calculator <ArrowRight />
                 </span>
               </div>
@@ -479,7 +479,7 @@ export default function StartingServicePage() {
               </div>
               {/* CTA pill button */}
               <div className="relative z-10">
-                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 group-hover:bg-red-700 group-hover:text-white group-hover:border-red-700" style={{ background: '#fee2e2', color: '#b91c1c', borderColor: '#fca5a5' }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 bg-white border-zinc-300 text-zinc-900 group-hover:bg-zinc-50 group-hover:border-zinc-400">
                   Read guide <ArrowRight />
                 </span>
               </div>

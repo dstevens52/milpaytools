@@ -73,7 +73,6 @@ const TRANSITION_RISK_CARDS = [
       band: 'linear-gradient(135deg,#f0fdf4 0%,#dcfce7 100%)',
       borderColor: '#bbf7d0',
       category: '#15803d',
-      ctaBg: '#15803d',
     },
   },
   {
@@ -88,7 +87,6 @@ const TRANSITION_RISK_CARDS = [
       band: 'linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%)',
       borderColor: '#bfdbfe',
       category: '#1d4ed8',
-      ctaBg: '#1d4ed8',
     },
   },
   {
@@ -103,7 +101,6 @@ const TRANSITION_RISK_CARDS = [
       band: 'linear-gradient(135deg,#fff7ed 0%,#fed7aa 100%)',
       borderColor: '#fdba74',
       category: '#c2410c',
-      ctaBg: '#c2410c',
     },
   },
 ] as const;
@@ -386,7 +383,7 @@ export default function TransitionPage() {
             {/* Primary CTA */}
             <Link
               href="/calculators/transition-readiness"
-              className="inline-flex items-center gap-2 rounded-md bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-md bg-action px-5 py-2.5 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
             >
               Check My Transition Readiness →
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -520,8 +517,7 @@ export default function TransitionPage() {
                   <div className="flex-1" />
                   <Link
                     href={card.cta.href}
-                    className="flex items-center justify-center gap-2 w-full rounded-xl py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
-                    style={{ background: card.theme.ctaBg }}
+                    className="flex items-center justify-center gap-2 w-full rounded-xl py-2.5 text-sm font-semibold bg-white border border-zinc-300 text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
                   >
                     {card.cta.label}
                     <svg className="w-3.5 h-3.5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

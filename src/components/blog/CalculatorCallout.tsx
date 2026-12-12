@@ -126,7 +126,7 @@ export function CalculatorCallout({ calculator, text, ctaText }: CalculatorCallo
       <p className="text-sm text-zinc-600 mb-3">{description}</p>
       <a
         href={config.href}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-red-700 hover:bg-red-800 transition-colors px-4 py-2 rounded-md"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-action hover:bg-action-hover transition-colors px-4 py-2 rounded-md"
       >
         {ctaText ?? 'Open Calculator →'}
       </a>

@@ -125,7 +125,7 @@ export function BahStationAlert({ stationSlug, stationName, grade, hasDependents
         <button
           type="submit"
           disabled={!hydrated || status === 'loading'}
-          className="w-full sm:w-auto flex-none px-4 py-2.5 rounded-md bg-red-700 text-white text-sm font-semibold hover:bg-red-800 transition-colors disabled:opacity-60 whitespace-nowrap"
+          className="w-full sm:w-auto flex-none px-4 py-2.5 rounded-md bg-signup text-white text-sm font-semibold hover:bg-signup-hover transition-colors disabled:opacity-60 whitespace-nowrap"
         >
           {status === 'loading' ? 'Sending…' : copy.button}
         </button>

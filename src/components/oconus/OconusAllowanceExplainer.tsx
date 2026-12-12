@@ -1,4 +1,5 @@
 import type { OconusStation, SharedLink } from '@/data/oconus';
+import { ACTION_BUTTON, SECONDARY_BUTTON } from '@/lib/colorRule';
 import {
   EXPLAINER_HEADING,
   EXPLAINER_LEAD,
@@ -59,14 +60,18 @@ export function OconusAllowanceExplainer({ station }: { station: OconusStation }
 
       <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-2">Official lookups</p>
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        {OFFICIAL_LOOKUPS.map((l) =>
+        {OFFICIAL_LOOKUPS.map((l, i) =>
           isPendingUrl(l.url) ? (
             <MaybeLink key={l.label} link={l} className="inline-flex rounded-md border border-dashed border-amber-300 bg-amber-50 px-3 py-2 text-xs text-zinc-700" />
           ) : (
             <MaybeLink
               key={l.label}
               link={l}
-              className="inline-flex items-center rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className={[
+                'inline-flex items-center rounded-md px-4 py-2 text-sm font-semibold transition-colors',
+                // Color rule: the first lookup (OHA, the page's subject) is the one action.
+                i === 0 ? `${ACTION_BUTTON} border border-action` : SECONDARY_BUTTON,
+              ].join(' ')}
             />
           ),
         )}
