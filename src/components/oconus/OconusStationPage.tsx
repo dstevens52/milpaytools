@@ -245,7 +245,7 @@ export function OconusStationPage({
               <ul className="mt-4 flex flex-col gap-1.5">
                 {station.officialLinks.map((l) => (
                   <li key={l.label} className="text-sm">
-                    <MaybeLink link={l} className="text-red-700 underline underline-offset-2 hover:text-red-800" />
+                    <MaybeLink link={l} className="text-link underline underline-offset-2 hover:text-link-hover" />
                   </li>
                 ))}
               </ul>
@@ -275,7 +275,7 @@ export function OconusStationPage({
                 </li>
               ))}
             </ul>
-            <Link href="/pay" className="text-sm font-semibold text-red-700 hover:underline">
+            <Link href="/pay" className="text-sm font-semibold text-link underline hover:text-link-hover">
               See the military pay charts →
             </Link>
           </section>

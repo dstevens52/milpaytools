@@ -39,7 +39,7 @@ export function CalculatorSummary({ calc, nested = false }: { calc: SummaryKey; 
             <a
               href={s.example.href}
               data-testid="calc-summary-link"
-              className="font-medium text-red-700 underline underline-offset-2 hover:text-red-800"
+              className="font-medium text-link underline underline-offset-2 hover:text-link-hover"
             >
               Open this example
             </a>

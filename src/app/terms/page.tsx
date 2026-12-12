@@ -143,7 +143,7 @@ export default function TermsPage() {
           <h2>Contact</h2>
           <p>
             Questions about these Terms of Service can be directed to{' '}
-            <a href="mailto:dan@milpaytools.com" className="text-red-700 hover:text-red-800 transition-colors">
+      <a href="mailto:dan@milpaytools.com" className="text-link underline hover:text-link-hover transition-colors">
               dan@milpaytools.com
             </a>.
           </p>

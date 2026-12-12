@@ -233,7 +233,7 @@ export default function VADisabilityPage() {
             <p className="text-zinc-600 text-sm leading-relaxed mt-3">
               For a full walkthrough with more worked examples — including 10%+10%, 70%+50%,
               and multi-condition cases — see{' '}
-              <a href="/blog/va-disability-math-explained" className="text-blue-700 underline">
+              <a href="/blog/va-disability-math-explained" className="text-link hover:text-link-hover underline">
                 VA Disability Math Explained →
               </a>
               .
@@ -357,7 +357,7 @@ export default function VADisabilityPage() {
         {/* ── Current-year reference rate table (lib-rendered) ──────────────────── */}
         <div>
           <p className="text-sm text-zinc-700 mb-3" data-testid="va-rates-page-link">
-            <Link href="/va-disability-rates" className="font-semibold text-red-700 underline hover:text-red-800">
+            <Link href="/va-disability-rates" className="font-semibold text-link underline hover:text-link-hover">
               {vaRatesPageLinkText()}
             </Link>
           </p>
@@ -437,7 +437,7 @@ export default function VADisabilityPage() {
             href="https://www.va.gov/disability/compensation-rates/veteran-rates/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-700 underline"
+            className="text-link hover:text-link-hover underline"
           >
             VA.gov {YEAR} compensation rates
           </a>{' '}
@@ -455,7 +455,7 @@ export default function VADisabilityPage() {
               href="https://www.va.gov/disability/compensation-rates/veteran-rates/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 underline"
+              className="text-link hover:text-link-hover underline"
             >
               {YEAR} VA compensation rates
             </a>{' '}
@@ -467,7 +467,7 @@ export default function VADisabilityPage() {
               href="https://www.va.gov/ogc/apps/accreditation/index.asp"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 underline"
+              className="text-link hover:text-link-hover underline"
             >
               accredited VSO or attorney
             </a>

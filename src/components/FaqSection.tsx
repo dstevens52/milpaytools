@@ -31,11 +31,11 @@ export function renderAnswer(text: string): ReactNode[] {
     if (idx > last) parts.push(text.slice(last, idx));
     parts.push(
       m[2].startsWith('/') ? (
-        <Link key={idx} href={m[2]} className="text-blue-700 underline hover:text-blue-800">
+        <Link key={idx} href={m[2]} className="text-link underline hover:text-link-hover">
           {m[1]}
         </Link>
       ) : (
-        <a key={idx} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline hover:text-blue-800">
+        <a key={idx} href={m[2]} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
           {m[1]}
         </a>
       )

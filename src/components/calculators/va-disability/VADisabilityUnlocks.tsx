@@ -109,7 +109,7 @@ export function VADisabilityUnlocks({
         </p>
         <Link
           href="/blog/va-loan-funding-fee-explained"
-          className="inline-block mt-2 text-sm text-blue-700 hover:text-blue-800 underline transition-colors"
+          className="inline-block mt-2 text-sm text-link hover:text-link-hover underline transition-colors"
         >
           Funding fee rates and exemptions →
         </Link>
@@ -303,7 +303,7 @@ export function VADisabilityUnlocks({
           href="https://www.benefits.va.gov/statedvabenefit/stateDirectory.asp"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-700 underline"
+          className="text-link hover:text-link-hover underline"
         >
           the VA&apos;s state directory
         </a>.

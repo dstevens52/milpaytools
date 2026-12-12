@@ -339,16 +339,16 @@ function CalculatorGridSection() {
               className="group flex flex-col rounded-lg border border-zinc-200 p-5 bg-white hover:shadow-md hover:border-zinc-300 transition-all duration-150"
             >
               <div className="mb-3">{icon}</div>
-              <h3 className="font-bold text-zinc-900 text-sm mb-1.5 group-hover:text-red-700 transition-colors">
+              <h3 className="font-bold text-zinc-900 text-sm mb-1.5 group-hover:text-link transition-colors">
                 {title}
               </h3>
               <p className="text-xs text-zinc-500 leading-relaxed flex-1 mb-3">{description}</p>
-              <span className="text-xs font-semibold text-red-700">Try it →</span>
+              <span className="text-xs font-semibold text-link">Try it →</span>
             </Link>
           ))}
         </div>
         <p className="text-center text-sm mt-5">
-          <Link href="/pay/raise" className="font-semibold text-red-700 hover:text-red-800 underline" data-testid="home-pay-raise-link">
+          <Link href="/pay/raise" className="font-semibold text-link hover:text-link-hover underline" data-testid="home-pay-raise-link">
             {rankPageLinkText()}
           </Link>
         </p>
@@ -405,7 +405,7 @@ function PayRaiseStrip() {
   return (
     <div className="border-b border-zinc-200 bg-zinc-50">
       <p className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-sm text-center">
-        <Link href="/pay/raise" className="font-medium text-zinc-700 hover:text-red-700 underline-offset-2 hover:underline" data-testid="home-pay-raise-strip">
+        <Link href="/pay/raise" className="font-medium text-zinc-700 hover:text-link underline-offset-2 hover:underline" data-testid="home-pay-raise-strip">
           {homeStripText()}
         </Link>
       </p>

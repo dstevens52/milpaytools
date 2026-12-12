@@ -442,7 +442,7 @@ export function TransitionReadinessCalculator() {
           <button
             type="button"
             onClick={() => setFocusMode(false)}
-            className="text-sm font-medium text-red-700 hover:text-red-800 transition-colors"
+      className="text-sm font-medium text-link underline hover:text-link-hover transition-colors"
           >
             ✕ Exit Focus Mode
           </button>
@@ -1016,7 +1016,7 @@ export function TransitionReadinessCalculator() {
                         value: `−${formatCurrency(result.vaWaiverMonthly * 12)}/yr`,
                         tooltip: 'Below a 50% rating, retired pay is reduced by your VA compensation. The VA portion is excluded from federal taxable income. Concurrent receipt (CRDP) starts at 50%.',
                         note: (
-                          <Link href={CRDP_CRSC_POST} className="text-red-700 hover:text-red-800 underline underline-offset-2">
+                          <Link href={CRDP_CRSC_POST} className="text-link hover:text-link-hover underline underline-offset-2">
                             How CRDP and CRSC work
                           </Link>
                         ),
@@ -1156,7 +1156,7 @@ export function TransitionReadinessCalculator() {
               )}
               <Link
                 href="/calculators/healthcare-comparison"
-                className="inline-flex items-center gap-1 mt-3 text-xs font-semibold text-red-700 hover:text-red-900 transition-colors"
+        className="inline-flex items-center gap-1 mt-3 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
               >
                 Compare healthcare options in detail →
               </Link>
@@ -1274,7 +1274,7 @@ export function TransitionReadinessCalculator() {
             <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 print:hidden">
               <p className="text-sm text-zinc-700">
                 <span className="font-semibold">Need the full timeline?</span>{' '}
-                <a href="/transition" className="text-red-700 hover:text-red-800 font-medium underline underline-offset-2 transition-colors">
+                <a href="/transition" className="text-link hover:text-link-hover font-medium underline underline-offset-2 transition-colors">
                   Use the Transition Financial Roadmap
                 </a>{' '}
                 to see what to do at each phase before and after separation.
@@ -1291,7 +1291,7 @@ export function TransitionReadinessCalculator() {
                   🎖️
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-zinc-900 group-hover:text-red-700 transition-colors">
+                  <p className="text-sm font-semibold text-zinc-900 group-hover:text-link transition-colors">
                     VA Disability Calculator
                   </p>
                   <p className="text-xs text-zinc-500 mt-0.5">Calculate your combined rating and monthly compensation →</p>
@@ -1305,7 +1305,7 @@ export function TransitionReadinessCalculator() {
                   🗺️
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-zinc-900 group-hover:text-red-700 transition-colors">
+                  <p className="text-sm font-semibold text-zinc-900 group-hover:text-link transition-colors">
                     Military Transition Financial Roadmap
                   </p>
                   <p className="text-xs text-zinc-500 mt-0.5">Phase-by-phase financial checklist — 12 months out through day 1 →</p>

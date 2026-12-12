@@ -447,7 +447,7 @@ export default async function BlogPostPage({
         <div className="mb-5">
           <a
             href={`/guides/${post.guide}`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-red-700 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-link transition-colors"
           >
             <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.966 8.966 0 0 0-6 2.292m0-14.25v14.25" />
@@ -485,7 +485,7 @@ export default async function BlogPostPage({
               <a
                 key={c.href}
                 href={c.href}
-                className="inline-flex items-center text-sm font-medium text-red-700 bg-white border border-red-200 hover:bg-red-50 transition-colors px-3 py-1.5 rounded-md"
+                className="inline-flex items-center text-sm font-medium text-link bg-white border border-zinc-300 hover:bg-zinc-50 hover:text-link-hover transition-colors px-3 py-1.5 rounded-md"
               >
                 {c.label} →
               </a>
@@ -501,7 +501,7 @@ export default async function BlogPostPage({
         prose-h3:text-lg prose-h3:mt-6 prose-h3:mb-2
         prose-p:text-zinc-700 prose-p:leading-relaxed
         prose-strong:text-zinc-900 prose-strong:font-semibold
-        prose-a:text-red-700 prose-a:no-underline hover:prose-a:underline
+        prose-a:text-link prose-a:underline hover:prose-a:text-link-hover
         prose-li:text-zinc-700 prose-li:leading-relaxed
         prose-table:text-sm
         prose-th:bg-zinc-50 prose-th:font-semibold prose-th:text-zinc-700

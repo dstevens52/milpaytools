@@ -193,13 +193,13 @@ export default function VALoanPage() {
             className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
             data-testid="vl-coe-card"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Get your Certificate of Eligibility
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               Your COE confirms your VA loan eligibility. VA lists three ways to request one: online, through your lender, or by mail with VA Form 26-1880.
             </p>
-            <span className="text-sm font-medium text-red-700">
+            <span className="text-sm font-medium text-link">
               How to request a COE (VA.gov) →
             </span>
           </a>
@@ -208,13 +208,13 @@ export default function VALoanPage() {
             href="/calculators/va-disability"
             className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Calculate your VA disability rating
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               Veterans receiving VA disability compensation don&apos;t pay the funding fee: that&apos;s {usd(EX.standardFeeAmount)} on a {usd(VA_LOAN_DEFAULTS.homePrice)} first-use purchase with no down payment. See how your conditions combine using the official bilateral factor formula.
             </p>
-            <span className="text-sm font-medium text-red-700">
+            <span className="text-sm font-medium text-link">
               Calculate combined VA rating →
             </span>
           </a>
@@ -223,13 +223,13 @@ export default function VALoanPage() {
             href="/calculators/va-refinance"
             className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Already have a VA loan?
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               The VA Streamline Refinance (IRRRL) may lower your rate and monthly payment. VA generally doesn&apos;t require an appraisal or credit underwriting for an IRRRL; lenders can still require them. Compare your current loan with a new rate.
             </p>
-            <span className="text-sm font-medium text-red-700">
+            <span className="text-sm font-medium text-link">
               Estimate your refinance savings →
             </span>
           </a>
@@ -238,13 +238,13 @@ export default function VALoanPage() {
             href="/calculators/total-compensation"
             className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Understand your total military compensation
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               Your VA loan benefit is part of a broader compensation package. See your full pay, BAH, BAS, tax advantages, and civilian salary equivalent.
             </p>
-            <span className="text-sm font-medium text-red-700">
+            <span className="text-sm font-medium text-link">
               Calculate total compensation →
             </span>
           </a>
@@ -302,7 +302,7 @@ export default function VALoanPage() {
                 VA&apos;s current rates took effect {FUNDING_FEE_RATES_EFFECTIVE}.
               </p>
               <p className="text-sm text-zinc-600">
-                <a href="/blog/va-loan-funding-fee-explained" className="text-blue-700 hover:text-blue-800 underline">
+                <a href="/blog/va-loan-funding-fee-explained" className="text-link hover:text-link-hover underline">
                   Full 2026 funding fee rates, exemptions, and dollar-amount examples →
                 </a>
               </p>
@@ -335,7 +335,7 @@ export default function VALoanPage() {
                 <li>You&apos;re on active duty and, on or before closing, provide evidence that you received a Purple Heart</li>
               </ul>
               <p className="text-sm text-zinc-600">
-                <a href="/calculators/va-disability" className="text-blue-700 hover:text-blue-800 underline">
+                <a href="/calculators/va-disability" className="text-link hover:text-link-hover underline">
                   Calculate your combined disability rating →
                 </a>
               </p>
@@ -387,13 +387,13 @@ export default function VALoanPage() {
                   href={COE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-700 hover:text-blue-800 underline"
+                  className="text-link hover:text-link-hover underline"
                 >
                   How to request a COE (VA.gov) →
                 </a>
               </p>
               <p className="text-sm text-zinc-600">
-                <a href="/blog/can-i-use-va-loan-again" className="text-blue-700 hover:text-blue-800 underline">
+                <a href="/blog/can-i-use-va-loan-again" className="text-link hover:text-link-hover underline">
                   Entitlement restoration, subsequent use, and using two VA loans at once →
                 </a>
               </p>

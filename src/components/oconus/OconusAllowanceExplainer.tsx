@@ -76,7 +76,7 @@ export function OconusAllowanceExplainer({ station }: { station: OconusStation }
           ),
         )}
         {SECONDARY_LOOKUPS.map((l) => (
-          <MaybeLink key={l.label} link={l} className="px-2 text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-800" />
+          <MaybeLink key={l.label} link={l} className="px-2 text-sm font-medium text-link underline underline-offset-2 hover:text-link-hover" />
         ))}
       </div>
       <p className="text-sm text-zinc-600 mb-5">{LES_NOTE}</p>

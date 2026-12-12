@@ -118,9 +118,9 @@ export default function AboutPage() {
                 <p>
                   I grew up on military bases across the world, as my dad is a 20-year veteran of
                   the Air Force. Some of the places we lived were Lajes Field in the Azores,{' '}
-                  <Link href="/bah/eielson-afb" className="text-red-700 hover:underline">Eielson
+                  <Link href="/bah/eielson-afb" className="text-link underline hover:text-link-hover">Eielson
                   AFB</Link> in Alaska, before ultimately retiring at{' '}
-                  <Link href="/bah/offutt-afb" className="text-red-700 hover:underline">Offutt AFB</Link>,
+                  <Link href="/bah/offutt-afb" className="text-link underline hover:text-link-hover">Offutt AFB</Link>,
                   in Nebraska. One thing I noticed, even as a kid, was how many families around us
                   were basically winging it financially. Not because they were bad with money, but
                   nobody ever sat them down and showed them the full picture.
@@ -199,7 +199,7 @@ export default function AboutPage() {
           </p>
           <Link
             href="/resources"
-            className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors"
+      className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors"
           >
             See all free tools and guides →
           </Link>

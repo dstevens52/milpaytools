@@ -222,7 +222,7 @@ export default function VaDisabilityRatesPage() {
           <p className="text-sm text-zinc-700 mt-4">
             Rates depend on your combined rating, which VA works out with its own math rather than by
             adding percentages.{' '}
-            <Link href={VA_CALCULATOR_PATH} className="font-semibold text-red-700 underline hover:text-red-800">
+            <Link href={VA_CALCULATOR_PATH} className="font-semibold text-link underline hover:text-link-hover">
               Work out your combined rating and monthly amount →
             </Link>
           </p>
@@ -300,7 +300,7 @@ export default function VaDisabilityRatesPage() {
           <DependentTable caption={`${y} VA disability compensation added amounts, 30% to 100%`} columns={ADDED_COLUMNS} />
           <SourceLine />
           <p className="text-sm text-zinc-700 mt-3">
-            <Link href={VA_CALCULATOR_PATH} className="font-semibold text-red-700 underline hover:text-red-800">
+            <Link href={VA_CALCULATOR_PATH} className="font-semibold text-link underline hover:text-link-hover">
               Add it up for your family in the VA disability calculator →
             </Link>
           </p>
@@ -315,19 +315,19 @@ export default function VaDisabilityRatesPage() {
           <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-3">Related</p>
           <ul className="space-y-2 text-sm">
             <li>
-              <Link href={VA_CALCULATOR_PATH} className="text-blue-700 underline hover:text-blue-800">VA Disability Calculator</Link>{' '}
+              <Link href={VA_CALCULATOR_PATH} className="text-link underline hover:text-link-hover">VA Disability Calculator</Link>{' '}
               <span className="text-zinc-500">— combined rating, bilateral factor and monthly amount with dependents</span>
             </li>
             <li>
-              <Link href="/guides/va-disability" className="text-blue-700 underline hover:text-blue-800">VA Disability Guide</Link>{' '}
+              <Link href="/guides/va-disability" className="text-link underline hover:text-link-hover">VA Disability Guide</Link>{' '}
               <span className="text-zinc-500">— how ratings, VA math and compensation fit together</span>
             </li>
             <li>
-              <Link href="/pay/dates" className="text-blue-700 underline hover:text-blue-800">Military Pay Dates 2027</Link>{' '}
+              <Link href="/pay/dates" className="text-link underline hover:text-link-hover">Military Pay Dates 2027</Link>{' '}
               <span className="text-zinc-500">— active duty, retiree and VA payment dates</span>
             </li>
             <li>
-              <Link href="/pay/raise" className="text-blue-700 underline hover:text-blue-800">2027 Military Pay Raise</Link>{' '}
+              <Link href="/pay/raise" className="text-link underline hover:text-link-hover">2027 Military Pay Raise</Link>{' '}
               <span className="text-zinc-500">— 2027 basic pay and the key dates calendar</span>
             </li>
           </ul>

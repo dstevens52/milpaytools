@@ -598,7 +598,7 @@ export function DualMilitaryBAHCalculator() {
               <span className="text-zinc-800">
                 <strong>{stationM1.name}</strong>{' '}housing guide — local rents, neighborhoods &amp; BAH analysis
               </span>
-              <span className="flex-none text-red-600">→</span>
+              <span className="flex-none text-link">→</span>
             </Link>
           )}
           {stationM2 && (
@@ -610,7 +610,7 @@ export function DualMilitaryBAHCalculator() {
               <span className="text-zinc-800">
                 <strong>{stationM2.name}</strong>{' '}housing guide — local rents, neighborhoods &amp; BAH analysis
               </span>
-              <span className="flex-none text-red-600">→</span>
+              <span className="flex-none text-link">→</span>
             </Link>
           )}
 

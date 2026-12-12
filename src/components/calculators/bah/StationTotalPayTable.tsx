@@ -101,7 +101,7 @@ const TotalPayRow = memo(function TotalPayRow({
               placement: 'station-total-table',
             })
           }
-          className="inline-block mt-1 sm:mt-0 sm:ml-3 text-xs font-medium text-red-700 underline"
+          className="inline-block mt-1 sm:mt-0 sm:ml-3 text-xs font-medium text-link underline hover:text-link-hover"
         >
           Your exact total →
         </Link>

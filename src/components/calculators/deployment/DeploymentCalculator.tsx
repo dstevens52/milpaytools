@@ -402,7 +402,7 @@ export function DeploymentCalculator() {
           <h2 className="text-base font-semibold text-zinc-900">Deployment Details</h2>
           <p className="text-xs text-zinc-500 mt-1">
             Results update as you go.{' '}
-            <a href="#results" className="text-blue-600 hover:underline" data-testid="deployment-jump-results">
+            <a href="#results" className="text-link hover:text-link-hover underline" data-testid="deployment-jump-results">
               Jump to your results ↓
             </a>
           </p>
@@ -894,7 +894,7 @@ export function DeploymentCalculator() {
                 >
                   <span className="text-xl flex-none">{icon}</span>
                   <div>
-                    <p className="text-sm font-semibold text-zinc-900 group-hover:text-red-700 transition-colors">{title}</p>
+                    <p className="text-sm font-semibold text-zinc-900 group-hover:text-link transition-colors">{title}</p>
                     <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">{desc}</p>
                   </div>
                 </a>

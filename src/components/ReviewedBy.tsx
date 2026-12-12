@@ -23,7 +23,7 @@ export function ReviewedBy({
   const link =
     tone === 'dark'
       ? 'font-medium text-white/85 underline underline-offset-2 hover:text-white'
-      : 'font-medium text-zinc-700 underline underline-offset-2 hover:text-red-700';
+      : 'font-medium text-zinc-700 underline underline-offset-2 hover:text-link';
   return (
     <p className={`text-xs leading-4 ${color} ${className}`.trim()} data-testid="reviewed-by">
       {'Reviewed by '}

@@ -24,7 +24,7 @@ export function Bah2027Notice({ stationName }: { stationName?: string }) {
         ) : (
           <>
             {text.slice(0, linkAt)}
-            <a href={BAH_2027_STATUS.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+            <a href={BAH_2027_STATUS.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
               {BAH_LOOKUP_LINK_TEXT}
             </a>
             {text.slice(linkAt + BAH_LOOKUP_LINK_TEXT.length)}
@@ -32,7 +32,7 @@ export function Bah2027Notice({ stationName }: { stationName?: string }) {
         )}
       </p>
       <p className="text-xs mt-2">
-        <Link href="/pay/raise" className="font-medium text-red-700 hover:text-red-800 underline">
+        <Link href="/pay/raise" className="font-medium text-link hover:text-link-hover underline">
           {bahPayRaiseCrossLinkText()}
         </Link>
       </p>

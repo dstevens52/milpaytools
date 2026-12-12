@@ -86,7 +86,7 @@ export default function GuidesIndexPage() {
                     <span className="text-xs text-zinc-400">{guide.readTime} min read</span>
                   </div>
                   <h2 className="text-xl font-semibold text-zinc-900 mb-2 leading-snug">
-                    <Link href={`/guides/${guide.slug}`} className="hover:text-red-700 transition-colors">
+                    <Link href={`/guides/${guide.slug}`} className="hover:text-link transition-colors">
                       {guide.title}
                     </Link>
                   </h2>
@@ -94,7 +94,7 @@ export default function GuidesIndexPage() {
                   <div className="flex items-center gap-4">
                     <Link
                       href={`/guides/${guide.slug}`}
-                      className="text-sm font-medium text-red-700 hover:text-red-800 transition-colors"
+           className="text-sm font-medium text-link underline hover:text-link-hover transition-colors"
                     >
                       Read guide →
                     </Link>
@@ -125,7 +125,7 @@ export default function GuidesIndexPage() {
               <span className="text-xs text-zinc-400">15 min read</span>
             </div>
             <h2 className="text-xl font-semibold text-zinc-900 mb-2 leading-snug">
-              <Link href="/transition" className="hover:text-red-700 transition-colors">
+              <Link href="/transition" className="hover:text-link transition-colors">
                 Military Transition Financial Roadmap
               </Link>
             </h2>
@@ -134,7 +134,7 @@ export default function GuidesIndexPage() {
               VA disability, TSP decisions, and the deadlines you cannot miss.
             </p>
             <div className="flex items-center gap-4">
-              <Link href="/transition" className="text-sm font-medium text-red-700 hover:text-red-800 transition-colors">
+       <Link href="/transition" className="text-sm font-medium text-link underline hover:text-link-hover transition-colors">
                 Read guide →
               </Link>
               <span className="text-xs text-zinc-400">5 calculators referenced</span>

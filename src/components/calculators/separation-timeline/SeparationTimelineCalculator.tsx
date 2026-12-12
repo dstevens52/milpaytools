@@ -152,7 +152,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
         {(item.id === 'tricare-ends' || item.id === 'tamp') && (
           <Link
             href="/calculators/healthcare-comparison"
-            className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-red-700 hover:text-red-900 transition-colors"
+      className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
           >
             Estimate post-separation healthcare costs →
           </Link>
@@ -160,7 +160,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
         {item.id === 'retiree-tricare' && (
           <Link
             href="/calculators/healthcare-comparison?path=tricare-retiree"
-            className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-red-700 hover:text-red-900 transition-colors"
+      className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
           >
             Estimate retiree TRICARE costs →
           </Link>

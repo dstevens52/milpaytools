@@ -696,7 +696,7 @@ export function EducationCalculator() {
         <p className="text-xs font-semibold text-zinc-600 mb-1">Important disclaimer</p>
         <p className="text-xs text-zinc-500 leading-relaxed">
           {`This tool compares education benefits for planning purposes only. Actual benefit amounts depend on VA eligibility determinations, school certifying official verification, and current VA payment rates. VR&E eligibility requires counselor evaluation — a disability rating alone does not guarantee approval. Tuition Assistance policies vary by branch. MGIB eligibility depends on when and how you entered service, whether you paid into the program, and specific service requirements. Many newer service members are primarily under Post-9/11 GI Bill rules. MHA shown using ${EDUCATION_BAH_YEAR} BAH data; academic year rates effective August 1, 2026. Verify all benefits with`}{' '}
-          <a href="https://www.va.gov/education/" target="_blank" rel="noopener noreferrer" className="underline text-blue-700">
+          <a href="https://www.va.gov/education/" target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
             VA.gov
           </a>{' '}
           and your installation education office. This is not financial or legal advice.

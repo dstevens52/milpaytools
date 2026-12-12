@@ -139,7 +139,7 @@ const ACCORDION = [
           combined value tells you how close you are to the next threshold and what an additional
           condition could do.
         </p>
-        <Link href="/calculators/va-disability" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/va-disability" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Calculate your combined rating step by step →
         </Link>
       </div>
@@ -240,10 +240,10 @@ const ACCORDION = [
           In some cases, veterans who do not meet these percentage thresholds may be considered on
           an extraschedular basis, but that process is more situation-specific.
         </p>
-        <Link href="/calculators/va-disability" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/va-disability" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           See your compensation with dependent additions →
         </Link>{' '}
-        <Link href="/va-disability-rates" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/va-disability-rates" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           2027 VA disability rates: status and the full rate table →
         </Link>
       </div>
@@ -282,7 +282,7 @@ const ACCORDION = [
           involved. Ratings held for <strong className="text-zinc-800">20+ years</strong> are
           considered permanent and protected.
         </p>
-        <Link href="/blog/file-va-disability-before-separation" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/blog/file-va-disability-before-separation" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Step-by-step BDD filing guide →
         </Link>
       </div>
@@ -335,7 +335,7 @@ const ACCORDION = [
             href="https://www.va.gov/resources/choosing-a-decision-review-option/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors"
+      className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors"
           >
             Compare decision review options (VA.gov) →
           </a>
@@ -343,7 +343,7 @@ const ACCORDION = [
             href="https://www.va.gov/get-help-from-accredited-representative/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors"
+      className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors"
           >
             Find a VA-accredited representative →
           </a>
@@ -423,10 +423,10 @@ const ACCORDION = [
           finance center. The decision requires calculating your specific numbers.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 pt-1">
-          <Link href="/calculators/retirement" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/calculators/retirement" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Military Retirement Calculator →
           </Link>
-          <Link href="/blog/crdp-vs-crsc-military-retirement" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/blog/crdp-vs-crsc-military-retirement" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             CRDP vs CRSC: which pays more? →
           </Link>
         </div>
@@ -456,7 +456,7 @@ const ACCORDION = [
           have serious service-connected health conditions that could disqualify you from private
           coverage.
         </p>
-        <Link href="/blog/is-sgli-enough-life-insurance" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/blog/is-sgli-enough-life-insurance" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Compare SGLI, VGLI, and private options →
         </Link>
       </div>
@@ -621,7 +621,7 @@ export default function VADisabilityGuidePage() {
                 </div>
                 <div className="px-5 py-4 flex flex-col flex-1">
                   <p className="text-sm text-zinc-600 leading-relaxed flex-1 mb-5">{description}</p>
-                  <Link href={href} className="text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+         <Link href={href} className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                     {cta}
                   </Link>
                 </div>
@@ -696,7 +696,7 @@ export default function VADisabilityGuidePage() {
                   </div>
                 </div>
                 <div className="px-5 pb-4">
-                  <Link href="/calculators/va-disability" className="text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+         <Link href="/calculators/va-disability" className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                     Calculate your rating →
                   </Link>
                 </div>
@@ -727,7 +727,7 @@ export default function VADisabilityGuidePage() {
             {ACCORDION.map(({ question, content }) => (
               <details key={question} className="group py-1">
                 <summary className="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <span className="text-base font-semibold text-zinc-900 group-open:text-red-700 transition-colors pr-4">
+                  <span className="text-base font-semibold text-zinc-900 transition-colors pr-4">
                     {question}
                   </span>
                   <svg
@@ -755,10 +755,10 @@ export default function VADisabilityGuidePage() {
               ← Back to all guides
             </Link>
             <div className="flex items-center gap-4 text-sm">
-              <Link href="/guides/retirement-tsp" className="text-red-700 hover:text-red-800 font-medium transition-colors">
+       <Link href="/guides/retirement-tsp" className="text-link underline hover:text-link-hover font-medium transition-colors">
                 Retirement & TSP Guide →
               </Link>
-              <Link href="/guides/military-pay" className="text-red-700 hover:text-red-800 font-medium transition-colors">
+       <Link href="/guides/military-pay" className="text-link underline hover:text-link-hover font-medium transition-colors">
                 Military Pay Guide →
               </Link>
             </div>
@@ -796,11 +796,11 @@ export default function VADisabilityGuidePage() {
                 className={`group bg-white rounded-xl border border-zinc-200 border-l-4 ${border} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 px-5 py-5 flex flex-col gap-3`}
               >
                 <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">{label}</span>
-                <p className="text-sm font-bold text-zinc-900 group-hover:text-red-700 transition-colors leading-snug">
+                <p className="text-sm font-bold text-zinc-900 group-hover:text-link transition-colors leading-snug">
                   {title}
                 </p>
                 <p className="text-xs text-zinc-500 leading-relaxed">{description}</p>
-                <span className="text-xs font-bold text-red-700 group-hover:text-red-800 transition-colors mt-auto">
+        <span className="text-xs font-bold text-link underline group-hover:text-link-hover transition-colors mt-auto">
                   Read article →
                 </span>
               </Link>

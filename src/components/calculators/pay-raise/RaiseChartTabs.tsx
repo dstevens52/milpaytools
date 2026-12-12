@@ -43,7 +43,7 @@ export function RaiseChartTabs({ panels, children }: { panels: Panel[]; children
         <button
           type="button"
           onClick={() => setShowAll((v) => !v)}
-          className="text-xs font-semibold text-red-700 hover:text-red-800 ml-1"
+     className="text-xs font-semibold text-link underline hover:text-link-hover ml-1"
           aria-expanded={showAll}
         >
           {showAll ? 'Key years only' : 'Full chart: every year →'}

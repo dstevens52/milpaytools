@@ -199,7 +199,7 @@ const ACCORDION = [
             href={ELIGIBILITY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-red-700 hover:text-red-800 underline"
+            className="text-link hover:text-link-hover underline"
           >
             VA&apos;s eligibility page
           </a>{' '}
@@ -230,7 +230,7 @@ const ACCORDION = [
           href={COE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors"
+     className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors"
         >
           How to request a COE (VA.gov) →
         </a>
@@ -284,7 +284,7 @@ const ACCORDION = [
         <p className="text-xs text-zinc-400">
           {`VA's current rates took effect ${FUNDING_FEE_RATES_EFFECTIVE}. Refinance loans have their own rates: IRRRL ${IRRRL_FEE}; cash-out ${pct(VA_CASH_OUT_FUNDING_FEE.first)} on first use, ${pct(VA_CASH_OUT_FUNDING_FEE.subsequent)} after first use.`}
         </p>
-        <HubLink href="/calculators/va-loan" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <HubLink href="/calculators/va-loan" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Calculate your funding fee →
         </HubLink>
       </div>
@@ -317,10 +317,10 @@ const ACCORDION = [
           received after closing doesn&apos;t qualify for a refund.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 pt-1">
-          <Link href="/calculators/va-disability" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/calculators/va-disability" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Calculate your combined VA disability rating →
           </Link>
-          <Link href="/blog/va-loan-funding-fee-explained" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/blog/va-loan-funding-fee-explained" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Full 2026 funding fee rates and exemptions →
           </Link>
         </div>
@@ -351,7 +351,7 @@ const ACCORDION = [
           conventional lenders and compare the actual numbers side by side, including total
           upfront costs, monthly payment, and projected break-even on the funding fee.
         </p>
-        <HubLink href="/calculators/va-loan" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <HubLink href="/calculators/va-loan" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Estimate your VA loan payment →
         </HubLink>
       </div>
@@ -383,13 +383,13 @@ const ACCORDION = [
           of what BAH covers.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 pt-1">
-          <HubLink href="/calculators/va-loan?bah=yes" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <HubLink href="/calculators/va-loan?bah=yes" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Compare BAH to your estimated payment →
           </HubLink>
-          <Link href="/bah" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/bah" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Look up your BAH rate →
           </Link>
-          <Link href="/blog/using-bah-to-buy-a-home" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/blog/using-bah-to-buy-a-home" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             How BAH works as mortgage income →
           </Link>
         </div>
@@ -452,13 +452,13 @@ const ACCORDION = [
           Veterans receiving VA disability compensation don&apos;t pay the funding fee on any use.
         </p>
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
-          <HubLink href="/calculators/va-entitlement" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <HubLink href="/calculators/va-entitlement" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Check your remaining entitlement by county →
           </HubLink>
-          <HubLink href="/calculators/va-loan" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <HubLink href="/calculators/va-loan" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Estimate payment for a subsequent-use VA loan →
           </HubLink>
-          <Link href="/blog/can-i-use-va-loan-again" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/blog/can-i-use-va-loan-again" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Entitlement restoration and reuse explained →
           </Link>
         </div>
@@ -486,7 +486,7 @@ const ACCORDION = [
           break-even timeline side by side. The calculator on this site gives you a baseline
           to start from.
         </p>
-        <HubLink href="/calculators/va-loan" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <HubLink href="/calculators/va-loan" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Estimate your VA loan payment →
         </HubLink>
       </div>
@@ -521,7 +521,7 @@ const ACCORDION = [
           interest rates have dropped since you got your VA loan, or if you have an
           adjustable-rate VA loan you want to move to a fixed rate.
         </p>
-        <HubLink href="/calculators/va-refinance" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <HubLink href="/calculators/va-refinance" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Estimate an IRRRL with the VA refinance calculator →
         </HubLink>
         <p className="text-xs text-zinc-400">
@@ -766,11 +766,11 @@ export default function VAHomeLoansGuidePage() {
                       </li>
                     ))}
                   </ul>
-                  <HubLink href={href} className="text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+         <HubLink href={href} className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                     {cta}
                   </HubLink>
                   {secondaryHref && (
-                    <Link href={secondaryHref} className="mt-1.5 text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+          <Link href={secondaryHref} className="mt-1.5 text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                       {secondaryLabel}
                     </Link>
                   )}
@@ -843,7 +843,7 @@ export default function VAHomeLoansGuidePage() {
                   </div>
                 </div>
                 <div className="px-5 pb-4">
-                  <HubLink href="/calculators/va-loan" className="text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+         <HubLink href="/calculators/va-loan" className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                     Run your own numbers →
                   </HubLink>
                 </div>
@@ -877,7 +877,7 @@ export default function VAHomeLoansGuidePage() {
             {ACCORDION.map(({ question, content, id }) => (
               <details key={question} id={id} className="group py-1">
                 <summary className="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <span className="text-base font-semibold text-zinc-900 group-open:text-red-700 transition-colors pr-4">
+                  <span className="text-base font-semibold text-zinc-900 transition-colors pr-4">
                     {question}
                   </span>
                   <svg
@@ -905,10 +905,10 @@ export default function VAHomeLoansGuidePage() {
               ← Back to all guides
             </Link>
             <div className="flex items-center gap-4 text-sm">
-              <Link href="/guides/va-disability" className="text-red-700 hover:text-red-800 font-medium transition-colors">
+       <Link href="/guides/va-disability" className="text-link underline hover:text-link-hover font-medium transition-colors">
                 VA Disability Guide →
               </Link>
-              <Link href="/guides/military-pay" className="text-red-700 hover:text-red-800 font-medium transition-colors">
+       <Link href="/guides/military-pay" className="text-link underline hover:text-link-hover font-medium transition-colors">
                 Military Pay Guide →
               </Link>
             </div>
@@ -955,11 +955,11 @@ export default function VAHomeLoansGuidePage() {
                   className={`group bg-white rounded-xl border border-zinc-200 border-l-4 ${border} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 px-5 py-5 flex flex-col gap-3`}
                 >
                   <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">{label}</span>
-                  <p className="text-sm font-bold text-zinc-900 group-hover:text-red-700 transition-colors leading-snug">
+                  <p className="text-sm font-bold text-zinc-900 group-hover:text-link transition-colors leading-snug">
                     {title}
                   </p>
                   <p className="text-xs text-zinc-500 leading-relaxed flex-1">{description}</p>
-                  <span className="text-xs font-bold text-red-700 group-hover:text-red-800 transition-colors mt-auto">
+         <span className="text-xs font-bold text-link underline group-hover:text-link-hover transition-colors mt-auto">
                     Open calculator →
                   </span>
                 </HubLink>
@@ -981,11 +981,11 @@ export default function VAHomeLoansGuidePage() {
                     className={`group bg-white rounded-xl border border-zinc-200 border-l-4 ${border} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 px-5 py-5 flex flex-col gap-3`}
                   >
                     <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">{label}</span>
-                    <p className="text-sm font-bold text-zinc-900 group-hover:text-red-700 transition-colors leading-snug">
+                    <p className="text-sm font-bold text-zinc-900 group-hover:text-link transition-colors leading-snug">
                       {title}
                     </p>
                     <p className="text-xs text-zinc-500 leading-relaxed">{description}</p>
-                    <span className="text-xs font-bold text-red-700 group-hover:text-red-800 transition-colors mt-auto">
+          <span className="text-xs font-bold text-link underline group-hover:text-link-hover transition-colors mt-auto">
                       Read article →
                     </span>
                   </Link>

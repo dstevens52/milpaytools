@@ -140,17 +140,17 @@ export default function BahHubPage() {
             {noticeMode === 'next-year-status' && <Bah2027Notice />}
             {noticeMode === 'transition' && <BahTransitionNotice text={bahTransitionText(CURRENT_BAH_CONFIG, null)} />}
             <p className="text-xs mt-2" data-testid="bah-key-dates-link">
-              <Link href={KEY_DATES_HREF} className="font-medium text-red-700 hover:text-red-800 underline">
+              <Link href={KEY_DATES_HREF} className="font-medium text-link hover:text-link-hover underline">
                 See every 2027 key date →
               </Link>
             </p>
             <p className="text-xs mt-1" data-testid="bah-changes-hub-link">
-              <Link href="/bah/changes" className="font-medium text-red-700 hover:text-red-800 underline">
+              <Link href="/bah/changes" className="font-medium text-link hover:text-link-hover underline">
                 {`See which areas' BAH rose or fell for ${BAH_YEAR} →`}
               </Link>
             </p>
             <p className="text-xs mt-1" data-testid="bah-vs-rent-hub-link">
-              <Link href="/bah/vs-rent" className="font-medium text-red-700 hover:text-red-800 underline">
+              <Link href="/bah/vs-rent" className="font-medium text-link hover:text-link-hover underline">
                 {`See how ${BAH_YEAR} BAH compares with local rent →`}
               </Link>
             </p>
@@ -245,7 +245,7 @@ export default function BahHubPage() {
                 fromPageType="bah-hub"
                 toCalculator="va-loan"
                 placement="contextual"
-                className="text-red-700 hover:text-red-800 underline"
+                className="text-link hover:text-link-hover underline"
               >
                 VA loan calculator
               </TrackedLink>{' '}
@@ -319,7 +319,7 @@ export default function BahHubPage() {
             <p className="text-zinc-600 text-sm leading-relaxed mb-3">
               To estimate your full PCS entitlements — DLA, MALT mileage, per diem, TLE, and
               PPM/DITY net proceeds — see the{' '}
-              <a href="/calculators/pcs" className="text-blue-700 hover:underline font-medium">
+              <a href="/calculators/pcs" className="text-link hover:text-link-hover underline font-medium">
                 PCS Cost Estimator
               </a>
               .
@@ -327,7 +327,7 @@ export default function BahHubPage() {
             <p className="text-zinc-600 text-sm leading-relaxed">
               To compare total compensation — BAH, state income tax, CONUS COLA, and estimated
               take-home pay — between two specific duty stations, use the{' '}
-              <a href="/calculators/compare" className="text-blue-700 hover:underline font-medium">
+              <a href="/calculators/compare" className="text-link hover:text-link-hover underline font-medium">
                 Compare Your PCS Move
               </a>
               .
@@ -358,7 +358,7 @@ export default function BahHubPage() {
               href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 underline hover:text-blue-800"
+              className="text-link underline hover:text-link-hover"
             >
               DTMO BAH Rate Lookup
             </a>
@@ -377,7 +377,7 @@ export default function BahHubPage() {
           </div>
           <p className="mt-3 text-sm text-zinc-500">
             Looking for rates by base?{' '}
-            <a href="#stations" className="text-blue-700 hover:underline font-medium">
+            <a href="#stations" className="text-link hover:text-link-hover underline font-medium">
               Browse all BAH station pages →
             </a>
           </p>

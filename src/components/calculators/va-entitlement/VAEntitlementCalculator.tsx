@@ -234,7 +234,7 @@ export function VAEntitlementCalculator() {
             <a
               href={vaLoanHref(null)}
               onClick={() => fireDeepLinkEvent('va-entitlement-calculator', 'va-loan', { placement: 'result-card' })}
-              className="mt-2 inline-block font-semibold text-red-700 hover:text-red-800 underline"
+              className="mt-2 inline-block font-semibold text-link hover:text-link-hover underline"
               data-testid="ve-full-cta"
             >
               Estimate your payment with the VA loan calculator →
@@ -258,7 +258,7 @@ export function VAEntitlementCalculator() {
               </div>
               <p className="text-xs text-zinc-500">
                 On your COE, in the table &ldquo;Prior Loans charged to entitlement&rdquo;.{' '}
-                <a href={COE_URL} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline hover:text-blue-800">
+                <a href={COE_URL} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   How to request a COE (VA.gov)
                 </a>
               </p>

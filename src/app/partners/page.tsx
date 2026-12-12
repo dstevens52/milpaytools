@@ -226,7 +226,7 @@ export default function PartnersPage() {
 
           <Link
             href="/about"
-            className="text-sm font-semibold text-red-700 hover:text-red-800 transition-colors"
+      className="text-sm font-semibold text-link underline hover:text-link-hover transition-colors"
           >
             Learn more about us →
           </Link>
@@ -259,7 +259,7 @@ export default function PartnersPage() {
                       <div>
                         <Link
                           href={t.href}
-                          className="text-sm font-semibold text-red-700 hover:text-red-800 transition-colors"
+             className="text-sm font-semibold text-link underline hover:text-link-hover transition-colors"
                         >
                           {t.name}
                         </Link>
@@ -337,7 +337,7 @@ export default function PartnersPage() {
         <div className="mx-auto max-w-3xl">
           <Link
             href="/calculators"
-            className="text-sm font-semibold text-red-700 hover:text-red-800 transition-colors"
+      className="text-sm font-semibold text-link underline hover:text-link-hover transition-colors"
           >
             See all calculators and guides →
           </Link>
@@ -355,7 +355,7 @@ export default function PartnersPage() {
           <div className="flex flex-col sm:flex-row gap-4 text-sm">
             <Link
               href="/about"
-              className="font-medium text-red-700 hover:text-red-800 transition-colors"
+       className="font-medium text-link underline hover:text-link-hover transition-colors"
             >
               Learn more about why we built this →
             </Link>

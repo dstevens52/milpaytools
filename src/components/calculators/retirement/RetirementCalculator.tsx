@@ -765,7 +765,7 @@ export function RetirementCalculator() {
             <h3 className="font-semibold text-zinc-900 text-base">BRS vs. High-3 Comparison</h3>
             <button
               onClick={() => setShowComparison((v) => !v)}
-              className="text-sm text-red-700 font-medium hover:text-red-800"
+       className="text-sm text-link underline font-medium hover:text-link-hover"
             >
               {showComparison ? 'Hide ▲' : 'Show ▼'}
             </button>

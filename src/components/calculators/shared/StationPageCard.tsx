@@ -30,7 +30,7 @@ function StationLink({
           <><strong>{page.name}</strong>{' '}housing guide — local rents, neighborhoods &amp; BAH analysis</>
         )}
       </span>
-      <span className="flex-none text-red-600">→</span>
+      <span className="flex-none text-link">→</span>
     </Link>
   );
 }

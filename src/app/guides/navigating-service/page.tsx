@@ -160,7 +160,7 @@ export default function NavigatingServicePage() {
               <p className="text-[11px] text-zinc-400 font-medium">{EX.label}</p>
               <Link
                 href="/calculators/compare"
-                className="text-[11px] font-semibold text-red-700 hover:text-red-800 flex-none"
+        className="text-[11px] font-semibold text-link underline hover:text-link-hover flex-none"
               >
                 Compare stations →
               </Link>

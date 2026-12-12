@@ -290,7 +290,7 @@ export default function PayRaisePage() {
             {jumpLinks.map((l, i) => (
               <span key={l.href}>
                 {i > 0 && <span className="text-zinc-400" aria-hidden="true">{' · '}</span>}
-                <a href={l.href} className="whitespace-nowrap font-medium text-red-700 underline-offset-2 hover:underline">
+                <a href={l.href} className="whitespace-nowrap font-medium text-link underline-offset-2 underline hover:text-link-hover">
                   {l.label}
                 </a>
               </span>
@@ -425,19 +425,19 @@ export default function PayRaisePage() {
           <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-3">Related</p>
           <ul className="space-y-2 text-sm">
             <li>
-              <Link href="/pay" className="text-blue-700 underline hover:text-blue-800">2026 Military Pay Charts</Link>{' '}
+              <Link href="/pay" className="text-link underline hover:text-link-hover">2026 Military Pay Charts</Link>{' '}
               <span className="text-zinc-500">— official 2026 tables and pay by rank</span>
             </li>
             <li>
-              <Link href="/calculators/total-compensation" className="text-blue-700 underline hover:text-blue-800">Total Compensation Calculator</Link>{' '}
+              <Link href="/calculators/total-compensation" className="text-link underline hover:text-link-hover">Total Compensation Calculator</Link>{' '}
               <span className="text-zinc-500">— base pay plus BAH, BAS and TSP match</span>
             </li>
             <li>
-              <Link href="/va-disability-rates" className="text-blue-700 underline hover:text-blue-800">2027 VA Disability Rates</Link>{' '}
+              <Link href="/va-disability-rates" className="text-link underline hover:text-link-hover">2027 VA Disability Rates</Link>{' '}
               <span className="text-zinc-500">{vaRatesPageLinkBlurb()}</span>
             </li>
             <li>
-              <Link href="/blog/2026-military-pay-raise-explained" className="text-blue-700 underline hover:text-blue-800">2026 Military Pay Raise Explained</Link>{' '}
+              <Link href="/blog/2026-military-pay-raise-explained" className="text-link underline hover:text-link-hover">2026 Military Pay Raise Explained</Link>{' '}
               <span className="text-zinc-500">— what the 3.8% raise meant in dollars</span>
             </li>
           </ul>

@@ -165,7 +165,7 @@ function AreaName({ row }: { row: BahChangeRow }) {
   return (
     <>
       {row.station ? (
-        <Link href={`/bah/${row.station.slug}`} className="text-blue-700 underline hover:text-blue-800">
+        <Link href={`/bah/${row.station.slug}`} className="text-link underline hover:text-link-hover">
           {breakable(row.name)}
         </Link>
       ) : (
@@ -270,13 +270,13 @@ function RegionsSection() {
       {states && <p className="text-sm text-zinc-800 mt-2" data-testid="bah-regions-states">{states}</p>}
       <p className="text-xs text-zinc-600 mt-2 leading-relaxed" data-testid="bah-regions-note">
         {`${bahRegionsNote(REGIONS)} Source: `}
-        <a href={DTMO_BAH_LOOKUP_URL} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+        <a href={DTMO_BAH_LOOKUP_URL} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
           {`DTMO ${C.priorYear} and ${C.year} BAH rates`}
         </a>
         {rent && (
           <>
             {'; '}
-            <a href={HUD_SAFMR_URL} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+            <a href={HUD_SAFMR_URL} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
               {`HUD FY${rent.prior} and FY${rent.current} Small Area Fair Market Rents`}
             </a>
           </>
@@ -298,13 +298,13 @@ function CountyCostGroups() {
       <h2 id="ccg-h" className="text-xl font-semibold text-zinc-900 mb-1">{BAH_CCG_HEADING}</h2>
       <p className="text-sm text-zinc-800 leading-relaxed mb-2 max-w-3xl" data-testid="bah-ccg-intro">
         {intro.before}
-        <a href={DTMO_CCG_FAQ.url} target="_blank" rel="noopener noreferrer" title={DTMO_CCG_FAQ.label} className="underline text-blue-700 hover:text-blue-800">
+        <a href={DTMO_CCG_FAQ.url} target="_blank" rel="noopener noreferrer" title={DTMO_CCG_FAQ.label} className="underline text-link hover:text-link-hover">
           {intro.linkText}
         </a>
         {intro.after}
       </p>
       <p className="text-sm mb-3">
-        <Link href="/bah" className="font-semibold text-red-700 underline hover:text-red-800" data-testid="bah-ccg-calculator-link">
+        <Link href="/bah" className="font-semibold text-link underline hover:text-link-hover" data-testid="bah-ccg-calculator-link">
           {"Find your ZIP's tier: BAH calculator →"}
         </Link>
       </p>
@@ -399,7 +399,7 @@ export default function BahChangesPage() {
           <p className="text-sm sm:text-[15px] text-zinc-800 leading-relaxed mb-3 max-w-3xl" data-testid="bah-changes-lead">
             {lead.before}
             {lead.linkText && lead.sourceUrl && (
-              <a href={lead.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+              <a href={lead.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
                 {lead.linkText}
               </a>
             )}
@@ -410,7 +410,7 @@ export default function BahChangesPage() {
             {JUMP_LINKS.map((l, i) => (
               <span key={l.href}>
                 {i > 0 && <span className="text-zinc-400" aria-hidden="true">{' · '}</span>}
-                <a href={l.href} className="whitespace-nowrap font-medium text-red-700 underline-offset-2 hover:underline">
+                <a href={l.href} className="whitespace-nowrap font-medium text-link underline-offset-2 underline hover:text-link-hover">
                   {l.label}
                 </a>
               </span>
@@ -445,7 +445,7 @@ export default function BahChangesPage() {
                   <p className="text-2xl font-extrabold text-zinc-900">{`${C.release.avgIncreasePct < 0 ? '−' : '+'}${Math.abs(C.release.avgIncreasePct)}%`}</p>
                   <p className="text-xs text-zinc-600 mt-1">
                     {`DoD's average increase for ${C.year}, all pay grades. `}
-                    <a href={C.release.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+                    <a href={C.release.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
                       {C.release.sourceLabel}
                     </a>
                   </p>
@@ -516,7 +516,7 @@ export default function BahChangesPage() {
             <p className="text-sm font-semibold text-zinc-900 mb-1">Already stationed in an area that went down?</p>
             <p className="text-sm text-zinc-800 leading-relaxed">{protection.join(' ')}</p>
             <p className="text-sm mt-2">
-              <Link href="/bah" className="font-semibold text-red-700 underline hover:text-red-800">
+              <Link href="/bah" className="font-semibold text-link underline hover:text-link-hover">
                 Look up your BAH by ZIP code and pay grade →
               </Link>
             </p>
@@ -525,7 +525,7 @@ export default function BahChangesPage() {
             <a
               href={bahRankingImageUrl('changes', C.year, true)}
               download={bahRankingFilename('changes', C.year)}
-              className="font-medium text-red-700 underline hover:text-red-800"
+              className="font-medium text-link underline hover:text-link-hover"
             >
               Download the top 10 increases and decreases as an image (PNG) →
             </a>
@@ -563,19 +563,19 @@ export default function BahChangesPage() {
           <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-3">Related</p>
           <ul className="space-y-2 text-sm">
             <li>
-              <Link href="/bah" className="text-blue-700 underline hover:text-blue-800">BAH Calculator</Link>{' '}
+              <Link href="/bah" className="text-link underline hover:text-link-hover">BAH Calculator</Link>{' '}
               <span className="text-zinc-500">{`— your ${C.year} rate by ZIP code, pay grade and dependency status`}</span>
             </li>
             <li>
-              <Link href="/bah#stations" className="text-blue-700 underline hover:text-blue-800">BAH by duty station</Link>{' '}
+              <Link href="/bah#stations" className="text-link underline hover:text-link-hover">BAH by duty station</Link>{' '}
               <span className="text-zinc-500">— every grade, with and without dependents, for major installations</span>
             </li>
             <li>
-              <Link href="/bah/vs-rent" className="text-blue-700 underline hover:text-blue-800" data-testid="bah-changes-vs-rent-link">BAH vs local rent</Link>{' '}
+              <Link href="/bah/vs-rent" className="text-link underline hover:text-link-hover" data-testid="bah-changes-vs-rent-link">BAH vs local rent</Link>{' '}
               <span className="text-zinc-500">{`— ${C.year} BAH compared with HUD 2-bedroom rent in every housing area`}</span>
             </li>
             <li>
-              <Link href="/pay/raise" className="text-blue-700 underline hover:text-blue-800">2027 Military Pay Raise</Link>{' '}
+              <Link href="/pay/raise" className="text-link underline hover:text-link-hover">2027 Military Pay Raise</Link>{' '}
               <span className="text-zinc-500">— 2027 basic pay and the key dates calendar</span>
             </li>
           </ul>
@@ -585,7 +585,7 @@ export default function BahChangesPage() {
           <p className="font-semibold text-slate-600 mb-1">Disclaimer</p>
           <p>
             {`These are DTMO's published BAH rates, shown for education. Your BAH depends on your duty station, pay grade and dependency status; verify it with your finance office or the `}
-            <a href={DTMO_BAH_LOOKUP_URL} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+            <a href={DTMO_BAH_LOOKUP_URL} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
               DTMO BAH Rate Lookup
             </a>
             . MilPayTools is not affiliated with the Department of Defense.

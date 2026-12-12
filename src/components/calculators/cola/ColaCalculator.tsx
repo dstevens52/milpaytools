@@ -69,7 +69,7 @@ export function ColaCalculator() {
       href={`#${COLA_AREA_TABLE_ID}`}
       onClick={showAreaTable}
       data-testid="cola-area-list-link"
-      className="font-medium text-blue-700 underline hover:text-blue-800"
+      className="font-medium text-link underline hover:text-link-hover"
     >
       {label}
     </a>
@@ -85,7 +85,7 @@ export function ColaCalculator() {
         <h2 className="text-lg font-semibold text-zinc-900 mb-2">CONUS COLA Lookup</h2>
         <p className="text-sm text-zinc-600 mb-5" data-testid="cola-overseas-line">
           {COLA_OVERSEAS_LINE.text}{' '}
-          <Link href={COLA_OVERSEAS_LINE.href} className="font-medium text-blue-700 underline hover:text-blue-800">
+          <Link href={COLA_OVERSEAS_LINE.href} className="font-medium text-link underline hover:text-link-hover">
             {COLA_OVERSEAS_LINE.linkLabel}
           </Link>
         </p>
@@ -137,7 +137,7 @@ export function ColaCalculator() {
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed">
               BAH still applies at every CONUS duty station.{' '}
-              <Link href="/bah" className="text-blue-700 underline hover:text-blue-800">
+              <Link href="/bah" className="text-link underline hover:text-link-hover">
                 Look up your BAH for this ZIP →
               </Link>
             </p>
@@ -191,7 +191,7 @@ export function ColaCalculator() {
               <span className="text-zinc-800">
                 <strong>{station.name}</strong>{' '}housing guide — local rents, neighborhoods &amp; BAH analysis
               </span>
-              <span className="flex-none text-red-600">→</span>
+              <span className="flex-none text-link">→</span>
             </Link>
           </div>
         )}

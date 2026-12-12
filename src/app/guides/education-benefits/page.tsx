@@ -163,7 +163,7 @@ const ACCORDION = [
           <li><strong className="text-zinc-800">Book stipend:</strong> Up to $1,000/year.</li>
           <li><strong className="text-zinc-800">Entitlement:</strong> 36 months (4 academic years).</li>
         </ul>
-        <Link href="/calculators/education" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/education" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Calculate your GI Bill value by school →
         </Link>
       </div>
@@ -222,7 +222,7 @@ const ACCORDION = [
         <p>
           Don&apos;t choose a school just for MHA — choose a strong program with good career outcomes — but do include MHA in your real cost-of-attendance comparison.
         </p>
-        <Link href="/blog/post-911-gi-bill-explained-2026" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/blog/post-911-gi-bill-explained-2026" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           GI Bill housing allowance: why your school ZIP code matters →
         </Link>
       </div>
@@ -248,7 +248,7 @@ const ACCORDION = [
           A veteran who uses VR&amp;E to complete a bachelor&apos;s degree can then use their full
           36 months of GI Bill for graduate school or transfer it to a dependent.
         </p>
-        <Link href="/blog/vre-chapter-31-vs-gi-bill" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/blog/vre-chapter-31-vs-gi-bill" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           VR&E Chapter 31 vs GI Bill: which to use first →
         </Link>
       </div>
@@ -283,7 +283,7 @@ const ACCORDION = [
           The exception: if your service ends before completing a degree you started on TA, the
           remaining TA can&apos;t be used — but GI Bill can pick up where TA left off.
         </p>
-        <Link href="/blog/tuition-assistance-and-gi-bill-together" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/blog/tuition-assistance-and-gi-bill-together" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           GI Bill vs Tuition Assistance: which to use first →
         </Link>
       </div>
@@ -335,7 +335,7 @@ const ACCORDION = [
           MHA rate, not the online flat rate. This distinction matters significantly for programs
           that offer both in-person and remote options.
         </p>
-        <Link href="/calculators/education" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/education" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Compare MHA for in-person vs online →
         </Link>
       </div>
@@ -369,7 +369,7 @@ const ACCORDION = [
         <p className="text-xs text-zinc-500 bg-zinc-50 border border-zinc-200 rounded px-3 py-2">
           <strong className="text-zinc-700">Rudisill / 48-month note:</strong> Some veterans who qualify for both MGIB-AD and Post-9/11 GI Bill based on multiple qualifying periods of service may be eligible for up to 48 months of total education benefits under the Rudisill decision. This is situation-specific — verify with VA before choosing a benefit.
         </p>
-        <Link href="/calculators/education" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/education" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Compare GI Bill vs MGIB for your situation →
         </Link>
       </div>
@@ -391,7 +391,7 @@ const ACCORDION = [
           <li>Is at least one class in person? (Online-only enrollment uses a lower national MHA rate, not the school ZIP code rate.)</li>
         </ul>
         <p>These questions matter before you enroll, not after. A program that fails on career outcomes or credit transferability can cost GI Bill months with little return.</p>
-        <Link href="/calculators/education" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/education" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Compare education benefits by school →
         </Link>
       </div>
@@ -425,7 +425,7 @@ const ACCORDION = [
             months for transfer or a later program.
           </li>
         </ul>
-        <Link href="/calculators/education" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/education" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Model your complete education benefits strategy →
         </Link>
       </div>
@@ -613,7 +613,7 @@ export default function EducationBenefitsGuidePage() {
                 </div>
                 <div className="px-5 py-4 flex flex-col flex-1">
                   <p className="text-sm text-zinc-600 leading-relaxed flex-1 mb-5">{description}</p>
-                  <Link href={href} className="text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+         <Link href={href} className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                     {cta}
                   </Link>
                 </div>
@@ -694,7 +694,7 @@ export default function EducationBenefitsGuidePage() {
                   <p className="text-2xl font-bold tabular-nums text-red-700">{`+${fmtUsd(MHA_DIFF_4YR)}`}</p>
                 </div>
                 <div className="px-5 pb-4">
-                  <Link href="/calculators/education" className="text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+         <Link href="/calculators/education" className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                     Compare your schools →
                   </Link>
                 </div>
@@ -725,7 +725,7 @@ export default function EducationBenefitsGuidePage() {
             {ACCORDION.map(({ question, content }) => (
               <details key={question} className="group py-1">
                 <summary className="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <span className="text-base font-semibold text-zinc-900 group-open:text-red-700 transition-colors pr-4">
+                  <span className="text-base font-semibold text-zinc-900 transition-colors pr-4">
                     {question}
                   </span>
                   <svg
@@ -753,10 +753,10 @@ export default function EducationBenefitsGuidePage() {
               ← Back to all guides
             </Link>
             <div className="flex items-center gap-4 text-sm">
-              <Link href="/guides/va-disability" className="text-red-700 hover:text-red-800 font-medium transition-colors">
+       <Link href="/guides/va-disability" className="text-link underline hover:text-link-hover font-medium transition-colors">
                 VA Disability Guide →
               </Link>
-              <Link href="/guides/military-pay" className="text-red-700 hover:text-red-800 font-medium transition-colors">
+       <Link href="/guides/military-pay" className="text-link underline hover:text-link-hover font-medium transition-colors">
                 Military Pay Guide →
               </Link>
             </div>
@@ -786,11 +786,11 @@ export default function EducationBenefitsGuidePage() {
                 className={`group bg-white rounded-xl border border-zinc-200 border-l-4 ${border} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 px-5 py-5 flex flex-col gap-3`}
               >
                 <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">{label}</span>
-                <p className="text-sm font-bold text-zinc-900 group-hover:text-red-700 transition-colors leading-snug">
+                <p className="text-sm font-bold text-zinc-900 group-hover:text-link transition-colors leading-snug">
                   {title}
                 </p>
                 <p className="text-xs text-zinc-500 leading-relaxed">{description}</p>
-                <span className="text-xs font-bold text-red-700 group-hover:text-red-800 transition-colors mt-auto">
+        <span className="text-xs font-bold text-link underline group-hover:text-link-hover transition-colors mt-auto">
                   Read article →
                 </span>
               </Link>

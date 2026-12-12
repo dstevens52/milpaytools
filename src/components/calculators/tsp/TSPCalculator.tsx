@@ -752,7 +752,7 @@ export function TSPCalculator() {
       <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4 text-sm text-zinc-600">
         <span className="font-semibold text-zinc-800">Deploying to a combat zone?</span>{' '}
         The{' '}
-        <a href="/calculators/deployment" className="text-blue-700 hover:underline font-medium">
+        <a href="/calculators/deployment" className="text-link hover:text-link-hover underline font-medium">
           Deployment Pay Calculator
         </a>{' '}
         {`models the full picture — CZTE tax savings, the elevated annual additions limit (${fmt(TSP_CONSTANTS_2026.annualAdditionsLimit)} for 2026; ${fmt(TSP_CONSTANTS_2027.annualAdditionsLimit)} for 2027), with Roth still capped at the elective deferral limit (${fmt(TSP_CONSTANTS_2026.electiveDeferralLimit)} for 2026; ${fmt(TSP_CONSTANTS_2027.electiveDeferralLimit)} for 2027) — excess goes to traditional tax-exempt — SDP interest,`}

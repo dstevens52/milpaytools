@@ -572,7 +572,7 @@ export function VALoanCalculator() {
               <p className="text-xs mt-1">
                 <a
                   href={`/calculators/va-entitlement?fee=${feeStatus}`}
-                  className="font-semibold text-blue-700 hover:text-blue-800 underline"
+                  className="font-semibold text-link hover:text-link-hover underline"
                   data-testid="vl-entitlement-link"
                 >
                   Still have a VA loan on another home? Check your remaining entitlement →
@@ -830,7 +830,7 @@ export function VALoanCalculator() {
               It is not an insurance premium and does not accrue interest on its own (though financing it adds to your loan balance).
             </p>
             <p className="text-sm text-zinc-600">
-              <a href="/calculators/va-disability" className="text-blue-700 hover:text-blue-800 underline">
+              <a href="/calculators/va-disability" className="text-link hover:text-link-hover underline">
                 Not sure about your rating? Calculate your combined VA disability rating →
               </a>
             </p>

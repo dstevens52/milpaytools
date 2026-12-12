@@ -77,7 +77,7 @@ export function TricareCostTable({ name }: { name: TableName }) {
           {t.source && (
             <p>
               Source:{' '}
-              <a href={t.source.url} className="text-red-700 hover:underline" rel="noopener">
+              <a href={t.source.url} className="text-link underline hover:text-link-hover" rel="noopener">
                 {t.source.title}
               </a>
             </p>

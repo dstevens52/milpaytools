@@ -613,7 +613,7 @@ export function CompareCalculator() {
                           href={COLA_SOURCE.rateLookupUrl}
                           target="_blank"
                           rel="noopener"
-                          className="text-blue-700 underline hover:text-blue-800"
+                          className="text-link underline hover:text-link-hover"
                         >
                           DTMO rate lookup
                         </a>
@@ -719,7 +719,7 @@ export function CompareCalculator() {
                 >
                   <span className="text-xl flex-none">{icon}</span>
                   <div>
-                    <p className="text-sm font-semibold text-zinc-900 group-hover:text-red-700 transition-colors">
+                    <p className="text-sm font-semibold text-zinc-900 group-hover:text-link transition-colors">
                       {title}
                     </p>
                     <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">{desc}</p>

@@ -260,11 +260,11 @@ function ResourceCard({
       rel={external ? 'noopener noreferrer' : undefined}
       className="group flex flex-col rounded-lg border border-zinc-200 bg-white p-5 hover:shadow-md hover:border-zinc-300 transition-all duration-150"
     >
-      <h3 className="font-semibold text-zinc-900 group-hover:text-red-700 transition-colors mb-2 leading-snug">
+      <h3 className="font-semibold text-zinc-900 group-hover:text-link transition-colors mb-2 leading-snug">
         {title}
       </h3>
       <p className="text-sm text-zinc-600 leading-relaxed flex-1">{description}</p>
-      <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-red-700">
+      <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-link">
         {external ? 'Visit site' : 'Open'} <span aria-hidden>→</span>
       </span>
     </Link>
@@ -298,7 +298,7 @@ function PhaseAccordionSummary({
         <span className="text-sm font-semibold text-red-700 bg-red-50 border border-red-100 rounded-full px-3 py-1">
           {timeframe}
         </span>
-        <span className="text-xl font-bold text-zinc-900 group-open:text-red-700 transition-colors">
+        <span className="text-xl font-bold text-zinc-900 transition-colors">
           {title}
         </span>
       </div>
@@ -439,7 +439,7 @@ export default function TransitionPage() {
               <div className="flex-1 px-4 py-3 bg-zinc-50 flex items-center">
                 <Link
                   href="/calculators/total-compensation"
-                  className="text-[11px] font-semibold text-red-700 hover:text-red-800 transition-colors"
+         className="text-[11px] font-semibold text-link underline hover:text-link-hover transition-colors"
                 >
                   Calculate yours →
                 </Link>
@@ -601,13 +601,13 @@ export default function TransitionPage() {
                   <div className="mt-3 flex flex-col gap-1.5">
                     <Link
                       href={href}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-800 transition-colors"
+           className="inline-flex items-center gap-1 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
                     >
                       Open <span aria-hidden>→</span>
                     </Link>
                     <Link
                       href={secondaryHref}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-800 transition-colors"
+           className="inline-flex items-center gap-1 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
                     >
                       {secondaryLabel}
                     </Link>
@@ -621,12 +621,12 @@ export default function TransitionPage() {
                 >
                   <div className="flex items-center gap-2.5 mb-3">
                     <span className="text-xl" aria-hidden>{icon}</span>
-                    <h3 className="font-semibold text-zinc-900 group-hover:text-red-700 transition-colors leading-snug text-sm">
+                    <h3 className="font-semibold text-zinc-900 group-hover:text-link transition-colors leading-snug text-sm">
                       {title}
                     </h3>
                   </div>
                   <p className="text-sm text-zinc-600 leading-relaxed flex-1">{description}</p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-red-700">
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-link">
                     Open <span aria-hidden>→</span>
                   </span>
                 </Link>
@@ -838,7 +838,7 @@ export default function TransitionPage() {
                             href={href}
                             target={external ? '_blank' : undefined}
                             rel={external ? 'noopener noreferrer' : undefined}
-                            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-800 transition-colors"
+              className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
                           >
                             {external ? 'Visit VA.gov' : 'Open calculator'}{' '}
                             <span aria-hidden>→</span>
@@ -883,7 +883,7 @@ export default function TransitionPage() {
                 href="/transition/worksheet"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900 transition-colors"
+                className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
               >
                 <svg
                   className="w-3.5 h-3.5"

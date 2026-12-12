@@ -117,7 +117,7 @@ export function BahKitView({ kit }: { kit: BahKitData }) {
         <Section title="For your clients" testId="kit-clients">
           <p className="text-sm text-zinc-700">
             Anyone can look up their exact rate here:{' '}
-            <Link href={kit.pageHref} className="font-medium text-red-700 hover:text-red-800 underline">
+            <Link href={kit.pageHref} className="font-medium text-link hover:text-link-hover underline">
               {`${name} BAH rates`}
             </Link>
           </p>
@@ -126,7 +126,7 @@ export function BahKitView({ kit }: { kit: BahKitData }) {
         {/* 7. Other markets */}
         <Section title="Other markets" testId="kit-other-markets">
           <p className="text-sm text-zinc-700">
-            <Link href="/bah/changes" className="font-medium text-red-700 hover:text-red-800 underline">
+            <Link href="/bah/changes" className="font-medium text-link hover:text-link-hover underline">
               {`See every housing area's change from ${priorYear} to ${year}`}
             </Link>
           </p>

@@ -153,7 +153,7 @@ const ACCORDION = [
           If you&apos;re unsure which system you&apos;re on: your LES will show TSP matching
           contributions if you&apos;re on BRS. You can also verify through your MyPay account.
         </p>
-        <Link href="/blog/brs-vs-high-3-difference" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/blog/brs-vs-high-3-difference" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Full BRS vs. High-3 comparison →
         </Link>
       </div>
@@ -189,9 +189,9 @@ const ACCORDION = [
           <strong className="text-zinc-800">BRS pension formula:</strong>{' '}2.0% × years of service × High-3 average base pay. At 20 years, that equals 40% of the High-3 average — compared to 50% under High-3&apos;s 2.5% multiplier. BRS compensates for the lower pension with government TSP contributions over a career.
         </p>
         <p>
-          New to how retirement pay works? <Link href="/blog/how-military-retirement-works" className="font-medium text-red-700 hover:text-red-800 transition-colors">How Military Retirement Works: The Basics</Link> covers the 20-year requirement, when retirement pay begins, COLA and retiree TRICARE.
+     New to how retirement pay works? <Link href="/blog/how-military-retirement-works" className="font-medium text-link underline hover:text-link-hover transition-colors">How Military Retirement Works: The Basics</Link> covers the 20-year requirement, when retirement pay begins, COLA and retiree TRICARE.
         </p>
-        <Link href="/calculators/retirement" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/retirement" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Calculate your pension projection →
         </Link>
       </div>
@@ -218,7 +218,7 @@ const ACCORDION = [
         <p>
           <strong className="text-zinc-800">2027 contribution limits</strong> (announced by the IRS on
           November 12, 2026 in{' '}
-          <a href="https://www.irs.gov/pub/irs-drop/n-26-66.pdf" target="_blank" rel="noopener noreferrer" className="text-blue-700 underline">IRS Notice 2026-66</a>;
+          <a href="https://www.irs.gov/pub/irs-drop/n-26-66.pdf" target="_blank" rel="noopener noreferrer" className="text-link hover:text-link-hover underline">IRS Notice 2026-66</a>;
           they apply to contributions made from January 1, 2027):
         </p>
         <ul className="space-y-1 pl-4 list-disc">
@@ -235,7 +235,7 @@ const ACCORDION = [
           <li><strong className="text-zinc-800">I Fund:</strong> International equities index</li>
           <li><strong className="text-zinc-800">L Funds:</strong> Lifecycle funds, automatically adjust allocation by target retirement date</li>
         </ul>
-        <Link href="/calculators/tsp" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/tsp" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Project your TSP balance at retirement →
         </Link>
       </div>
@@ -278,7 +278,7 @@ const ACCORDION = [
             retirement income picture.
           </li>
         </ul>
-        <Link href="/blog/roth-tsp-deployment-strategy" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/blog/roth-tsp-deployment-strategy" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           The Roth TSP deployment strategy →
         </Link>
       </div>
@@ -301,7 +301,7 @@ const ACCORDION = [
           $28–$97/month depending on grade. For an E-5 at $4,110/month (6 years of service),
           that&apos;s roughly $41/month or $493/year in forfeited government contributions.
         </p>
-        <Link href="/calculators/tsp" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/tsp" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Model your TSP matching over a career →
         </Link>
       </div>
@@ -331,13 +331,13 @@ const ACCORDION = [
           final military base pay.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 pt-1">
-          <Link href="/calculators/retirement" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/calculators/retirement" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Calculate your lifetime pension value →
           </Link>
-          <Link href="/blog/what-walking-away-at-12-years-costs" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/blog/what-walking-away-at-12-years-costs" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             What leaving at 12 years costs →
           </Link>
-          <Link href="/calculators/healthcare-comparison" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/calculators/healthcare-comparison" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             See what replacing TRICARE costs on the civilian side →
           </Link>
         </div>
@@ -369,10 +369,10 @@ const ACCORDION = [
           through your branch&apos;s finance center.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 pt-1">
-          <Link href="/calculators/va-disability" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/calculators/va-disability" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             VA Disability Calculator →
           </Link>
-          <Link href="/blog/crdp-vs-crsc-military-retirement" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/blog/crdp-vs-crsc-military-retirement" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             CRDP vs CRSC: which pays more? →
           </Link>
         </div>
@@ -522,7 +522,7 @@ export default function RetirementTspGuidePage() {
                 </div>
                 <div className="px-5 py-4 flex flex-col flex-1">
                   <p className="text-sm text-zinc-600 leading-relaxed flex-1 mb-5">{description}</p>
-                  <Link href={href} className="text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+         <Link href={href} className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                     {cta}
                   </Link>
                 </div>
@@ -589,7 +589,7 @@ export default function RetirementTspGuidePage() {
                   </div>
                 </div>
                 <div className="px-5 pb-4">
-                  <Link href="/calculators/retirement" className="text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+         <Link href="/calculators/retirement" className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                     Project your retirement →
                   </Link>
                 </div>
@@ -623,7 +623,7 @@ export default function RetirementTspGuidePage() {
             {ACCORDION.map(({ question, content }) => (
               <details key={question} className="group py-1">
                 <summary className="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <span className="text-base font-semibold text-zinc-900 group-open:text-red-700 transition-colors pr-4">
+                  <span className="text-base font-semibold text-zinc-900 transition-colors pr-4">
                     {question}
                   </span>
                   <svg
@@ -651,10 +651,10 @@ export default function RetirementTspGuidePage() {
               ← Back to all guides
             </Link>
             <div className="flex items-center gap-4 text-sm">
-              <Link href="/guides/va-disability" className="text-red-700 hover:text-red-800 font-medium transition-colors">
+       <Link href="/guides/va-disability" className="text-link underline hover:text-link-hover font-medium transition-colors">
                 VA Disability Guide →
               </Link>
-              <Link href="/guides/military-pay" className="text-red-700 hover:text-red-800 font-medium transition-colors">
+       <Link href="/guides/military-pay" className="text-link underline hover:text-link-hover font-medium transition-colors">
                 Military Pay Guide →
               </Link>
             </div>
@@ -684,11 +684,11 @@ export default function RetirementTspGuidePage() {
                 className={`group bg-white rounded-xl border border-zinc-200 border-l-4 ${border} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 px-5 py-5 flex flex-col gap-3`}
               >
                 <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">{label}</span>
-                <p className="text-sm font-bold text-zinc-900 group-hover:text-red-700 transition-colors leading-snug">
+                <p className="text-sm font-bold text-zinc-900 group-hover:text-link transition-colors leading-snug">
                   {title}
                 </p>
                 <p className="text-xs text-zinc-500 leading-relaxed">{description}</p>
-                <span className="text-xs font-bold text-red-700 group-hover:text-red-800 transition-colors mt-auto">
+        <span className="text-xs font-bold text-link underline group-hover:text-link-hover transition-colors mt-auto">
                   Read article →
                 </span>
               </Link>

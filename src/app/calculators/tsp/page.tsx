@@ -360,7 +360,7 @@ export default function TSPPage() {
               href="https://www.tsp.gov"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 underline"
+              className="text-link hover:text-link-hover underline"
             >
               Visit TSP.gov
             </a>{' '}
@@ -370,7 +370,7 @@ export default function TSPPage() {
               href="https://www.tsp.gov/making-contributions/contribution-limits/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 underline"
+              className="text-link hover:text-link-hover underline"
             >
               TSP.gov
             </a>{' '}

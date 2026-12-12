@@ -320,7 +320,7 @@ export default function DualMilitaryBAHPage() {
               File your JSAR early in the assignment cycle — typically 18–24 months before your
               projected rotation date. Both members must submit requests through their respective
               branch assignment offices. See the{' '}
-              <a href="/guides/pcs" className="text-blue-700 hover:underline font-medium">
+              <a href="/guides/pcs" className="text-link hover:text-link-hover underline font-medium">
                 PCS &amp; Duty Station Guide
               </a>{' '}
               for more on navigating assignments as a dual military couple.
@@ -353,7 +353,7 @@ export default function DualMilitaryBAHPage() {
           </p>
           <a
             href="/blog/dual-military-financial-strategies"
-            className="text-sm font-medium text-blue-800 hover:text-blue-900 hover:underline"
+            className="text-sm font-medium text-link hover:text-link-hover underline"
           >
             Dual Military Financial Strategies: Making Two Incomes Work →
           </a>
@@ -380,7 +380,7 @@ export default function DualMilitaryBAHPage() {
               href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/BAH-Rate-Lookup/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 underline hover:text-blue-800"
+              className="text-link underline hover:text-link-hover"
             >
               DTMO BAH Rate Lookup
             </a>

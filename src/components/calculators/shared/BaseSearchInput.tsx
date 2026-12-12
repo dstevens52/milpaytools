@@ -242,12 +242,12 @@ export function BaseSearchInput({
                   href={l.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-blue-700 underline hover:text-blue-800"
+                  className="font-medium text-link underline hover:text-link-hover"
                 >
                   {l.label}
                 </a>
               ) : (
-                <Link key={l.href} href={l.href} className="font-medium text-blue-700 underline hover:text-blue-800">
+                <Link key={l.href} href={l.href} className="font-medium text-link underline hover:text-link-hover">
                   {l.label}
                 </Link>
               ),

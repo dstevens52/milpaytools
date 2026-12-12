@@ -76,7 +76,7 @@ export function StationCards({ cards }: { cards: StationCard[] }) {
                 data-station-slug={s.slug}
                 className="bg-white rounded-lg border border-zinc-200 p-4 hover:border-zinc-300 hover:shadow-sm transition-all group"
               >
-                <p className="font-semibold text-zinc-900 text-sm group-hover:text-red-700 transition-colors mb-0.5">
+                <p className="font-semibold text-zinc-900 text-sm group-hover:text-link transition-colors mb-0.5">
                   {s.name}
                 </p>
                 {s.formerName && (

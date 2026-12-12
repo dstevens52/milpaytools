@@ -17,7 +17,7 @@ import {
 } from '@/data/bah/rateProtection';
 import { formatIsoDate } from '@/lib/calculations/payRaise';
 
-const ext = { target: '_blank', rel: 'noopener noreferrer', className: 'underline text-blue-700 hover:text-blue-800' } as const;
+const ext = { target: '_blank', rel: 'noopener noreferrer', className: 'underline text-link hover:text-link-hover' } as const;
 
 /**
  * /bah "#2027": release status, DoD's increase history, how BAH is set, the pay
@@ -56,7 +56,7 @@ export function Bah2027Section() {
         {/* Once the rates are loaded, /bah/changes has every area's 2027 rate and change. */}
         {mode === 'loaded' && (
           <p className="text-sm mt-2" data-testid="bah-2027-changes-link">
-            <Link href="/bah/changes" className="font-medium text-red-700 hover:text-red-800 underline">
+            <Link href="/bah/changes" className="font-medium text-link hover:text-link-hover underline">
               2027 BAH rates and changes for every housing area →
             </Link>
           </p>
@@ -122,7 +122,7 @@ export function Bah2027Section() {
         <p className="text-sm text-zinc-600 leading-relaxed">
           BAH is set from housing costs by location, pay grade and dependency status. The 2027
           basic pay raise doesn&apos;t change it.{' '}
-          <Link href="/pay/raise" className="font-medium text-red-700 hover:text-red-800 underline">
+          <Link href="/pay/raise" className="font-medium text-link hover:text-link-hover underline">
             See the 2027 pay raise →
           </Link>
         </p>

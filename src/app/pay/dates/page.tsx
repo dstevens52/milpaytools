@@ -61,7 +61,7 @@ export const metadata: Metadata = {
 
 const th = 'px-3 py-2.5 font-semibold text-zinc-700 text-left';
 const td = 'px-3 py-2 text-zinc-800 align-top';
-const link = 'text-blue-700 underline hover:text-blue-800';
+const link = 'text-link underline hover:text-link-hover';
 
 export default function PayDatesPage() {
   const ad = paydays2027();

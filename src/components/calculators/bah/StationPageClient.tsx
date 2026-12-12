@@ -515,7 +515,7 @@ export function StationPageClient({
                   {station.name} shares the {mhaLabel ?? locationName} housing area with{' '}
                   {siblings.map((s, i) => (
                     <span key={s.slug}>
-                      <Link href={`/bah/${s.slug}`} className="text-red-700 hover:text-red-800 underline underline-offset-2">
+                      <Link href={`/bah/${s.slug}`} className="text-link hover:text-link-hover underline underline-offset-2">
                         {s.name}
                       </Link>
                       {i < siblings.length - 2 ? ', ' : i === siblings.length - 2 ? (siblings.length === 2 ? ' and ' : ', and ') : ''}
@@ -564,7 +564,7 @@ export function StationPageClient({
             <div className="bg-white rounded-lg border border-zinc-200 p-6">
               <p className="text-zinc-600 text-sm">
                 BAH rate data for this ZIP code could not be loaded. Use the{' '}
-                <Link href="/bah" className="text-red-700 hover:text-red-800 underline">
+                <Link href="/bah" className="text-link hover:text-link-hover underline">
                   BAH calculator
                 </Link>{' '}
                 and enter the ZIP code manually for exact rates.
@@ -1114,7 +1114,7 @@ export function StationPageClient({
                       href={COLA_SOURCE.rateLookupUrl}
                       target="_blank"
                       rel="noopener"
-                      className="text-blue-700 underline hover:text-blue-800"
+                      className="text-link underline hover:text-link-hover"
                     >
                       Get the exact amount from DTMO&apos;s rate lookup
                     </a>

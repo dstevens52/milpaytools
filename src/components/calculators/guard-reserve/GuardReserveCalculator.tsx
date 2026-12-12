@@ -589,7 +589,7 @@ export function GuardReserveCalculator() {
             />
             <p className="text-xs text-zinc-400 mt-2 leading-relaxed" data-testid="gr-at-note">
               During AT, you receive active-duty basic pay and BAS for each day on orders (housing allowance not included here). {BAH_RCT_TEXT}{' '}
-              <a href={DTMO_BAH_URL} target="_blank" rel="noopener" className="text-blue-700 underline hover:text-blue-800">DTMO BAH rates</a>
+              <a href={DTMO_BAH_URL} target="_blank" rel="noopener" className="text-link underline hover:text-link-hover">DTMO BAH rates</a>
             </p>
           </div>
 
@@ -644,7 +644,7 @@ export function GuardReserveCalculator() {
               />
               <p className="text-xs text-zinc-500 mt-3 leading-relaxed">
                 Employer plans vary widely; compare your options with the{' '}
-                <Link href="/calculators/healthcare-comparison" className="text-blue-700 underline hover:text-blue-800">Healthcare Cost Comparison</Link>{' '}
+                <Link href="/calculators/healthcare-comparison" className="text-link underline hover:text-link-hover">Healthcare Cost Comparison</Link>{' '}
                 calculator.
               </p>
             </div>
@@ -741,7 +741,7 @@ export function GuardReserveCalculator() {
               when spread across {output.totalHours} hours of service (4 hours per drill period, 8 per AT or duty day).
             </p>
             <div className="mt-3 flex flex-col gap-2">
-              <Link href="/calculators/total-compensation" className="text-sm text-blue-700 hover:underline font-medium">
+              <Link href="/calculators/total-compensation" className="text-sm text-link hover:text-link-hover underline font-medium">
                 Military Pay Calculator → See full active duty pay for same rank
               </Link>
             </div>

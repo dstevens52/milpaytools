@@ -169,7 +169,7 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
           <button
             type="button"
             onClick={clearSearch}
-            className="text-sm font-medium text-red-700 hover:text-red-800 transition-colors"
+      className="text-sm font-medium text-link underline hover:text-link-hover transition-colors"
           >
             Clear search →
           </button>
@@ -194,7 +194,7 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
                 <h2 className="text-xl font-semibold text-zinc-900 mb-2 leading-snug">
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="hover:text-red-700 transition-colors"
+                    className="hover:text-link transition-colors"
                   >
                     {post.title}
                   </Link>
@@ -202,7 +202,7 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
                 <p className="text-zinc-600 text-sm leading-relaxed mb-3">{post.description}</p>
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="text-sm font-medium text-red-700 hover:text-red-800 transition-colors"
+         className="text-sm font-medium text-link underline hover:text-link-hover transition-colors"
                 >
                   Read article →
                 </Link>

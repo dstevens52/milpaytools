@@ -32,7 +32,7 @@ export function VaLoanBahCard({ fromPageType, location, zip, grade, hasDependent
       <span className="text-zinc-800">
         Thinking about buying near <strong>{location}</strong>? See how a VA loan payment compares with this BAH
       </span>
-      <span className="flex-none text-red-600">→</span>
+      <span className="flex-none text-link">→</span>
     </Link>
   );
 }

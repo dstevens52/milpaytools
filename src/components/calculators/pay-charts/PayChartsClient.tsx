@@ -498,7 +498,7 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
                   <p className="mt-3">
                     <Link
                       href={`/pay/${slugByGrade[selectedGrade]}`}
-                      className="text-sm text-blue-700 underline hover:text-blue-800"
+                      className="text-sm text-link underline hover:text-link-hover"
                     >
                       {`See the full ${selectedGrade} pay breakdown →`}
                     </Link>
@@ -592,25 +592,25 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
         <p className="text-sm font-semibold text-zinc-800">See also</p>
         <ul className="space-y-2 text-sm">
           <li>
-            <Link href="/calculators/total-compensation" className="text-blue-700 underline hover:text-blue-800">
+            <Link href="/calculators/total-compensation" className="text-link underline hover:text-link-hover">
               Total Compensation Calculator
             </Link>
             {' '}— add BAH and BAS, which are excluded from federal taxable income
           </li>
           <li>
-            <Link href="/bah" className="text-blue-700 underline hover:text-blue-800">
+            <Link href="/bah" className="text-link underline hover:text-link-hover">
               BAH Calculator
             </Link>
             {' '}— look up housing allowance for any duty station ZIP code
           </li>
           <li>
-            <Link href="/blog/how-much-does-an-e5-really-make-2026" className="text-blue-700 underline hover:text-blue-800">
+            <Link href="/blog/how-much-does-an-e5-really-make-2026" className="text-link underline hover:text-link-hover">
               How Much Does an E-5 Really Make in 2026?
             </Link>
             {' '}— full compensation breakdown with BAH, tax savings, and civilian equivalent
           </li>
           <li>
-            <Link href="/blog/military-tax-advantages" className="text-blue-700 underline hover:text-blue-800">
+            <Link href="/blog/military-tax-advantages" className="text-link underline hover:text-link-hover">
               Military Tax Advantages Most Service Members Miss
             </Link>
             {' '}— why your effective compensation is higher than basic pay

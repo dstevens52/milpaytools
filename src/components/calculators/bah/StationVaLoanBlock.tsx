@@ -115,7 +115,7 @@ export function StationVaLoanBlock({ stationName, stationSlug, zip, grade, hasDe
               placement: 'station-va-block',
             })
           }
-          className="text-sm font-semibold text-red-700 hover:text-red-800 underline underline-offset-2"
+          className="text-sm font-semibold text-link hover:text-link-hover underline underline-offset-2"
           data-testid="station-va-cta"
         >
           {`Run the full VA loan estimate for ${stationName} →`}

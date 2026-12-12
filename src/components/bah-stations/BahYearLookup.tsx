@@ -226,7 +226,7 @@ export function BahYearLookup({
                   onClick={() =>
                     fireDeepLinkEvent('bah-changes', 'bah-station', { grade, station: station.slug, placement: 'bah-2027-lookup' })
                   }
-                  className="font-semibold text-red-700 underline hover:text-red-800"
+                  className="font-semibold text-link underline hover:text-link-hover"
                   data-testid="bah-lookup-station-link"
                 >
                   {`See ${station.name} ${year} BAH for every rank →`}

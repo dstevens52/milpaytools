@@ -61,7 +61,7 @@ const Row = memo(function Row({ r }: { r: BahChangeTableRow }) {
             toCalculator="bah"
             grade={BAH_CHANGES_GRADE}
             placement="bah-changes-row"
-            className="text-blue-700 underline hover:text-blue-800"
+            className="text-link underline hover:text-link-hover"
           >
             {breakable(r.name)}
           </TrackedLink>
@@ -129,7 +129,7 @@ export function BahChangesTable({
     <button
       type="button"
       onClick={() => onSort(k)}
-      className="font-semibold text-zinc-700 hover:text-red-700 underline decoration-dotted underline-offset-2 sm:whitespace-nowrap"
+      className="font-semibold text-zinc-700 hover:text-link underline decoration-dotted underline-offset-2 sm:whitespace-nowrap"
       data-testid={`bah-changes-sort-${k}`}
     >
       {label}
