@@ -26,6 +26,7 @@ import { parseGrade, gradeToParam, parseBool } from '@/lib/urlParams';
 import { readUrlParams } from '@/data/calculatorUrlParams';
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Grade dropdown groups ────────────────────────────────────────────────
 
@@ -356,8 +357,8 @@ export function TSPCalculator() {
                 className={[
                   'px-4 py-2 rounded-md text-sm font-medium border transition-colors',
                   retirementSystem === s
-                    ? 'bg-red-700 text-white border-red-700'
-                    : 'bg-white text-zinc-600 border-zinc-300 hover:bg-zinc-50',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 {s === 'brs' ? 'BRS (Blended Retirement)' : s === 'legacy' ? 'Legacy (High-3)' : 'Not Sure'}
@@ -388,7 +389,7 @@ export function TSPCalculator() {
                     className={[
                       'px-3 py-2 text-sm font-medium transition-colors',
                       i > 0 ? 'border-l border-zinc-300' : '',
-                      contribMode === m ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                      contribMode === m ? TOGGLE.selected : TOGGLE.unselected,
                     ].join(' ')}
                   >
                     {m === 'percent' ? '% of pay' : '$ amount'}
@@ -433,7 +434,7 @@ export function TSPCalculator() {
                   className={[
                     'flex-1 text-sm font-medium transition-colors',
                     i > 0 ? 'border-l border-zinc-300' : '',
-                    contribType === t ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    contribType === t ? TOGGLE.selected : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -526,8 +527,8 @@ export function TSPCalculator() {
               className={[
                 'px-3 py-1.5 rounded-md text-sm font-medium border transition-colors',
                 preset === p
-                  ? 'bg-red-700 text-white border-red-700'
-                  : 'bg-white text-zinc-600 border-zinc-300 hover:bg-zinc-50',
+                  ? TOGGLE.selected
+                  : TOGGLE.unselected,
               ].join(' ')}
             >
               {PRESET_LABELS[p]}
@@ -546,7 +547,7 @@ export function TSPCalculator() {
                 step={5}
                 value={allocation[f]}
                 onChange={(e) => updateAllocation(f, Number(e.target.value))}
-                className="flex-1 accent-red-700"
+                className="flex-1 accent-selected"
               />
               <span className="w-12 text-sm font-mono tabular-nums text-right text-zinc-700">
                 {allocation[f]}%
@@ -721,11 +722,11 @@ export function TSPCalculator() {
                           key={row.pct}
                           className={[
                             'border-t border-zinc-100',
-                            isCurrentPct ? 'bg-red-50' : 'hover:bg-zinc-50',
+                            isCurrentPct ? 'bg-slate-100' : 'hover:bg-zinc-50',
                             row.pct === 5 ? 'font-semibold' : '',
                           ].join(' ')}
                         >
-                          <td className={['px-3 py-1.5', isCurrentPct ? 'text-red-700' : 'text-zinc-700'].join(' ')}>
+                          <td className={['px-3 py-1.5', isCurrentPct ? 'font-semibold text-zinc-900' : 'text-zinc-700'].join(' ')}>
                             {row.pct}%{isCurrentPct && ' ← you'}{row.pct === 5 && !isCurrentPct && ' (max match)'}
                           </td>
                           <td className="px-3 py-1.5 text-right tabular-nums text-zinc-700">{fmt(row.memberMonthly, true)}</td>

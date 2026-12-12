@@ -24,7 +24,8 @@ import type { PayGrade } from '@/types/military';
 import type { ActionStep } from '@/types/calculator';
 import { BAH_YEAR } from '@/data/bah/current';
 import { RATE_PROTECTION_CALC_TAIL } from '@/data/bah/rateProtection';
-import { RankHelper } from '@/components/ui/RankHelper';
+import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // BAH year label — follows the BAH year switch (src/data/bah/current.ts).
 const DATA_YEAR = BAH_YEAR;
@@ -378,8 +379,8 @@ export function DualMilitaryBAHCalculator() {
                 className={[
                   'flex-1 text-sm font-medium transition-colors',
                   sameStation
-                    ? 'bg-red-700 text-white'
-                    : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 Same Station
@@ -391,8 +392,8 @@ export function DualMilitaryBAHCalculator() {
                 className={[
                   'flex-1 text-sm font-medium transition-colors border-l border-zinc-300',
                   !sameStation
-                    ? 'bg-red-700 text-white'
-                    : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 Different Stations
@@ -438,8 +439,8 @@ export function DualMilitaryBAHCalculator() {
                 className={[
                   'flex-1 text-sm font-medium transition-colors',
                   !hasDependents
-                    ? 'bg-red-700 text-white'
-                    : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 No Dependents
@@ -451,8 +452,8 @@ export function DualMilitaryBAHCalculator() {
                 className={[
                   'flex-1 text-sm font-medium transition-colors border-l border-zinc-300',
                   hasDependents
-                    ? 'bg-red-700 text-white'
-                    : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 Have Dependents
@@ -479,8 +480,8 @@ export function DualMilitaryBAHCalculator() {
                   className={[
                     'flex-1 text-sm font-medium transition-colors',
                     whoClaimsDeps === 'member1'
-                      ? 'bg-red-700 text-white'
-                      : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   Member 1
@@ -492,8 +493,8 @@ export function DualMilitaryBAHCalculator() {
                   className={[
                     'flex-1 text-sm font-medium transition-colors border-l border-zinc-300',
                     whoClaimsDeps === 'member2'
-                      ? 'bg-red-700 text-white'
-                      : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   Member 2
@@ -687,7 +688,7 @@ export function DualMilitaryBAHCalculator() {
                           key={claimant}
                           className={[
                             'border-t border-zinc-100',
-                            isOptimal ? 'bg-green-50' : isCurrent ? 'bg-red-50' : '',
+                            isOptimal ? 'bg-green-50' : isCurrent ? 'bg-slate-100' : '',
                           ].join(' ')}
                         >
                           <td className="px-3 py-2 text-zinc-700">

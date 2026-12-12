@@ -26,6 +26,7 @@ import { rateProtectionCardNote } from '@/data/bah/rateProtection';
 import { BahStationAlert } from '@/components/bah-stations/BahStationAlert';
 import { StationVaLoanBlock } from '@/components/calculators/bah/StationVaLoanBlock';
 import { ReviewedBy } from '@/components/ReviewedBy';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -284,7 +285,7 @@ function RankSelector({ availableGrades, selectedGrade, hasDependents, onGradeCh
             onClick={() => onDepChange(true)}
             className={[
               'px-3 text-sm font-medium transition-colors',
-              hasDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+              hasDependents ? TOGGLE.selected : TOGGLE.unselected,
             ].join(' ')}
           >
             With
@@ -295,7 +296,7 @@ function RankSelector({ availableGrades, selectedGrade, hasDependents, onGradeCh
             onClick={() => onDepChange(false)}
             className={[
               'px-3 text-sm font-medium border-l border-zinc-300 transition-colors',
-              !hasDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+              !hasDependents ? TOGGLE.selected : TOGGLE.unselected,
             ].join(' ')}
           >
             Without

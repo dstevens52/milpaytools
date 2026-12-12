@@ -297,7 +297,7 @@ export function HealthcareComparisonCalculator() {
                     className={[
                       'flex-1 py-2 text-sm font-medium rounded-md border transition-colors capitalize',
                       tier === t
-                        ? 'border-red-700 bg-red-50 text-red-700'
+                        ? 'border-selected bg-slate-50 text-zinc-900'
                         : 'border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400',
                     ].join(' ')}
                   >
@@ -491,7 +491,7 @@ export function HealthcareComparisonCalculator() {
                       type="checkbox"
                       checked={tampEligible}
                       onChange={(e) => setTampEligible(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-red-700 focus:ring-focus"
+                      className="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-selected focus:ring-focus"
                       aria-label="I qualify for TAMP — show first-year split"
                     />
                     <span className="text-sm text-zinc-700 group-hover:text-zinc-900">

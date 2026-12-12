@@ -37,6 +37,7 @@ import { readUrlParams } from '@/data/calculatorUrlParams';
 import { TAMP_ELIGIBILITY, TAMP_VOLUNTARY_NOTE } from '@/data/separation/rules';
 import { TRICARE_COST_YEAR, currentTricareCosts } from '@/data/tricare/current';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Dropdown options ─────────────────────────────────────────────────────
 
@@ -517,8 +518,8 @@ export function TransitionReadinessCalculator() {
                         className={[
                           'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
                           hasDependents === value
-                            ? 'bg-red-700 border-red-700 text-white'
-                            : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                            ? TOGGLE.selected
+                            : TOGGLE.unselected,
                         ].join(' ')}
                       >
                         {label}
@@ -579,8 +580,8 @@ export function TransitionReadinessCalculator() {
                         className={[
                           'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
                           retirementSystem === value
-                            ? 'bg-red-700 border-red-700 text-white'
-                            : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                            ? TOGGLE.selected
+                            : TOGGLE.unselected,
                         ].join(' ')}
                       >
                         {label}
@@ -664,7 +665,7 @@ export function TransitionReadinessCalculator() {
                         type="checkbox"
                         checked={crscEligible}
                         onChange={(e) => setCrscEligible(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-red-700"
+                        className="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-selected"
                       />
                       <span>My disability is combat-related (CRSC)</span>
                     </label>
@@ -739,8 +740,8 @@ export function TransitionReadinessCalculator() {
                     className={[
                       'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors',
                       expenseMode === mode
-                        ? 'bg-red-700 border-red-700 text-white'
-                        : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                        ? TOGGLE.selected
+                        : TOGGLE.unselected,
                     ].join(' ')}
                   >
                     {mode === 'quick' ? 'Quick' : 'Detailed'}

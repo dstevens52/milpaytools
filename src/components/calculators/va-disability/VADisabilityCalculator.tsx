@@ -23,6 +23,7 @@ import { VADisabilityUnlocks } from './VADisabilityUnlocks';
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { InfoTip } from '@/components/calculators/shared/InfoTip';
 import { vaRatesShortStatus } from '@/lib/calculations/vaRatesStatus';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 
@@ -331,8 +332,8 @@ export function VADisabilityCalculator() {
                     className={[
                       'px-2.5 py-1 rounded text-sm font-medium border transition-colors',
                       newRating === r
-                        ? 'bg-red-700 text-white border-red-700'
-                        : 'bg-white text-zinc-700 border-zinc-300 hover:border-zinc-400',
+                        ? TOGGLE.selected
+                        : TOGGLE.unselected,
                     ].join(' ')}
                   >
                     {r}%
@@ -392,8 +393,8 @@ export function VADisabilityCalculator() {
                       'px-4 py-2 text-sm font-medium transition-colors',
                       val ? 'border-l border-zinc-300' : '',
                       deps.hasSpouse === val
-                        ? 'bg-red-700 text-white'
-                        : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                        ? TOGGLE.selected
+                        : TOGGLE.unselected,
                     ].join(' ')}
                   >
                     {val ? 'Yes' : 'No'}
@@ -406,7 +407,7 @@ export function VADisabilityCalculator() {
                     type="checkbox"
                     checked={!!deps.spouseAidAttendance}
                     onChange={(e) => updateDeps({ spouseAidAttendance: e.target.checked })}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-red-700"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-selected"
                   />
                   <span>
                     Spouse receives Aid &amp; Attendance

@@ -16,6 +16,7 @@ import {
 } from '@/types/military';
 import type { PayGrade, YearsOfService } from '@/types/military';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -179,7 +180,7 @@ function PayTableSection({
                     'px-3 py-2.5 text-right text-xs font-bold uppercase tracking-wider whitespace-nowrap',
                     // Highlight the active YOS column header for the selected grade
                     grades.includes(selectedGrade) && col === activeBracket
-                      ? 'bg-red-50 text-red-700'
+                      ? 'bg-slate-100 text-zinc-900'
                       : 'text-zinc-500',
                   ].join(' ')}
                 >
@@ -197,7 +198,7 @@ function PayTableSection({
                   key={grade}
                   className={[
                     'border-b border-zinc-100 last:border-b-0',
-                    isSelectedGrade ? 'bg-red-50/60' : rowIdx % 2 === 0 ? 'bg-white' : 'bg-zinc-50/40',
+                    isSelectedGrade ? 'bg-slate-100/60' : rowIdx % 2 === 0 ? 'bg-white' : 'bg-zinc-50/40',
                   ].join(' ')}
                 >
                   {/* Sticky grade label */}
@@ -205,7 +206,7 @@ function PayTableSection({
                     className={[
                       'sticky left-0 z-10 px-4 py-2 font-semibold whitespace-nowrap border-r border-zinc-200',
                       isSelectedGrade
-                        ? 'bg-red-50 text-red-700'
+                        ? 'bg-slate-100 text-zinc-900'
                         : rowIdx % 2 === 0
                         ? 'bg-white text-zinc-900'
                         : 'bg-zinc-50 text-zinc-900',
@@ -244,7 +245,7 @@ function PayTableSection({
                         className={[
                           'px-3 py-2 text-right tabular-nums whitespace-nowrap',
                           isHighlighted
-                            ? 'bg-red-600 text-white font-bold rounded-sm'
+                            ? 'bg-selected text-white font-bold rounded-sm'
                             : amount !== null
                             ? 'text-zinc-700'
                             : 'text-zinc-300',
@@ -533,8 +534,8 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
             className={[
               'px-4 py-1.5 text-sm font-medium transition-colors',
               !showAnnual
-                ? 'bg-red-700 text-white'
-                : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                ? TOGGLE.selected
+                : TOGGLE.unselected,
             ].join(' ')}
           >
             Monthly
@@ -544,8 +545,8 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
             className={[
               'px-4 py-1.5 text-sm font-medium transition-colors border-l border-zinc-200',
               showAnnual
-                ? 'bg-red-700 text-white'
-                : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                ? TOGGLE.selected
+                : TOGGLE.unselected,
             ].join(' ')}
           >
             Annual

@@ -28,6 +28,7 @@ import { readUrlParams } from '@/data/calculatorUrlParams';
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { InfoTip } from '@/components/calculators/shared/InfoTip';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Grade options grouped for the dropdown ────────────────────────────────
 
@@ -342,8 +343,8 @@ export function TotalCompensationCalculator() {
                   className={[
                     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
                     hasDependents === value
-                      ? 'bg-red-700 border-red-700 text-white'
-                      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {label}
@@ -367,8 +368,8 @@ export function TotalCompensationCalculator() {
                   className={[
                     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
                     govHousing === value
-                      ? 'bg-red-700 border-red-700 text-white'
-                      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {label}
@@ -393,8 +394,8 @@ export function TotalCompensationCalculator() {
                   className={[
                     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
                     mealCard === value
-                      ? 'bg-red-700 border-red-700 text-white'
-                      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {label}
@@ -419,8 +420,8 @@ export function TotalCompensationCalculator() {
                   className={[
                     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
                     retirementSystem === value
-                      ? 'bg-red-700 border-red-700 text-white'
-                      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {label}
@@ -451,7 +452,7 @@ export function TotalCompensationCalculator() {
                 step={1}
                 value={tspPct}
                 onChange={(e) => setTspPct(Number(e.target.value))}
-                className="w-full accent-red-700 mt-1"
+                className="w-full accent-selected mt-1"
               />
               <div className="flex justify-between text-xs text-zinc-400">
                 <span>0%</span>

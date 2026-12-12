@@ -26,6 +26,7 @@ import {
   type EntitlementResult,
 } from '@/lib/calculations/vaEntitlement';
 import { FEE_STATUSES, feeRateLabel, parseFeeStatus, type FeeStatus } from '@/lib/calculations/vaLoanFees';
+import { TOGGLE } from '@/lib/colorRule';
 
 /** VA.gov's "How to request a COE" page (docs/sources/va-irrrl-coe-2026.md). */
 const COE_URL = 'https://www.va.gov/housing-assistance/home-loans/how-to-request-coe/';
@@ -47,7 +48,7 @@ function fmtTyped(s: string): string {
 function btnCls(active: boolean) {
   return [
     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
-    active ? 'bg-red-700 border-red-700 text-white' : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+    active ? TOGGLE.selected : TOGGLE.unselected,
   ].join(' ');
 }
 function parseFull(raw: string | null): FullAnswer | null {
@@ -400,7 +401,7 @@ export function VAEntitlementCalculator() {
                     key={s.value}
                     className={[
                       'flex items-start gap-2.5 rounded-md border px-3 py-2 text-sm cursor-pointer transition-colors',
-                      feeStatus === s.value ? 'border-red-700 bg-red-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
+                      feeStatus === s.value ? 'border-selected bg-slate-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
                     ].join(' ')}
                   >
                     <input
@@ -409,7 +410,7 @@ export function VAEntitlementCalculator() {
                       value={s.value}
                       checked={feeStatus === s.value}
                       onChange={() => setFeeStatus(s.value)}
-                      className="mt-0.5 accent-red-700"
+                      className="mt-0.5 accent-selected"
                     />
                     <span>{s.label}</span>
                   </label>

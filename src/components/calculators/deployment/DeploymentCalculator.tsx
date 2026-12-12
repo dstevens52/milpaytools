@@ -20,6 +20,7 @@ import { parseGrade, gradeToParam, parseBool, parseZip } from '@/lib/urlParams';
 import { readUrlParams, type UrlParamName } from '@/data/calculatorUrlParams';
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Pay grade options ────────────────────────────────────────────────────────
 
@@ -87,7 +88,7 @@ function Toggle({
         disabled={disabled}
         className={[
           'flex-1 font-medium transition-colors whitespace-nowrap px-2 sm:px-3 disabled:cursor-not-allowed',
-          !value ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+          !value ? TOGGLE.selected : TOGGLE.unselected,
         ].join(' ')}
       >
         {labelOff}
@@ -99,7 +100,7 @@ function Toggle({
         disabled={disabled}
         className={[
           'flex-1 font-medium border-l border-zinc-300 transition-colors whitespace-nowrap px-2 sm:px-3 disabled:cursor-not-allowed',
-          value ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+          value ? TOGGLE.selected : TOGGLE.unselected,
         ].join(' ')}
       >
         {labelOn}
@@ -506,7 +507,7 @@ export function DeploymentCalculator() {
                     max={18}
                     value={deployMonths}
                     onChange={(e) => setDeployMonths(parseInt(e.target.value))}
-                    className="flex-1 accent-red-700"
+                    className="flex-1 accent-selected"
                   />
                   <span className="text-sm font-semibold text-zinc-900 w-16 text-right">
                     {deployMonths} mo.
@@ -599,7 +600,7 @@ export function DeploymentCalculator() {
                     step={1}
                     value={tspPct}
                     onChange={(e) => setTspPct(parseInt(e.target.value))}
-                    className="flex-1 accent-red-700"
+                    className="flex-1 accent-selected"
                   />
                   <span className="text-sm font-semibold text-zinc-900 w-12 text-right">
                     {tspPct}%

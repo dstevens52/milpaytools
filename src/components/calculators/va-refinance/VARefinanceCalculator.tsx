@@ -38,6 +38,7 @@ import {
   type VaRefinanceResult,
 } from '@/lib/calculations/vaRefinance';
 import type { ActionStep } from '@/types/calculator';
+import { TOGGLE } from '@/lib/colorRule';
 
 // Math lives in src/lib/calculations/vaRefinance.ts (build 10b); this file is UI only.
 
@@ -67,8 +68,8 @@ function btnCls(active: boolean) {
   return [
     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
     active
-      ? 'bg-red-700 border-red-700 text-white'
-      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+      ? TOGGLE.selected
+      : TOGGLE.unselected,
   ].join(' ');
 }
 
@@ -515,7 +516,7 @@ export function VARefinanceCalculator() {
                   key={s.value}
                   className={[
                     'flex items-start gap-2.5 rounded-md border px-3 py-2 text-sm cursor-pointer transition-colors',
-                    feeStatus === s.value ? 'border-red-700 bg-red-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
+                    feeStatus === s.value ? 'border-selected bg-slate-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
                   ].join(' ')}
                 >
                   <input
@@ -524,7 +525,7 @@ export function VARefinanceCalculator() {
                     value={s.value}
                     checked={feeStatus === s.value}
                     onChange={() => setFeeStatus(s.value)}
-                    className="mt-0.5 accent-red-700"
+                    className="mt-0.5 accent-selected"
                   />
                   <span>{s.label}</span>
                 </label>

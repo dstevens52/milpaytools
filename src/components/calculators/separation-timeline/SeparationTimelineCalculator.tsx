@@ -16,6 +16,7 @@ import {
   type TimelineItem,
   type VaOption,
 } from '@/lib/calculations/separation-timeline';
+import { TOGGLE } from '@/lib/colorRule';
 
 // Types, date parsing and the timeline rules: src/lib/calculations/separation-timeline.ts
 
@@ -295,8 +296,8 @@ export function SeparationTimelineCalculator() {
                   className={[
                     'flex-1 py-2 text-sm font-medium transition-colors',
                     sepType === opt
-                      ? 'bg-red-700 text-white'
-                      : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {opt === 'separating' ? 'Separating' : 'Retiring'}

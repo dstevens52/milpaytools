@@ -17,6 +17,7 @@ import { StationPageCard } from '@/components/calculators/shared/StationPageCard
 import { COLA_SOURCE, DATA_YEAR as COLA_YEAR } from '@/data/cola/2026/constants';
 import { STATE_TAX_DATA } from '@/data/compare/stateTax';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 /** States for the legal-residence dropdown, sorted by name. */
 const RESIDENCE_OPTIONS = Object.entries(STATE_TAX_DATA)
@@ -360,7 +361,7 @@ export function CompareCalculator() {
                 onClick={() => setHasDependents(true)}
                 className={[
                   'flex-1 text-sm font-medium transition-colors',
-                  hasDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                  hasDependents ? TOGGLE.selected : TOGGLE.unselected,
                 ].join(' ')}
               >
                 With deps
@@ -370,7 +371,7 @@ export function CompareCalculator() {
                 onClick={() => setHasDependents(false)}
                 className={[
                   'flex-1 text-sm font-medium border-l border-zinc-300 transition-colors',
-                  !hasDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                  !hasDependents ? TOGGLE.selected : TOGGLE.unselected,
                 ].join(' ')}
               >
                 Without

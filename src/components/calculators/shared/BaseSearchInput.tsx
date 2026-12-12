@@ -292,7 +292,7 @@ export function BaseSearchInput({
                   'min-h-[52px] transition-colors', // 52px ≥ 44px touch target
                   i > 0 ? 'border-t border-zinc-100' : '',
                   i === highlighted
-                    ? 'bg-red-50'
+                    ? 'bg-slate-100'
                     : 'hover:bg-zinc-50 active:bg-zinc-100',
                 ].join(' ')}
               >

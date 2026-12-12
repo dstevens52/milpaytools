@@ -35,6 +35,7 @@ import {
 } from '@/lib/calculations/vaLoanFees';
 import { calcVaLoan, VA_LOAN_EXAMPLE_RATE_PCT } from '@/lib/calculations/vaLoan';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Funding fee table (Purchase), statuses and payment math: ───────────────
 // src/lib/calculations/vaLoanFees.ts and src/lib/calculations/vaLoan.ts
@@ -86,8 +87,8 @@ function btnCls(active: boolean) {
   return [
     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
     active
-      ? 'bg-red-700 border-red-700 text-white'
-      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+      ? TOGGLE.selected
+      : TOGGLE.unselected,
   ].join(' ');
 }
 
@@ -388,7 +389,7 @@ export function VALoanCalculator() {
                   onClick={() => switchDownType('dollar')}
                   className={[
                     'px-3 text-sm font-medium transition-colors',
-                    downType === 'dollar' ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    downType === 'dollar' ? TOGGLE.selected : TOGGLE.unselected,
                   ].join(' ')}
                 >$</button>
                 <button
@@ -397,7 +398,7 @@ export function VALoanCalculator() {
                   onClick={() => switchDownType('percent')}
                   className={[
                     'px-3 text-sm font-medium transition-colors border-l border-zinc-300',
-                    downType === 'percent' ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    downType === 'percent' ? TOGGLE.selected : TOGGLE.unselected,
                   ].join(' ')}
                 >%</button>
               </div>
@@ -538,13 +539,13 @@ export function VALoanCalculator() {
                   type="button"
                   aria-disabled={inert}
                   onClick={() => setBahDependents(false)}
-                  className={['flex-1 text-sm font-medium transition-colors', !bahDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50'].join(' ')}
+                  className={['flex-1 text-sm font-medium transition-colors', !bahDependents ? TOGGLE.selected : TOGGLE.unselected].join(' ')}
                 >Without</button>
                 <button
                   type="button"
                   aria-disabled={inert}
                   onClick={() => setBahDependents(true)}
-                  className={['flex-1 text-sm font-medium transition-colors border-l border-zinc-300', bahDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50'].join(' ')}
+                  className={['flex-1 text-sm font-medium transition-colors border-l border-zinc-300', bahDependents ? TOGGLE.selected : TOGGLE.unselected].join(' ')}
                 >With Dependents</button>
               </div>
             </div>
@@ -605,7 +606,7 @@ export function VALoanCalculator() {
                   key={s.value}
                   className={[
                     'flex items-start gap-2.5 rounded-md border px-3 py-2 text-sm cursor-pointer transition-colors',
-                    feeStatus === s.value ? 'border-red-700 bg-red-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
+                    feeStatus === s.value ? 'border-selected bg-slate-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
                   ].join(' ')}
                 >
                   <input
@@ -614,7 +615,7 @@ export function VALoanCalculator() {
                     value={s.value}
                     checked={feeStatus === s.value}
                     onChange={() => setFeeStatus(s.value)}
-                    className="mt-0.5 accent-red-700"
+                    className="mt-0.5 accent-selected"
                   />
                   <span>{s.label}</span>
                 </label>

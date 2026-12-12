@@ -414,7 +414,7 @@ export function GuardReserveCalculator() {
                       key={val}
                       className={[
                         'flex items-center gap-3 rounded-md border p-3 cursor-pointer transition-colors',
-                        trsPlan === val ? 'border-red-700 bg-red-50' : 'border-zinc-200 bg-white hover:border-zinc-300',
+                        trsPlan === val ? 'border-selected bg-slate-50' : 'border-zinc-200 bg-white hover:border-zinc-300',
                       ].join(' ')}
                     >
                       <input
@@ -423,7 +423,7 @@ export function GuardReserveCalculator() {
                         value={val}
                         checked={trsPlan === val}
                         onChange={() => setTrsPlan(val)}
-                        className="accent-red-700 flex-none"
+                        className="accent-selected flex-none"
                       />
                       <span className="text-sm text-zinc-800">{label}</span>
                     </label>
@@ -444,7 +444,7 @@ export function GuardReserveCalculator() {
                     onClick={() => setBrsEnrolled(!brsEnrolled)}
                     className={[
                       'relative inline-flex h-6 w-11 rounded-full transition-colors focus:outline-none',
-                      brsEnrolled ? 'bg-red-700' : 'bg-zinc-300',
+                      brsEnrolled ? 'bg-selected' : 'bg-zinc-300',
                     ].join(' ')}
                   >
                     <span
@@ -466,7 +466,7 @@ export function GuardReserveCalculator() {
                         max={100}
                         value={tspContribPct}
                         onChange={(e) => setTspContribPct(Number(e.target.value))}
-                        className="flex-1 accent-red-700"
+                        className="flex-1 accent-selected"
                       />
                       <span className="text-sm font-mono tabular-nums w-10 text-right">{tspContribPct}%</span>
                     </div>

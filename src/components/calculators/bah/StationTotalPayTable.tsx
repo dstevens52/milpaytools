@@ -65,7 +65,7 @@ const TotalPayRow = memo(function TotalPayRow({
     <tr
       data-grade={r.grade}
       aria-current={isSelected ? 'true' : undefined}
-      className={`${ROW} ${isSelected ? 'bg-red-50' : 'hover:bg-zinc-50'}`}
+      className={`${ROW} ${isSelected ? 'bg-slate-100' : 'hover:bg-zinc-50'}`}
     >
       <th scope="row" className="text-left text-zinc-700 font-medium">
         {r.grade}

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { TOGGLE } from '@/lib/colorRule';
 
 type PostMeta = {
   slug: string;
@@ -140,7 +141,7 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
                 onClick={() => setActiveLabel(label)}
                 className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-colors flex-shrink-0 ${
                   isActive
-                    ? 'bg-red-700 text-white'
+                    ? TOGGLE.selected
                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
                 }`}
               >

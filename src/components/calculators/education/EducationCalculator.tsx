@@ -24,6 +24,7 @@ const TIER_RANGE = tierRange();
 const VA_RATINGS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { readUrlParams } from '@/data/calculatorUrlParams';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Formatters ────────────────────────────────────────────────────────────
 
@@ -72,8 +73,8 @@ function RadioGroup<T extends string>({
               'px-3 py-2 text-sm font-medium transition-colors',
               i > 0 ? 'border-l border-zinc-300' : '',
               value === o.value
-                ? 'bg-red-700 text-white'
-                : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                ? TOGGLE.selected
+                : TOGGLE.unselected,
             ].join(' ')}
           >
             {o.label}
@@ -156,7 +157,7 @@ function BenefitCard({
       className={[
         'rounded-lg border p-5 flex flex-col transition-all',
         isBest
-          ? 'border-red-700 ring-2 ring-red-100 bg-white'
+          ? 'border-selected ring-2 ring-slate-200 bg-white'
           : 'border-zinc-200 bg-white',
       ].join(' ')}
     >

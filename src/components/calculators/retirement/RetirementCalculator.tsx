@@ -30,6 +30,7 @@ import { parseGrade, gradeToParam } from '@/lib/urlParams';
 import { readUrlParams } from '@/data/calculatorUrlParams';
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -336,8 +337,8 @@ export function RetirementCalculator() {
                 className={[
                   'px-4 py-2 rounded-md text-sm font-semibold border transition-colors',
                   retirementSystem === sys
-                    ? 'bg-red-700 text-white border-red-700'
-                    : 'bg-white text-zinc-700 border-zinc-300 hover:border-zinc-400',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 {sys === 'high3' ? 'High-3 (Legacy)' : 'BRS (Blended)'}
@@ -381,7 +382,7 @@ export function RetirementCalculator() {
               max={39}
               value={currentYOS}
               onChange={(e) => handleCurrentYOSChange(Number(e.target.value))}
-              className="w-full accent-red-700"
+              className="w-full accent-selected"
             />
             <div className="flex justify-between text-xs text-zinc-400 mt-0.5">
               <span>0</span><span>20</span><span>40</span>
@@ -421,7 +422,7 @@ export function RetirementCalculator() {
                   max={40}
                   value={retirementYOS}
                   onChange={(e) => setRetirementYOS(Number(e.target.value))}
-                  className="w-full accent-red-700"
+                  className="w-full accent-selected"
                 />
                 <div className="flex justify-between text-xs text-zinc-400 mt-0.5">
                   <span>20</span><span>30</span><span>40</span>
@@ -468,7 +469,7 @@ export function RetirementCalculator() {
                   max={50}
                   value={tspContributionPct}
                   onChange={(e) => setTspContributionPct(Number(e.target.value))}
-                  className="w-full accent-red-700"
+                  className="w-full accent-selected"
                 />
                 <div className="flex justify-between text-xs text-zinc-400 mt-0.5">
                   <span>0%</span><span>5% (full match)</span><span>50%</span>

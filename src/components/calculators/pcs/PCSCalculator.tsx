@@ -46,6 +46,7 @@ import {
   PCS_OVERSEAS_GUIDE_LINK,
 } from '@/data/pcs/oconusPanel';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Formatters ────────────────────────────────────────────────────────────────
 
@@ -511,8 +512,8 @@ export function PCSCalculator() {
                         className={[
                           'flex-1 py-2 text-xs font-medium transition-colors',
                           hasDependents === val
-                            ? 'bg-red-700 text-white'
-                            : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                            ? TOGGLE.selected
+                            : TOGGLE.unselected,
                         ].join(' ')}
                       >
                         {label}
@@ -592,7 +593,7 @@ export function PCSCalculator() {
                         className={[
                           'flex items-start gap-3 rounded-md border p-3 cursor-pointer transition-colors',
                           moveType === mt.value
-                            ? 'border-red-700 bg-red-50'
+                            ? 'border-selected bg-slate-50'
                             : 'border-zinc-200 bg-white hover:border-zinc-300',
                         ].join(' ')}
                       >
@@ -602,7 +603,7 @@ export function PCSCalculator() {
                           value={mt.value}
                           checked={moveType === mt.value}
                           onChange={() => setMoveType(mt.value)}
-                          className="mt-0.5 accent-red-700 flex-none"
+                          className="mt-0.5 accent-selected flex-none"
                         />
                         <div>
                           <p className="text-sm font-medium text-zinc-900">{mt.label}</p>
