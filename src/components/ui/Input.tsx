@@ -25,7 +25,7 @@ export function Input({ label, error, hint, id, className = '', ...props }: Inpu
         {...props}
       />
       {hint && !error && <p className="text-xs text-zinc-500">{hint}</p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-down">{error}</p>}
     </div>
   );
 }

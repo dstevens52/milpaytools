@@ -40,7 +40,7 @@ export function CopyCredit({ text, html }: { text: string; html: string }) {
         <button
           type="button"
           onClick={() => copy('text')}
-          className="rounded border border-zinc-300 bg-white px-3 py-1.5 font-semibold text-zinc-800 hover:border-red-600"
+          className="rounded border border-zinc-300 bg-white px-3 py-1.5 font-semibold text-zinc-800 hover:border-zinc-400"
           data-testid="vs-rent-copy-text"
         >
           Copy credit
@@ -48,7 +48,7 @@ export function CopyCredit({ text, html }: { text: string; html: string }) {
         <button
           type="button"
           onClick={() => copy('html')}
-          className="rounded border border-zinc-300 bg-white px-3 py-1.5 font-semibold text-zinc-800 hover:border-red-600"
+          className="rounded border border-zinc-300 bg-white px-3 py-1.5 font-semibold text-zinc-800 hover:border-zinc-400"
           data-testid="vs-rent-copy-html"
         >
           Copy as HTML link

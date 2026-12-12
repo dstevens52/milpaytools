@@ -1101,7 +1101,7 @@ export function TransitionReadinessCalculator() {
                     </div>
                     <div>
                       <p className="text-xs text-zinc-500 mb-1">Monthly difference</p>
-                      <p className={`text-xl font-bold tabular-nums ${isAhead ? 'text-green-700' : 'text-red-700'}`}>
+                      <p className={`text-xl font-bold tabular-nums ${isAhead ? 'text-green-700' : 'text-down'}`}>
                         {takeHomeDiff >= 0 ? '+' : ''}{formatCurrency(takeHomeDiff)}/mo
                       </p>
                     </div>
@@ -1176,7 +1176,7 @@ export function TransitionReadinessCalculator() {
                   </span>
                   <span
                     data-testid="tr-healthcare-row"
-                    className={`font-mono tabular-nums ${result.healthcareNeedsAttention ? 'text-amber-700' : result.healthcareCostMonthly === 0 ? 'text-green-700' : 'text-red-700'}`}
+                    className={`font-mono tabular-nums ${result.healthcareNeedsAttention ? 'text-amber-700' : result.healthcareCostMonthly === 0 ? 'text-green-700' : 'text-down'}`}
                   >
                     {result.healthcareNeedsAttention
                       ? 'Veteran only (family not counted)'
@@ -1196,10 +1196,10 @@ export function TransitionReadinessCalculator() {
                   <span className="font-mono tabular-nums text-zinc-800">{formatCurrency(result.projectedCivilianMonthly)}/mo</span>
                 </div>
                 <div className={`flex justify-between items-center py-3 rounded-lg px-3 ${result.monthlyGapOrSurplus >= 0 ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}`}>
-                  <span className={`text-sm font-bold ${result.monthlyGapOrSurplus >= 0 ? 'text-green-700' : 'text-red-700'}`}>
+                  <span className={`text-sm font-bold ${result.monthlyGapOrSurplus >= 0 ? 'text-green-700' : 'text-down'}`}>
                     Monthly {result.monthlyGapOrSurplus >= 0 ? 'surplus' : 'shortfall'}
                   </span>
-                  <span className={`font-mono tabular-nums font-extrabold text-lg ${result.monthlyGapOrSurplus >= 0 ? 'text-green-700' : 'text-red-700'}`}>
+                  <span className={`font-mono tabular-nums font-extrabold text-lg ${result.monthlyGapOrSurplus >= 0 ? 'text-green-700' : 'text-down'}`}>
                     {result.monthlyGapOrSurplus >= 0 ? '+' : ''}{formatCurrency(result.monthlyGapOrSurplus)}/mo
                   </span>
                 </div>
@@ -1287,7 +1287,7 @@ export function TransitionReadinessCalculator() {
                 href="/calculators/va-disability"
                 className="group flex items-start gap-3 rounded-lg border border-zinc-200 bg-white p-4 hover:border-zinc-300 hover:shadow-sm transition-all"
               >
-                <div className="flex-none w-8 h-8 rounded-md bg-red-50 border border-red-100 flex items-center justify-center text-base">
+                <div className="flex-none w-8 h-8 rounded-md bg-zinc-50 border border-zinc-200 flex items-center justify-center text-base">
                   🎖️
                 </div>
                 <div>
@@ -1301,7 +1301,7 @@ export function TransitionReadinessCalculator() {
                 href="/transition"
                 className="group flex items-start gap-3 rounded-lg border border-zinc-200 bg-white p-4 hover:border-zinc-300 hover:shadow-sm transition-all"
               >
-                <div className="flex-none w-8 h-8 rounded-md bg-red-50 border border-red-100 flex items-center justify-center text-base">
+                <div className="flex-none w-8 h-8 rounded-md bg-zinc-50 border border-zinc-200 flex items-center justify-center text-base">
                   🗺️
                 </div>
                 <div>

@@ -84,7 +84,7 @@ export function StationCards({ cards }: { cards: StationCard[] }) {
                 )}
                 <p className="text-xs text-zinc-500 mb-2">{s.city}, {s.state} &middot; {s.branches.join(' / ')}</p>
                 {s.e5Rate !== null && (
-                  <p className="text-sm font-bold text-red-700">
+                  <p className="text-sm font-bold text-zinc-900">
                     {fmt(s.e5Rate)}
                     <span className="text-xs font-normal text-zinc-400">/mo E-5 w/dep</span>
                   </p>

@@ -50,8 +50,8 @@ export default function CalculatorsPage() {
       <div className="bg-white border-b border-zinc-200">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
           <div className="inline-flex items-center gap-2 mb-4">
-            <span className="block w-6 h-0.5 bg-red-700" />
-            <span className="text-sm font-semibold text-red-700 uppercase tracking-widest">
+            <span className="block w-6 h-0.5 bg-brand" />
+            <span className="text-sm font-semibold text-brand uppercase tracking-widest">
               Free · Official 2026 data
             </span>
           </div>
@@ -174,7 +174,7 @@ function CalculatorHubCard({ href, icon, name, description, features }: Calculat
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 mb-5">
             {features.map((f) => (
               <li key={f} className="flex items-center gap-2 text-sm text-zinc-500">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-700 flex-none" />
+                <span className="w-1.5 h-1.5 rounded-full bg-brand flex-none" />
                 {f}
               </li>
             ))}

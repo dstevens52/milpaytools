@@ -76,7 +76,7 @@ function DiffBadge({ diff, suffix = '/mo', invert = false, neutral = false }: Di
         'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-semibold',
         isPositive
           ? 'bg-green-50 text-green-700 border border-green-200'
-          : 'bg-red-50 text-red-700 border border-red-200',
+          : 'bg-red-50 text-down border border-red-200',
       ].join(' ')}
     >
       {isPositive ? '▲' : '▼'} {label}
@@ -643,7 +643,7 @@ export function CompareCalculator() {
                 return (
                   <div key={label}>
                     <p className="text-xs text-zinc-500 mb-1">{label}</p>
-                    <p className={['text-lg font-bold tabular-nums', Math.abs(val) < 50 ? 'text-zinc-400' : isPos ? 'text-green-700' : 'text-red-700'].join(' ')}>
+                    <p className={['text-lg font-bold tabular-nums', Math.abs(val) < 50 ? 'text-zinc-400' : isPos ? 'text-green-700' : 'text-down'].join(' ')}>
                       {val >= 0 ? '+' : ''}{fmt(val)}
                     </p>
                     <p className="text-xs text-zinc-400">{isPos ? `more at ${nameB}` : `more at ${nameA}`}</p>

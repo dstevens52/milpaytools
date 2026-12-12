@@ -174,7 +174,7 @@ export default function PartnersPage() {
       {/* ── 3. Who built this ───────────────────────────────────────────────── */}
       <section className="bg-white border-b border-zinc-200 py-14 sm:py-18 px-4">
         <div className="mx-auto max-w-3xl">
-          <div className="w-8 h-0.5 bg-red-700 rounded-full mb-6" aria-hidden="true" />
+          <div className="w-8 h-0.5 bg-brand rounded-full mb-6" aria-hidden="true" />
           <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight mb-6">
             Who built this — and why
           </h2>
@@ -236,7 +236,7 @@ export default function PartnersPage() {
       {/* ── 4. Flagship tools by life stage ─────────────────────────────────── */}
       <section className="bg-white border-b border-zinc-200 py-14 sm:py-20 px-4">
         <div className="mx-auto max-w-3xl">
-          <div className="w-8 h-0.5 bg-red-700 rounded-full mb-6" aria-hidden="true" />
+          <div className="w-8 h-0.5 bg-brand rounded-full mb-6" aria-hidden="true" />
           <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight mb-3">
             Flagship tools by life stage
           </h2>
@@ -255,7 +255,7 @@ export default function PartnersPage() {
                 <ul className="space-y-2 pl-6">
                   {s.tools.map((t) => (
                     <li key={t.href} className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-700 flex-none mt-2" aria-hidden="true" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-brand flex-none mt-2" aria-hidden="true" />
                       <div>
                         <Link
                           href={t.href}
@@ -277,7 +277,7 @@ export default function PartnersPage() {
       {/* ── 5. How to share ─────────────────────────────────────────────────── */}
       <section className="bg-zinc-50 border-b border-zinc-200 py-14 sm:py-18 px-4">
         <div className="mx-auto max-w-3xl">
-          <div className="w-8 h-0.5 bg-red-700 rounded-full mb-6" aria-hidden="true" />
+          <div className="w-8 h-0.5 bg-brand rounded-full mb-6" aria-hidden="true" />
           <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight mb-8">
             Ways to share these tools
           </h2>

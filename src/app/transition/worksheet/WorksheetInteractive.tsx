@@ -217,7 +217,7 @@ export function WorksheetInteractive() {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 pb-4 mb-5 border-b-2 border-zinc-900">
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold tracking-widest uppercase text-red-700">MilPayTools.com</p>
+            <p className="text-xs font-bold tracking-widest uppercase text-brand">MilPayTools.com</p>
             <h1 className="text-xl font-extrabold text-zinc-900 leading-tight mt-0.5">
               Military Transition Planning Worksheet
             </h1>

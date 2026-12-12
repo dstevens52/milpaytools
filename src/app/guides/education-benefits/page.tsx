@@ -488,7 +488,7 @@ export default function EducationBenefitsGuidePage() {
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-zinc-900 mb-5">
             Your education benefits could be worth{' '}
-            <span className="text-red-700">$100,000+.</span>{' '}
+            <span className="text-brand">$100,000+.</span>{' '}
             Make sure you use them in the right order.
           </h1>
 
@@ -499,11 +499,11 @@ export default function EducationBenefitsGuidePage() {
           </p>
           <ReviewedBy path="/guides/education-benefits" className="-mt-5 mb-7" />
 
-          <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">
-            <div className="w-1 self-stretch rounded-full bg-red-500 flex-none" aria-hidden="true" />
-            <p className="text-base font-semibold text-red-800 leading-snug">
+          <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-5 py-4 mb-8 flex items-start gap-3">
+            <div className="w-1 self-stretch rounded-full bg-brand flex-none" aria-hidden="true" />
+            <p className="text-base font-semibold text-zinc-900 leading-snug">
               {`The same GI Bill at two different schools can produce a `}
-              <span className="text-red-700">{`${fmtUsd(MHA_DIFF_AY)}-per-academic-year difference in housing allowance alone`}</span>
+              <span className="text-brand">{`${fmtUsd(MHA_DIFF_AY)}-per-academic-year difference in housing allowance alone`}</span>
               {` — just from the ZIP code. Over a 4-year degree, that's ${fmtUsd(MHA_DIFF_4YR)}.`}
             </p>
           </div>
@@ -594,7 +594,7 @@ export default function EducationBenefitsGuidePage() {
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-10">
             <div className="flex justify-center mb-4" aria-hidden="true">
-              <div className="w-8 h-0.5 bg-red-700 rounded-full" />
+              <div className="w-8 h-0.5 bg-brand rounded-full" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-3 tracking-tight">
               Three education benefit decisions worth tens of thousands.
@@ -689,9 +689,9 @@ export default function EducationBenefitsGuidePage() {
                     </div>
                   </div>
                 </div>
-                <div className="mx-5 mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 flex items-center justify-between">
-                  <p className="text-xs text-red-700 font-semibold uppercase tracking-wide">ZIP difference</p>
-                  <p className="text-2xl font-bold tabular-nums text-red-700">{`+${fmtUsd(MHA_DIFF_4YR)}`}</p>
+                <div className="mx-5 mb-4 rounded-lg bg-zinc-50 border border-zinc-200 px-4 py-3 flex items-center justify-between">
+                  <p className="text-xs text-zinc-500 font-semibold uppercase tracking-wide">ZIP difference</p>
+                  <p className="text-2xl font-bold tabular-nums text-zinc-900">{`+${fmtUsd(MHA_DIFF_4YR)}`}</p>
                 </div>
                 <div className="px-5 pb-4">
          <Link href="/calculators/education" className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
@@ -711,7 +711,7 @@ export default function EducationBenefitsGuidePage() {
       <section id="learning" className="bg-white border-b border-zinc-200 py-12 sm:py-16 px-4">
         <div className="mx-auto max-w-3xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-2 tracking-tight">
               Understanding your military education benefits
             </h2>
@@ -775,7 +775,7 @@ export default function EducationBenefitsGuidePage() {
       <section className="bg-zinc-50 py-10 sm:py-14 px-4">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-xl font-black text-zinc-900 tracking-tight">Keep exploring education benefit topics</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

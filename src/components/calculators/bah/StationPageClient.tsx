@@ -679,7 +679,7 @@ export function StationPageClient({
                     <p className="font-semibold text-zinc-900 text-sm mb-1">{s.name}</p>
                     <p className="text-xs text-zinc-500 mb-2">{s.city}, {s.state}</p>
                     {s.e5Rate && (
-                      <p className="text-sm font-semibold text-red-700">
+                      <p className="text-sm font-semibold text-zinc-900">
                         {fmt(s.e5Rate)}/mo{' '}
                         <span className="text-xs font-normal text-zinc-400">E-5 w/dep</span>
                         {s.e5Delta !== undefined && s.e5Delta !== 0 && (
@@ -942,7 +942,7 @@ export function StationPageClient({
                   <p
                     className={[
                       'text-2xl font-bold tabular-nums',
-                      selectedDiff >= 0 ? 'text-green-700' : 'text-red-700',
+                      selectedDiff >= 0 ? 'text-green-700' : 'text-down',
                     ].join(' ')}
                   >
                     {selectedDiff >= 0 ? '+' : ''}
@@ -1036,9 +1036,9 @@ export function StationPageClient({
           {/* Mid-page CTA — catches users at peak engagement after looking up their rate */}
           {hasRates && (
             <div className="relative overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
-              <span className="absolute inset-y-0 left-0 w-1 bg-red-600" />
+              <span className="absolute inset-y-0 left-0 w-1 bg-brand" />
               <div className="p-6 pl-8">
-                <p className="text-xs font-semibold uppercase tracking-widest text-red-700 mb-2">
+                <p className="text-xs font-semibold uppercase tracking-widest text-brand mb-2">
                   Calculator
                 </p>
                 <h3 className="text-base font-bold text-zinc-900 mb-2">
@@ -1074,7 +1074,7 @@ export function StationPageClient({
             <ul className="space-y-3">
               {selectedBAH > 0 && (
                 <li className="flex items-start gap-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-700 flex-none mt-1.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand flex-none mt-1.5" />
                   <p className="text-sm text-zinc-600">
                     An {selectedGrade} {hasDependents ? 'with dependents' : 'without dependents'} receives{' '}
                     <strong>{fmt(selectedBAH)}/month</strong> — that&apos;s{' '}
@@ -1123,7 +1123,7 @@ export function StationPageClient({
                 </li>
               )}
               <li className="flex items-start gap-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-700 flex-none mt-1.5" />
+                <span className="w-1.5 h-1.5 rounded-full bg-brand flex-none mt-1.5" />
                 <p className="text-sm text-zinc-600">
                   BAH is benchmarked to typical local rental costs for a member&apos;s pay grade and
                   dependency status — not premium or above-median housing. Members who choose more

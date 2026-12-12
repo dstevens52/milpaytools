@@ -50,7 +50,7 @@ export function OconusAllowanceExplainer({ station }: { station: OconusStation }
       </p>
       <ul className="space-y-4 mb-6">
         {EXPLAINER_POINTS.map((p) => (
-          <li key={p.strong} className="border-l-2 border-red-600 pl-4">
+          <li key={p.strong} className="border-l-2 border-brand pl-4">
             <p className="text-sm text-zinc-600 leading-relaxed">
               <strong className="text-zinc-900">{p.strong}</strong> {fillTokens(p.body, tokens)}
             </p>

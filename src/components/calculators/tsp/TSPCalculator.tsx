@@ -559,7 +559,7 @@ export function TSPCalculator() {
           ))}
         </div>
 
-        <div className={['mt-3 text-sm font-medium', !allocationValid ? 'text-red-600' : 'text-zinc-500'].join(' ')}>
+        <div className={['mt-3 text-sm font-medium', !allocationValid ? 'text-down' : 'text-zinc-500'].join(' ')}>
           Total: {allocationSum}%{!allocationValid && ' — must equal 100%'}
         </div>
 
@@ -578,7 +578,7 @@ export function TSPCalculator() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
                 <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-1">Projected Balance</p>
-                <p className="text-4xl font-black text-red-700 tabular-nums leading-none" data-testid="tsp-final-balance">{fmtM(projection.finalBalance)}</p>
+                <p className="text-4xl font-black text-zinc-900 tabular-nums leading-none" data-testid="tsp-final-balance">{fmtM(projection.finalBalance)}</p>
                 <p className="text-sm text-zinc-500 mt-1">at age {targetAge} ({yearsToProject} years)</p>
                 {projection.phase2Years > 0 ? (
                   <p className="text-xs text-zinc-400 mt-2">
@@ -612,9 +612,9 @@ export function TSPCalculator() {
                     <span className="text-zinc-600">Investment growth</span>
                     <span className="font-mono tabular-nums text-blue-700">{fmt(projection.totalInvestmentGrowth)}</span>
                   </div>
-                  <div className="flex justify-between border-t border-red-200 pt-1 font-semibold">
+                  <div className="flex justify-between border-t border-zinc-200 pt-1 font-semibold">
                     <span className="text-zinc-800">Total</span>
-                    <span className="font-mono tabular-nums text-red-700">{fmt(projection.finalBalance)}</span>
+                    <span className="font-mono tabular-nums text-zinc-900">{fmt(projection.finalBalance)}</span>
                   </div>
                 </div>
               </div>
@@ -682,9 +682,9 @@ export function TSPCalculator() {
                   <p className="text-xs text-zinc-500 mt-1">after {retirementTaxRate}% tax · {fmt(rothComparison.annualTraditional)}/yr</p>
                   <p className="text-xs text-zinc-400 mt-2">Pre-tax contributions. Entire balance taxed on withdrawal.</p>
                 </div>
-                <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-                  <p className="text-xs font-semibold text-red-600 uppercase tracking-wide mb-2">Roth TSP</p>
-                  <p className="text-2xl font-bold text-red-700 tabular-nums">{fmt(rothComparison.rothAfterTax)}/mo</p>
+                <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4">
+                  <p className="text-xs font-semibold text-zinc-600 uppercase tracking-wide mb-2">Roth TSP</p>
+                  <p className="text-2xl font-bold text-zinc-900 tabular-nums">{fmt(rothComparison.rothAfterTax)}/mo</p>
                   <p className="text-xs text-zinc-500 mt-1">100% tax-free · {fmt(rothComparison.annualRoth)}/yr</p>
                   <p className="text-xs text-zinc-400 mt-2">After-tax contributions. Qualified withdrawals are tax-free.</p>
                 </div>

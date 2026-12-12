@@ -261,7 +261,7 @@ export function BaseSearchInput({
         <p className="text-xs text-zinc-400 mt-1">{feedback.msg}</p>
       )}
       {!note && feedback.kind === 'error' && (
-        <p className="text-xs text-red-600 mt-1">{feedback.msg}</p>
+        <p className="text-xs text-down mt-1">{feedback.msg}</p>
       )}
       {feedback.kind === 'location' && !showDropdown && (
         <p className="text-xs text-zinc-500 mt-1">{feedback.msg}</p>

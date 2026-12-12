@@ -507,7 +507,7 @@ export default async function BlogPostPage({
         prose-th:bg-zinc-50 prose-th:font-semibold prose-th:text-zinc-700
         prose-td:text-zinc-700
         prose-hr:border-zinc-200
-        prose-blockquote:border-red-300 prose-blockquote:text-zinc-600">
+        prose-blockquote:border-brand prose-blockquote:text-zinc-600">
         <MDXRemote
           source={post.content}
           components={components}

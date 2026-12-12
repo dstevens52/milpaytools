@@ -131,14 +131,14 @@ function Row({
     <div
       className={[
         'flex items-baseline justify-between gap-3 py-2',
-        highlight ? 'border-t-2 border-red-700 mt-1 pt-3' : 'border-t border-zinc-100',
+        highlight ? 'border-t-2 border-zinc-900 mt-1 pt-3' : 'border-t border-zinc-100',
       ].join(' ')}
     >
       <div className="min-w-0 flex-1">
         <span
           className={[
             'text-sm',
-            highlight ? 'font-semibold text-red-700' : dim ? 'text-zinc-400' : 'text-zinc-700',
+            highlight ? 'font-semibold text-zinc-900' : dim ? 'text-zinc-400' : 'text-zinc-700',
           ].join(' ')}
         >
           {label}
@@ -148,7 +148,7 @@ function Row({
       <span
         className={[
           'font-mono tabular-nums text-right flex-none text-sm',
-          highlight ? 'font-bold text-red-700 text-base' : dim ? 'text-zinc-400' : 'text-zinc-800',
+          highlight ? 'font-bold text-zinc-900 text-base' : dim ? 'text-zinc-400' : 'text-zinc-800',
         ].join(' ')}
       >
         {value}
@@ -493,22 +493,22 @@ export function GuardReserveCalculator() {
           <>
 
           {/* Hero banner */}
-          <div className="rounded-lg bg-red-700 p-5 text-white">
-            <p className="text-sm font-medium text-red-200 mb-1">Total annual Guard/Reserve value</p>
+          <div className="rounded-lg bg-white border border-zinc-200 p-5 text-zinc-900">
+            <p className="text-sm font-medium text-zinc-500 mb-1">Total annual Guard/Reserve value</p>
             <p className="text-4xl font-black tabular-nums" data-testid="gr-total-value">{fmt(output.totalValue)}</p>
             <div className="mt-3 space-y-1 text-sm">
-              <div className="flex justify-between text-red-100">
+              <div className="flex justify-between text-zinc-600">
                 <span>Military pay (drill + AT + duty, incl. BAS)</span>
                 <span className="font-semibold tabular-nums">{fmt(output.totalMilitaryPay)}</span>
               </div>
               {output.brs.totalGovContrib > 0 && (
-                <div className="flex justify-between text-red-200">
+                <div className="flex justify-between text-zinc-500">
                   <span>Gov TSP contributions (BRS)</span>
                   <span className="tabular-nums">{fmt(output.brs.totalGovContrib)}</span>
                 </div>
               )}
             </div>
-            <div className="mt-2 pt-2 border-t border-red-600 flex flex-wrap gap-4 text-xs text-red-200">
+            <div className="mt-2 pt-2 border-t border-zinc-200 flex flex-wrap gap-4 text-xs text-zinc-500">
               <span data-testid="gr-per-weekend">{fmt(output.drillPayPerWeekend)} drill pay per weekend</span>
               {output.totalHours > 0 && (
                 <span>{fmtD(output.effectiveHourlyRate)}/hr effective rate</span>
@@ -724,7 +724,7 @@ export function GuardReserveCalculator() {
               {weekendsPerYear > 0 && (
                 <div className="flex justify-between text-sm pt-1">
                   <span className="text-zinc-400">Drill pay per weekend</span>
-                  <span className="font-mono tabular-nums text-red-400 font-semibold">{fmt(output.drillPayPerWeekend)}</span>
+                  <span className="font-mono tabular-nums text-white font-semibold">{fmt(output.drillPayPerWeekend)}</span>
                 </div>
               )}
             </div>

@@ -160,8 +160,8 @@ function HeroSection() {
               </div>
               <Link
                 href="/calculators/total-compensation"
-                className="flex flex-none order-2 sm:order-none ml-auto sm:ml-1 transition-opacity hover:opacity-80"
-                style={{ background: '#c0392b', color: '#fff', fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 6, whiteSpace: 'nowrap' }}
+                className="flex flex-none order-2 sm:order-none ml-auto sm:ml-1 transition-colors bg-white border border-zinc-300 text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400"
+                style={{ fontSize: 11, fontWeight: 600, padding: '4px 11px', borderRadius: 6, whiteSpace: 'nowrap' }}
               >
                 View →
               </Link>
@@ -278,7 +278,7 @@ const TOP_CALCULATORS = [
     title: 'Military Pay Calculator',
     description: 'Base pay, BAH, BAS, tax advantages, and civilian salary equivalent — all in one view.',
     icon: (
-      <div className="w-10 h-10 rounded-full bg-red-700 flex items-center justify-center">
+      <div className="w-10 h-10 rounded-full bg-brand flex items-center justify-center">
         <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
         </svg>

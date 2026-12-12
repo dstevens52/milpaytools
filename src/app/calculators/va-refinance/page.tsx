@@ -161,7 +161,7 @@ export default function VARefinancePage() {
               </p>
               <div className="flex items-baseline gap-4 min-w-0 flex-1">
                 <span className="text-[12px] text-zinc-500 whitespace-nowrap">Monthly savings <span className="font-semibold text-zinc-700" data-testid="vr-hero-savings">{usd(EX_SAVINGS)}</span></span>
-                <span className="text-[12px] text-zinc-500 whitespace-nowrap">Months to recover closing costs <span className="font-semibold text-red-700 text-[16px] font-extrabold" data-testid="vr-hero-months">{months(EX_MONTHS)}</span></span>
+                <span className="text-[12px] text-zinc-500 whitespace-nowrap">Months to recover closing costs <span className="font-semibold text-zinc-900 text-[16px] font-extrabold" data-testid="vr-hero-months">{months(EX_MONTHS)}</span></span>
                 <span className="text-[12px] text-zinc-500 whitespace-nowrap">Over the full term <span className="font-semibold text-zinc-700" data-testid="vr-hero-full-term">{EX_DIFF}</span></span>
               </div>
             </div>
@@ -185,7 +185,7 @@ export default function VARefinancePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Link
             href="/calculators/va-loan"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Estimate a VA purchase payment
@@ -198,7 +198,7 @@ export default function VARefinancePage() {
 
           <Link
             href="/calculators/va-disability"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Check your VA disability rating
@@ -211,7 +211,7 @@ export default function VARefinancePage() {
 
           <Link
             href="/guides/va-home-loans"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               VA Home Loans Guide
@@ -224,7 +224,7 @@ export default function VARefinancePage() {
 
           <Link
             href="/bah"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Look up your BAH rate

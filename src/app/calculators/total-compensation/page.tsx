@@ -159,7 +159,7 @@ export default function TotalCompensationPage() {
                 <span className="text-[12px] text-zinc-500 whitespace-nowrap">BAH <span className="font-semibold text-zinc-700">{formatCurrency(tc.monthlyBAH)}</span></span>
                 <span className="text-[12px] text-zinc-500 whitespace-nowrap">BAS <span className="font-semibold text-zinc-700">{formatCurrency(tc.monthlyBAS)}</span></span>
               </div>
-              <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">Civilian equiv. <span className="text-[16px] font-extrabold text-red-700">&asymp;{formatCurrency(tcCivRounded)}/yr</span></p>
+              <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">Civilian equiv. <span className="text-[16px] font-extrabold text-zinc-900">&asymp;{formatCurrency(tcCivRounded)}/yr</span></p>
             </div>
           </div>
 
@@ -198,7 +198,7 @@ export default function TotalCompensationPage() {
           {/* Healthcare */}
           <a
             href="/calculators/healthcare-comparison"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Healthcare (TRICARE)
@@ -214,7 +214,7 @@ export default function TotalCompensationPage() {
           {/* Life Insurance */}
           <a
             href="/calculators/separation-timeline"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Life Insurance (SGLI)
@@ -230,7 +230,7 @@ export default function TotalCompensationPage() {
           {/* Combat Zone Tax */}
           <a
             href="/calculators/deployment"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Combat Zone Tax Savings
@@ -246,7 +246,7 @@ export default function TotalCompensationPage() {
           {/* Education Benefits */}
           <a
             href="/calculators/education"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Education Benefits
@@ -262,7 +262,7 @@ export default function TotalCompensationPage() {
           {/* Retirement & TSP */}
           <a
             href="/calculators/tsp"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Retirement &amp; TSP

@@ -600,26 +600,26 @@ export function VARefinanceCalculator() {
       {/* ── Primary result cards ────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-        <div className="bg-red-700 rounded-lg p-5 text-white" data-testid="vr-payment-card">
+        <div className="bg-white border border-zinc-200 rounded-lg p-5 text-zinc-900" data-testid="vr-payment-card">
           {calc.isCashOut ? (
             <>
-              <p className="text-red-200 text-xs font-semibold uppercase tracking-wider mb-2">Payment change</p>
+              <p className="text-zinc-500 text-xs font-semibold uppercase tracking-wider mb-2">Payment change</p>
               <p className="text-3xl font-bold tabular-nums">
                 {paymentChangeLabel(calc)}
               </p>
             </>
           ) : (
             <>
-              <p className="text-red-200 text-xs font-semibold uppercase tracking-wider mb-2">Monthly Savings</p>
-              <p className="text-3xl font-bold tabular-nums">
+              <p className="text-zinc-500 text-xs font-semibold uppercase tracking-wider mb-2">Monthly Savings</p>
+              <p className={['text-3xl font-bold tabular-nums', savingsRounded > 0 ? 'text-up' : savingsRounded < 0 ? 'text-down' : 'text-zinc-900'].join(' ')}>
                 {savingsRounded >= 0 ? `+${usd(savingsRounded)}` : `−${usd(-savingsRounded)}`}
               </p>
             </>
           )}
-          <p className="text-red-200 text-xs mt-2">
+          <p className="text-zinc-500 text-xs mt-2">
             {usd(Math.round(calc.currentPayment))} → {usd(Math.round(calc.newPayment))}
           </p>
-          <p className="text-red-100 text-xs mt-1">per month (P&amp;I)</p>
+          <p className="text-zinc-600 text-xs mt-1">per month (P&amp;I)</p>
         </div>
 
         {showMonths ? (

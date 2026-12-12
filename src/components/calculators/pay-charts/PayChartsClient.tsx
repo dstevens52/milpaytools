@@ -409,8 +409,8 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
           {monthlyPay !== null ? (
             <div className="space-y-3">
               {/* Main pay result */}
-              <div className="rounded-lg bg-red-50 border border-red-100 p-5">
-                <p className="text-sm text-red-700 font-semibold mb-1">
+              <div className="rounded-lg bg-white border border-zinc-200 p-5">
+                <p className="text-sm text-zinc-600 font-semibold mb-1">
                   {selectedGrade} with {selectedYOS === 0 ? 'less than 2' : selectedYOS} year{selectedYOS !== 1 ? 's' : ''} of service
                 </p>
                 <div className="flex flex-col sm:flex-row sm:items-end gap-2">

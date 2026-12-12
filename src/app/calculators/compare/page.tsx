@@ -142,7 +142,7 @@ export default function ComparePage() {
               <span className="text-[12px] text-zinc-500 whitespace-nowrap">State tax <span className="font-semibold text-zinc-700">same (SCRA)</span></span>
             </div>
             <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none" data-testid="compare-hero-after-tax">
-              After income taxes: <span className="font-semibold text-red-700">{signed(hero.afterTaxDiffMonthly)}/mo</span>
+              After income taxes: <span className={`font-semibold ${hero.afterTaxDiffMonthly > 0 ? 'text-up' : hero.afterTaxDiffMonthly < 0 ? 'text-down' : 'text-zinc-900'}`}>{signed(hero.afterTaxDiffMonthly)}/mo</span>
             </p>
           </div>
         </div>

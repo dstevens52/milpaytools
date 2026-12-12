@@ -552,7 +552,7 @@ export default function VADisabilityGuidePage() {
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-zinc-900 mb-5">
             Stop guessing your{' '}
-            <span className="text-red-700">VA combined rating</span>{' '}
+            <span className="text-brand">VA combined rating</span>{' '}
             — and what it&apos;s worth.
           </h1>
 
@@ -563,11 +563,11 @@ export default function VADisabilityGuidePage() {
           </p>
           <ReviewedBy path="/guides/va-disability" className="-mt-5 mb-7" />
 
-          <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">
-            <div className="w-1 self-stretch rounded-full bg-red-500 flex-none" aria-hidden="true" />
-            <p className="text-base font-semibold text-red-800 leading-snug">
+          <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-5 py-4 mb-8 flex items-start gap-3">
+            <div className="w-1 self-stretch rounded-full bg-brand flex-none" aria-hidden="true" />
+            <p className="text-base font-semibold text-zinc-900 leading-snug">
               The difference between rounding to 60% and 70% is{' '}
-              <span className="text-red-700">$373/month — $4,481/year, excluded from federal taxable income.</span>{' '}
+              <span className="text-brand">$373/month — $4,481/year, excluded from federal taxable income.</span>{' '}
               Knowing your exact combined value before filing matters.
             </p>
           </div>
@@ -602,7 +602,7 @@ export default function VADisabilityGuidePage() {
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-10">
             <div className="flex justify-center mb-4" aria-hidden="true">
-              <div className="w-8 h-0.5 bg-red-700 rounded-full" />
+              <div className="w-8 h-0.5 bg-brand rounded-full" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-3 tracking-tight">
               Three VA disability rules that catch veterans off guard.
@@ -681,10 +681,10 @@ export default function VADisabilityGuidePage() {
                     <span className="text-sm font-mono tabular-nums text-zinc-600">69%</span>
                   </div>
                 </div>
-                <div className="mx-5 my-3 rounded-lg bg-red-50 border border-red-200 px-4 py-3">
+                <div className="mx-5 my-3 rounded-lg bg-zinc-50 border border-zinc-200 px-4 py-3">
                   <div className="flex items-center justify-between mb-1.5">
-                    <p className="text-xs text-red-700 font-semibold uppercase tracking-wide">Combined Rating</p>
-                    <p className="text-2xl font-bold tabular-nums text-red-700">70%</p>
+                    <p className="text-xs text-zinc-500 font-semibold uppercase tracking-wide">Combined Rating</p>
+                    <p className="text-2xl font-bold tabular-nums text-zinc-900">70%</p>
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-zinc-500">Monthly (veteran alone)</p>
@@ -713,7 +713,7 @@ export default function VADisabilityGuidePage() {
       <section id="learning" className="bg-white border-b border-zinc-200 py-12 sm:py-16 px-4">
         <div className="mx-auto max-w-3xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-2 tracking-tight">
               Understanding VA disability benefits
             </h2>
@@ -785,7 +785,7 @@ export default function VADisabilityGuidePage() {
       <section className="bg-zinc-50 py-10 sm:py-14 px-4">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-xl font-black text-zinc-900 tracking-tight">Keep exploring VA disability topics</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

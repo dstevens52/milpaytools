@@ -127,7 +127,7 @@ export default function StartingServicePage() {
             {/* Headline */}
             <h1 className="text-[32px] sm:text-[42px] font-extrabold leading-tight tracking-tight text-zinc-900 mb-3">
               Starting Service: Understand your{' '}
-              <span className="text-red-700">military pay and benefits</span>{' '}
+              <span className="text-brand">military pay and benefits</span>{' '}
               from day one.
             </h1>
 
@@ -240,8 +240,8 @@ export default function StartingServicePage() {
           {/* Section header */}
           <div className="mb-8">
             <div className="flex items-center gap-2.5 mb-2.5">
-              <span className="block h-[3px] w-5 rounded-full bg-red-600" aria-hidden="true" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-red-600">First Month Checklist</span>
+              <span className="block h-[3px] w-5 rounded-full bg-brand" aria-hidden="true" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-brand">First Month Checklist</span>
             </div>
             <h2 className="text-[22px] sm:text-[26px] font-bold text-zinc-900 mb-1">
               5 money moves for your first month in the military

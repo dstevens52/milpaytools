@@ -39,7 +39,7 @@ export function EmailSignup({
   const headlineClass = darkBg ? 'text-white' : 'text-zinc-900';
   const subtextClass = darkBg ? 'text-zinc-400' : 'text-zinc-500';
   const consentClass = darkBg ? 'text-zinc-500' : 'text-zinc-400';
-  const errorClass = darkBg ? 'text-red-400' : 'text-red-600';
+  const errorClass = darkBg ? 'text-red-400' : 'text-down';
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

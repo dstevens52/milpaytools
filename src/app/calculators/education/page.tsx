@@ -218,7 +218,7 @@ export default function EducationCalculatorPage() {
                 'Using TA while on active duty may preserve GI Bill months that could include MHA post-separation — a difference that can be significant over a multi-year program.',
               ].map((point, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm text-zinc-600">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-700 flex-none mt-1.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand flex-none mt-1.5" />
                   {point}
                 </li>
               ))}

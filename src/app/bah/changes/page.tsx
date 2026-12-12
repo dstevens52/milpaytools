@@ -204,10 +204,10 @@ function TopTable({ rows, caption, testId }: { rows: BahChangeRow[]; caption: st
               </th>
               <td className="px-2 sm:px-3 py-2 text-right tabular-nums text-zinc-600 whitespace-nowrap">{formatRate(r.prior!)}</td>
               <td className="px-2 sm:px-3 py-2 text-right tabular-nums text-zinc-900 whitespace-nowrap">{formatRate(r.current)}</td>
-              <td className={`px-2 sm:px-3 py-2 text-right tabular-nums whitespace-nowrap ${r.abs! > 0 ? 'text-green-700' : 'text-red-700'}`}>
+              <td className={`px-2 sm:px-3 py-2 text-right tabular-nums whitespace-nowrap ${r.abs! > 0 ? 'text-green-700' : 'text-down'}`}>
                 {formatChangeDollars(r.abs!)}
               </td>
-              <td className={`px-2 sm:px-3 py-2 text-right tabular-nums whitespace-nowrap ${r.pct! > 0 ? 'text-green-700' : 'text-red-700'}`}>
+              <td className={`px-2 sm:px-3 py-2 text-right tabular-nums whitespace-nowrap ${r.pct! > 0 ? 'text-green-700' : 'text-down'}`}>
                 {formatChangePct(r.pct!)}
               </td>
             </tr>
@@ -221,7 +221,7 @@ function TopTable({ rows, caption, testId }: { rows: BahChangeRow[]; caption: st
 /** % change, green up / red down (as the other tables). */
 function pctColor(pct: number): string {
   const shown = formatChangePct(pct);
-  return shown.startsWith('+') ? 'text-green-700' : shown.startsWith('−') ? 'text-red-700' : 'text-zinc-700';
+  return shown.startsWith('+') ? 'text-green-700' : shown.startsWith('−') ? 'text-down' : 'text-zinc-700';
 }
 
 function RegionsSection() {
@@ -461,7 +461,7 @@ export default function BahChangesPage() {
                 {' · '}
                 <span className="text-zinc-700 whitespace-nowrap">{`${C.named.same} unchanged`}</span>
                 {' · '}
-                <span className="text-red-700 whitespace-nowrap">{`${C.named.down} down`}</span>
+                <span className="text-down whitespace-nowrap">{`${C.named.down} down`}</span>
               </p>
               <p className="text-xs text-zinc-600 mt-1">
                 {bahChangesCountsNote(C)}
@@ -478,7 +478,7 @@ export default function BahChangesPage() {
               )}
               {dec && (
                 <p className="text-sm text-zinc-800 mt-1">
-                  <span className="font-semibold text-red-700">{`${formatChangeDollars(dec.abs!)} (${formatChangePct(dec.pct!)})`}</span>{' '}
+                  <span className="font-semibold text-down">{`${formatChangeDollars(dec.abs!)} (${formatChangePct(dec.pct!)})`}</span>{' '}
                   <AreaName row={dec} />
                 </p>
               )}

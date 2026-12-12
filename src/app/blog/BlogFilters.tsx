@@ -146,7 +146,7 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
                 }`}
               >
                 {label}{' '}
-                <span className={`text-xs ml-0.5 ${isActive ? 'text-red-200' : 'text-zinc-400'}`}>
+                <span className={`text-xs ml-0.5 ${isActive ? 'text-slate-300' : 'text-zinc-400'}`}>
                   ({count})
                 </span>
               </button>

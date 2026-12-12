@@ -232,8 +232,8 @@ export function HealthcareComparisonCalculator() {
     <div ref={gaAttach} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
       {/* ── Urgency stat ── */}
-      <div className="rounded-lg border-l-4 border-red-600 bg-red-50 px-4 py-3">
-        <p className="text-sm text-red-900 leading-relaxed">
+      <div className="rounded-lg border-l-4 border-amber-500 bg-amber-50 px-4 py-3">
+        <p className="text-sm text-amber-900 leading-relaxed">
           <span className="font-bold">Active-duty TRICARE has no premiums.</span> After you separate, premiums become a new monthly bill, before deductibles and copays. If you retire, TRICARE continues for an annual enrollment fee.
         </p>
       </div>
@@ -432,13 +432,13 @@ export function HealthcareComparisonCalculator() {
             {/* Annual gap callout */}
             <div
               aria-label="Annual healthcare gap"
-              className="rounded-lg border-2 border-red-200 bg-red-50 p-5"
+              className="rounded-lg border-2 border-zinc-200 bg-white p-5"
             >
-              <p className="text-xs font-bold uppercase tracking-widest text-red-400 mb-1">Annual healthcare cost gap</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-1">Annual healthcare cost gap</p>
               {path === 'va' && vaRating === '50plus' ? (
                 <p className="text-3xl font-bold text-green-700 tabular-nums">{fmt(0)}</p>
               ) : (
-                <p className="text-3xl font-bold text-red-700 tabular-nums" data-testid="hc-annual-gap">{fmt(annualGap)}</p>
+                <p className="text-3xl font-bold text-down tabular-nums" data-testid="hc-annual-gap">{fmt(annualGap)}</p>
               )}
               <p className="text-sm text-zinc-600 mt-1">
                 {path === 'va' && vaRating === '50plus'

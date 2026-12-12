@@ -150,7 +150,7 @@ export function ColaCalculator() {
               <h3 className="font-bold text-zinc-900 text-lg mb-3">
                 {result.dtmoName} is a 2026 CONUS COLA area
               </h3>
-              <p className="text-2xl sm:text-3xl font-bold text-red-700 tabular-nums mb-3" data-testid="cola-result-index">
+              <p className="text-2xl sm:text-3xl font-bold text-zinc-900 tabular-nums mb-3" data-testid="cola-result-index">
                 Official 2026 COLA index: {result.index}%
               </p>
               <p className="text-sm text-zinc-600 leading-relaxed mb-5">
@@ -162,7 +162,7 @@ export function ColaCalculator() {
                 target="_blank"
                 rel="noopener"
                 data-testid="cola-dtmo-rate-lookup"
-                className="inline-flex items-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 transition-colors"
+                className="inline-flex items-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
               >
                 Get your exact amount from DTMO&apos;s official rate lookup →
               </a>
@@ -187,7 +187,7 @@ export function ColaCalculator() {
               href={`/bah/${station.slug}`}
               className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-lg border border-zinc-200 bg-white py-3 pl-5 pr-4 text-sm shadow-sm hover:border-zinc-300 hover:shadow transition-all"
             >
-              <span className="absolute inset-y-0 left-0 w-[3px] bg-red-600" />
+              <span className="absolute inset-y-0 left-0 w-[3px] bg-brand" />
               <span className="text-zinc-800">
                 <strong>{station.name}</strong>{' '}housing guide — local rents, neighborhoods &amp; BAH analysis
               </span>

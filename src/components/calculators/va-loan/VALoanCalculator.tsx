@@ -665,38 +665,38 @@ export function VALoanCalculator() {
       {/* ── Results ─────────────────────────────────────────────────────── */}
 
       {/* Primary output card */}
-      <div className="bg-red-700 rounded-lg p-6 text-white">
-        <p className="text-red-200 text-sm font-medium uppercase tracking-wider mb-1">
+      <div className="bg-white border border-zinc-200 rounded-lg p-6 text-zinc-900">
+        <p className="text-zinc-500 text-sm font-medium uppercase tracking-wider mb-1">
           Estimated Monthly Payment (PITI)
         </p>
         <p className="text-4xl font-bold tabular-nums tracking-tight">
           {formatCurrency(calc.totalPITI)}
         </p>
-        <p className="text-red-200 text-sm mt-1">
+        <p className="text-zinc-500 text-sm mt-1">
           {formatCurrency(calc.totalPITI * 12)}/year · VA funding fee rates effective {FUNDING_FEE_RATES_EFFECTIVE}
         </p>
-        <div className="mt-4 pt-4 border-t border-red-600 grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div className="mt-4 pt-4 border-t border-zinc-200 grid grid-cols-2 sm:grid-cols-3 gap-4">
           <div>
-            <p className="text-red-200 text-xs uppercase tracking-wide">Funding Fee</p>
-            <p className="text-white text-base font-semibold mt-0.5" data-testid="vl-funding-fee">
+            <p className="text-zinc-500 text-xs uppercase tracking-wide">Funding Fee</p>
+            <p className="text-zinc-900 text-base font-semibold mt-0.5" data-testid="vl-funding-fee">
               {exempt ? '$0 — Waived' : formatCurrency(calc.fundingFeeAmount)}
             </p>
             {exempt
-              ? <p className="text-green-300 text-xs mt-0.5">VA exemption</p>
-              : <p className="text-red-200 text-xs mt-0.5">{financeFee ? 'Rolled into loan' : 'Due at closing'}</p>
+              ? <p className="text-green-700 text-xs mt-0.5">VA exemption</p>
+              : <p className="text-zinc-500 text-xs mt-0.5">{financeFee ? 'Rolled into loan' : 'Due at closing'}</p>
             }
           </div>
           <div>
-            <p className="text-red-200 text-xs uppercase tracking-wide">Loan Amount</p>
-            <p className="text-white text-base font-semibold mt-0.5">{formatCurrency(calc.financedLoan)}</p>
-            <p className="text-red-200 text-xs mt-0.5">
+            <p className="text-zinc-500 text-xs uppercase tracking-wide">Loan Amount</p>
+            <p className="text-zinc-900 text-base font-semibold mt-0.5">{formatCurrency(calc.financedLoan)}</p>
+            <p className="text-zinc-500 text-xs mt-0.5">
               {financeFee && !exempt ? 'Incl. funded fee' : `${formatCurrency(homePrice)} − ${formatCurrency(calc.downDollars)}`}
             </p>
           </div>
           <div className="col-span-2 sm:col-span-1">
-            <p className="text-red-200 text-xs uppercase tracking-wide">Monthly P&amp;I</p>
-            <p className="text-white text-base font-semibold mt-0.5">{formatCurrency(calc.monthlyPI)}</p>
-            <p className="text-red-200 text-xs mt-0.5">
+            <p className="text-zinc-500 text-xs uppercase tracking-wide">Monthly P&amp;I</p>
+            <p className="text-zinc-900 text-base font-semibold mt-0.5">{formatCurrency(calc.monthlyPI)}</p>
+            <p className="text-zinc-500 text-xs mt-0.5">
               {isArm ? `5/1 ARM · first 5 years · ${rate}%` : `${termType}-yr fixed · ${rate}%`}
             </p>
           </div>

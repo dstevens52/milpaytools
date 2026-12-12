@@ -123,7 +123,7 @@ export default function VADisabilityPage() {
           <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 leading-tight">
             VA Disability Combined Rating Calculator
           </h1>
-          <p className="text-red-700 font-semibold mt-1.5 mb-3 md:mb-0 text-sm sm:text-base leading-snug">
+          <p className="text-brand font-semibold mt-1.5 mb-3 md:mb-0 text-sm sm:text-base leading-snug">
             Stop guessing your VA combined rating.
           </p>
           <p className="hidden md:block text-zinc-600 mt-1 text-sm leading-relaxed max-w-2xl mb-3">
@@ -278,7 +278,7 @@ export default function VADisabilityPage() {
                 { pct: '100%', text: 'Maximum schedular rating — highest compensation tier, P&T status if permanent' },
               ].map(({ pct, text }) => (
                 <div key={pct} className="flex gap-3">
-                  <span className="shrink-0 font-mono font-bold text-red-700 text-sm w-14">{pct}</span>
+                  <span className="shrink-0 font-mono font-bold text-zinc-900 text-sm w-14">{pct}</span>
                   <p className="text-sm text-zinc-600">{text}</p>
                 </div>
               ))}
@@ -401,7 +401,7 @@ export default function VADisabilityPage() {
               <tbody>
                 {rateRows.map((row) => (
                   <tr key={row.rating} className="border-t border-zinc-100">
-                    <td className="px-4 py-2.5 font-mono font-semibold text-red-700">{row.rating}%</td>
+                    <td className="px-4 py-2.5 font-mono font-semibold text-zinc-900">{row.rating}%</td>
                     <td className="px-4 py-2.5 text-right text-zinc-700 tabular-nums">{formatCurrency(row.alone, true)}</td>
                     <td className="px-4 py-2.5 text-right text-zinc-700 tabular-nums">{formatCurrency(row.spouse, true)}</td>
                     <td className="px-4 py-2.5 text-right text-zinc-700 tabular-nums">{formatCurrency(row.spouseChild, true)}</td>

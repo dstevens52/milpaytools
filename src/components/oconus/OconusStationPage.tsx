@@ -59,7 +59,7 @@ function Checklist({ items }: { items: SourcedFact[] }) {
     <ul className="space-y-3">
       {items.map((item) => (
         <li key={item.value} className="flex items-start gap-3">
-          <svg className="w-4 h-4 flex-none mt-0.5 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <svg className="w-4 h-4 flex-none mt-0.5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 12.5l3 3 5-6" />
           </svg>
@@ -190,7 +190,7 @@ export function OconusStationPage({
                     i < PLAN_STEPS.length - 1 ? 'sm:pr-6' : '',
                   ].filter(Boolean).join(' ')}
                 >
-                  <div className="w-7 h-7 rounded-full bg-red-700 text-white flex items-center justify-center font-bold text-xs flex-none mt-0.5">
+                  <div className="w-7 h-7 rounded-full bg-brand text-white flex items-center justify-center font-bold text-xs flex-none mt-0.5">
                     {i + 1}
                   </div>
                   <div>

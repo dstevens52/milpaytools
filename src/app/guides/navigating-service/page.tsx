@@ -129,7 +129,7 @@ export default function NavigatingServicePage() {
             {/* Headline */}
             <h1 className="text-[32px] sm:text-[42px] font-extrabold leading-tight tracking-tight text-zinc-900 mb-3">
               Navigating Service: Make every{' '}
-              <span className="text-red-700">PCS, deployment, and duty station</span>{' '}
+              <span className="text-brand">PCS, deployment, and duty station</span>{' '}
               work for your finances.
             </h1>
 

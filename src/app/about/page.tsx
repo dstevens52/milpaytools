@@ -45,7 +45,7 @@ export default function AboutPage() {
       {/* ── Page title ── */}
       <section className="bg-zinc-50 border-b border-zinc-200 py-12 sm:py-16 px-4">
         <div className="mx-auto max-w-3xl">
-          <div className="w-8 h-0.5 bg-red-700 rounded-full mb-6" aria-hidden="true" />
+          <div className="w-8 h-0.5 bg-brand rounded-full mb-6" aria-hidden="true" />
           <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight text-zinc-900">
             Why We Built This
           </h1>
@@ -105,7 +105,7 @@ export default function AboutPage() {
             {/* Content */}
             <div className="flex-1 min-w-0">
               {/* Pull quote */}
-              <blockquote className="border-l-4 border-red-700 pl-4 mb-5">
+              <blockquote className="border-l-4 border-brand pl-4 mb-5">
                 <p className="text-base sm:text-lg text-zinc-700 leading-relaxed italic">
                   &ldquo;I watched families on every base we lived on make money decisions with half the information. That always stuck with me.&rdquo;
                 </p>
@@ -156,7 +156,7 @@ export default function AboutPage() {
             {/* Content */}
             <div className="flex-1 min-w-0">
               {/* Pull quote */}
-              <blockquote className="border-l-4 border-red-700 pl-4 mb-5">
+              <blockquote className="border-l-4 border-brand pl-4 mb-5">
                 <p className="text-base sm:text-lg text-zinc-700 leading-relaxed italic">
                   &ldquo;In a career where almost nothing is predictable, your pay and benefits are the exception — but only if you understand them.&rdquo;
                 </p>

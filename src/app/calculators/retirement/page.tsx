@@ -107,7 +107,7 @@ export default function RetirementCalculatorPage() {
               <span className="text-[12px] text-zinc-500 whitespace-nowrap">VA <span className="font-semibold text-zinc-700" data-testid="hero-va">{hero.va}</span></span>
             </div>
             <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">
-              Civilian equiv: <span className="font-semibold text-red-700" data-testid="hero-civilian">{hero.civilianEquivalent}</span>
+              Civilian equiv: <span className="font-semibold text-zinc-900" data-testid="hero-civilian">{hero.civilianEquivalent}</span>
             </p>
           </div>
         </div>
@@ -226,10 +226,10 @@ export default function RetirementCalculatorPage() {
                   The full government contribution structure under BRS:
                 </p>
                 <ul className="mt-2 space-y-1 text-sm text-zinc-600">
-                  <li className="flex gap-2"><span className="text-red-700">•</span> 1% automatic contribution — generally begins after 60 days of service</li>
-                  <li className="flex gap-2"><span className="text-red-700">•</span> Dollar-for-dollar match on your first 3% (starts month 25)</li>
-                  <li className="flex gap-2"><span className="text-red-700">•</span> 50¢ per dollar match on your next 2% (starts month 25)</li>
-                  <li className="flex gap-2"><span className="text-red-700">•</span> Automatic and matching contributions end after 26 years of service</li>
+                  <li className="flex gap-2"><span className="text-brand">•</span> 1% automatic contribution — generally begins after 60 days of service</li>
+                  <li className="flex gap-2"><span className="text-brand">•</span> Dollar-for-dollar match on your first 3% (starts month 25)</li>
+                  <li className="flex gap-2"><span className="text-brand">•</span> 50¢ per dollar match on your next 2% (starts month 25)</li>
+                  <li className="flex gap-2"><span className="text-brand">•</span> Automatic and matching contributions end after 26 years of service</li>
                   <li className="flex gap-2"><span className="text-green-700 font-semibold">→</span> Contribute 5% = receive 5% total from DoD</li>
                 </ul>
               </div>

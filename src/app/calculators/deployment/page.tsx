@@ -152,7 +152,7 @@ export default function DeploymentPage() {
               <span className="text-[12px] text-zinc-500 whitespace-nowrap">SDP <span className="font-semibold text-zinc-700">{formatCurrency(sample.tour.sdpInterestEarned)}</span></span>
             </div>
             <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">
-              Total impact: <span className="font-semibold text-red-700">{formatCurrency(sample.tour.totalTourBenefit)}</span>
+              Total impact: <span className="font-semibold text-zinc-900">{formatCurrency(sample.tour.totalTourBenefit)}</span>
             </p>
           </div>
         </div>

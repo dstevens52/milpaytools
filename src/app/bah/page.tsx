@@ -203,8 +203,8 @@ export default function BahHubPage() {
       <section id="stations" className="bg-zinc-50 border-y border-zinc-200 scroll-mt-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10">
           <div className="inline-flex items-center gap-2 mb-4">
-            <span className="block w-6 h-0.5 bg-red-700" />
-            <span className="text-sm font-semibold text-red-700 uppercase tracking-widest">
+            <span className="block w-6 h-0.5 bg-brand" />
+            <span className="text-sm font-semibold text-brand uppercase tracking-widest">
               {`Official ${BAH_YEAR} DTMO Data`}
             </span>
           </div>

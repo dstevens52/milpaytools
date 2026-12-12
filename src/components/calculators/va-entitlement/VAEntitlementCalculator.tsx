@@ -431,20 +431,20 @@ export function VAEntitlementCalculator() {
               <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-600">Loading the county loan limit…</div>
             ) : results ? (
               <div className={['grid gap-4', results.length > 1 ? 'md:grid-cols-2' : ''].join(' ')}>
-                {results.map(({ year, r }, idx) => (
+                {results.map(({ year, r }) => (
                   <div
                     key={year}
-                    className={['rounded-lg p-5', idx === 0 ? 'bg-red-700 text-white' : 'bg-white border-2 border-zinc-200 text-zinc-900'].join(' ')}
+                    className={['rounded-lg p-5', 'bg-white border-2 border-zinc-200 text-zinc-900'].join(' ')}
                     data-testid={`ve-result-${year}`}
                   >
-                    <p className={['text-sm font-semibold uppercase tracking-wider mb-3', idx === 0 ? 'text-red-100' : 'text-zinc-500'].join(' ')}>
+                    <p className={['text-sm font-semibold uppercase tracking-wider mb-3', 'text-zinc-500'].join(' ')}>
                       {loanLimitYearLabel(year, LOAN_LIMIT_YEAR)}
                     </p>
-                    <p className={['text-sm', idx === 0 ? 'text-red-50' : 'text-zinc-700'].join(' ')} data-testid={`ve-county-limit-${year}`}>
+                    <p className={['text-sm', 'text-zinc-700'].join(' ')} data-testid={`ve-county-limit-${year}`}>
                       {countyLabel ? `${countyLabel} limit (one unit):` : 'Limit in most U.S. counties (one unit):'}{' '}
                       <span className="font-semibold">{usdExact(r.countyLimit)}</span>
                     </p>
-                    <p className={['text-sm mt-2', idx === 0 ? 'text-red-50' : 'text-zinc-700'].join(' ')} data-testid={`ve-remaining-${year}`}>
+                    <p className={['text-sm mt-2', 'text-zinc-700'].join(' ')} data-testid={`ve-remaining-${year}`}>
                       VA&apos;s 25%: {usdExact(r.vaShare)} − entitlement used {usdExact(r.used)} = remaining entitlement{' '}
                       <span className="font-bold">{usdExact(r.remaining)}</span>
                     </p>
@@ -460,13 +460,13 @@ export function VAEntitlementCalculator() {
                       </p>
                     )}
                     {r.aboveMax && (
-                      <p className={['mt-3 text-sm', idx === 0 ? 'text-red-50' : 'text-zinc-700'].join(' ')} data-testid={`ve-down-${year}`}>
+                      <p className={['mt-3 text-sm', 'text-zinc-700'].join(' ')} data-testid={`ve-down-${year}`}>
                         Most lenders want your remaining entitlement and a down payment together to cover at least 25% of the
                         loan: about <span className="font-bold">{usdAboutDown(r.typicalDown)}</span> down.
                       </p>
                     )}
                     {(r.hasPrice || r.remaining > 0) && (
-                      <p className={['mt-3 pt-3 text-sm border-t', idx === 0 ? 'border-red-600 text-red-50' : 'border-zinc-200 text-zinc-700'].join(' ')} data-testid={`ve-fee-${year}`}>
+                      <p className={['mt-3 pt-3 text-sm border-t', 'border-zinc-200 text-zinc-700'].join(' ')} data-testid={`ve-fee-${year}`}>
                         {r.exempt
                           ? `Funding fee: $0. You picked one of VA’s exemptions.`
                           : `Funding fee on a ${usdExact(r.loan)} loan at the subsequent-use rate (${feeRateLabel(r.feeRate)}, ${feeBandLabel(r.downPct)}): ${usdExact(r.feeAmount)}.`}
@@ -489,7 +489,7 @@ export function VAEntitlementCalculator() {
                 <a
                   href={vaLoanHref(first)}
                   onClick={() => fireDeepLinkEvent('va-entitlement-calculator', 'va-loan', { placement: 'result-card' })}
-                  className="inline-flex items-center justify-center rounded-lg bg-zinc-900 px-5 py-3 text-sm font-bold text-white hover:bg-zinc-800 transition-colors"
+                  className="inline-flex items-center justify-center rounded-lg bg-action px-5 py-3 text-sm font-bold text-white hover:bg-action-hover transition-colors"
                   data-testid="ve-cta"
                 >
                   Estimate the full payment →

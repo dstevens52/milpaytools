@@ -668,7 +668,7 @@ export default function VAHomeLoansGuidePage() {
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-zinc-900 mb-5">
             Understand your{' '}
-            <span className="text-red-700">VA loan</span>{' '}
+            <span className="text-brand">VA loan</span>{' '}
             before you talk to a lender.
           </h1>
 
@@ -679,12 +679,12 @@ export default function VAHomeLoansGuidePage() {
           <ReviewedBy path="/guides/va-home-loans" className="-mt-5 mb-7" />
 
           {/* Informational callout */}
-          <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">
-            <div className="w-1 self-stretch rounded-full bg-red-500 flex-none" aria-hidden="true" />
-            <p className="text-base font-semibold text-red-800 leading-snug">
+          <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-5 py-4 mb-8 flex items-start gap-3">
+            <div className="w-1 self-stretch rounded-full bg-brand flex-none" aria-hidden="true" />
+            <p className="text-base font-semibold text-zinc-900 leading-snug">
               Veterans receiving VA disability compensation don&apos;t pay the funding fee, and
               VA lists four other exemptions. Check how the fee appears on your{' '}
-              <span className="text-red-700">Loan Estimate</span>{' '}
+              <span className="text-brand">Loan Estimate</span>{' '}
               before closing.
             </p>
           </div>
@@ -737,7 +737,7 @@ export default function VAHomeLoansGuidePage() {
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-10">
             <div className="flex justify-center mb-4" aria-hidden="true">
-              <div className="w-8 h-0.5 bg-red-700 rounded-full" />
+              <div className="w-8 h-0.5 bg-brand rounded-full" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-3 tracking-tight">
               What the VA loan program actually offers
@@ -831,10 +831,10 @@ export default function VAHomeLoansGuidePage() {
                     <span className="text-sm font-mono tabular-nums text-zinc-800">{usd(EX.monthlyTax + EX.monthlyIns)}<span className="text-zinc-400">/mo</span></span>
                   </div>
                 </div>
-                <div className="mx-5 my-3 rounded-lg bg-red-50 border border-red-200 px-4 py-3 flex items-center justify-between">
+                <div className="mx-5 my-3 rounded-lg bg-zinc-50 border border-zinc-200 px-4 py-3 flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-red-700 font-semibold uppercase tracking-wide">Est. Monthly PITI</p>
-                    <p className="text-2xl font-bold tabular-nums text-red-700" data-testid="guide-sample-piti">{usd(EX.totalPITI)}</p>
+                    <p className="text-xs text-zinc-500 font-semibold uppercase tracking-wide">Est. Monthly PITI</p>
+                    <p className="text-2xl font-bold tabular-nums text-zinc-900" data-testid="guide-sample-piti">{usd(EX.totalPITI)}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-zinc-500">E-5 BAH (w/ dep.)</p>
@@ -860,7 +860,7 @@ export default function VAHomeLoansGuidePage() {
       <section className="bg-white border-b border-zinc-200 py-12 sm:py-16 px-4">
         <div className="mx-auto max-w-3xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-2 tracking-tight">
               Understanding your VA home loan benefit
             </h2>
@@ -944,7 +944,7 @@ export default function VAHomeLoansGuidePage() {
           {/* Calculators */}
           <div className="mb-10">
             <div className="mb-6">
-              <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+              <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
               <h2 className="text-xl font-black text-zinc-900 tracking-tight">Start with these VA loan calculators</h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">

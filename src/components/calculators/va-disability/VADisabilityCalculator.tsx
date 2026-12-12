@@ -63,7 +63,7 @@ function stepBg(type: CalculationStep['type']): string {
   if (type === 'bilateral-factor') return 'bg-blue-100 border-blue-200 font-medium text-blue-900';
   if (type === 'bilateral-exception') return 'bg-amber-50 border-amber-200 font-medium text-amber-900';
   if (type === 'result') return 'bg-zinc-100 border-zinc-300 font-semibold text-zinc-900';
-  if (type === 'round') return 'bg-red-50 border-red-200 font-bold text-red-800';
+  if (type === 'round') return 'bg-slate-100 border-slate-200 font-bold text-zinc-900';
   if (type === 'init') return 'bg-zinc-50 border-zinc-200 text-zinc-600';
   if (type === 'sort') return 'bg-zinc-50 border-zinc-200 text-zinc-600 italic';
   return 'bg-white border-zinc-200 text-zinc-700';
@@ -282,7 +282,7 @@ export function VADisabilityCalculator() {
                   className="flex items-center justify-between gap-3 bg-zinc-50 border border-zinc-200 rounded-lg px-3 py-2"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-lg font-bold text-red-700 tabular-nums w-12 shrink-0">
+                    <span className="text-lg font-bold text-zinc-900 tabular-nums w-12 shrink-0">
                       {d.rating}%
                     </span>
                     <div className="min-w-0">
@@ -481,7 +481,7 @@ export function VADisabilityCalculator() {
                 <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-1">
                   Combined Rating
                 </p>
-                <p className="text-6xl font-black text-red-700 tabular-nums leading-none">
+                <p className="text-6xl font-black text-zinc-900 tabular-nums leading-none">
                   {result.rounded}
                   <span className="text-2xl font-bold ml-1">%</span>
                 </p>

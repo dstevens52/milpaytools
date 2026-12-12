@@ -36,7 +36,7 @@ export default function PrivacyPage() {
       {/* Hero */}
       <section className="bg-zinc-50 border-b border-zinc-200 py-10 sm:py-14 px-4">
         <div className="mx-auto max-w-3xl">
-          <div className="w-8 h-0.5 bg-red-700 rounded-full mb-5" aria-hidden="true" />
+          <div className="w-8 h-0.5 bg-brand rounded-full mb-5" aria-hidden="true" />
           <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight text-zinc-900 mb-3">
             Privacy Policy
           </h1>

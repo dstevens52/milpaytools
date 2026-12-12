@@ -170,7 +170,7 @@ function BenefitCard({
           <p className="font-bold text-zinc-900 text-base leading-tight">{benefit.name}</p>
         </div>
         {isBest && (
-          <span className="shrink-0 text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-full px-2 py-0.5">
+          <span className="shrink-0 text-xs font-bold text-green-700 bg-green-50 border border-green-200 rounded-full px-2 py-0.5">
             Highest est. value
           </span>
         )}
@@ -614,7 +614,7 @@ export function EducationCalculator() {
           <h3 className="font-semibold text-zinc-900 text-base mb-4">What This Means for You</h3>
           <div className="space-y-3">
             {result.insights.map((insight, i) => (
-              <div key={i} className="flex gap-3 rounded-lg border border-red-100 bg-red-50 p-4">
+              <div key={i} className="flex gap-3 rounded-lg border border-zinc-200 bg-white p-4">
                 <div className="flex-1">
                   <p className="text-sm text-zinc-700 leading-relaxed">{insight}</p>
                 </div>

@@ -160,7 +160,7 @@ export default function VALoanPage() {
                 <span className="text-[12px] text-zinc-500 whitespace-nowrap">PMI <span className="font-semibold text-zinc-700">$0</span></span>
               </div>
               <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">
-                Est. payment <span className="text-[16px] font-extrabold text-red-700" data-testid="vl-hero-piti">{usd(EX.totalPITI)}/mo</span>
+                Est. payment <span className="text-[16px] font-extrabold text-zinc-900" data-testid="vl-hero-piti">{usd(EX.totalPITI)}/mo</span>
               </p>
             </div>
           </div>
@@ -190,7 +190,7 @@ export default function VALoanPage() {
             href={COE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
             data-testid="vl-coe-card"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
@@ -206,7 +206,7 @@ export default function VALoanPage() {
 
           <a
             href="/calculators/va-disability"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Calculate your VA disability rating
@@ -221,7 +221,7 @@ export default function VALoanPage() {
 
           <a
             href="/calculators/va-refinance"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Already have a VA loan?
@@ -236,7 +236,7 @@ export default function VALoanPage() {
 
           <a
             href="/calculators/total-compensation"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
             <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Understand your total military compensation

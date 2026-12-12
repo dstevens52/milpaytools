@@ -401,7 +401,7 @@ export default function MilitaryPayGuidePage() {
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-zinc-900 mb-5">
             See what your{' '}
-            <span className="text-red-700">military pay</span>{' '}
+            <span className="text-brand">military pay</span>{' '}
             is actually worth.
           </h1>
 
@@ -413,9 +413,9 @@ export default function MilitaryPayGuidePage() {
           <ReviewedBy path="/guides/military-pay" className="-mt-5 mb-7" />
 
           {/* Urgency stat callout */}
-          <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">
-            <div className="w-1 self-stretch rounded-full bg-red-500 flex-none" aria-hidden="true" />
-            <p className="text-base font-semibold text-red-800 leading-snug">
+          <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-5 py-4 mb-8 flex items-start gap-3">
+            <div className="w-1 self-stretch rounded-full bg-brand flex-none" aria-hidden="true" />
+            <p className="text-base font-semibold text-zinc-900 leading-snug">
               Many service members underestimate total compensation by tens of thousands of dollars per year because BAH, BAS, tax advantages, TSP matching, and TRICARE value are not obvious from base pay alone.
             </p>
           </div>
@@ -460,7 +460,7 @@ export default function MilitaryPayGuidePage() {
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-10">
             <div className="flex justify-center mb-4" aria-hidden="true">
-              <div className="w-8 h-0.5 bg-red-700 rounded-full" />
+              <div className="w-8 h-0.5 bg-brand rounded-full" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-3 tracking-tight">
               Your military pay has three layers most people miss.
@@ -551,10 +551,10 @@ export default function MilitaryPayGuidePage() {
                     </div>
                   ))}
                 </div>
-                <div className="mx-5 my-3 rounded-lg bg-red-50 border border-red-200 px-4 py-3 flex items-center justify-between">
+                <div className="mx-5 my-3 rounded-lg bg-zinc-50 border border-zinc-200 px-4 py-3 flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-red-700 font-semibold uppercase tracking-wide">Total Monthly</p>
-                    <p className="text-2xl font-bold tabular-nums text-red-700">{usd0(CARSON.total)}</p>
+                    <p className="text-xs text-zinc-500 font-semibold uppercase tracking-wide">Total Monthly</p>
+                    <p className="text-2xl font-bold tabular-nums text-zinc-900">{usd0(CARSON.total)}</p>
                   </div>
                   {/* S8: the typed civilian-equivalent figure is cut until the TC-02 tax-advantage decision (FIX_QUEUE row 10). */}
                   <div className="text-right">
@@ -580,7 +580,7 @@ export default function MilitaryPayGuidePage() {
       <section className="bg-white border-b border-zinc-200 py-12 sm:py-16 px-4">
         <div className="mx-auto max-w-3xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-2 tracking-tight">
               Understanding your military compensation
             </h2>
@@ -645,7 +645,7 @@ export default function MilitaryPayGuidePage() {
       <section className="bg-zinc-50 py-10 sm:py-14 px-4">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-xl font-black text-zinc-900 tracking-tight">Keep exploring military pay topics</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

@@ -153,7 +153,7 @@ export default function TSPPage() {
             </p>
             <div className="flex-1 min-w-0" />
             <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">
-              Projected at 65: <span className="font-semibold text-red-700" data-testid="sample-output-balance">{sampleFmt(sampleBarProjection.finalBalance)}</span>
+              Projected at 65: <span className="font-semibold text-zinc-900" data-testid="sample-output-balance">{sampleFmt(sampleBarProjection.finalBalance)}</span>
             </p>
           </div>
         </div>

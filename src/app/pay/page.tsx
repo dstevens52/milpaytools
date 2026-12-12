@@ -114,10 +114,10 @@ export default function PayHubPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <Link
           href="/pay/raise"
-          className="block rounded-lg border border-red-200 bg-red-50 p-5 hover:border-red-300 transition-colors"
+          className="block rounded-lg border border-zinc-200 bg-white p-5 hover:border-zinc-300 transition-colors"
           data-testid="pay-raise-card"
         >
-          <p className="text-xs font-semibold text-red-700 uppercase tracking-wide mb-1">2027 Pay Raise Calculator</p>
+          <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-1">2027 Pay Raise Calculator</p>
           <p className="text-sm text-zinc-700 leading-relaxed">{raiseCardText()}</p>
           <p className="text-sm font-semibold text-link mt-2">See your 2027 base pay →</p>
         </Link>
@@ -132,8 +132,8 @@ export default function PayHubPage() {
       <section id="ranks" className="bg-white border-y border-zinc-200 scroll-mt-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10">
           <div className="inline-flex items-center gap-2 mb-4">
-            <span className="block w-6 h-0.5 bg-red-700" />
-            <span className="text-sm font-semibold text-red-700 uppercase tracking-widest">
+            <span className="block w-6 h-0.5 bg-brand" />
+            <span className="text-sm font-semibold text-brand uppercase tracking-widest">
               Official 2026 DFAS Data
             </span>
           </div>

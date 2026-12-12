@@ -374,7 +374,7 @@ export function RetirementCalculator() {
           {/* Current YOS */}
           <div>
             <label className="block text-sm font-medium text-zinc-700 mb-1">
-              Current Years of Service: <span className="text-red-700 font-bold">{currentYOS}</span>
+              Current Years of Service: <span className="text-zinc-900 font-bold">{currentYOS}</span>
             </label>
             <input
               type="range"
@@ -411,7 +411,7 @@ export function RetirementCalculator() {
           {/* Retirement YOS */}
           <div>
             <label htmlFor="retirement-years" className="block text-sm font-medium text-zinc-700 mb-1">
-              Planned Retirement at: <span className="text-red-700 font-bold">{retirementLabel}</span>
+              Planned Retirement at: <span className="text-zinc-900 font-bold">{retirementLabel}</span>
             </label>
             <div className="flex items-start gap-3">
               <div className="flex-1 min-w-0">
@@ -458,7 +458,7 @@ export function RetirementCalculator() {
               {/* Contribution % */}
               <div>
                 <label className="block text-sm font-medium text-zinc-700 mb-1">
-                  Monthly TSP Contribution: <span className="text-red-700 font-bold">{tspContributionPct}%</span>
+                  Monthly TSP Contribution: <span className="text-zinc-900 font-bold">{tspContributionPct}%</span>
                   {tspContributionPct < 5 && (
                     <span className="ml-2 text-zinc-500 text-xs font-medium">↑ Raise to 5% for full match</span>
                   )}
@@ -537,28 +537,28 @@ export function RetirementCalculator() {
       </Card>
 
       {/* ── Primary result banner ── */}
-      <div className="rounded-lg bg-red-700 text-white px-6 py-5">
+      <div className="rounded-lg bg-white border border-zinc-200 text-zinc-900 px-6 py-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <p className="text-red-200 text-sm font-medium mb-1">
+            <p className="text-zinc-500 text-sm font-medium mb-1">
               Estimated Monthly Pension · {retirementLabel} · {retirementSystem === 'brs' ? 'BRS' : 'High-3'}
             </p>
-            <p className="text-4xl font-black tabular-nums" data-testid="ret-monthly-pension">{fmt(output.monthlyPension)}<span className="text-xl font-semibold text-red-200">/mo</span></p>
-            <p className="text-red-200 text-sm mt-1">{fmt(output.annualPension)}/year · {fmtPct(output.pensionMultiplierPct)} multiplier</p>
+            <p className="text-4xl font-black tabular-nums" data-testid="ret-monthly-pension">{fmt(output.monthlyPension)}<span className="text-xl font-semibold text-zinc-500">/mo</span></p>
+            <p className="text-zinc-500 text-sm mt-1">{fmt(output.annualPension)}/year · {fmtPct(output.pensionMultiplierPct)} multiplier</p>
           </div>
           {output.monthlyVA > 0 && (
             <div className="sm:text-right" data-testid="va-banner">
-              <p className="text-red-200 text-sm font-medium mb-1">
+              <p className="text-zinc-500 text-sm font-medium mb-1">
                 {output.waiverApplied
                   ? `Total with VA (${vaRating}%) after VA waiver`
                   : `Combined with VA (${vaRating}%) — concurrent receipt`}
               </p>
               <p className="text-2xl font-bold tabular-nums">{fmt(output.totalMonthlyIncome)}/mo</p>
               {output.crdpEligible && (
-                <p className="text-green-300 text-xs mt-1 font-semibold">CRDP eligible — both paid in full</p>
+                <p className="text-green-700 text-xs mt-1 font-semibold">CRDP eligible — both paid in full</p>
               )}
               {output.waiverApplied && (
-                <p className="text-red-200 text-xs mt-1">
+                <p className="text-zinc-500 text-xs mt-1">
                   {fmt(output.vaTaxFree)}/mo of it is VA compensation, excluded from federal taxable income
                 </p>
               )}
@@ -811,7 +811,7 @@ export function RetirementCalculator() {
                     </div>
                     <div className="flex justify-between text-xs text-zinc-400">
                       <span>Difference</span>
-                      <span className={['tabular-nums font-semibold', output.totalBRSMonthlyIncome >= output.high3MonthlyPension ? 'text-green-700' : 'text-red-700'].join(' ')}>
+                      <span className={['tabular-nums font-semibold', output.totalBRSMonthlyIncome >= output.high3MonthlyPension ? 'text-green-700' : 'text-down'].join(' ')}>
                         {output.totalBRSMonthlyIncome >= output.high3MonthlyPension ? '+' : ''}{fmt(output.totalBRSMonthlyIncome - output.high3MonthlyPension)}
                       </span>
                     </div>

@@ -56,7 +56,7 @@ export function Select({ label, options, groups, error, hint, after, id, classNa
       </select>
       {after}
       {hint && !error && <p className="text-xs text-zinc-500">{hint}</p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-down">{error}</p>}
     </div>
   );
 }

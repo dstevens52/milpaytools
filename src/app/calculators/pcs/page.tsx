@@ -198,7 +198,7 @@ export default function PCSPage() {
               <span className="text-[12px] text-zinc-500 whitespace-nowrap">Per diem <span className="font-semibold text-zinc-700">{whole(hero.perDiemTotal)}</span></span>
             </div>
             <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">
-              Gov move total: <span className="font-semibold text-red-700">{whole(hero.govMoveTotal)}</span>
+              Gov move total: <span className="font-semibold text-zinc-900">{whole(hero.govMoveTotal)}</span>
             </p>
           </div>
         </div>

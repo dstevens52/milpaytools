@@ -480,7 +480,7 @@ export default function PcsGuidePage() {
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-zinc-900 mb-5">
             Know what your{' '}
-            <span className="text-red-700">PCS move really costs</span>{' '}
+            <span className="text-brand">PCS move really costs</span>{' '}
             — before orders drop.
           </h1>
 
@@ -493,11 +493,11 @@ export default function PcsGuidePage() {
           <ReviewedBy path="/guides/pcs" className="-mt-5 mb-7" />
 
           {/* Urgency stat */}
-          <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">
-            <div className="w-1 self-stretch rounded-full bg-red-500 flex-none" aria-hidden="true" />
-            <p className="text-base font-semibold text-red-800 leading-snug">
+          <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-5 py-4 mb-8 flex items-start gap-3">
+            <div className="w-1 self-stretch rounded-full bg-brand flex-none" aria-hidden="true" />
+            <p className="text-base font-semibold text-zinc-900 leading-snug">
               The same E-6 family on the same PCS move can{' '}
-              <span className="text-red-700">lose $14,000 — or profit $6,000.</span>{' '}
+              <span className="text-brand">lose $14,000 — or profit $6,000.</span>{' '}
               The difference is knowing the entitlements.
             </p>
           </div>
@@ -551,7 +551,7 @@ export default function PcsGuidePage() {
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-10">
             <div className="flex justify-center mb-4" aria-hidden="true">
-              <div className="w-8 h-0.5 bg-red-700 rounded-full" />
+              <div className="w-8 h-0.5 bg-brand rounded-full" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-3 tracking-tight">
               Three things that change your money when you PCS.
@@ -652,10 +652,10 @@ export default function PcsGuidePage() {
                   State income tax isn&apos;t shown: it follows your state of legal residence (SCRA), not the duty station.
                 </p>
                 {/* Difference bar */}
-                <div className="mx-5 mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 flex items-center justify-between">
+                <div className="mx-5 mb-4 rounded-lg bg-zinc-50 border border-zinc-200 px-4 py-3 flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-red-700 font-semibold uppercase tracking-wide">BAH Difference</p>
-                    <p className="text-2xl font-bold tabular-nums text-red-700">{signedUsd(CARD_DIFF)}/mo</p>
+                    <p className="text-xs text-zinc-500 font-semibold uppercase tracking-wide">BAH Difference</p>
+                    <p className="text-2xl font-bold tabular-nums text-zinc-900">{signedUsd(CARD_DIFF)}/mo</p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-zinc-500">Annual impact</p>
@@ -680,7 +680,7 @@ export default function PcsGuidePage() {
       <section className="bg-white border-b border-zinc-200 py-12 sm:py-16 px-4">
         <div className="mx-auto max-w-3xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-2 tracking-tight">
               Understanding your PCS finances
             </h2>
@@ -747,7 +747,7 @@ export default function PcsGuidePage() {
       <section className="bg-zinc-50 py-10 sm:py-14 px-4">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-xl font-black text-zinc-900 tracking-tight">Keep exploring PCS topics</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

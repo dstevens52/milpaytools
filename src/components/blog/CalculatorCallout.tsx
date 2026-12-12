@@ -118,8 +118,8 @@ export function CalculatorCallout({ calculator, text, ctaText }: CalculatorCallo
   const description = text ?? config.defaultText;
 
   return (
-    <div className="my-8 rounded-lg border border-red-200 bg-red-50 p-5 not-prose">
-      <p className="text-xs font-semibold text-red-700 uppercase tracking-wide mb-1">
+    <div className="my-8 rounded-lg border border-zinc-200 bg-white p-5 not-prose">
+      <p className="text-xs font-semibold text-brand uppercase tracking-wide mb-1">
         Free Calculator
       </p>
       <p className="text-base font-semibold text-zinc-900 mb-1">{config.label}</p>

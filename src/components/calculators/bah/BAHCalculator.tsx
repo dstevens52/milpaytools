@@ -571,7 +571,7 @@ export function BAHCalculator() {
                 </div>
                 <div className={[
                   'text-2xl font-bold tabular-nums',
-                  diff > 0 ? 'text-red-700' : diff < 0 ? 'text-green-700' : 'text-zinc-500',
+                  diff > 0 ? 'text-down' : diff < 0 ? 'text-green-700' : 'text-zinc-500',
                 ].join(' ')}>
                   {diffLabel(Math.abs(diff))}
                   {diff !== 0 && (

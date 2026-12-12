@@ -135,7 +135,7 @@ function DependentTable({ caption, columns }: { caption: string; columns: RateCo
         <tbody>
           {DEPENDENT_RATINGS.map((r) => (
             <tr key={r} className="border-b border-zinc-100 last:border-0">
-              <th scope="row" className="px-3 py-2 text-left font-mono font-semibold text-red-700">{r}%</th>
+              <th scope="row" className="px-3 py-2 text-left font-mono font-semibold text-zinc-900">{r}%</th>
               {columns.map((c) => (
                 <Cell key={c.key} rating={r} col={c.key} />
               ))}
@@ -251,7 +251,7 @@ export default function VaDisabilityRatesPage() {
               <tbody>
                 {FLAT_RATINGS.map((r) => (
                   <tr key={r} className="border-b border-zinc-100 last:border-0">
-                    <th scope="row" className="px-3 py-2 text-left font-mono font-semibold text-red-700">{r}%</th>
+                    <th scope="row" className="px-3 py-2 text-left font-mono font-semibold text-zinc-900">{r}%</th>
                     <Cell rating={r} col="veteranAlone" />
                   </tr>
                 ))}

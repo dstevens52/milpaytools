@@ -134,8 +134,8 @@ export default function DualMilitaryBAHPage() {
         <details className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm font-semibold text-zinc-700 hover:bg-zinc-50 transition-colors [&::-webkit-details-marker]:hidden">
             <span className="flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-red-100 flex-none">
-                <svg className="w-3 h-3 text-red-700" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-zinc-100 flex-none">
+                <svg className="w-3 h-3 text-zinc-600" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M12 6v6" />
                 </svg>
               </span>
@@ -148,7 +148,7 @@ export default function DualMilitaryBAHPage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </summary>
-          <div className="mt-2 rounded-lg bg-red-50 border border-red-200 p-5">
+          <div className="mt-2 rounded-lg bg-white border border-zinc-200 p-5">
             <ul className="space-y-2">
               {[
                 'Only one member can claim dependents for BAH — the claiming member gets the with-dependents rate; the other always gets the without-dependents rate.',
@@ -157,8 +157,8 @@ export default function DualMilitaryBAHPage() {
                 "If stationed at different locations, each member's BAH is based on their own duty station ZIP code, not their spouse's.",
                 'Each member receives their BAH independently on their own LES — the amounts are never split or shared between the two.',
               ].map((rule, i) => (
-                <li key={i} className="flex items-start gap-2.5 text-sm text-red-900">
-                  <span className="mt-0.5 w-4 h-4 rounded-full bg-red-200 flex items-center justify-center flex-none text-xs font-bold text-red-700">
+                <li key={i} className="flex items-start gap-2.5 text-sm text-zinc-800">
+                  <span className="mt-0.5 w-4 h-4 rounded-full bg-zinc-200 flex items-center justify-center flex-none text-xs font-bold text-zinc-700">
                     {i + 1}
                   </span>
                   {rule}

@@ -14,7 +14,7 @@ export function CalcStepStrip({ steps, noBg }: { steps: CalcStep[]; noBg?: boole
             {steps.map((step, i) => (
               <Fragment key={step.title}>
                 <div className="flex items-start gap-3 flex-1">
-                  <div className="w-7 h-7 rounded-full bg-red-700 text-white flex items-center justify-center font-bold text-xs flex-none mt-0.5">
+                  <div className="w-7 h-7 rounded-full bg-brand text-white flex items-center justify-center font-bold text-xs flex-none mt-0.5">
                     {i + 1}
                   </div>
                   <div>

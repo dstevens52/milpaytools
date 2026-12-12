@@ -443,7 +443,7 @@ export default function RetirementTspGuidePage() {
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-zinc-900 mb-5">
             Know what your{' '}
-            <span className="text-red-700">military retirement</span>{' '}
+            <span className="text-brand">military retirement</span>{' '}
             is actually worth — before you decide to stay or go.
           </h1>
 
@@ -454,11 +454,11 @@ export default function RetirementTspGuidePage() {
           </p>
           <ReviewedBy path="/guides/retirement-tsp" className="-mt-5 mb-7" />
 
-          <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">
-            <div className="w-1 self-stretch rounded-full bg-red-500 flex-none" aria-hidden="true" />
-            <p className="text-base font-semibold text-red-800 leading-snug">
+          <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-5 py-4 mb-8 flex items-start gap-3">
+            <div className="w-1 self-stretch rounded-full bg-brand flex-none" aria-hidden="true" />
+            <p className="text-base font-semibold text-zinc-900 leading-snug">
               An E-7 retiring at 38 with a {E7_PENSION}/month pension will collect about{' '}
-              <span className="text-red-700">{E7_LIFETIME_TEXT} in lifetime pension value alone.</span>{' '}
+              <span className="text-brand">{E7_LIFETIME_TEXT} in lifetime pension value alone.</span>{' '}
               But contributing 3% to TSP instead of 5% costs roughly $493/year in available government matching.
             </p>
           </div>
@@ -503,7 +503,7 @@ export default function RetirementTspGuidePage() {
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-10">
             <div className="flex justify-center mb-4" aria-hidden="true">
-              <div className="w-8 h-0.5 bg-red-700 rounded-full" />
+              <div className="w-8 h-0.5 bg-brand rounded-full" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-3 tracking-tight">
               Three retirement decisions that are worth more than you think.
@@ -578,10 +578,10 @@ export default function RetirementTspGuidePage() {
                     </div>
                   ))}
                 </div>
-                <div className="mx-5 my-3 rounded-lg bg-red-50 border border-red-200 px-4 py-3">
+                <div className="mx-5 my-3 rounded-lg bg-zinc-50 border border-zinc-200 px-4 py-3">
                   <div className="flex items-center justify-between mb-1.5">
-                    <p className="text-xs text-red-700 font-semibold uppercase tracking-wide">Lifetime pension value</p>
-                    <p className="text-2xl font-bold tabular-nums text-red-700">{`~$${(E7_LIFETIME / 1_000_000).toFixed(1)}M`}</p>
+                    <p className="text-xs text-zinc-500 font-semibold uppercase tracking-wide">Lifetime pension value</p>
+                    <p className="text-2xl font-bold tabular-nums text-zinc-900">{`~$${(E7_LIFETIME / 1_000_000).toFixed(1)}M`}</p>
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-zinc-500">CRDP eligible</p>
@@ -606,7 +606,7 @@ export default function RetirementTspGuidePage() {
       <section id="learning" className="bg-white border-b border-zinc-200 py-12 sm:py-16 px-4">
         <div className="mx-auto max-w-3xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-2 tracking-tight">
               Understanding military retirement and TSP
             </h2>
@@ -673,7 +673,7 @@ export default function RetirementTspGuidePage() {
       <section className="bg-zinc-50 py-10 sm:py-14 px-4">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-xl font-black text-zinc-900 tracking-tight">Keep exploring retirement and TSP topics</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

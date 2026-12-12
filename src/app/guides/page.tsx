@@ -75,7 +75,7 @@ export default function GuidesIndexPage() {
               className="bg-white border border-zinc-200 rounded-lg p-6 hover:border-zinc-300 transition-colors"
             >
               <div className="flex items-start gap-4">
-                <div className="flex-none w-12 h-12 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-2xl">
+                <div className="flex-none w-12 h-12 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-center text-2xl">
                   {icon}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -114,7 +114,7 @@ export default function GuidesIndexPage() {
       {/* Transition Roadmap — standalone page, listed here for completeness */}
       <article className="bg-white border border-zinc-200 rounded-lg p-6 hover:border-zinc-300 transition-colors">
         <div className="flex items-start gap-4">
-          <div className="flex-none w-12 h-12 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-2xl">
+          <div className="flex-none w-12 h-12 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-center text-2xl">
             🎖️
           </div>
           <div className="flex-1 min-w-0">

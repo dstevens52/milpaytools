@@ -204,7 +204,7 @@ export function BahYearLookup({
                   <span data-testid="bah-lookup-prior">{`${formatRate(priorRate)}/mo`}</span>
                   {' · Change: '}
                   <span
-                    className={`font-semibold ${rate! > priorRate ? 'text-green-700' : rate! < priorRate ? 'text-red-700' : 'text-zinc-700'}`}
+                    className={`font-semibold ${rate! > priorRate ? 'text-green-700' : rate! < priorRate ? 'text-down' : 'text-zinc-700'}`}
                     data-testid="bah-lookup-change"
                   >
                     {`${formatChangeDollars(rate! - priorRate)} (${formatChangePct(((rate! - priorRate) / priorRate) * 100)})`}

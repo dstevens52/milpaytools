@@ -258,14 +258,14 @@ function EntitlementRow({
     <div
       className={[
         'flex items-baseline justify-between gap-3 py-2',
-        highlight ? 'border-t-2 border-red-700 mt-1 pt-3' : 'border-t border-zinc-100',
+        highlight ? 'border-t-2 border-zinc-900 mt-1 pt-3' : 'border-t border-zinc-100',
       ].join(' ')}
     >
       <div className="min-w-0">
         <span
           className={[
             'text-sm',
-            highlight ? 'font-semibold text-red-700' : dim ? 'text-zinc-400' : 'text-zinc-700',
+            highlight ? 'font-semibold text-zinc-900' : dim ? 'text-zinc-400' : 'text-zinc-700',
           ].join(' ')}
         >
           {label}
@@ -275,7 +275,7 @@ function EntitlementRow({
       <span
         className={[
           'font-mono tabular-nums text-right flex-none',
-          highlight ? 'font-bold text-red-700 text-base' : dim ? 'text-zinc-400' : 'text-zinc-800',
+          highlight ? 'font-bold text-zinc-900 text-base' : dim ? 'text-zinc-400' : 'text-zinc-800',
         ].join(' ')}
       >
         {value}
@@ -730,7 +730,7 @@ export function PCSCalculator() {
                         weightExceedsAllowance ? 'border-red-400 bg-red-50' : 'border-zinc-300',
                       ].join(' ')}
                     />
-                    <p className={['text-xs mt-1', weightExceedsAllowance ? 'text-red-600' : 'text-zinc-400'].join(' ')}>
+                    <p className={['text-xs mt-1', weightExceedsAllowance ? 'text-down' : 'text-zinc-400'].join(' ')}>
                       Weight allowance for {RANK_DISPLAY[rank as PayGrade] ?? rank}: {weightAllowance.toLocaleString()} lbs
                       {weightExceedsAllowance && ' — exceeds allowance'}
                     </p>
@@ -790,8 +790,8 @@ export function PCSCalculator() {
 
           {/* Banner — no total for an overseas move */}
           {!isOverseas && (
-          <div className="rounded-lg bg-red-700 p-5 text-white">
-            <p className="text-sm font-medium text-red-200 mb-1">
+          <div className="rounded-lg bg-white border border-zinc-200 p-5 text-zinc-900">
+            <p className="text-sm font-medium text-zinc-500 mb-1">
               Total estimated PCS entitlements
             </p>
             {needsInput ? (
@@ -803,16 +803,16 @@ export function PCSCalculator() {
             <p className="text-4xl font-black tabular-nums" data-testid="pcs-total">
               {fmt(output.govMoveTotal)}
             </p>
-            <p className="text-xs text-red-300 mt-1">
+            <p className="text-xs text-zinc-500 mt-1">
               {output.travelDays} travel {output.travelDays === 1 ? 'day' : 'days'} · {effectiveDistance.toLocaleString()} miles · 2026 DLA and MALT · {PER_DIEM_LABEL}
             </p>
             </>
             )}
             {!needsInput && output.tleTotal > 0 && (
-              <p className="text-xs text-red-200 mt-1">Includes TLE up to {fmt(output.tleTotal)}</p>
+              <p className="text-xs text-zinc-500 mt-1">Includes TLE up to {fmt(output.tleTotal)}</p>
             )}
             {isPPM && (
-              <p className="text-xs text-red-200 mt-1">Plus your PPM incentive, set for your move by your transportation office</p>
+              <p className="text-xs text-zinc-500 mt-1">Plus your PPM incentive, set for your move by your transportation office</p>
             )}
           </div>
           )}
