@@ -26,6 +26,8 @@ import { rateProtectionCardNote } from '@/data/bah/rateProtection';
 import { BahStationAlert } from '@/components/bah-stations/BahStationAlert';
 import { StationVaLoanBlock, STATION_VA_BLOCK_ID } from '@/components/calculators/bah/StationVaLoanBlock';
 import { UseYourBah } from '@/components/calculators/bah/UseYourBah';
+import { StationLocalInfo } from '@/components/calculators/bah/StationLocalInfo';
+import { STATION_LOCAL, STATION_LOCAL_ID } from '@/data/stationLocal';
 import { ReviewedBy } from '@/components/ReviewedBy';
 import { TOGGLE } from '@/lib/colorRule';
 
@@ -399,6 +401,7 @@ export function StationPageClient({
   ratesEffectiveLabel = BAH_EFFECTIVE_DATE_LABEL,
   totalPay = null,
 }: StationPageClientProps) {
+  const localInfo = STATION_LOCAL[station.slug];
   const [selectedGrade, setSelectedGrade] = useState<PayGrade>(SERVER_DEFAULT_GRADE);
   const [hasDependents, setHasDependents] = useState(true);
   const [userHasInteracted, setUserHasInteracted] = useState(false);
@@ -826,6 +829,10 @@ export function StationPageClient({
                   zip={station.zip}
                   stationSlug={station.slug}
                   vaBlockId={STATION_VA_BLOCK_ID}
+                  destinationName={station.name}
+                  localNote={
+                    localInfo?.leaseNote ? { text: localInfo.leaseNote, anchorId: STATION_LOCAL_ID } : undefined
+                  }
                 />
               )}
               {alert && (
@@ -838,6 +845,8 @@ export function StationPageClient({
                   nextYear={alert.nextYear}
                 />
               )}
+              {/* Local first steps (src/data/stationLocal.ts): only stations with an entry. */}
+              {localInfo && <StationLocalInfo local={localInfo} stationSlug={station.slug} />}
             </div>
           )}
 

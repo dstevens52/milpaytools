@@ -39,6 +39,17 @@ export interface UseYourBahProps {
   stationSlug?: string;
   /** The on-page VA block's id: renders "See what buying could cost". */
   vaBlockId?: string;
+  /**
+   * Station pages: the station name for the PCS link ("Estimate your move to
+   * {name} →"; the page's dark box keeps "Estimate your PCS move costs →").
+   * Without it (/bah) the link keeps the generic wording.
+   */
+  destinationName?: string;
+  /**
+   * Station pages with a local entry (src/data/stationLocal.ts): its lease
+   * sentence, shown under the rental check's output with a jump to that section.
+   */
+  localNote?: { text: string; anchorId: string };
 }
 
 const LABEL = 'block text-xs font-semibold uppercase tracking-wide text-zinc-500';
@@ -54,6 +65,8 @@ export function UseYourBah({
   zip,
   stationSlug,
   vaBlockId,
+  destinationName,
+  localNote,
 }: UseYourBahProps) {
   const [rentText, setRentText] = useState('');
   const [utilitiesText, setUtilitiesText] = useState('');
@@ -176,6 +189,14 @@ export function UseYourBah({
                   </div>
                 )}
               </div>
+              {localNote && (
+                <p className="text-sm text-zinc-700" data-testid="use-your-bah-local-note">
+                  {localNote.text}{' '}
+                  <a href={`#${localNote.anchorId}`} className={LINK}>
+                    See local first steps ↓
+                  </a>
+                </p>
+              )}
               <p className="text-xs text-zinc-500 leading-relaxed" data-testid="use-your-bah-context">
                 {`BAH is set to cover about ${BAH_RENT_COVERAGE_PCT}% of typical local rent and utilities for your pay grade and dependency status, so some out-of-pocket cost is built in by design.`}
               </p>
@@ -203,7 +224,7 @@ export function UseYourBah({
             }
             className={`text-sm ${LINK}`}
           >
-            Estimate your PCS move costs →
+            {destinationName ? `Estimate your move to ${destinationName} →` : 'Estimate your PCS move costs →'}
           </Link>
         </li>
       </ul>

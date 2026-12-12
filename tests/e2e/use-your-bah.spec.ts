@@ -166,7 +166,10 @@ test.describe('Use your BAH: station page', () => {
     const { events } = await recordAnalytics(page);
     await page.goto(STATION_URL);
     const section = page.getByTestId(SECTION);
-    const pcs = section.getByRole('link', { name: 'Estimate your PCS move costs →' });
+    // Station pages name the destination, so the link no longer shares a name with
+    // the dark box's "Estimate your PCS move costs →" (/bah keeps the generic wording).
+    const pcs = section.getByRole('link', { name: 'Estimate your move to Fort Bragg →' });
+    await expect(page.getByRole('link', { name: 'Estimate your PCS move costs →' })).toHaveCount(1);
     await expect(pcs).toHaveAttribute('href', `/calculators/pcs?rank=e6&dep=no&to=${BRAGG_ZIP}`);
     expect(pcsDestinationHref(BRAGG_ZIP, 'E-6', false)).toBe(`/calculators/pcs?rank=e6&dep=no&to=${BRAGG_ZIP}`);
     // Every calculator link in the section carries E-6 / no dependents. The buying

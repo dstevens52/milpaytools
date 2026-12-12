@@ -411,6 +411,15 @@ export function fireBahRentCheckUsed(grade: PayGrade, station?: string): void {
 }
 
 /**
+ * local_info_click — a link in a station page's "local first steps" section
+ * (StationLocalInfo): a fact's source, the office page, or the office phone.
+ * Plain event, not a key event.
+ */
+export function fireLocalInfoClick(station: string, link: 'source' | 'office' | 'tel'): void {
+  sendGaEvent('local_info_click', { station, link });
+}
+
+/**
  * station_rate_lookup — the first rank or dependents change on a station page
  * (the caller ensures once per page view). Grade in the short form (e7).
  */
