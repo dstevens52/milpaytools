@@ -84,24 +84,20 @@ The suite runs in GitHub Actions (`.github/workflows/e2e.yml`) against a product
 
 | Run | Browsers | Shards |
 |---|---|---|
-| PR to `main` (opened, new commits, label change; drafts included) | Chromium | 3 |
+| PR to `main` (opened, new commits; drafts included) | Chromium | 3 |
 | PR with the `all-browsers` label | Chromium, Firefox, WebKit | 2 each |
 | Push to `main` (post-merge) | Chromium, Firefox, WebKit | 2 each |
 | Manual run with `specs` empty | Chromium, Firefox, WebKit | 2 each |
 
 - **PR gate:** Chromium only, 3 shards, unless the PR has the `all-browsers` label. Add the label
   (`gh pr edit <n> --add-label all-browsers`) only when the PR changes layout/CSS, client-side
-  behavior, or test or Playwright setup. Never for wording or data changes. Adding or removing any
-  label re-runs the gate.
+  behavior, or test or Playwright setup. Never for wording or data changes. Adding `all-browsers`
+  re-runs the gate on all three browsers; removing a label never starts a run, and adding any other
+  label starts a run whose jobs all skip.
 - **Post-merge run:** every push to `main` runs all three browsers. If it reports a new failure,
   fix it in the next PR. Add it to `tests/KNOWN_FAILURES.md` and `tests/known-failures.json` only
   if it's a real browser-specific known issue. Don't revert unless Dan asks. A newer merge cancels
   an older `main` run (same concurrency group).
-- **Build flow:** run the local checks (item 1) → push the branch → open a **draft** PR (a draft
-  creates only a Vercel preview, never a production deploy) → start the CI watch (below) → report
-  the HOLD with the preview URL without waiting for CI → the PR is marked ready only after Claude
-  Chat signs off (unless Dan says otherwise for that PR). Marking a PR ready does **not** re-run
-  CI: the run on the same commit already counts.
 - **Repeat runs (proving a flake fixed):** Actions → "E2E gate" → Run workflow, or
   `gh workflow run e2e.yml --ref <branch> -f specs="tests/e2e/a.spec.ts tests/e2e/b.spec.ts" -f browsers="webkit" -f repeat_each=10`.
   Runs only those specs, `--repeat-each=N`, `--retries=0`, on each chosen browser against a
@@ -117,8 +113,8 @@ The suite runs in GitHub Actions (`.github/workflows/e2e.yml`) against a product
   `KNOWN_FAILURES.md`; keep both in step). Known failures for browsers that didn't run are ignored.
   It fails on any new failure, a report with zero tests, or tests missing versus `--list` (a
   crashed or timed-out shard). The shard jobs stay green when tests fail.
-- **Reading results:** `gh run view <id> --json conclusion,jobs`; the job summary of the `report`
-  job holds the stats block and the three lists; `gh run download <run-id> -n merged-report` gets
+- **Reading results** (Claude Chat on GitHub; Claude Code only to fix a failure Claude Chat
+  reported): the job summary of the `report` job holds the stats block and the three lists; `gh run download <run-id> -n merged-report` gets
   `merged-report.json` (and `-n html-report` the HTML report). Paste the merged `stats` block
   verbatim and the classifier's three lists (new / known still failing / known now passing) into
   the build report.
@@ -127,19 +123,18 @@ The suite runs in GitHub Actions (`.github/workflows/e2e.yml`) against a product
   (`ubuntu-latest` is 26.04, which Playwright 1.59.1 doesn't support). `--workers=2`,
   `--retries=0`. No secrets or env vars are needed.
 
-### Waiting for CI (replaces every polling rule)
-1. After pushing, get the run id:
-   `gh run list --branch <branch> --workflow e2e.yml --limit 1 --json databaseId -q '.[0].databaseId'`.
-2. Start **one background command**: `gh run watch <id> --exit-status --interval 60`. Use the
-   tool's background mode, so you're notified when it ends.
-3. Don't poll, loop, sleep or re-check while it runs. Don't open a second watch on the same run.
-4. Report the HOLD (preview URL and the PR description) without waiting for CI.
-5. When the watch ends, or when Dan replies, read the result **once**:
-   `gh run view <id> --json conclusion,jobs`, and the `report` job summary for the stats block.
-6. If the run is still listed in progress after 45 minutes, read `gh run view <id>` once and
-   report what's stuck. GitHub sometimes leaves a finished job as `in_progress` (seen once on
-   `versions`, run 44334615844: every step completed, conclusion `success`); only `report` is
-   required, so it doesn't block a merge. Don't wait longer than that.
+### Build flow and merging (replaces every CI-waiting rule)
+Claude Code never waits for, watches or polls CI.
+1. Build → local checks ("What runs where", item 1) → push the branch → open a **draft** PR (a
+   draft creates only a Vercel preview, never a production deploy) → **HOLD immediately** with the
+   preview URL and the PR description.
+2. Claude Chat checks the preview and the CI run on GitHub.
+3. On Dan's approval: `gh pr ready <n>`, then `gh pr merge <n> --auto --merge --delete-branch`,
+   and stop. GitHub merges when `report` passes (auto-merge is on for the repo). Marking a PR
+   ready does **not** re-run CI: the run on the same commit already counts.
+4. Claude Chat confirms production and sends IndexNow, unless Dan asks Claude Code to.
+5. If Claude Chat reports a CI failure: fix it, re-run the local checks for the changed files,
+   push, and HOLD again.
 
 ### Reference
 - Which tests to run where: see "What runs where" above
