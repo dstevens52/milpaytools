@@ -28,6 +28,7 @@ import { readUrlParams } from '@/data/calculatorUrlParams';
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { InfoTip } from '@/components/calculators/shared/InfoTip';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Grade options grouped for the dropdown ────────────────────────────────
 
@@ -342,8 +343,8 @@ export function TotalCompensationCalculator() {
                   className={[
                     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
                     hasDependents === value
-                      ? 'bg-red-700 border-red-700 text-white'
-                      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {label}
@@ -367,8 +368,8 @@ export function TotalCompensationCalculator() {
                   className={[
                     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
                     govHousing === value
-                      ? 'bg-red-700 border-red-700 text-white'
-                      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {label}
@@ -393,8 +394,8 @@ export function TotalCompensationCalculator() {
                   className={[
                     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
                     mealCard === value
-                      ? 'bg-red-700 border-red-700 text-white'
-                      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {label}
@@ -419,8 +420,8 @@ export function TotalCompensationCalculator() {
                   className={[
                     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
                     retirementSystem === value
-                      ? 'bg-red-700 border-red-700 text-white'
-                      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {label}
@@ -437,7 +438,7 @@ export function TotalCompensationCalculator() {
           {retirementSystem === 'brs' && (
             <div className="flex flex-col gap-1">
               <label className="text-sm font-medium text-zinc-700">
-                TSP Contribution: <span className="text-red-700 font-semibold">{tspPct}%</span>
+                TSP Contribution: <span className="text-zinc-900 font-semibold">{tspPct}%</span>
                 {tspPct < 5 && (
                   <span className="ml-2 text-xs text-zinc-500 font-normal">
                     — increase to 5% for full match
@@ -451,7 +452,7 @@ export function TotalCompensationCalculator() {
                 step={1}
                 value={tspPct}
                 onChange={(e) => setTspPct(Number(e.target.value))}
-                className="w-full accent-red-700 mt-1"
+                className="w-full accent-selected mt-1"
               />
               <div className="flex justify-between text-xs text-zinc-400">
                 <span>0%</span>
@@ -471,18 +472,18 @@ export function TotalCompensationCalculator() {
       <div className="space-y-5">
 
         {/* Headline total */}
-        <div className="bg-red-700 rounded-lg p-6 text-white">
-          <p className="text-red-200 text-sm font-medium uppercase tracking-wider mb-1">
+        <div className="bg-white border border-zinc-200 rounded-lg p-6 text-zinc-900">
+          <p className="text-zinc-500 text-sm font-medium uppercase tracking-wider mb-1">
             {result.inKindMonthly > 0 ? 'Monthly Cash Compensation' : 'Total Monthly Compensation'}
           </p>
           <p className="text-4xl font-bold tabular-nums tracking-tight" data-testid="tc-monthly-total">
             {formatCurrency(result.cashMonthly)}
           </p>
-          <p className="text-red-200 text-sm mt-1">
+          <p className="text-zinc-500 text-sm mt-1">
             {formatCurrency(result.cashAnnual)}/year &nbsp;·&nbsp; Based on {DATA_YEAR} rates
           </p>
           {result.inKindMonthly > 0 && (
-            <p className="text-red-100 text-sm mt-2 pt-2 border-t border-red-600">
+            <p className="text-zinc-600 text-sm mt-2 pt-2 border-t border-zinc-200">
               Total monthly value (including in-kind benefits): {formatCurrency(result.totalMonthly)}/mo &nbsp;·&nbsp; {formatCurrency(result.totalMonthly * 12)}/year
             </p>
           )}
@@ -631,7 +632,7 @@ export function TotalCompensationCalculator() {
                 <p className="text-xs text-zinc-500 mt-1">Your monthly TSP</p>
               </div>
               <div>
-                <p className="text-xl font-bold tabular-nums text-red-700">
+                <p className="text-xl font-bold tabular-nums text-zinc-900">
                   {formatCurrency(result.tspAgencyContribution / 12)}
                 </p>
                 <p className="text-xs text-zinc-500 mt-1">DoD monthly match</p>

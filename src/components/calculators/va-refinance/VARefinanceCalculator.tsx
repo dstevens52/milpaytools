@@ -38,6 +38,7 @@ import {
   type VaRefinanceResult,
 } from '@/lib/calculations/vaRefinance';
 import type { ActionStep } from '@/types/calculator';
+import { TOGGLE } from '@/lib/colorRule';
 
 // Math lives in src/lib/calculations/vaRefinance.ts (build 10b); this file is UI only.
 
@@ -50,7 +51,7 @@ const TERM_OPTIONS = [
 ];
 
 const INPUT_CLS =
-  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500';
+  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus';
 
 const usd = (n: number) => formatCurrency(n);
 
@@ -67,8 +68,8 @@ function btnCls(active: boolean) {
   return [
     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
     active
-      ? 'bg-red-700 border-red-700 text-white'
-      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+      ? TOGGLE.selected
+      : TOGGLE.unselected,
   ].join(' ');
 }
 
@@ -515,7 +516,7 @@ export function VARefinanceCalculator() {
                   key={s.value}
                   className={[
                     'flex items-start gap-2.5 rounded-md border px-3 py-2 text-sm cursor-pointer transition-colors',
-                    feeStatus === s.value ? 'border-red-700 bg-red-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
+                    feeStatus === s.value ? 'border-selected bg-slate-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
                   ].join(' ')}
                 >
                   <input
@@ -524,7 +525,7 @@ export function VARefinanceCalculator() {
                     value={s.value}
                     checked={feeStatus === s.value}
                     onChange={() => setFeeStatus(s.value)}
-                    className="mt-0.5 accent-red-700"
+                    className="mt-0.5 accent-selected"
                   />
                   <span>{s.label}</span>
                 </label>
@@ -599,26 +600,26 @@ export function VARefinanceCalculator() {
       {/* ── Primary result cards ────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-        <div className="bg-red-700 rounded-lg p-5 text-white" data-testid="vr-payment-card">
+        <div className="bg-white border border-zinc-200 rounded-lg p-5 text-zinc-900" data-testid="vr-payment-card">
           {calc.isCashOut ? (
             <>
-              <p className="text-red-200 text-xs font-semibold uppercase tracking-wider mb-2">Payment change</p>
+              <p className="text-zinc-500 text-xs font-semibold uppercase tracking-wider mb-2">Payment change</p>
               <p className="text-3xl font-bold tabular-nums">
                 {paymentChangeLabel(calc)}
               </p>
             </>
           ) : (
             <>
-              <p className="text-red-200 text-xs font-semibold uppercase tracking-wider mb-2">Monthly Savings</p>
-              <p className="text-3xl font-bold tabular-nums">
+              <p className="text-zinc-500 text-xs font-semibold uppercase tracking-wider mb-2">Monthly Savings</p>
+              <p className={['text-3xl font-bold tabular-nums', savingsRounded > 0 ? 'text-up' : savingsRounded < 0 ? 'text-down' : 'text-zinc-900'].join(' ')}>
                 {savingsRounded >= 0 ? `+${usd(savingsRounded)}` : `−${usd(-savingsRounded)}`}
               </p>
             </>
           )}
-          <p className="text-red-200 text-xs mt-2">
+          <p className="text-zinc-500 text-xs mt-2">
             {usd(Math.round(calc.currentPayment))} → {usd(Math.round(calc.newPayment))}
           </p>
-          <p className="text-red-100 text-xs mt-1">per month (P&amp;I)</p>
+          <p className="text-zinc-600 text-xs mt-1">per month (P&amp;I)</p>
         </div>
 
         {showMonths ? (

@@ -73,7 +73,6 @@ const TRANSITION_RISK_CARDS = [
       band: 'linear-gradient(135deg,#f0fdf4 0%,#dcfce7 100%)',
       borderColor: '#bbf7d0',
       category: '#15803d',
-      ctaBg: '#15803d',
     },
   },
   {
@@ -88,7 +87,6 @@ const TRANSITION_RISK_CARDS = [
       band: 'linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%)',
       borderColor: '#bfdbfe',
       category: '#1d4ed8',
-      ctaBg: '#1d4ed8',
     },
   },
   {
@@ -103,7 +101,6 @@ const TRANSITION_RISK_CARDS = [
       band: 'linear-gradient(135deg,#fff7ed 0%,#fed7aa 100%)',
       borderColor: '#fdba74',
       category: '#c2410c',
-      ctaBg: '#c2410c',
     },
   },
 ] as const;
@@ -263,11 +260,11 @@ function ResourceCard({
       rel={external ? 'noopener noreferrer' : undefined}
       className="group flex flex-col rounded-lg border border-zinc-200 bg-white p-5 hover:shadow-md hover:border-zinc-300 transition-all duration-150"
     >
-      <h3 className="font-semibold text-zinc-900 group-hover:text-red-700 transition-colors mb-2 leading-snug">
+      <h3 className="font-semibold text-zinc-900 group-hover:text-link transition-colors mb-2 leading-snug">
         {title}
       </h3>
       <p className="text-sm text-zinc-600 leading-relaxed flex-1">{description}</p>
-      <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-red-700">
+      <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-link">
         {external ? 'Visit site' : 'Open'} <span aria-hidden>→</span>
       </span>
     </Link>
@@ -295,13 +292,13 @@ function PhaseAccordionSummary({
   return (
     <summary className="flex items-center justify-between py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
       <div className="flex flex-wrap items-center gap-2.5">
-        <span className="w-8 h-8 rounded-full bg-red-700 text-white text-sm font-bold flex items-center justify-center flex-none">
+        <span className="w-8 h-8 rounded-full bg-brand text-white text-sm font-bold flex items-center justify-center flex-none">
           {number}
         </span>
-        <span className="text-sm font-semibold text-red-700 bg-red-50 border border-red-100 rounded-full px-3 py-1">
+        <span className="text-sm font-semibold text-zinc-700 bg-zinc-100 border border-zinc-200 rounded-full px-3 py-1">
           {timeframe}
         </span>
-        <span className="text-xl font-bold text-zinc-900 group-open:text-red-700 transition-colors">
+        <span className="text-xl font-bold text-zinc-900 transition-colors">
           {title}
         </span>
       </div>
@@ -371,7 +368,7 @@ export default function TransitionPage() {
             {/* Headline */}
             <h1 className="text-[32px] sm:text-[42px] font-extrabold leading-tight tracking-tight text-zinc-900 mb-3">
               Know what your{' '}
-              <span className="text-red-700">income, healthcare, and benefits</span>{' '}
+              <span className="text-brand">income, healthcare, and benefits</span>{' '}
               look like after you take off the uniform.
             </h1>
 
@@ -386,7 +383,7 @@ export default function TransitionPage() {
             {/* Primary CTA */}
             <Link
               href="/calculators/transition-readiness"
-              className="inline-flex items-center gap-2 rounded-md bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-md bg-action px-5 py-2.5 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
             >
               Check My Transition Readiness →
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -418,23 +415,23 @@ export default function TransitionPage() {
 
               {/* Col 2: Civilian salary to match */}
               <div className="flex-1 px-4 py-3 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center flex-none">
-                  <svg className="w-3.5 h-3.5 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <div className="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center flex-none">
+                  <svg className="w-3.5 h-3.5 text-zinc-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
                   </svg>
                 </div>
                 <div>
                   <p className="text-[10px] text-zinc-400 uppercase tracking-wide">Civilian salary to match</p>
-                  <p className="text-lg font-extrabold" style={{ color: '#c0392b' }}>{HERO_CIVILIAN_ANNUAL}/yr</p>
+                  <p className="text-lg font-extrabold text-zinc-900">{HERO_CIVILIAN_ANNUAL}/yr</p>
                 </div>
               </div>
 
               {/* Col 3: Hidden gap — red tint */}
               <div className="flex-1 px-4 py-3 bg-red-50 flex items-center">
                 <div>
-                  <p className="text-[10px] text-red-600 uppercase tracking-wide font-medium">Hidden gap</p>
+                  <p className="text-[10px] text-down uppercase tracking-wide font-medium">Hidden gap</p>
                   <p className="text-lg font-extrabold" style={{ color: '#c0392b' }}>{HERO_GAP_ANNUAL}/yr</p>
-                  <p className="text-[9px] text-red-600 mt-0.5">in tax-advantaged allowances + healthcare</p>
+                  <p className="text-[9px] text-down mt-0.5">in tax-advantaged allowances + healthcare</p>
                 </div>
               </div>
 
@@ -442,7 +439,7 @@ export default function TransitionPage() {
               <div className="flex-1 px-4 py-3 bg-zinc-50 flex items-center">
                 <Link
                   href="/calculators/total-compensation"
-                  className="text-[11px] font-semibold text-red-700 hover:text-red-800 transition-colors"
+         className="text-[11px] font-semibold text-link underline hover:text-link-hover transition-colors"
                 >
                   Calculate yours →
                 </Link>
@@ -520,8 +517,7 @@ export default function TransitionPage() {
                   <div className="flex-1" />
                   <Link
                     href={card.cta.href}
-                    className="flex items-center justify-center gap-2 w-full rounded-xl py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
-                    style={{ background: card.theme.ctaBg }}
+                    className="flex items-center justify-center gap-2 w-full rounded-xl py-2.5 text-sm font-semibold bg-white border border-zinc-300 text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
                   >
                     {card.cta.label}
                     <svg className="w-3.5 h-3.5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -554,7 +550,7 @@ export default function TransitionPage() {
                   <p className="text-sm text-zinc-800">{active}</p>
                 </div>
                 <div className="px-4 py-3 bg-white">
-                  <p className="text-xs font-semibold text-red-700 uppercase tracking-wide mb-1">After Separation</p>
+                  <p className="text-xs font-semibold text-brand uppercase tracking-wide mb-1">After Separation</p>
                   <p className="text-sm text-zinc-600">{after}</p>
                 </div>
               </div>
@@ -605,13 +601,13 @@ export default function TransitionPage() {
                   <div className="mt-3 flex flex-col gap-1.5">
                     <Link
                       href={href}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-800 transition-colors"
+           className="inline-flex items-center gap-1 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
                     >
                       Open <span aria-hidden>→</span>
                     </Link>
                     <Link
                       href={secondaryHref}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-800 transition-colors"
+           className="inline-flex items-center gap-1 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
                     >
                       {secondaryLabel}
                     </Link>
@@ -625,12 +621,12 @@ export default function TransitionPage() {
                 >
                   <div className="flex items-center gap-2.5 mb-3">
                     <span className="text-xl" aria-hidden>{icon}</span>
-                    <h3 className="font-semibold text-zinc-900 group-hover:text-red-700 transition-colors leading-snug text-sm">
+                    <h3 className="font-semibold text-zinc-900 group-hover:text-link transition-colors leading-snug text-sm">
                       {title}
                     </h3>
                   </div>
                   <p className="text-sm text-zinc-600 leading-relaxed flex-1">{description}</p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-red-700">
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-link">
                     Open <span aria-hidden>→</span>
                   </span>
                 </Link>
@@ -645,7 +641,7 @@ export default function TransitionPage() {
         {/* ── Timeline (accordion phases) ── */}
         <div id="timeline" className="border-b border-zinc-200">
           <div className="pt-10 pb-2">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-2xl font-bold text-zinc-900 mb-1">Your transition timeline</h2>
             <p className="text-base text-zinc-500 max-w-2xl">
               Expand each phase to see the financial actions, calculators, and deadlines that apply at
@@ -842,7 +838,7 @@ export default function TransitionPage() {
                             href={href}
                             target={external ? '_blank' : undefined}
                             rel={external ? 'noopener noreferrer' : undefined}
-                            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:text-red-800 transition-colors"
+              className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
                           >
                             {external ? 'Visit VA.gov' : 'Open calculator'}{' '}
                             <span aria-hidden>→</span>
@@ -887,7 +883,7 @@ export default function TransitionPage() {
                 href="/transition/worksheet"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900 transition-colors"
+                className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
               >
                 <svg
                   className="w-3.5 h-3.5"

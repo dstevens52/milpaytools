@@ -72,11 +72,12 @@ export function SaveOrShareResults({
       {/* Buttons */}
       <div className="space-y-2.5">
 
-        {/* Share result — mobile only, primary */}
+        {/* Share result — mobile only. Secondary: a calculator page's one red
+            action (if any) is the calculator's own, not sharing. */}
         <button
           type="button"
           onClick={handleShare}
-          className="md:hidden w-full flex items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-3.5 text-sm font-semibold text-white hover:bg-red-800 active:bg-red-900 transition-colors"
+          className="md:hidden w-full flex items-center justify-center gap-2 rounded-lg bg-white border border-zinc-300 px-4 py-3.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors shadow-sm"
         >
           <svg className="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
@@ -84,9 +85,7 @@ export function SaveOrShareResults({
           Share result
         </button>
 
-        {/* Copy result link
-            Mobile: secondary (white/bordered), since Share is primary above
-            Desktop: primary (red), since this is the only action shown  */}
+        {/* Copy result link — secondary on every screen size (color rule) */}
         <button
           type="button"
           onClick={handleCopy}
@@ -94,12 +93,7 @@ export function SaveOrShareResults({
             'w-full flex items-center justify-center gap-2 rounded-lg px-4 py-3.5 text-sm font-semibold transition-colors',
             copied
               ? 'bg-green-50 border border-green-200 text-green-700'
-              : [
-                  // mobile: secondary
-                  'bg-white border border-zinc-200 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 shadow-sm',
-                  // desktop: override to primary red
-                  'md:bg-red-700 md:border-red-700 md:text-white md:hover:bg-red-800 md:shadow-none',
-                ].join(' '),
+              : 'bg-white border border-zinc-300 text-zinc-900 hover:border-zinc-400 hover:bg-zinc-50 shadow-sm',
           ].join(' ')}
         >
           {copied ? (

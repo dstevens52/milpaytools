@@ -153,7 +153,7 @@ export function BahYearLookup({
               setGrade(e.target.value as PayGrade);
               setVisitorPicked(true);
             }}
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
           >
             {GRADE_GROUPS.map((g) => (
               <optgroup key={g.label} label={g.label}>
@@ -178,7 +178,7 @@ export function BahYearLookup({
               setDep(e.target.value === 'yes');
               setVisitorPicked(true);
             }}
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
           >
             <option value="yes">With dependents</option>
             <option value="no">Without dependents</option>
@@ -204,7 +204,7 @@ export function BahYearLookup({
                   <span data-testid="bah-lookup-prior">{`${formatRate(priorRate)}/mo`}</span>
                   {' · Change: '}
                   <span
-                    className={`font-semibold ${rate! > priorRate ? 'text-green-700' : rate! < priorRate ? 'text-red-700' : 'text-zinc-700'}`}
+                    className={`font-semibold ${rate! > priorRate ? 'text-green-700' : rate! < priorRate ? 'text-down' : 'text-zinc-700'}`}
                     data-testid="bah-lookup-change"
                   >
                     {`${formatChangeDollars(rate! - priorRate)} (${formatChangePct(((rate! - priorRate) / priorRate) * 100)})`}
@@ -226,7 +226,7 @@ export function BahYearLookup({
                   onClick={() =>
                     fireDeepLinkEvent('bah-changes', 'bah-station', { grade, station: station.slug, placement: 'bah-2027-lookup' })
                   }
-                  className="font-semibold text-red-700 underline hover:text-red-800"
+                  className="font-semibold text-link underline hover:text-link-hover"
                   data-testid="bah-lookup-station-link"
                 >
                   {`See ${station.name} ${year} BAH for every rank →`}

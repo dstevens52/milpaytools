@@ -24,6 +24,7 @@ const TIER_RANGE = tierRange();
 const VA_RATINGS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { readUrlParams } from '@/data/calculatorUrlParams';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Formatters ────────────────────────────────────────────────────────────
 
@@ -72,8 +73,8 @@ function RadioGroup<T extends string>({
               'px-3 py-2 text-sm font-medium transition-colors',
               i > 0 ? 'border-l border-zinc-300' : '',
               value === o.value
-                ? 'bg-red-700 text-white'
-                : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                ? TOGGLE.selected
+                : TOGGLE.unselected,
             ].join(' ')}
           >
             {o.label}
@@ -156,7 +157,7 @@ function BenefitCard({
       className={[
         'rounded-lg border p-5 flex flex-col transition-all',
         isBest
-          ? 'border-red-700 ring-2 ring-red-100 bg-white'
+          ? 'border-selected ring-2 ring-slate-200 bg-white'
           : 'border-zinc-200 bg-white',
       ].join(' ')}
     >
@@ -169,7 +170,7 @@ function BenefitCard({
           <p className="font-bold text-zinc-900 text-base leading-tight">{benefit.name}</p>
         </div>
         {isBest && (
-          <span className="shrink-0 text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-full px-2 py-0.5">
+          <span className="shrink-0 text-xs font-bold text-green-700 bg-green-50 border border-green-200 rounded-full px-2 py-0.5">
             Highest est. value
           </span>
         )}
@@ -422,7 +423,7 @@ export function EducationCalculator() {
               <select
                 value={serviceTier}
                 onChange={(e) => setServiceTier(e.target.value as ServiceTier)}
-                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
               >
                 {Object.entries(SERVICE_TIER_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>{label}</option>
@@ -440,7 +441,7 @@ export function EducationCalculator() {
               <select
                 value={vaRating}
                 onChange={(e) => setVaRating(Number(e.target.value))}
-                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
               >
                 <option value={0}>None</option>
                 {VA_RATINGS.filter((r) => r > 0).map((r) => (
@@ -496,7 +497,7 @@ export function EducationCalculator() {
                   className={[
                     'w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2',
                     zipValid || schoolZip.length < 5
-                      ? 'border-zinc-300 focus:ring-red-700'
+                      ? 'border-zinc-300 focus:ring-focus'
                       : 'border-amber-400 focus:ring-amber-400',
                   ].join(' ')}
                 />
@@ -528,7 +529,7 @@ export function EducationCalculator() {
                   step={1000}
                   value={annualTuition}
                   onChange={(e) => setAnnualTuition(Math.max(0, parseInt(e.target.value) || 0))}
-                  className="w-full rounded-md border border-zinc-300 pl-7 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                  className="w-full rounded-md border border-zinc-300 pl-7 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                 />
               </div>
               <p className="text-xs text-zinc-400 mt-1">
@@ -542,7 +543,7 @@ export function EducationCalculator() {
                 <select
                   value={programYears}
                   onChange={(e) => setProgramYears(Number(e.target.value))}
-                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                 >
                   <option value={2}>2 years (Associate/Master's)</option>
                   <option value={4}>4 years (Bachelor's)</option>
@@ -556,7 +557,7 @@ export function EducationCalculator() {
                 <select
                   value={enrollment}
                   onChange={(e) => setEnrollment(e.target.value as EnrollmentStatus)}
-                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                 >
                   <option value="full">Full-time</option>
                   <option value="three-quarter">Three-quarter time</option>
@@ -613,7 +614,7 @@ export function EducationCalculator() {
           <h3 className="font-semibold text-zinc-900 text-base mb-4">What This Means for You</h3>
           <div className="space-y-3">
             {result.insights.map((insight, i) => (
-              <div key={i} className="flex gap-3 rounded-lg border border-red-100 bg-red-50 p-4">
+              <div key={i} className="flex gap-3 rounded-lg border border-zinc-200 bg-white p-4">
                 <div className="flex-1">
                   <p className="text-sm text-zinc-700 leading-relaxed">{insight}</p>
                 </div>
@@ -695,7 +696,7 @@ export function EducationCalculator() {
         <p className="text-xs font-semibold text-zinc-600 mb-1">Important disclaimer</p>
         <p className="text-xs text-zinc-500 leading-relaxed">
           {`This tool compares education benefits for planning purposes only. Actual benefit amounts depend on VA eligibility determinations, school certifying official verification, and current VA payment rates. VR&E eligibility requires counselor evaluation — a disability rating alone does not guarantee approval. Tuition Assistance policies vary by branch. MGIB eligibility depends on when and how you entered service, whether you paid into the program, and specific service requirements. Many newer service members are primarily under Post-9/11 GI Bill rules. MHA shown using ${EDUCATION_BAH_YEAR} BAH data; academic year rates effective August 1, 2026. Verify all benefits with`}{' '}
-          <a href="https://www.va.gov/education/" target="_blank" rel="noopener noreferrer" className="underline text-blue-700">
+          <a href="https://www.va.gov/education/" target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
             VA.gov
           </a>{' '}
           and your installation education office. This is not financial or legal advice.

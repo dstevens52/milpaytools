@@ -162,7 +162,7 @@ export default function PCSPage() {
           </p>
           <p className="text-zinc-600 text-sm leading-relaxed max-w-2xl mt-2">
             Doing a PPM (DITY) move?{' '}
-            <a href="#ppm" className="text-blue-700 hover:underline font-medium">
+            <a href="#ppm" className="text-link hover:text-link-hover underline font-medium">
               See how PPM pay works below.
             </a>
           </p>
@@ -198,7 +198,7 @@ export default function PCSPage() {
               <span className="text-[12px] text-zinc-500 whitespace-nowrap">Per diem <span className="font-semibold text-zinc-700">{whole(hero.perDiemTotal)}</span></span>
             </div>
             <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">
-              Gov move total: <span className="font-semibold text-red-700">{whole(hero.govMoveTotal)}</span>
+              Gov move total: <span className="font-semibold text-zinc-900">{whole(hero.govMoveTotal)}</span>
             </p>
           </div>
         </div>
@@ -269,7 +269,7 @@ export default function PCSPage() {
                 href="https://www.dtod.sddc.army.mil"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-700 hover:underline"
+                className="text-link hover:text-link-hover underline"
               >
                 dtod.sddc.army.mil
               </a>{' '}
@@ -303,7 +303,7 @@ export default function PCSPage() {
             <p className="text-zinc-600 text-sm leading-relaxed">
               This calculator uses the {PD.fiscalYear} standard CONUS rate ({usd(PD_DAILY)}/day) as the local rate, so its TLE figure is an &ldquo;up to&rdquo;
               amount; higher-cost areas have higher locality rates. Some housing-shortage areas allow extra days: see DTMO&apos;s{' '}
-              <a href={R.tle.extensionsUrl} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">Locations with Approved TLE Extensions</a>.
+              <a href={R.tle.extensionsUrl} target="_blank" rel="noopener noreferrer" className="text-link hover:text-link-hover underline">Locations with Approved TLE Extensions</a>.
               You must submit lodging receipts to your finance office to be reimbursed.
             </p>
           </div>
@@ -346,7 +346,7 @@ export default function PCSPage() {
         <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4 text-sm text-zinc-600">
           <span className="font-semibold text-zinc-800">Comparing duty stations?</span>{' '}
           The{' '}
-          <a href="/calculators/compare" className="text-blue-700 hover:underline font-medium">
+          <a href="/calculators/compare" className="text-link hover:text-link-hover underline font-medium">
             Compare Your PCS Move
           </a>{' '}
           shows BAH difference, state income tax impact, CONUS COLA eligibility, and estimated
@@ -362,7 +362,7 @@ export default function PCSPage() {
               <li key={src.rule} data-testid="pcs-source">
                 <span className="font-semibold text-zinc-600">{src.rule}:</span>{' '}
                 {src.url ? (
-                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:underline">
+                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-link hover:text-link-hover underline">
                     {src.name}
                   </a>
                 ) : (
@@ -385,7 +385,7 @@ export default function PCSPage() {
               href="https://www.travel.dod.mil"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 hover:underline"
+              className="text-link hover:text-link-hover underline"
             >
               travel.dod.mil
             </a>

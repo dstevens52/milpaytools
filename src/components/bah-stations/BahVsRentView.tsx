@@ -44,7 +44,7 @@ function breakable(name: string) {
 
 function AreaName({ row }: { row: BahVsRentRow }) {
   return row.station ? (
-    <Link href={`/bah/${row.station.slug}`} className="text-blue-700 underline hover:text-blue-800">
+    <Link href={`/bah/${row.station.slug}`} className="text-link underline hover:text-link-hover">
       {breakable(row.name)}
     </Link>
   ) : (
@@ -89,7 +89,7 @@ function ImageLink({ chart, year, label }: { chart: 'vs-rent-top' | 'vs-rent-bot
     <a
       href={bahRankingImageUrl(chart, year, true)}
       download={bahRankingFilename(chart, year)}
-      className="font-medium text-red-700 underline hover:text-red-800"
+      className="font-medium text-link underline hover:text-link-hover"
       data-testid={`vs-rent-image-${chart}`}
     >
       {label}
@@ -125,11 +125,11 @@ export function BahVsRentView({ d, lastUpdatedLabel }: { d: BahVsRent; lastUpdat
           </div>
           <p className="text-xs text-zinc-600 mt-3" data-testid="vs-rent-source">
             {'Sources: '}
-            <a href={DTMO_BAH_URL} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+            <a href={DTMO_BAH_URL} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
               {`DTMO ${d.year} BAH rates`}
             </a>
             {', '}
-            <a href={HUD_SAFMR_URL} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+            <a href={HUD_SAFMR_URL} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
               {`HUD FY${d.fmrYear} Small Area Fair Market Rents`}
             </a>
             {`. Last updated ${lastUpdatedLabel}.`}
@@ -214,7 +214,7 @@ export function BahVsRentView({ d, lastUpdatedLabel }: { d: BahVsRent; lastUpdat
             {"You're welcome to quote or republish these figures with a credit and a link to this page. "}
             <ImageLink chart="vs-rent" year={d.year} label="Download the summary image" />
             {'. For how BAH itself changed this year, see '}
-            <Link href="/bah/changes" className="text-blue-700 underline hover:text-blue-800">
+            <Link href="/bah/changes" className="text-link underline hover:text-link-hover">
               {`${d.year} BAH changes by housing area`}
             </Link>
             .
@@ -226,7 +226,7 @@ export function BahVsRentView({ d, lastUpdatedLabel }: { d: BahVsRent; lastUpdat
           <p className="font-semibold text-slate-600 mb-1">Disclaimer</p>
           <p>
             {`These are DTMO's published BAH rates and HUD's published Fair Market Rents, compared for education. HUD Fair Market Rent is a rent standard, not a measure of what any home costs. Your BAH depends on your duty station, pay grade and dependency status; verify it with your finance office or `}
-            <a href={DTMO_BAH_URL} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+            <a href={DTMO_BAH_URL} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
               DTMO
             </a>
             . MilPayTools is not affiliated with the Department of Defense or HUD.

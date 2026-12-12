@@ -16,6 +16,7 @@ import {
 } from '@/types/military';
 import type { PayGrade, YearsOfService } from '@/types/military';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -179,7 +180,7 @@ function PayTableSection({
                     'px-3 py-2.5 text-right text-xs font-bold uppercase tracking-wider whitespace-nowrap',
                     // Highlight the active YOS column header for the selected grade
                     grades.includes(selectedGrade) && col === activeBracket
-                      ? 'bg-red-50 text-red-700'
+                      ? 'bg-slate-100 text-zinc-900'
                       : 'text-zinc-500',
                   ].join(' ')}
                 >
@@ -197,7 +198,7 @@ function PayTableSection({
                   key={grade}
                   className={[
                     'border-b border-zinc-100 last:border-b-0',
-                    isSelectedGrade ? 'bg-red-50/60' : rowIdx % 2 === 0 ? 'bg-white' : 'bg-zinc-50/40',
+                    isSelectedGrade ? 'bg-slate-100/60' : rowIdx % 2 === 0 ? 'bg-white' : 'bg-zinc-50/40',
                   ].join(' ')}
                 >
                   {/* Sticky grade label */}
@@ -205,7 +206,7 @@ function PayTableSection({
                     className={[
                       'sticky left-0 z-10 px-4 py-2 font-semibold whitespace-nowrap border-r border-zinc-200',
                       isSelectedGrade
-                        ? 'bg-red-50 text-red-700'
+                        ? 'bg-slate-100 text-zinc-900'
                         : rowIdx % 2 === 0
                         ? 'bg-white text-zinc-900'
                         : 'bg-zinc-50 text-zinc-900',
@@ -244,7 +245,7 @@ function PayTableSection({
                         className={[
                           'px-3 py-2 text-right tabular-nums whitespace-nowrap',
                           isHighlighted
-                            ? 'bg-red-600 text-white font-bold rounded-sm'
+                            ? 'bg-selected text-white font-bold rounded-sm'
                             : amount !== null
                             ? 'text-zinc-700'
                             : 'text-zinc-300',
@@ -367,7 +368,7 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
               <select
                 value={selectedGrade}
                 onChange={(e) => setSelectedGrade(e.target.value as PayGrade)}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
               >
                 {Object.entries(gradesByGroup).map(([group, options]) => (
                   <optgroup key={group} label={group}>
@@ -390,7 +391,7 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
               <select
                 value={selectedYOS}
                 onChange={(e) => setSelectedYOS(Number(e.target.value))}
-                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500"
+                className="w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus"
               >
                 {Array.from({ length: 41 }, (_, i) => i).map((y) => (
                   <option key={y} value={y}>
@@ -408,8 +409,8 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
           {monthlyPay !== null ? (
             <div className="space-y-3">
               {/* Main pay result */}
-              <div className="rounded-lg bg-red-50 border border-red-100 p-5">
-                <p className="text-sm text-red-700 font-semibold mb-1">
+              <div className="rounded-lg bg-white border border-zinc-200 p-5">
+                <p className="text-sm text-zinc-600 font-semibold mb-1">
                   {selectedGrade} with {selectedYOS === 0 ? 'less than 2' : selectedYOS} year{selectedYOS !== 1 ? 's' : ''} of service
                 </p>
                 <div className="flex flex-col sm:flex-row sm:items-end gap-2">
@@ -487,7 +488,7 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
                 <Link
                   href={tcUrl}
                   onClick={() => fireDeepLinkEvent('pay-hub', 'total-compensation', { grade: selectedGrade })}
-                  className="inline-flex items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
                 >
                   Calculate Full Compensation →
                 </Link>
@@ -497,7 +498,7 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
                   <p className="mt-3">
                     <Link
                       href={`/pay/${slugByGrade[selectedGrade]}`}
-                      className="text-sm text-blue-700 underline hover:text-blue-800"
+                      className="text-sm text-link underline hover:text-link-hover"
                     >
                       {`See the full ${selectedGrade} pay breakdown →`}
                     </Link>
@@ -533,8 +534,8 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
             className={[
               'px-4 py-1.5 text-sm font-medium transition-colors',
               !showAnnual
-                ? 'bg-red-700 text-white'
-                : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                ? TOGGLE.selected
+                : TOGGLE.unselected,
             ].join(' ')}
           >
             Monthly
@@ -544,8 +545,8 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
             className={[
               'px-4 py-1.5 text-sm font-medium transition-colors border-l border-zinc-200',
               showAnnual
-                ? 'bg-red-700 text-white'
-                : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                ? TOGGLE.selected
+                : TOGGLE.unselected,
             ].join(' ')}
           >
             Annual
@@ -591,25 +592,25 @@ export function PayChartsClient({ payPages }: PayChartsClientProps) {
         <p className="text-sm font-semibold text-zinc-800">See also</p>
         <ul className="space-y-2 text-sm">
           <li>
-            <Link href="/calculators/total-compensation" className="text-blue-700 underline hover:text-blue-800">
+            <Link href="/calculators/total-compensation" className="text-link underline hover:text-link-hover">
               Total Compensation Calculator
             </Link>
             {' '}— add BAH and BAS, which are excluded from federal taxable income
           </li>
           <li>
-            <Link href="/bah" className="text-blue-700 underline hover:text-blue-800">
+            <Link href="/bah" className="text-link underline hover:text-link-hover">
               BAH Calculator
             </Link>
             {' '}— look up housing allowance for any duty station ZIP code
           </li>
           <li>
-            <Link href="/blog/how-much-does-an-e5-really-make-2026" className="text-blue-700 underline hover:text-blue-800">
+            <Link href="/blog/how-much-does-an-e5-really-make-2026" className="text-link underline hover:text-link-hover">
               How Much Does an E-5 Really Make in 2026?
             </Link>
             {' '}— full compensation breakdown with BAH, tax savings, and civilian equivalent
           </li>
           <li>
-            <Link href="/blog/military-tax-advantages" className="text-blue-700 underline hover:text-blue-800">
+            <Link href="/blog/military-tax-advantages" className="text-link underline hover:text-link-hover">
               Military Tax Advantages Most Service Members Miss
             </Link>
             {' '}— why your effective compensation is higher than basic pay

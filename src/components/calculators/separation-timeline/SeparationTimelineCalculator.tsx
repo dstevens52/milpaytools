@@ -16,6 +16,7 @@ import {
   type TimelineItem,
   type VaOption,
 } from '@/lib/calculations/separation-timeline';
+import { TOGGLE } from '@/lib/colorRule';
 
 // Types, date parsing and the timeline rules: src/lib/calculations/separation-timeline.ts
 
@@ -151,7 +152,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
         {(item.id === 'tricare-ends' || item.id === 'tamp') && (
           <Link
             href="/calculators/healthcare-comparison"
-            className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-red-700 hover:text-red-900 transition-colors"
+      className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
           >
             Estimate post-separation healthcare costs →
           </Link>
@@ -159,7 +160,7 @@ function TimelineCard({ item }: { item: TimelineItem }) {
         {item.id === 'retiree-tricare' && (
           <Link
             href="/calculators/healthcare-comparison?path=tricare-retiree"
-            className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-red-700 hover:text-red-900 transition-colors"
+      className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-link underline hover:text-link-hover transition-colors"
           >
             Estimate retiree TRICARE costs →
           </Link>
@@ -272,7 +273,7 @@ export function SeparationTimelineCalculator() {
               type="date"
               value={sepDateStr}
               onChange={(e) => setSepDateStr(e.target.value)}
-              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700"
+              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus"
             />
           </div>
 
@@ -295,8 +296,8 @@ export function SeparationTimelineCalculator() {
                   className={[
                     'flex-1 py-2 text-sm font-medium transition-colors',
                     sepType === opt
-                      ? 'bg-red-700 text-white'
-                      : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                      ? TOGGLE.selected
+                      : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {opt === 'separating' ? 'Separating' : 'Retiring'}
@@ -314,7 +315,7 @@ export function SeparationTimelineCalculator() {
               id="tamp-select"
               value={tamp}
               onChange={(e) => setTamp(e.target.value as TampOption)}
-              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700"
+              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus"
             >
               <option value="unknown">Not sure</option>
               <option value="yes">Yes</option>
@@ -331,7 +332,7 @@ export function SeparationTimelineCalculator() {
               id="va-select"
               value={vaFiled}
               onChange={(e) => setVaFiled(e.target.value as VaOption)}
-              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700"
+              className="w-full border border-zinc-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus"
             >
               <option value="unknown">Not sure</option>
               <option value="no">No, not yet</option>

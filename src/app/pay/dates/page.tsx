@@ -61,7 +61,7 @@ export const metadata: Metadata = {
 
 const th = 'px-3 py-2.5 font-semibold text-zinc-700 text-left';
 const td = 'px-3 py-2 text-zinc-800 align-top';
-const link = 'text-blue-700 underline hover:text-blue-800';
+const link = 'text-link underline hover:text-link-hover';
 
 export default function PayDatesPage() {
   const ad = paydays2027();
@@ -312,7 +312,7 @@ export default function PayDatesPage() {
             <strong>Sources:</strong>{' '}
             {sources.map((s, i) => (
               <span key={s.url}>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   {s.name}
                 </a>
                 {i < sources.length - 1 ? '; ' : '. '}

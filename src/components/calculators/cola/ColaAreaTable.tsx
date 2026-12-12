@@ -36,7 +36,7 @@ export function ColaAreaTable() {
           href={COLA_SOURCE.sourceUrl}
           target="_blank"
           rel="noopener"
-          className="underline hover:text-zinc-700"
+          className="text-link underline hover:text-link-hover"
         >
           DTMO, {COLA_SOURCE.title}
         </a>{' '}

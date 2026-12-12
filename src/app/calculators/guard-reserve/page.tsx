@@ -137,7 +137,7 @@ export default function GuardReservePage() {
             <ExampleRow label="TRICARE Reserve Select — member + family premium (a cost, not in the total)" value={`${formatCurrency(grTrsMonthly, true)}/mo (${formatCurrency(gr.trsAnnualPremium)}/yr)`} />
           </ExampleTable>
           <p className="text-sm leading-relaxed text-zinc-700">
-            <strong>What this means:</strong> Drill weekends and Annual Training pay {formatCurrency(gr.totalMilitaryPay)}/year in this scenario. TRICARE Reserve Select family coverage costs {formatCurrency(gr.trsAnnualPremium)}/year in premiums; employer plans vary widely, so the <a href="/calculators/healthcare-comparison" className="font-medium text-red-700 hover:text-red-800">Healthcare Cost Comparison</a> calculator is the place to compare options. Retirement points accumulate toward a reserve pension payable at age 60.
+      <strong>What this means:</strong> Drill weekends and Annual Training pay {formatCurrency(gr.totalMilitaryPay)}/year in this scenario. TRICARE Reserve Select family coverage costs {formatCurrency(gr.trsAnnualPremium)}/year in premiums; employer plans vary widely, so the <a href="/calculators/healthcare-comparison" className="font-medium text-link underline hover:text-link-hover">Healthcare Cost Comparison</a> calculator is the place to compare options. Retirement points accumulate toward a reserve pension payable at age 60.
           </p>
         </ExampleBox>
       </section>
@@ -173,7 +173,7 @@ export default function GuardReservePage() {
             <p className="text-zinc-600 text-sm leading-relaxed">
               For orders of 30 days or fewer, Guard and Reserve members generally receive BAH Reserve
               Component/Transit (BAH-RC/T), a non-locality rate.{' '}
-              <a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/" target="_blank" rel="noopener" className="font-medium text-red-700 hover:text-red-800 transition-colors">DTMO BAH rates →</a>
+       <a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/" target="_blank" rel="noopener" className="font-medium text-link underline hover:text-link-hover transition-colors">DTMO BAH rates →</a>
             </p>
           </div>
 
@@ -188,7 +188,7 @@ export default function GuardReservePage() {
             <p className="text-zinc-600 text-sm leading-relaxed">
               The premium is a cost, so this calculator shows it separately from your pay. Employer
               plans vary widely; compare your options with the{' '}
-              <a href="/calculators/healthcare-comparison" className="font-medium text-red-700 hover:text-red-800 transition-colors">Healthcare Cost Comparison calculator →</a>
+       <a href="/calculators/healthcare-comparison" className="font-medium text-link underline hover:text-link-hover transition-colors">Healthcare Cost Comparison calculator →</a>
             </p>
           </div>
 

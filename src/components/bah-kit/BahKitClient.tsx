@@ -80,7 +80,7 @@ export function KitCopyButton({
       data-testid={`kit-copy-${item}`}
       className={
         primary
-          ? 'inline-flex items-center rounded-md bg-red-700 px-3.5 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors'
+          ? 'inline-flex items-center rounded-md bg-white border border-zinc-300 px-3.5 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors'
           : 'inline-flex items-center rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50 transition-colors'
       }
     >
@@ -106,7 +106,7 @@ export function KitDownloadLink({
       download={filename}
       onClick={() => fireKitImageDownload(station, year)}
       data-testid="kit-download"
-      className="inline-flex items-center rounded-md bg-red-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+      className="inline-flex items-center rounded-md bg-action px-4 py-2.5 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
     >
       Download image
     </a>

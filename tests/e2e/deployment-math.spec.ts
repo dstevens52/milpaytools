@@ -401,7 +401,7 @@ test.describe('Deployment calculator — share link', () => {
     await page.goto('/calculators/deployment?dependents=yes&fsa=no');
     await expect(results(page)).toBeVisible();
     await expect(fsaYes(page)).toBeEnabled();
-    await expect(fsaNo(page)).toHaveClass(/bg-red-700/);
+    await expect(fsaNo(page)).toHaveClass(/bg-selected/);
     await expect(page.getByText('Family Separation', { exact: true })).toHaveCount(0);
   });
 

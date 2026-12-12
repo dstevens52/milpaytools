@@ -49,7 +49,7 @@ test.describe('Station page → total compensation deep link', () => {
 
     await expect(page).toHaveURL(/\/calculators\/total-compensation\?/);
     await expect(page.getByLabel('Rank / Pay Grade')).toHaveValue('E-7');
-    await expect(page.getByRole('button', { name: 'With dependents' })).toHaveClass(/bg-red-700/);
+    await expect(page.getByRole('button', { name: 'With dependents' })).toHaveClass(/bg-selected/);
     // The BAH line is the E-7 with-dependents Fort Bragg rate: proves grade, ZIP
     // and dependents all reached the calculation (E-5 would show $1,806).
     await expect(page.getByText(bahAmount(X.bragg.e7W)).first()).toBeVisible();

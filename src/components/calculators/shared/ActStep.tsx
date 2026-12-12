@@ -1,13 +1,13 @@
 import type { ActionStep } from '@/types/calculator';
 
 const priorityStyles = {
-  high: 'border-red-200 bg-red-50',
+  high: 'border-zinc-200 bg-white',
   medium: 'border-zinc-200 bg-white',
   low: 'border-zinc-200 bg-zinc-50',
 };
 
 const priorityBadge = {
-  high: 'bg-red-100 text-red-700',
+  high: 'bg-amber-100 text-amber-800',
   medium: 'bg-zinc-100 text-zinc-600',
   low: 'bg-zinc-100 text-zinc-500',
 };
@@ -21,7 +21,7 @@ function ActStepInner({ step, index }: ActStepProps) {
   return (
     <>
       {index !== undefined && (
-        <div className="flex-none w-7 h-7 rounded-full bg-red-700 text-white text-sm font-bold flex items-center justify-center">
+        <div className="flex-none w-7 h-7 rounded-full bg-brand text-white text-sm font-bold flex items-center justify-center">
           {index + 1}
         </div>
       )}
@@ -36,7 +36,7 @@ function ActStepInner({ step, index }: ActStepProps) {
         </div>
         <p className="text-sm text-zinc-600 leading-snug">{step.description}</p>
         {step.href && (
-          <span className="text-xs text-red-700 font-medium mt-1 inline-block">
+          <span className="text-xs text-amber-700 font-medium mt-1 inline-block">
             Learn more →
           </span>
         )}
@@ -57,7 +57,7 @@ export function ActStep({ step, index }: ActStepProps) {
         href={step.href}
         target="_blank"
         rel="noopener noreferrer"
-        className={[containerClass, 'hover:border-red-300 cursor-pointer'].join(' ')}
+        className={[containerClass, 'hover:border-zinc-300 cursor-pointer'].join(' ')}
       >
         <ActStepInner step={step} index={index} />
       </a>

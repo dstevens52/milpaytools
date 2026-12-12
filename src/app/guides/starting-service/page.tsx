@@ -127,7 +127,7 @@ export default function StartingServicePage() {
             {/* Headline */}
             <h1 className="text-[32px] sm:text-[42px] font-extrabold leading-tight tracking-tight text-zinc-900 mb-3">
               Starting Service: Understand your{' '}
-              <span className="text-red-700">military pay and benefits</span>{' '}
+              <span className="text-brand">military pay and benefits</span>{' '}
               from day one.
             </h1>
 
@@ -142,7 +142,7 @@ export default function StartingServicePage() {
             {/* Primary CTA */}
             <TrackedLink
               href="/calculators/total-compensation?rank=e3&yos=2&zip=28310&dependents=no"
-              className="inline-flex items-center gap-2 rounded-md bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-md bg-action px-5 py-2.5 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
               fromPageType="guide"
               toCalculator="total-compensation"
               grade="E-3"
@@ -240,8 +240,8 @@ export default function StartingServicePage() {
           {/* Section header */}
           <div className="mb-8">
             <div className="flex items-center gap-2.5 mb-2.5">
-              <span className="block h-[3px] w-5 rounded-full bg-red-600" aria-hidden="true" />
-              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-red-600">First Month Checklist</span>
+              <span className="block h-[3px] w-5 rounded-full bg-brand" aria-hidden="true" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-brand">First Month Checklist</span>
             </div>
             <h2 className="text-[22px] sm:text-[26px] font-bold text-zinc-900 mb-1">
               5 money moves for your first month in the military
@@ -292,7 +292,7 @@ export default function StartingServicePage() {
               </div>
               {/* CTA pill button */}
               <div className="relative z-10">
-                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 group-hover:bg-green-700 group-hover:text-white group-hover:border-green-700" style={{ background: '#dcfce7', color: '#15803d', borderColor: '#86efac' }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 bg-white border-zinc-300 text-zinc-900 group-hover:bg-zinc-50 group-hover:border-zinc-400">
                   Open calculator <ArrowRight />
                 </span>
               </div>
@@ -340,7 +340,7 @@ export default function StartingServicePage() {
               </div>
               {/* CTA pill button */}
               <div className="relative z-10">
-                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 group-hover:bg-amber-700 group-hover:text-white group-hover:border-amber-700" style={{ background: '#fef3c7', color: '#b45309', borderColor: '#fcd34d' }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 bg-white border-zinc-300 text-zinc-900 group-hover:bg-zinc-50 group-hover:border-zinc-400">
                   Read guide <ArrowRight />
                 </span>
               </div>
@@ -387,7 +387,7 @@ export default function StartingServicePage() {
               {/* Primary CTA */}
               <div className="relative z-10">
                 <Link href="/calculators/tsp">
-                  <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 group-hover:bg-violet-700 group-hover:text-white group-hover:border-violet-700" style={{ background: '#ede9fe', color: '#6d28d9', borderColor: '#c4b5fd' }}>
+                  <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 bg-white border-zinc-300 text-zinc-900 group-hover:bg-zinc-50 group-hover:border-zinc-400">
                     Open calculator <ArrowRight />
                   </span>
                 </Link>
@@ -434,7 +434,7 @@ export default function StartingServicePage() {
               </div>
               {/* CTA pill button */}
               <div className="relative z-10">
-                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 group-hover:bg-blue-700 group-hover:text-white group-hover:border-blue-700" style={{ background: '#dbeafe', color: '#1d4ed8', borderColor: '#93c5fd' }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 bg-white border-zinc-300 text-zinc-900 group-hover:bg-zinc-50 group-hover:border-zinc-400">
                   Open calculator <ArrowRight />
                 </span>
               </div>
@@ -479,7 +479,7 @@ export default function StartingServicePage() {
               </div>
               {/* CTA pill button */}
               <div className="relative z-10">
-                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 group-hover:bg-red-700 group-hover:text-white group-hover:border-red-700" style={{ background: '#fee2e2', color: '#b91c1c', borderColor: '#fca5a5' }}>
+                <span className="inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold border transition-all duration-150 bg-white border-zinc-300 text-zinc-900 group-hover:bg-zinc-50 group-hover:border-zinc-400">
                   Read guide <ArrowRight />
                 </span>
               </div>
@@ -512,7 +512,7 @@ export default function StartingServicePage() {
               </svg>
               <span className="text-sm text-zinc-700 leading-relaxed">
                 Your TSP is already investing for you —{' '}
-                <Link href="/blog/tsp-fund-options-explained" className="text-red-700 hover:text-red-800 underline decoration-red-200 underline-offset-2">
+                <Link href="/blog/tsp-fund-options-explained" className="text-link hover:text-link-hover underline underline-offset-2">
                   see what it&apos;s doing
                 </Link>
               </span>
@@ -524,7 +524,7 @@ export default function StartingServicePage() {
               </svg>
               <span className="text-sm text-zinc-700 leading-relaxed">
                 You have education benefits you can use now —{' '}
-                <Link href="/blog/tuition-assistance-and-gi-bill-together" className="text-red-700 hover:text-red-800 underline decoration-red-200 underline-offset-2">
+                <Link href="/blog/tuition-assistance-and-gi-bill-together" className="text-link hover:text-link-hover underline underline-offset-2">
                   learn how to sequence them
                 </Link>
               </span>
@@ -536,7 +536,7 @@ export default function StartingServicePage() {
               </svg>
               <span className="text-sm text-zinc-700 leading-relaxed">
                 Military credit card perks most people miss —{' '}
-                <Link href="/blog/military-credit-card-scra-mla-benefits" className="text-red-700 hover:text-red-800 underline decoration-red-200 underline-offset-2">
+                <Link href="/blog/military-credit-card-scra-mla-benefits" className="text-link hover:text-link-hover underline underline-offset-2">
                   SCRA fee waivers
                 </Link>
               </span>

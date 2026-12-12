@@ -37,7 +37,7 @@ const Row = memo(function Row({ r }: { r: BahVsRentTableRow }) {
     <tr id={`mha-${r.mha}`} className="border-b border-zinc-100 last:border-0 target:bg-amber-50" data-mha={r.mha}>
       <th scope="row" className="px-1.5 sm:px-3 py-2 text-left font-normal text-zinc-800">
         {r.href ? (
-          <Link href={r.href} className="text-blue-700 underline hover:text-blue-800">
+          <Link href={r.href} className="text-link underline hover:text-link-hover">
             {breakable(r.name)}
           </Link>
         ) : (
@@ -80,7 +80,7 @@ export function BahVsRentTable({ rows, year, fmrYear }: { rows: BahVsRentTableRo
     <button
       type="button"
       onClick={() => onSort(k)}
-      className="font-semibold text-zinc-700 hover:text-red-700 underline decoration-dotted underline-offset-2 sm:whitespace-nowrap"
+      className="font-semibold text-zinc-700 hover:text-link underline decoration-dotted underline-offset-2 sm:whitespace-nowrap"
       data-testid={`vs-rent-sort-${k}`}
     >
       {label}

@@ -406,11 +406,11 @@ export default async function StationPage({
                 {temporaryPending}{' '}
                 <span className="text-xs text-zinc-500">
                   Sources:{' '}
-                  <a href={midYearChange.temporary.noticeUrl} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+                  <a href={midYearChange.temporary.noticeUrl} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
                     {`DTMO, ${midYearChange.temporary.noticeTitle} (${formatBahDate(midYearChange.temporary.noticeDate)})`}
                   </a>
                   {'; '}
-                  <a href={TEMPORARY_INCREASE_SOURCES[0].url} target="_blank" rel="noopener noreferrer" className="underline text-blue-700 hover:text-blue-800">
+                  <a href={TEMPORARY_INCREASE_SOURCES[0].url} target="_blank" rel="noopener noreferrer" className="underline text-link hover:text-link-hover">
                     {TEMPORARY_INCREASE_SOURCES[0].label}
                   </a>
                   .
@@ -424,7 +424,7 @@ export default async function StationPage({
             {/* /bah/changes row for this MHA. Body text only: title/meta untouched (SERP test). */}
             {mhaCode && (
               <p className="text-xs mt-2" data-testid="bah-changes-station-link">
-                <Link href={`/bah/changes#mha-${mhaCode}`} className="font-medium text-red-700 hover:text-red-800 underline">
+                <Link href={`/bah/changes#mha-${mhaCode}`} className="font-medium text-link hover:text-link-hover underline">
                   {`${CURRENT_BAH_YEAR} BAH rates for every housing area →`}
                 </Link>
               </p>

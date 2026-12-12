@@ -39,7 +39,7 @@ export function EmailSignup({
   const headlineClass = darkBg ? 'text-white' : 'text-zinc-900';
   const subtextClass = darkBg ? 'text-zinc-400' : 'text-zinc-500';
   const consentClass = darkBg ? 'text-zinc-500' : 'text-zinc-400';
-  const errorClass = darkBg ? 'text-red-400' : 'text-red-600';
+  const errorClass = darkBg ? 'text-red-400' : 'text-down';
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -85,12 +85,12 @@ export function EmailSignup({
           placeholder="you@example.com"
           required
           disabled={status === 'loading'}
-          className="flex-1 min-w-0 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 bg-white placeholder:text-zinc-400 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none disabled:opacity-60"
+          className="flex-1 min-w-0 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 bg-white placeholder:text-zinc-400 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={!hydrated || status === 'loading'}
-          className="flex-none px-4 py-2 rounded-md bg-red-700 text-white text-sm font-semibold hover:bg-red-800 transition-colors disabled:opacity-60 whitespace-nowrap"
+          className="flex-none px-4 py-2 rounded-md bg-signup text-white text-sm font-semibold hover:bg-signup-hover transition-colors disabled:opacity-60 whitespace-nowrap"
         >
           {status === 'loading' ? 'Sending…' : 'Notify me'}
         </button>

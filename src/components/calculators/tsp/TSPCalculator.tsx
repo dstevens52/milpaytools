@@ -26,6 +26,7 @@ import { parseGrade, gradeToParam, parseBool } from '@/lib/urlParams';
 import { readUrlParams } from '@/data/calculatorUrlParams';
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Grade dropdown groups ────────────────────────────────────────────────
 
@@ -356,8 +357,8 @@ export function TSPCalculator() {
                 className={[
                   'px-4 py-2 rounded-md text-sm font-medium border transition-colors',
                   retirementSystem === s
-                    ? 'bg-red-700 text-white border-red-700'
-                    : 'bg-white text-zinc-600 border-zinc-300 hover:bg-zinc-50',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 {s === 'brs' ? 'BRS (Blended Retirement)' : s === 'legacy' ? 'Legacy (High-3)' : 'Not Sure'}
@@ -388,7 +389,7 @@ export function TSPCalculator() {
                     className={[
                       'px-3 py-2 text-sm font-medium transition-colors',
                       i > 0 ? 'border-l border-zinc-300' : '',
-                      contribMode === m ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                      contribMode === m ? TOGGLE.selected : TOGGLE.unselected,
                     ].join(' ')}
                   >
                     {m === 'percent' ? '% of pay' : '$ amount'}
@@ -402,7 +403,7 @@ export function TSPCalculator() {
                 step={contribMode === 'percent' ? 0.5 : 50}
                 value={contribValue}
                 onChange={(e) => setContribValue(e.target.value)}
-                className="w-24 rounded-md border border-zinc-300 px-3 py-2 text-base text-zinc-900 bg-white focus:outline-none focus:ring-2 focus:ring-red-700 tabular-nums"
+                className="w-24 rounded-md border border-zinc-300 px-3 py-2 text-base text-zinc-900 bg-white focus:outline-none focus:ring-2 focus:ring-focus tabular-nums"
               />
               <span className="self-center text-zinc-500 text-sm">
                 {contribMode === 'percent' ? '%' : '/mo'}
@@ -433,7 +434,7 @@ export function TSPCalculator() {
                   className={[
                     'flex-1 text-sm font-medium transition-colors',
                     i > 0 ? 'border-l border-zinc-300' : '',
-                    contribType === t ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    contribType === t ? TOGGLE.selected : TOGGLE.unselected,
                   ].join(' ')}
                 >
                   {t.charAt(0).toUpperCase() + t.slice(1)}
@@ -526,8 +527,8 @@ export function TSPCalculator() {
               className={[
                 'px-3 py-1.5 rounded-md text-sm font-medium border transition-colors',
                 preset === p
-                  ? 'bg-red-700 text-white border-red-700'
-                  : 'bg-white text-zinc-600 border-zinc-300 hover:bg-zinc-50',
+                  ? TOGGLE.selected
+                  : TOGGLE.unselected,
               ].join(' ')}
             >
               {PRESET_LABELS[p]}
@@ -546,7 +547,7 @@ export function TSPCalculator() {
                 step={5}
                 value={allocation[f]}
                 onChange={(e) => updateAllocation(f, Number(e.target.value))}
-                className="flex-1 accent-red-700"
+                className="flex-1 accent-selected"
               />
               <span className="w-12 text-sm font-mono tabular-nums text-right text-zinc-700">
                 {allocation[f]}%
@@ -558,7 +559,7 @@ export function TSPCalculator() {
           ))}
         </div>
 
-        <div className={['mt-3 text-sm font-medium', !allocationValid ? 'text-red-600' : 'text-zinc-500'].join(' ')}>
+        <div className={['mt-3 text-sm font-medium', !allocationValid ? 'text-down' : 'text-zinc-500'].join(' ')}>
           Total: {allocationSum}%{!allocationValid && ' — must equal 100%'}
         </div>
 
@@ -577,7 +578,7 @@ export function TSPCalculator() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div>
                 <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-1">Projected Balance</p>
-                <p className="text-4xl font-black text-red-700 tabular-nums leading-none" data-testid="tsp-final-balance">{fmtM(projection.finalBalance)}</p>
+                <p className="text-4xl font-black text-zinc-900 tabular-nums leading-none" data-testid="tsp-final-balance">{fmtM(projection.finalBalance)}</p>
                 <p className="text-sm text-zinc-500 mt-1">at age {targetAge} ({yearsToProject} years)</p>
                 {projection.phase2Years > 0 ? (
                   <p className="text-xs text-zinc-400 mt-2">
@@ -611,9 +612,9 @@ export function TSPCalculator() {
                     <span className="text-zinc-600">Investment growth</span>
                     <span className="font-mono tabular-nums text-blue-700">{fmt(projection.totalInvestmentGrowth)}</span>
                   </div>
-                  <div className="flex justify-between border-t border-red-200 pt-1 font-semibold">
+                  <div className="flex justify-between border-t border-zinc-200 pt-1 font-semibold">
                     <span className="text-zinc-800">Total</span>
-                    <span className="font-mono tabular-nums text-red-700">{fmt(projection.finalBalance)}</span>
+                    <span className="font-mono tabular-nums text-zinc-900">{fmt(projection.finalBalance)}</span>
                   </div>
                 </div>
               </div>
@@ -670,7 +671,7 @@ export function TSPCalculator() {
                   max={50}
                   value={retirementTaxRate}
                   onChange={(e) => setRetirementTaxRate(e.target.value)}
-                  className="w-16 rounded-md border border-zinc-300 px-2 py-1 text-sm text-zinc-900 bg-white focus:outline-none focus:ring-2 focus:ring-red-700 tabular-nums text-center"
+                  className="w-16 rounded-md border border-zinc-300 px-2 py-1 text-sm text-zinc-900 bg-white focus:outline-none focus:ring-2 focus:ring-focus tabular-nums text-center"
                 />
                 <span className="text-sm text-zinc-500">%</span>
               </div>
@@ -681,9 +682,9 @@ export function TSPCalculator() {
                   <p className="text-xs text-zinc-500 mt-1">after {retirementTaxRate}% tax · {fmt(rothComparison.annualTraditional)}/yr</p>
                   <p className="text-xs text-zinc-400 mt-2">Pre-tax contributions. Entire balance taxed on withdrawal.</p>
                 </div>
-                <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-                  <p className="text-xs font-semibold text-red-600 uppercase tracking-wide mb-2">Roth TSP</p>
-                  <p className="text-2xl font-bold text-red-700 tabular-nums">{fmt(rothComparison.rothAfterTax)}/mo</p>
+                <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4">
+                  <p className="text-xs font-semibold text-zinc-600 uppercase tracking-wide mb-2">Roth TSP</p>
+                  <p className="text-2xl font-bold text-zinc-900 tabular-nums">{fmt(rothComparison.rothAfterTax)}/mo</p>
                   <p className="text-xs text-zinc-500 mt-1">100% tax-free · {fmt(rothComparison.annualRoth)}/yr</p>
                   <p className="text-xs text-zinc-400 mt-2">After-tax contributions. Qualified withdrawals are tax-free.</p>
                 </div>
@@ -721,11 +722,11 @@ export function TSPCalculator() {
                           key={row.pct}
                           className={[
                             'border-t border-zinc-100',
-                            isCurrentPct ? 'bg-red-50' : 'hover:bg-zinc-50',
+                            isCurrentPct ? 'bg-slate-100' : 'hover:bg-zinc-50',
                             row.pct === 5 ? 'font-semibold' : '',
                           ].join(' ')}
                         >
-                          <td className={['px-3 py-1.5', isCurrentPct ? 'text-red-700' : 'text-zinc-700'].join(' ')}>
+                          <td className={['px-3 py-1.5', isCurrentPct ? 'font-semibold text-zinc-900' : 'text-zinc-700'].join(' ')}>
                             {row.pct}%{isCurrentPct && ' ← you'}{row.pct === 5 && !isCurrentPct && ' (max match)'}
                           </td>
                           <td className="px-3 py-1.5 text-right tabular-nums text-zinc-700">{fmt(row.memberMonthly, true)}</td>
@@ -751,7 +752,7 @@ export function TSPCalculator() {
       <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4 text-sm text-zinc-600">
         <span className="font-semibold text-zinc-800">Deploying to a combat zone?</span>{' '}
         The{' '}
-        <a href="/calculators/deployment" className="text-blue-700 hover:underline font-medium">
+        <a href="/calculators/deployment" className="text-link hover:text-link-hover underline font-medium">
           Deployment Pay Calculator
         </a>{' '}
         {`models the full picture — CZTE tax savings, the elevated annual additions limit (${fmt(TSP_CONSTANTS_2026.annualAdditionsLimit)} for 2026; ${fmt(TSP_CONSTANTS_2027.annualAdditionsLimit)} for 2027), with Roth still capped at the elective deferral limit (${fmt(TSP_CONSTANTS_2026.electiveDeferralLimit)} for 2026; ${fmt(TSP_CONSTANTS_2027.electiveDeferralLimit)} for 2027) — excess goes to traditional tax-exempt — SDP interest,`}

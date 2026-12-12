@@ -82,7 +82,7 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? ''}
-        className="worksheet-input w-full bg-transparent border-0 border-b-2 border-zinc-300 text-sm text-zinc-900 py-0.5 px-0 focus:outline-none focus:border-red-600 placeholder:text-zinc-300 transition-colors"
+        className="worksheet-input w-full bg-transparent border-0 border-b-2 border-zinc-300 text-sm text-zinc-900 py-0.5 px-0 focus:outline-none focus:border-focus placeholder:text-zinc-300 transition-colors"
       />
       {hint && <p className="text-xs text-zinc-400 mt-0.5">{hint}</p>}
     </div>
@@ -112,7 +112,7 @@ function ResultField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder ?? ''}
-        className="worksheet-input worksheet-input-result w-full bg-zinc-50 border-0 border-b-2 border-zinc-900 text-sm font-semibold text-zinc-900 py-1 px-1.5 focus:outline-none focus:border-red-700 placeholder:text-zinc-300 transition-colors"
+        className="worksheet-input worksheet-input-result w-full bg-zinc-50 border-0 border-b-2 border-zinc-900 text-sm font-semibold text-zinc-900 py-1 px-1.5 focus:outline-none focus:border-focus placeholder:text-zinc-300 transition-colors"
       />
       {hint && <p className="text-xs text-zinc-400 mt-0.5">{hint}</p>}
     </div>
@@ -165,7 +165,7 @@ export function WorksheetInteractive() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors shadow-sm"
+              className="inline-flex items-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-semibold text-white hover:bg-action-hover transition-colors shadow-sm"
             >
               <svg className="w-4 h-4 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <polyline points="6 9 6 2 18 2 18 9" />
@@ -217,7 +217,7 @@ export function WorksheetInteractive() {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 pb-4 mb-5 border-b-2 border-zinc-900">
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold tracking-widest uppercase text-red-700">MilPayTools.com</p>
+            <p className="text-xs font-bold tracking-widest uppercase text-brand">MilPayTools.com</p>
             <h1 className="text-xl font-extrabold text-zinc-900 leading-tight mt-0.5">
               Military Transition Planning Worksheet
             </h1>
@@ -309,7 +309,7 @@ export function WorksheetInteractive() {
                       value={fields[key]}
                       onChange={(e) => set(key)(e.target.value)}
                       placeholder="Write your next step here"
-                      className="worksheet-input w-full bg-transparent border-0 border-b-2 border-zinc-300 text-sm text-zinc-900 py-0.5 px-0 focus:outline-none focus:border-red-600 placeholder:text-zinc-300 transition-colors"
+                      className="worksheet-input w-full bg-transparent border-0 border-b-2 border-zinc-300 text-sm text-zinc-900 py-0.5 px-0 focus:outline-none focus:border-focus placeholder:text-zinc-300 transition-colors"
                     />
                   </div>
                 </div>
@@ -332,7 +332,7 @@ export function WorksheetInteractive() {
                     value={fields[key]}
                     onChange={(e) => set(key)(e.target.value)}
                     placeholder=""
-                    className="worksheet-input w-full bg-transparent border-0 border-b border-zinc-300 text-sm text-zinc-700 py-0.5 px-0 focus:outline-none focus:border-red-600 placeholder:text-zinc-200 transition-colors"
+                    className="worksheet-input w-full bg-transparent border-0 border-b border-zinc-300 text-sm text-zinc-700 py-0.5 px-0 focus:outline-none focus:border-focus placeholder:text-zinc-200 transition-colors"
                   />
                 ))}
               </div>

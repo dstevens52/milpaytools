@@ -186,7 +186,7 @@ const ACCORDION = [
           <strong className="text-zinc-800">21 days combined</strong> at actual cost up to the per
           diem rate. This is separate from travel-day per diem.
         </p>
-        <Link href="/calculators/pcs" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/pcs" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Estimate your full PCS entitlements →
         </Link>
       </div>
@@ -218,11 +218,11 @@ const ACCORDION = [
         <p>
           For how the incentive works and when a PPM pays off — with the entitlements you get either
           way — see{' '}
-          <Link href="/blog/ppm-dity-move-worth-it" className="font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/blog/ppm-dity-move-worth-it" className="font-semibold text-link underline hover:text-link-hover transition-colors">
             Is a PPM/DITY Move Worth It?
           </Link>
         </p>
-        <Link href="/calculators/pcs" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/calculators/pcs" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Estimate your PCS entitlements and weight allowance →
         </Link>
       </div>
@@ -254,7 +254,7 @@ const ACCORDION = [
           accepting orders. A $1,500/month BAH drop you didn't budget for will hurt far more than
           the move itself.
         </p>
-        <Link href="/bah" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/bah" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Compare BAH at both duty stations →
         </Link>
       </div>
@@ -289,10 +289,10 @@ const ACCORDION = [
           career calculus.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 pt-1">
-          <Link href="/calculators/compare" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/calculators/compare" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Compare Your PCS Move →
           </Link>
-          <Link href="/blog/best-worst-bah-duty-stations-2026" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/blog/best-worst-bah-duty-stations-2026" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Best & Worst BAH stations →
           </Link>
         </div>
@@ -320,7 +320,7 @@ const ACCORDION = [
           higher lifestyle spending — is the strategy most often cited by those who actually built
           savings overseas.
         </p>
-        <Link href="/blog/oconus-cola-trap" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/blog/oconus-cola-trap" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           The OCONUS COLA Trap →
         </Link>
       </div>
@@ -339,7 +339,7 @@ const ACCORDION = [
           <li><strong className="text-zinc-800">30–60 days after arrival:</strong> File travel voucher (DD Form 1351-2) for DLA, MALT, per diem, and TLE. Don't delay past 90 days.</li>
           <li><strong className="text-zinc-800">90–180 days after arrival:</strong> Finalize PPM reimbursement with post-move weight ticket submitted to the Transportation Office.</li>
         </ul>
-        <Link href="/blog/pcs-financial-planning-guide" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+    <Link href="/blog/pcs-financial-planning-guide" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
           Complete PCS financial planning checklist →
         </Link>
       </div>
@@ -370,10 +370,10 @@ const ACCORDION = [
           qualify for Family Separation Allowance of $300/month.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 pt-1">
-          <Link href="/calculators/dual-military-bah" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/calculators/dual-military-bah" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Dual Military BAH Calculator →
           </Link>
-          <Link href="/blog/dual-military-financial-strategies" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/blog/dual-military-financial-strategies" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             Dual Military Financial Strategies →
           </Link>
         </div>
@@ -400,7 +400,7 @@ const ACCORDION = [
             fromPageType="guide"
             toCalculator="va-loan"
             placement="contextual"
-            className="font-semibold text-red-700 hover:text-red-800 underline"
+            className="font-semibold text-link hover:text-link-hover underline"
           >
             VA loan calculator
           </TrackedLink>{' '}
@@ -411,7 +411,7 @@ const ACCORDION = [
           time and PCS'd quickly took losses. It is a long-term strategy, not a short-term one.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 pt-1">
-          <Link href="/blog/how-bah-builds-wealth" className="inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/blog/how-bah-builds-wealth" className="inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors">
             How BAH Builds Wealth →
           </Link>
         </div>
@@ -480,7 +480,7 @@ export default function PcsGuidePage() {
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight text-zinc-900 mb-5">
             Know what your{' '}
-            <span className="text-red-700">PCS move really costs</span>{' '}
+            <span className="text-brand">PCS move really costs</span>{' '}
             — before orders drop.
           </h1>
 
@@ -493,11 +493,11 @@ export default function PcsGuidePage() {
           <ReviewedBy path="/guides/pcs" className="-mt-5 mb-7" />
 
           {/* Urgency stat */}
-          <div className="rounded-lg bg-red-50 border border-red-200 px-5 py-4 mb-8 flex items-start gap-3">
-            <div className="w-1 self-stretch rounded-full bg-red-500 flex-none" aria-hidden="true" />
-            <p className="text-base font-semibold text-red-800 leading-snug">
+          <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-5 py-4 mb-8 flex items-start gap-3">
+            <div className="w-1 self-stretch rounded-full bg-brand flex-none" aria-hidden="true" />
+            <p className="text-base font-semibold text-zinc-900 leading-snug">
               The same E-6 family on the same PCS move can{' '}
-              <span className="text-red-700">lose $14,000 — or profit $6,000.</span>{' '}
+              <span className="text-brand">lose $14,000 — or profit $6,000.</span>{' '}
               The difference is knowing the entitlements.
             </p>
           </div>
@@ -506,7 +506,7 @@ export default function PcsGuidePage() {
           <div className="flex flex-col sm:flex-row gap-3 mb-5">
             <Link
               href="/calculators/compare"
-              className="inline-flex items-center justify-center rounded-lg bg-red-700 px-7 py-3.5 text-base font-bold text-white hover:bg-red-800 transition-all duration-300 shadow-md hover:shadow-lg"
+              className="inline-flex items-center justify-center rounded-lg bg-action px-7 py-3.5 text-base font-bold text-white hover:bg-action-hover transition-all duration-300 shadow-md hover:shadow-lg"
             >
               Compare My Duty Stations →
             </Link>
@@ -551,7 +551,7 @@ export default function PcsGuidePage() {
         <div className="mx-auto max-w-6xl">
           <div className="text-center mb-10">
             <div className="flex justify-center mb-4" aria-hidden="true">
-              <div className="w-8 h-0.5 bg-red-700 rounded-full" />
+              <div className="w-8 h-0.5 bg-brand rounded-full" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-3 tracking-tight">
               Three things that change your money when you PCS.
@@ -580,7 +580,7 @@ export default function PcsGuidePage() {
                       </li>
                     ))}
                   </ul>
-                  <Link href={href} className="text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+         <Link href={href} className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                     {cta}
                   </Link>
                 </div>
@@ -608,7 +608,7 @@ export default function PcsGuidePage() {
               </p>
               <Link
                 href="/calculators/compare"
-                className="inline-flex items-center justify-center rounded-lg bg-red-700 px-7 py-3.5 text-base font-bold text-white hover:bg-red-800 transition-all duration-300 shadow-md hover:shadow-lg"
+                className="inline-flex items-center justify-center rounded-lg bg-action px-7 py-3.5 text-base font-bold text-white hover:bg-action-hover transition-all duration-300 shadow-md hover:shadow-lg"
               >
                 Compare My Stations →
               </Link>
@@ -652,10 +652,10 @@ export default function PcsGuidePage() {
                   State income tax isn&apos;t shown: it follows your state of legal residence (SCRA), not the duty station.
                 </p>
                 {/* Difference bar */}
-                <div className="mx-5 mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 flex items-center justify-between">
+                <div className="mx-5 mb-4 rounded-lg bg-zinc-50 border border-zinc-200 px-4 py-3 flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-red-700 font-semibold uppercase tracking-wide">BAH Difference</p>
-                    <p className="text-2xl font-bold tabular-nums text-red-700">{signedUsd(CARD_DIFF)}/mo</p>
+                    <p className="text-xs text-zinc-500 font-semibold uppercase tracking-wide">BAH Difference</p>
+                    <p className="text-2xl font-bold tabular-nums text-zinc-900">{signedUsd(CARD_DIFF)}/mo</p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-zinc-500">Annual impact</p>
@@ -663,7 +663,7 @@ export default function PcsGuidePage() {
                   </div>
                 </div>
                 <div className="px-5 pb-4">
-                  <Link href="/calculators/compare" className="text-sm font-bold text-red-700 hover:text-red-800 transition-colors">
+         <Link href="/calculators/compare" className="text-sm font-bold text-link underline hover:text-link-hover transition-colors">
                     Compare your stations →
                   </Link>
                 </div>
@@ -680,7 +680,7 @@ export default function PcsGuidePage() {
       <section className="bg-white border-b border-zinc-200 py-12 sm:py-16 px-4">
         <div className="mx-auto max-w-3xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-2xl sm:text-3xl font-black text-zinc-900 mb-2 tracking-tight">
               Understanding your PCS finances
             </h2>
@@ -697,7 +697,7 @@ export default function PcsGuidePage() {
             {ACCORDION.map(({ question, content }) => (
               <details key={question} className="group py-1">
                 <summary className="flex items-center justify-between py-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <span className="text-base font-semibold text-zinc-900 group-open:text-red-700 transition-colors pr-4">
+                  <span className="text-base font-semibold text-zinc-900 transition-colors pr-4">
                     {question}
                   </span>
                   <svg
@@ -725,10 +725,10 @@ export default function PcsGuidePage() {
               ← Back to all guides
             </Link>
             <div className="flex items-center gap-4 text-sm">
-              <Link href="/guides/military-pay" className="text-red-700 hover:text-red-800 font-medium transition-colors">
+       <Link href="/guides/military-pay" className="text-link underline hover:text-link-hover font-medium transition-colors">
                 Military Pay Guide →
               </Link>
-              <Link href="/guides/retirement-tsp" className="text-red-700 hover:text-red-800 font-medium transition-colors">
+       <Link href="/guides/retirement-tsp" className="text-link underline hover:text-link-hover font-medium transition-colors">
                 Retirement & TSP Guide →
               </Link>
             </div>
@@ -747,7 +747,7 @@ export default function PcsGuidePage() {
       <section className="bg-zinc-50 py-10 sm:py-14 px-4">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8">
-            <div className="w-8 h-0.5 bg-red-700 rounded-full mb-4" aria-hidden="true" />
+            <div className="w-8 h-0.5 bg-brand rounded-full mb-4" aria-hidden="true" />
             <h2 className="text-xl font-black text-zinc-900 tracking-tight">Keep exploring PCS topics</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -758,11 +758,11 @@ export default function PcsGuidePage() {
                 className={`group bg-white rounded-xl border border-zinc-200 border-l-4 ${border} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 px-5 py-5 flex flex-col gap-3`}
               >
                 <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wide">{label}</span>
-                <p className="text-sm font-bold text-zinc-900 group-hover:text-red-700 transition-colors leading-snug">
+                <p className="text-sm font-bold text-zinc-900 group-hover:text-link transition-colors leading-snug">
                   {title}
                 </p>
                 <p className="text-xs text-zinc-500 leading-relaxed">{description}</p>
-                <span className="text-xs font-bold text-red-700 group-hover:text-red-800 transition-colors mt-auto">
+        <span className="text-xs font-bold text-link underline group-hover:text-link-hover transition-colors mt-auto">
                   Read article →
                 </span>
               </Link>

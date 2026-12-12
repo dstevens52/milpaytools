@@ -26,6 +26,7 @@ import {
   type EntitlementResult,
 } from '@/lib/calculations/vaEntitlement';
 import { FEE_STATUSES, feeRateLabel, parseFeeStatus, type FeeStatus } from '@/lib/calculations/vaLoanFees';
+import { TOGGLE } from '@/lib/colorRule';
 
 /** VA.gov's "How to request a COE" page (docs/sources/va-irrrl-coe-2026.md). */
 const COE_URL = 'https://www.va.gov/housing-assistance/home-loans/how-to-request-coe/';
@@ -33,9 +34,9 @@ const COE_URL = 'https://www.va.gov/housing-assistance/home-loans/how-to-request
 type FullAnswer = 'yes' | 'no' | 'unsure';
 
 const INPUT_CLS =
-  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500';
+  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus';
 const SELECT_CLS =
-  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-700 disabled:bg-zinc-50 disabled:text-zinc-400';
+  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus disabled:bg-zinc-50 disabled:text-zinc-400';
 
 /** Digits only; '' when nothing typed. */
 function digits(s: string): string {
@@ -47,7 +48,7 @@ function fmtTyped(s: string): string {
 function btnCls(active: boolean) {
   return [
     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
-    active ? 'bg-red-700 border-red-700 text-white' : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+    active ? TOGGLE.selected : TOGGLE.unselected,
   ].join(' ');
 }
 function parseFull(raw: string | null): FullAnswer | null {
@@ -233,7 +234,7 @@ export function VAEntitlementCalculator() {
             <a
               href={vaLoanHref(null)}
               onClick={() => fireDeepLinkEvent('va-entitlement-calculator', 'va-loan', { placement: 'result-card' })}
-              className="mt-2 inline-block font-semibold text-red-700 hover:text-red-800 underline"
+              className="mt-2 inline-block font-semibold text-link hover:text-link-hover underline"
               data-testid="ve-full-cta"
             >
               Estimate your payment with the VA loan calculator →
@@ -257,7 +258,7 @@ export function VAEntitlementCalculator() {
               </div>
               <p className="text-xs text-zinc-500">
                 On your COE, in the table &ldquo;Prior Loans charged to entitlement&rdquo;.{' '}
-                <a href={COE_URL} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline hover:text-blue-800">
+                <a href={COE_URL} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   How to request a COE (VA.gov)
                 </a>
               </p>
@@ -400,7 +401,7 @@ export function VAEntitlementCalculator() {
                     key={s.value}
                     className={[
                       'flex items-start gap-2.5 rounded-md border px-3 py-2 text-sm cursor-pointer transition-colors',
-                      feeStatus === s.value ? 'border-red-700 bg-red-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
+                      feeStatus === s.value ? 'border-selected bg-slate-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
                     ].join(' ')}
                   >
                     <input
@@ -409,7 +410,7 @@ export function VAEntitlementCalculator() {
                       value={s.value}
                       checked={feeStatus === s.value}
                       onChange={() => setFeeStatus(s.value)}
-                      className="mt-0.5 accent-red-700"
+                      className="mt-0.5 accent-selected"
                     />
                     <span>{s.label}</span>
                   </label>
@@ -430,20 +431,20 @@ export function VAEntitlementCalculator() {
               <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-600">Loading the county loan limit…</div>
             ) : results ? (
               <div className={['grid gap-4', results.length > 1 ? 'md:grid-cols-2' : ''].join(' ')}>
-                {results.map(({ year, r }, idx) => (
+                {results.map(({ year, r }) => (
                   <div
                     key={year}
-                    className={['rounded-lg p-5', idx === 0 ? 'bg-red-700 text-white' : 'bg-white border-2 border-zinc-200 text-zinc-900'].join(' ')}
+                    className={['rounded-lg p-5', 'bg-white border-2 border-zinc-200 text-zinc-900'].join(' ')}
                     data-testid={`ve-result-${year}`}
                   >
-                    <p className={['text-sm font-semibold uppercase tracking-wider mb-3', idx === 0 ? 'text-red-100' : 'text-zinc-500'].join(' ')}>
+                    <p className={['text-sm font-semibold uppercase tracking-wider mb-3', 'text-zinc-500'].join(' ')}>
                       {loanLimitYearLabel(year, LOAN_LIMIT_YEAR)}
                     </p>
-                    <p className={['text-sm', idx === 0 ? 'text-red-50' : 'text-zinc-700'].join(' ')} data-testid={`ve-county-limit-${year}`}>
+                    <p className={['text-sm', 'text-zinc-700'].join(' ')} data-testid={`ve-county-limit-${year}`}>
                       {countyLabel ? `${countyLabel} limit (one unit):` : 'Limit in most U.S. counties (one unit):'}{' '}
                       <span className="font-semibold">{usdExact(r.countyLimit)}</span>
                     </p>
-                    <p className={['text-sm mt-2', idx === 0 ? 'text-red-50' : 'text-zinc-700'].join(' ')} data-testid={`ve-remaining-${year}`}>
+                    <p className={['text-sm mt-2', 'text-zinc-700'].join(' ')} data-testid={`ve-remaining-${year}`}>
                       VA&apos;s 25%: {usdExact(r.vaShare)} − entitlement used {usdExact(r.used)} = remaining entitlement{' '}
                       <span className="font-bold">{usdExact(r.remaining)}</span>
                     </p>
@@ -459,13 +460,13 @@ export function VAEntitlementCalculator() {
                       </p>
                     )}
                     {r.aboveMax && (
-                      <p className={['mt-3 text-sm', idx === 0 ? 'text-red-50' : 'text-zinc-700'].join(' ')} data-testid={`ve-down-${year}`}>
+                      <p className={['mt-3 text-sm', 'text-zinc-700'].join(' ')} data-testid={`ve-down-${year}`}>
                         Most lenders want your remaining entitlement and a down payment together to cover at least 25% of the
                         loan: about <span className="font-bold">{usdAboutDown(r.typicalDown)}</span> down.
                       </p>
                     )}
                     {(r.hasPrice || r.remaining > 0) && (
-                      <p className={['mt-3 pt-3 text-sm border-t', idx === 0 ? 'border-red-600 text-red-50' : 'border-zinc-200 text-zinc-700'].join(' ')} data-testid={`ve-fee-${year}`}>
+                      <p className={['mt-3 pt-3 text-sm border-t', 'border-zinc-200 text-zinc-700'].join(' ')} data-testid={`ve-fee-${year}`}>
                         {r.exempt
                           ? `Funding fee: $0. You picked one of VA’s exemptions.`
                           : `Funding fee on a ${usdExact(r.loan)} loan at the subsequent-use rate (${feeRateLabel(r.feeRate)}, ${feeBandLabel(r.downPct)}): ${usdExact(r.feeAmount)}.`}
@@ -488,7 +489,7 @@ export function VAEntitlementCalculator() {
                 <a
                   href={vaLoanHref(first)}
                   onClick={() => fireDeepLinkEvent('va-entitlement-calculator', 'va-loan', { placement: 'result-card' })}
-                  className="inline-flex items-center justify-center rounded-lg bg-zinc-900 px-5 py-3 text-sm font-bold text-white hover:bg-zinc-800 transition-colors"
+                  className="inline-flex items-center justify-center rounded-lg bg-action px-5 py-3 text-sm font-bold text-white hover:bg-action-hover transition-colors"
                   data-testid="ve-cta"
                 >
                   Estimate the full payment →

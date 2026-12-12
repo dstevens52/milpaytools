@@ -170,7 +170,7 @@ export default function SeparationTimelinePage() {
             </p>
             <Link
               href="/calculators/healthcare-comparison"
-              className="mt-3 inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors"
+       className="mt-3 inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors"
             >
               Compare your post-separation healthcare options →
             </Link>

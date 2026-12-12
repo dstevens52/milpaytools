@@ -114,12 +114,12 @@ export default function PayHubPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <Link
           href="/pay/raise"
-          className="block rounded-lg border border-red-200 bg-red-50 p-5 hover:border-red-300 transition-colors"
+          className="block rounded-lg border border-zinc-200 bg-white p-5 hover:border-zinc-300 transition-colors"
           data-testid="pay-raise-card"
         >
-          <p className="text-xs font-semibold text-red-700 uppercase tracking-wide mb-1">2027 Pay Raise Calculator</p>
+          <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-1">2027 Pay Raise Calculator</p>
           <p className="text-sm text-zinc-700 leading-relaxed">{raiseCardText()}</p>
-          <p className="text-sm font-semibold text-red-700 mt-2">See your 2027 base pay →</p>
+          <p className="text-sm font-semibold text-link mt-2">See your 2027 base pay →</p>
         </Link>
         <div className="mt-4">
           <KeyDates2027 variant="compact" />
@@ -132,8 +132,8 @@ export default function PayHubPage() {
       <section id="ranks" className="bg-white border-y border-zinc-200 scroll-mt-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10">
           <div className="inline-flex items-center gap-2 mb-4">
-            <span className="block w-6 h-0.5 bg-red-700" />
-            <span className="text-sm font-semibold text-red-700 uppercase tracking-widest">
+            <span className="block w-6 h-0.5 bg-brand" />
+            <span className="text-sm font-semibold text-brand uppercase tracking-widest">
               Official 2026 DFAS Data
             </span>
           </div>
@@ -164,7 +164,7 @@ export default function PayHubPage() {
                 <p className="text-sm text-zinc-600">
                   {`Basic pay ${formatCurrency(r.minPay)}–${formatCurrency(r.maxPay)}/month`}
                 </p>
-                <p className="text-sm font-medium text-red-700 mt-2">
+                <p className="text-sm font-medium text-link mt-2">
                   {`See ${r.title} pay & total compensation →`}
                 </p>
               </Link>
@@ -210,7 +210,7 @@ export default function PayHubPage() {
                 Basic pay is subject to federal income tax. Your housing allowance (BAH) and food
                 allowance (BAS) are excluded from federal taxable income — which significantly increases the real
                 value of your compensation.{' '}
-                <Link href="/blog/military-tax-advantages" className="text-blue-700 underline hover:text-blue-800 text-xs">
+                <Link href="/blog/military-tax-advantages" className="text-link underline hover:text-link-hover text-xs">
                   Learn about military tax advantages →
                 </Link>
               </p>
@@ -263,7 +263,7 @@ export default function PayHubPage() {
           <div className="flex flex-col sm:flex-row gap-3">
             <Link
               href="/calculators/total-compensation"
-              className="inline-flex items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-md bg-white border border-zinc-300 px-4 py-2 text-sm font-semibold text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
             >
               Calculate my total compensation →
             </Link>
@@ -292,7 +292,7 @@ export default function PayHubPage() {
               href="https://mypay.dfas.mil"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="text-link underline hover:text-link-hover"
             >
               myPay
             </a>
@@ -301,7 +301,7 @@ export default function PayHubPage() {
               href="https://militarypay.defense.gov/Pay/Military-Pay-Charts/"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="text-link underline hover:text-link-hover"
             >
               DFAS Military Pay Charts
             </a>

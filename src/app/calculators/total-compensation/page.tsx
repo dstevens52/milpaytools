@@ -159,7 +159,7 @@ export default function TotalCompensationPage() {
                 <span className="text-[12px] text-zinc-500 whitespace-nowrap">BAH <span className="font-semibold text-zinc-700">{formatCurrency(tc.monthlyBAH)}</span></span>
                 <span className="text-[12px] text-zinc-500 whitespace-nowrap">BAS <span className="font-semibold text-zinc-700">{formatCurrency(tc.monthlyBAS)}</span></span>
               </div>
-              <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">Civilian equiv. <span className="text-[16px] font-extrabold text-red-700">&asymp;{formatCurrency(tcCivRounded)}/yr</span></p>
+              <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">Civilian equiv. <span className="text-[16px] font-extrabold text-zinc-900">&asymp;{formatCurrency(tcCivRounded)}/yr</span></p>
             </div>
           </div>
 
@@ -198,15 +198,15 @@ export default function TotalCompensationPage() {
           {/* Healthcare */}
           <a
             href="/calculators/healthcare-comparison"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Healthcare (TRICARE)
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               Active-duty TRICARE covers you and your family with no enrollment premium. Replacing it as a civilian can cost $600–$1,700/month depending on coverage type.
             </p>
-            <span className="text-sm font-medium text-red-700">
+            <span className="text-sm font-medium text-link">
               Compare healthcare costs after service →
             </span>
           </a>
@@ -214,15 +214,15 @@ export default function TotalCompensationPage() {
           {/* Life Insurance */}
           <a
             href="/calculators/separation-timeline"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Life Insurance (SGLI)
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               SGLI provides $500,000 in coverage for roughly $26/month. Comparable civilian term life insurance for the same coverage can cost $50–$150/month depending on age and health.
             </p>
-            <span className="text-sm font-medium text-red-700">
+            <span className="text-sm font-medium text-link">
               See your separation benefits timeline →
             </span>
           </a>
@@ -230,15 +230,15 @@ export default function TotalCompensationPage() {
           {/* Combat Zone Tax */}
           <a
             href="/calculators/deployment"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Combat Zone Tax Savings
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               Serving in a combat zone? Base pay and special pays for those months can be excluded from federal taxable income (officers up to a monthly cap), on top of BAH and BAS, which are already excluded. Social Security and Medicare still apply to base pay, and state treatment varies. That can add thousands to your annual take-home.
             </p>
-            <span className="text-sm font-medium text-red-700">
+            <span className="text-sm font-medium text-link">
               Calculate deployment pay →
             </span>
           </a>
@@ -246,15 +246,15 @@ export default function TotalCompensationPage() {
           {/* Education Benefits */}
           <a
             href="/calculators/education"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Education Benefits
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               The Post-9/11 GI Bill, VR&amp;E, and Tuition Assistance can cover tens of thousands in education costs. These don&apos;t show up on your LES but they&apos;re part of your total package.
             </p>
-            <span className="text-sm font-medium text-red-700">
+            <span className="text-sm font-medium text-link">
               Compare education benefits →
             </span>
           </a>
@@ -262,15 +262,15 @@ export default function TotalCompensationPage() {
           {/* Retirement & TSP */}
           <a
             href="/calculators/tsp"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Retirement &amp; TSP
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               The BRS match alone adds up to 5% of your base pay in government contributions. Over a career, TSP contributions with matching can grow to six or seven figures.
             </p>
-            <span className="text-sm font-medium text-red-700">
+            <span className="text-sm font-medium text-link">
               Project your TSP growth →
             </span>
           </a>
@@ -285,7 +285,7 @@ export default function TotalCompensationPage() {
           </h2>
           <p className="text-sm text-zinc-600 leading-relaxed mb-2" data-testid="tc-example-intro">
             A worked example with fixed numbers. Your own result is in the{' '}
-            <a href="#calculator" className="text-blue-600 hover:underline">calculator above</a>.
+            <a href="#calculator" className="text-link hover:text-link-hover underline">calculator above</a>.
           </p>
           <p className="text-sm text-zinc-600 leading-relaxed mb-0">
             Scenario: E-5 (Sergeant / Petty Officer 2nd Class), 8 years of service, stationed at Fort Bragg, NC (ZIP 28310), married with dependents, enrolled in BRS and contributing 5% to TSP.
@@ -411,11 +411,11 @@ export default function TotalCompensationPage() {
             <div className="px-5 pb-5 pt-3 border-t border-zinc-100">
               <p className="text-sm text-zinc-600 mb-3">
                 Want to see where your basic pay falls across all ranks?{' '}
-                <Link href="/pay" className="underline text-blue-700 hover:text-blue-800">
+                <Link href="/pay" className="underline text-link hover:text-link-hover">
                   View the full 2026 military pay charts →
                 </Link>{' '}
                 This calculator uses 2026 rates; for 2027 base pay, see the{' '}
-                <Link href="/pay/raise" className="underline text-blue-700 hover:text-blue-800">
+                <Link href="/pay/raise" className="underline text-link hover:text-link-hover">
                   2027 pay raise calculator →
                 </Link>
               </p>
@@ -429,7 +429,7 @@ export default function TotalCompensationPage() {
                 <li>
                   CONUS COLA — if your duty station is in one of the high-cost areas on DTMO&apos;s 2026 list,
                   you may receive additional taxable allowance.{' '}
-                  <a href="/calculators/cola" className="underline text-blue-700 hover:text-blue-800">
+                  <a href="/calculators/cola" className="underline text-link hover:text-link-hover">
                     Check CONUS COLA eligibility →
                   </a>
                 </li>

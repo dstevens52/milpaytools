@@ -35,6 +35,7 @@ import {
 } from '@/lib/calculations/vaLoanFees';
 import { calcVaLoan, VA_LOAN_EXAMPLE_RATE_PCT } from '@/lib/calculations/vaLoan';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Funding fee table (Purchase), statuses and payment math: ───────────────
 // src/lib/calculations/vaLoanFees.ts and src/lib/calculations/vaLoan.ts
@@ -69,7 +70,7 @@ const GRADE_GROUPS = [
 
 // ─── Shared input class ────────────────────────────────────────────────────
 const INPUT_CLS =
-  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500';
+  'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus focus:border-focus';
 
 // ─── Comma-formatted dollar helpers ───────────────────────────────────────
 function fmtDollar(n: number): string {
@@ -86,8 +87,8 @@ function btnCls(active: boolean) {
   return [
     'flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors text-center',
     active
-      ? 'bg-red-700 border-red-700 text-white'
-      : 'bg-white border-zinc-300 text-zinc-700 hover:border-zinc-400',
+      ? TOGGLE.selected
+      : TOGGLE.unselected,
   ].join(' ');
 }
 
@@ -388,7 +389,7 @@ export function VALoanCalculator() {
                   onClick={() => switchDownType('dollar')}
                   className={[
                     'px-3 text-sm font-medium transition-colors',
-                    downType === 'dollar' ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    downType === 'dollar' ? TOGGLE.selected : TOGGLE.unselected,
                   ].join(' ')}
                 >$</button>
                 <button
@@ -397,7 +398,7 @@ export function VALoanCalculator() {
                   onClick={() => switchDownType('percent')}
                   className={[
                     'px-3 text-sm font-medium transition-colors border-l border-zinc-300',
-                    downType === 'percent' ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    downType === 'percent' ? TOGGLE.selected : TOGGLE.unselected,
                   ].join(' ')}
                 >%</button>
               </div>
@@ -538,13 +539,13 @@ export function VALoanCalculator() {
                   type="button"
                   aria-disabled={inert}
                   onClick={() => setBahDependents(false)}
-                  className={['flex-1 text-sm font-medium transition-colors', !bahDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50'].join(' ')}
+                  className={['flex-1 text-sm font-medium transition-colors', !bahDependents ? TOGGLE.selected : TOGGLE.unselected].join(' ')}
                 >Without</button>
                 <button
                   type="button"
                   aria-disabled={inert}
                   onClick={() => setBahDependents(true)}
-                  className={['flex-1 text-sm font-medium transition-colors border-l border-zinc-300', bahDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50'].join(' ')}
+                  className={['flex-1 text-sm font-medium transition-colors border-l border-zinc-300', bahDependents ? TOGGLE.selected : TOGGLE.unselected].join(' ')}
                 >With Dependents</button>
               </div>
             </div>
@@ -571,7 +572,7 @@ export function VALoanCalculator() {
               <p className="text-xs mt-1">
                 <a
                   href={`/calculators/va-entitlement?fee=${feeStatus}`}
-                  className="font-semibold text-blue-700 hover:text-blue-800 underline"
+                  className="font-semibold text-link hover:text-link-hover underline"
                   data-testid="vl-entitlement-link"
                 >
                   Still have a VA loan on another home? Check your remaining entitlement →
@@ -605,7 +606,7 @@ export function VALoanCalculator() {
                   key={s.value}
                   className={[
                     'flex items-start gap-2.5 rounded-md border px-3 py-2 text-sm cursor-pointer transition-colors',
-                    feeStatus === s.value ? 'border-red-700 bg-red-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
+                    feeStatus === s.value ? 'border-selected bg-slate-50 text-zinc-900' : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300',
                   ].join(' ')}
                 >
                   <input
@@ -614,7 +615,7 @@ export function VALoanCalculator() {
                     value={s.value}
                     checked={feeStatus === s.value}
                     onChange={() => setFeeStatus(s.value)}
-                    className="mt-0.5 accent-red-700"
+                    className="mt-0.5 accent-selected"
                   />
                   <span>{s.label}</span>
                 </label>
@@ -664,38 +665,38 @@ export function VALoanCalculator() {
       {/* ── Results ─────────────────────────────────────────────────────── */}
 
       {/* Primary output card */}
-      <div className="bg-red-700 rounded-lg p-6 text-white">
-        <p className="text-red-200 text-sm font-medium uppercase tracking-wider mb-1">
+      <div className="bg-white border border-zinc-200 rounded-lg p-6 text-zinc-900">
+        <p className="text-zinc-500 text-sm font-medium uppercase tracking-wider mb-1">
           Estimated Monthly Payment (PITI)
         </p>
         <p className="text-4xl font-bold tabular-nums tracking-tight">
           {formatCurrency(calc.totalPITI)}
         </p>
-        <p className="text-red-200 text-sm mt-1">
+        <p className="text-zinc-500 text-sm mt-1">
           {formatCurrency(calc.totalPITI * 12)}/year · VA funding fee rates effective {FUNDING_FEE_RATES_EFFECTIVE}
         </p>
-        <div className="mt-4 pt-4 border-t border-red-600 grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div className="mt-4 pt-4 border-t border-zinc-200 grid grid-cols-2 sm:grid-cols-3 gap-4">
           <div>
-            <p className="text-red-200 text-xs uppercase tracking-wide">Funding Fee</p>
-            <p className="text-white text-base font-semibold mt-0.5" data-testid="vl-funding-fee">
+            <p className="text-zinc-500 text-xs uppercase tracking-wide">Funding Fee</p>
+            <p className="text-zinc-900 text-base font-semibold mt-0.5" data-testid="vl-funding-fee">
               {exempt ? '$0 — Waived' : formatCurrency(calc.fundingFeeAmount)}
             </p>
             {exempt
-              ? <p className="text-green-300 text-xs mt-0.5">VA exemption</p>
-              : <p className="text-red-200 text-xs mt-0.5">{financeFee ? 'Rolled into loan' : 'Due at closing'}</p>
+              ? <p className="text-green-700 text-xs mt-0.5">VA exemption</p>
+              : <p className="text-zinc-500 text-xs mt-0.5">{financeFee ? 'Rolled into loan' : 'Due at closing'}</p>
             }
           </div>
           <div>
-            <p className="text-red-200 text-xs uppercase tracking-wide">Loan Amount</p>
-            <p className="text-white text-base font-semibold mt-0.5">{formatCurrency(calc.financedLoan)}</p>
-            <p className="text-red-200 text-xs mt-0.5">
+            <p className="text-zinc-500 text-xs uppercase tracking-wide">Loan Amount</p>
+            <p className="text-zinc-900 text-base font-semibold mt-0.5">{formatCurrency(calc.financedLoan)}</p>
+            <p className="text-zinc-500 text-xs mt-0.5">
               {financeFee && !exempt ? 'Incl. funded fee' : `${formatCurrency(homePrice)} − ${formatCurrency(calc.downDollars)}`}
             </p>
           </div>
           <div className="col-span-2 sm:col-span-1">
-            <p className="text-red-200 text-xs uppercase tracking-wide">Monthly P&amp;I</p>
-            <p className="text-white text-base font-semibold mt-0.5">{formatCurrency(calc.monthlyPI)}</p>
-            <p className="text-red-200 text-xs mt-0.5">
+            <p className="text-zinc-500 text-xs uppercase tracking-wide">Monthly P&amp;I</p>
+            <p className="text-zinc-900 text-base font-semibold mt-0.5">{formatCurrency(calc.monthlyPI)}</p>
+            <p className="text-zinc-500 text-xs mt-0.5">
               {isArm ? `5/1 ARM · first 5 years · ${rate}%` : `${termType}-yr fixed · ${rate}%`}
             </p>
           </div>
@@ -829,7 +830,7 @@ export function VALoanCalculator() {
               It is not an insurance premium and does not accrue interest on its own (though financing it adds to your loan balance).
             </p>
             <p className="text-sm text-zinc-600">
-              <a href="/calculators/va-disability" className="text-blue-700 hover:text-blue-800 underline">
+              <a href="/calculators/va-disability" className="text-link hover:text-link-hover underline">
                 Not sure about your rating? Calculate your combined VA disability rating →
               </a>
             </p>

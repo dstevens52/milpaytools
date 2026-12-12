@@ -26,14 +26,14 @@ function ResultRow({ label, monthly, annual, value, highlight, tooltip, note }: 
         'flex items-baseline justify-between gap-4',
         note ? '' : 'py-2',
         highlight
-          ? 'border-t-2 border-red-700 mt-1 pt-3'
+          ? 'border-t-2 border-zinc-900 mt-1 pt-3'
           : note ? '' : 'border-t border-zinc-100',
       ].join(' ')}
     >
       <span
         className={[
           'text-sm min-w-0',
-          highlight ? 'font-semibold text-red-700 text-base' : 'text-zinc-600',
+          highlight ? 'font-semibold text-zinc-900 text-base' : 'text-zinc-600',
         ].join(' ')}
       >
         {label}
@@ -42,7 +42,7 @@ function ResultRow({ label, monthly, annual, value, highlight, tooltip, note }: 
       <span
         className={[
           'font-mono tabular-nums text-right whitespace-nowrap shrink-0',
-          highlight ? 'font-bold text-red-700 text-lg' : 'text-zinc-800',
+          highlight ? 'font-bold text-zinc-900 text-lg' : 'text-zinc-800',
         ].join(' ')}
       >
         {formatted}

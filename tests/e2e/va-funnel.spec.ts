@@ -40,10 +40,10 @@ const CARD = 'va-loan-bah-card';
 async function expectVaLoanPrefilled(page: Page, zip: string, grade: string, withDeps: boolean) {
   await expect(page.getByText(/BAH vs\. Estimated Payment/i)).toBeVisible();
   const bahGroup = page.getByRole('group', { name: 'Are you currently receiving BAH?' });
-  await expect(bahGroup.getByRole('button', { name: 'Yes' })).toHaveClass(/bg-red-700/);
+  await expect(bahGroup.getByRole('button', { name: 'Yes' })).toHaveClass(/bg-selected/);
   await expect(page.getByLabel('Duty Station')).toHaveValue(zip);
   await expect(page.getByLabel('Pay Grade')).toHaveValue(grade);
-  await expect(page.getByRole('button', { name: withDeps ? 'With Dependents' : 'Without', exact: true })).toHaveClass(/bg-red-700/);
+  await expect(page.getByRole('button', { name: withDeps ? 'With Dependents' : 'Without', exact: true })).toHaveClass(/bg-selected/);
 }
 
 test.describe('BAH calculator result card', () => {
@@ -78,7 +78,7 @@ test.describe('BAH calculator result card', () => {
     await page.goto('/bah?zip=78234&rank=e5&dep=yes');
     const card = page.getByTestId(CARD);
     await expect(card).toHaveAttribute('href', '/calculators/va-loan?bah=yes&zip=78234&rank=e5&dep=yes');
-    await expect(page.getByRole('button', { name: 'With Dependents', exact: true })).toHaveClass(/bg-red-700/);
+    await expect(page.getByRole('button', { name: 'With Dependents', exact: true })).toHaveClass(/bg-selected/);
     // dependents wins when both are set.
     await page.goto('/bah?zip=78234&rank=e5&dependents=no&dep=yes');
     await expect(page.getByTestId(CARD)).toHaveAttribute('href', '/calculators/va-loan?bah=yes&zip=78234&rank=e5&dep=no');

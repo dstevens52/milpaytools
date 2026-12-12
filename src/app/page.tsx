@@ -124,7 +124,7 @@ function HeroSection() {
           <div className="flex flex-col md:flex-row md:items-center gap-3">
             <Link
               href="/calculators/total-compensation"
-              className="inline-block rounded-lg bg-red-700 px-6 py-3 text-sm font-semibold text-white hover:bg-red-800 transition-colors shadow-sm text-center flex-none"
+              className="inline-block rounded-lg bg-action px-6 py-3 text-sm font-semibold text-white hover:bg-action-hover transition-colors shadow-sm text-center flex-none"
             >
               See your real pay →
             </Link>
@@ -160,8 +160,8 @@ function HeroSection() {
               </div>
               <Link
                 href="/calculators/total-compensation"
-                className="flex flex-none order-2 sm:order-none ml-auto sm:ml-1 transition-opacity hover:opacity-80"
-                style={{ background: '#c0392b', color: '#fff', fontSize: 11, fontWeight: 600, padding: '5px 12px', borderRadius: 6, whiteSpace: 'nowrap' }}
+                className="flex flex-none order-2 sm:order-none ml-auto sm:ml-1 transition-colors bg-white border border-zinc-300 text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400"
+                style={{ fontSize: 11, fontWeight: 600, padding: '4px 11px', borderRadius: 6, whiteSpace: 'nowrap' }}
               >
                 View →
               </Link>
@@ -278,7 +278,7 @@ const TOP_CALCULATORS = [
     title: 'Military Pay Calculator',
     description: 'Base pay, BAH, BAS, tax advantages, and civilian salary equivalent — all in one view.',
     icon: (
-      <div className="w-10 h-10 rounded-full bg-red-700 flex items-center justify-center">
+      <div className="w-10 h-10 rounded-full bg-brand flex items-center justify-center">
         <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
         </svg>
@@ -339,16 +339,16 @@ function CalculatorGridSection() {
               className="group flex flex-col rounded-lg border border-zinc-200 p-5 bg-white hover:shadow-md hover:border-zinc-300 transition-all duration-150"
             >
               <div className="mb-3">{icon}</div>
-              <h3 className="font-bold text-zinc-900 text-sm mb-1.5 group-hover:text-red-700 transition-colors">
+              <h3 className="font-bold text-zinc-900 text-sm mb-1.5 group-hover:text-link transition-colors">
                 {title}
               </h3>
               <p className="text-xs text-zinc-500 leading-relaxed flex-1 mb-3">{description}</p>
-              <span className="text-xs font-semibold text-red-700">Try it →</span>
+              <span className="text-xs font-semibold text-link">Try it →</span>
             </Link>
           ))}
         </div>
         <p className="text-center text-sm mt-5">
-          <Link href="/pay/raise" className="font-semibold text-red-700 hover:text-red-800 underline" data-testid="home-pay-raise-link">
+          <Link href="/pay/raise" className="font-semibold text-link hover:text-link-hover underline" data-testid="home-pay-raise-link">
             {rankPageLinkText()}
           </Link>
         </p>
@@ -405,7 +405,7 @@ function PayRaiseStrip() {
   return (
     <div className="border-b border-zinc-200 bg-zinc-50">
       <p className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-sm text-center">
-        <Link href="/pay/raise" className="font-medium text-zinc-700 hover:text-red-700 underline-offset-2 hover:underline" data-testid="home-pay-raise-strip">
+        <Link href="/pay/raise" className="font-medium text-zinc-700 hover:text-link underline-offset-2 hover:underline" data-testid="home-pay-raise-strip">
           {homeStripText()}
         </Link>
       </p>

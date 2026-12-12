@@ -243,7 +243,7 @@ export default function ColaPage() {
                 href={COLA_SOURCE.rateLookupUrl}
                 target="_blank"
                 rel="noopener"
-                className="text-blue-700 underline hover:text-blue-800"
+                className="text-link underline hover:text-link-hover"
               >
                 DTMO&apos;s CONUS COLA rate lookup
               </a>
@@ -273,19 +273,19 @@ export default function ColaPage() {
             <h2 className="text-xl font-semibold text-zinc-900 mb-3">Related calculators</h2>
             <ul className="space-y-2">
               <li>
-                <a href="/calculators/total-compensation" className="text-blue-700 hover:text-blue-800 underline">
+                <a href="/calculators/total-compensation" className="text-link hover:text-link-hover underline">
                   Total Military Compensation Calculator
                 </a>{' '}
                 — See your full compensation package including BAH, BAS, and tax advantages
               </li>
               <li>
-                <Link href="/bah" className="text-blue-700 hover:text-blue-800 underline">
+                <Link href="/bah" className="text-link hover:text-link-hover underline">
                   BAH Calculator
                 </Link>{' '}
                 — Look up your Basic Allowance for Housing by ZIP code and pay grade
               </li>
               <li>
-                <a href="/calculators/pcs" className="text-blue-700 hover:text-blue-800 underline">
+                <a href="/calculators/pcs" className="text-link hover:text-link-hover underline">
                   PCS Cost Estimator
                 </a>{' '}
                 — Estimate DLA, MALT mileage, per diem, and PPM net proceeds for your next move

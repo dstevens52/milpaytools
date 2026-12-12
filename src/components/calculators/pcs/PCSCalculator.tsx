@@ -46,6 +46,7 @@ import {
   PCS_OVERSEAS_GUIDE_LINK,
 } from '@/data/pcs/oconusPanel';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Formatters ────────────────────────────────────────────────────────────────
 
@@ -257,14 +258,14 @@ function EntitlementRow({
     <div
       className={[
         'flex items-baseline justify-between gap-3 py-2',
-        highlight ? 'border-t-2 border-red-700 mt-1 pt-3' : 'border-t border-zinc-100',
+        highlight ? 'border-t-2 border-zinc-900 mt-1 pt-3' : 'border-t border-zinc-100',
       ].join(' ')}
     >
       <div className="min-w-0">
         <span
           className={[
             'text-sm',
-            highlight ? 'font-semibold text-red-700' : dim ? 'text-zinc-400' : 'text-zinc-700',
+            highlight ? 'font-semibold text-zinc-900' : dim ? 'text-zinc-400' : 'text-zinc-700',
           ].join(' ')}
         >
           {label}
@@ -274,7 +275,7 @@ function EntitlementRow({
       <span
         className={[
           'font-mono tabular-nums text-right flex-none',
-          highlight ? 'font-bold text-red-700 text-base' : dim ? 'text-zinc-400' : 'text-zinc-800',
+          highlight ? 'font-bold text-zinc-900 text-base' : dim ? 'text-zinc-400' : 'text-zinc-800',
         ].join(' ')}
       >
         {value}
@@ -483,7 +484,7 @@ export function PCSCalculator() {
                     id="rank"
                     value={rank}
                     onChange={(e) => setRank(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-focus"
                   >
                     {GRADE_GROUPS.map((g) => (
                       <optgroup key={g.label} label={g.label}>
@@ -511,8 +512,8 @@ export function PCSCalculator() {
                         className={[
                           'flex-1 py-2 text-xs font-medium transition-colors',
                           hasDependents === val
-                            ? 'bg-red-700 text-white'
-                            : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                            ? TOGGLE.selected
+                            : TOGGLE.unselected,
                         ].join(' ')}
                       >
                         {label}
@@ -534,7 +535,7 @@ export function PCSCalculator() {
                           max={MAX_DEPS}
                           value={depsAge12Plus}
                           onChange={(e) => setDepsAge12Plus(Math.max(0, Math.min(MAX_DEPS, parseInt(e.target.value) || 0)))}
-                          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                         />
                       </div>
                       <div>
@@ -546,7 +547,7 @@ export function PCSCalculator() {
                           max={MAX_DEPS}
                           value={depsUnder12}
                           onChange={(e) => setDepsUnder12(Math.max(0, Math.min(MAX_DEPS, parseInt(e.target.value) || 0)))}
-                          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                         />
                       </div>
                     </div>
@@ -592,7 +593,7 @@ export function PCSCalculator() {
                         className={[
                           'flex items-start gap-3 rounded-md border p-3 cursor-pointer transition-colors',
                           moveType === mt.value
-                            ? 'border-red-700 bg-red-50'
+                            ? 'border-selected bg-slate-50'
                             : 'border-zinc-200 bg-white hover:border-zinc-300',
                         ].join(' ')}
                       >
@@ -602,7 +603,7 @@ export function PCSCalculator() {
                           value={mt.value}
                           checked={moveType === mt.value}
                           onChange={() => setMoveType(mt.value)}
-                          className="mt-0.5 accent-red-700 flex-none"
+                          className="mt-0.5 accent-selected flex-none"
                         />
                         <div>
                           <p className="text-sm font-medium text-zinc-900">{mt.label}</p>
@@ -632,7 +633,7 @@ export function PCSCalculator() {
                     <p className="text-xs text-zinc-400 leading-relaxed">
                       {routeType === 'conus' ? (
                         <>Straight-line × 1.25 road factor. Official PCS mileage is determined by the{' '}
-                        <a href="https://www.dtod.sddc.army.mil" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Defense Table of Official Distances (DTOD)</a>
+                        <a href="https://www.dtod.sddc.army.mil" target="_blank" rel="noopener noreferrer" className="text-link hover:text-link-hover underline">Defense Table of Official Distances (DTOD)</a>
                         {' '}— verify with your transportation office.</>
                       ) : (
                         <>Verify official mileage with DTOD and your transportation office.</>
@@ -652,7 +653,7 @@ export function PCSCalculator() {
                         type="button"
                         aria-disabled={inert}
                         onClick={() => setShowManualOverride(true)}
-                        className="text-xs text-blue-600 hover:text-blue-800 hover:underline"
+                        className="text-xs text-link hover:text-link-hover underline"
                       >
                         Use a different mileage →
                       </button>
@@ -671,21 +672,21 @@ export function PCSCalculator() {
                       max={5000}
                       value={manualMiles}
                       onChange={(e) => { setManualMiles(Math.max(0, parseInt(e.target.value) || 0)); setMilesEntered(true); }}
-                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                     />
                     {autoDistance !== null ? (
                       <button
                         type="button"
                         aria-disabled={inert}
                         onClick={() => setShowManualOverride(false)}
-                        className="text-xs text-blue-600 hover:text-blue-800 hover:underline mt-1 block"
+                        className="text-xs text-link hover:text-link-hover underline mt-1 block"
                       >
                         ← Use calculated distance ({autoDistance.toLocaleString()} miles)
                       </button>
                     ) : (
                       <p className="text-xs text-zinc-400 mt-1">
                         Or select stations above for an automatic estimate. Verify official mileage with{' '}
-                        <a href="https://www.dtod.sddc.army.mil" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">DTOD (DoD&apos;s official distance table)</a>.
+                        <a href="https://www.dtod.sddc.army.mil" target="_blank" rel="noopener noreferrer" className="text-link hover:text-link-hover underline">DTOD (DoD&apos;s official distance table)</a>.
                       </p>
                     )}
                   </div>
@@ -698,7 +699,7 @@ export function PCSCalculator() {
                     id="numPOVs"
                     value={numPOVs}
                     onChange={(e) => setNumPOVs(Number(e.target.value) as 1 | 2)}
-                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   >
                     <option value={1}>1 vehicle</option>
                     <option value={2}>2 vehicles</option>
@@ -725,11 +726,11 @@ export function PCSCalculator() {
                       value={hhgWeight}
                       onChange={(e) => setHhgWeight(Math.max(0, parseInt(e.target.value) || 0))}
                       className={[
-                        'w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700',
+                        'w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus',
                         weightExceedsAllowance ? 'border-red-400 bg-red-50' : 'border-zinc-300',
                       ].join(' ')}
                     />
-                    <p className={['text-xs mt-1', weightExceedsAllowance ? 'text-red-600' : 'text-zinc-400'].join(' ')}>
+                    <p className={['text-xs mt-1', weightExceedsAllowance ? 'text-down' : 'text-zinc-400'].join(' ')}>
                       Weight allowance for {RANK_DISPLAY[rank as PayGrade] ?? rank}: {weightAllowance.toLocaleString()} lbs
                       {weightExceedsAllowance && ' — exceeds allowance'}
                     </p>
@@ -754,7 +755,7 @@ export function PCSCalculator() {
                       max={R.tle.maxDaysConus}
                       value={tleOldDays}
                       onChange={(e) => setTleOldDays(Math.max(0, Math.min(R.tle.maxDaysConus, parseInt(e.target.value) || 0)))}
-                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                     />
                   </div>
                   <div>
@@ -766,7 +767,7 @@ export function PCSCalculator() {
                       max={R.tle.maxDaysConus}
                       value={tleNewDays}
                       onChange={(e) => setTleNewDays(Math.max(0, Math.min(R.tle.maxDaysConus, parseInt(e.target.value) || 0)))}
-                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                      className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                     />
                   </div>
                 </div>
@@ -789,8 +790,8 @@ export function PCSCalculator() {
 
           {/* Banner — no total for an overseas move */}
           {!isOverseas && (
-          <div className="rounded-lg bg-red-700 p-5 text-white">
-            <p className="text-sm font-medium text-red-200 mb-1">
+          <div className="rounded-lg bg-white border border-zinc-200 p-5 text-zinc-900">
+            <p className="text-sm font-medium text-zinc-500 mb-1">
               Total estimated PCS entitlements
             </p>
             {needsInput ? (
@@ -802,16 +803,16 @@ export function PCSCalculator() {
             <p className="text-4xl font-black tabular-nums" data-testid="pcs-total">
               {fmt(output.govMoveTotal)}
             </p>
-            <p className="text-xs text-red-300 mt-1">
+            <p className="text-xs text-zinc-500 mt-1">
               {output.travelDays} travel {output.travelDays === 1 ? 'day' : 'days'} · {effectiveDistance.toLocaleString()} miles · 2026 DLA and MALT · {PER_DIEM_LABEL}
             </p>
             </>
             )}
             {!needsInput && output.tleTotal > 0 && (
-              <p className="text-xs text-red-200 mt-1">Includes TLE up to {fmt(output.tleTotal)}</p>
+              <p className="text-xs text-zinc-500 mt-1">Includes TLE up to {fmt(output.tleTotal)}</p>
             )}
             {isPPM && (
-              <p className="text-xs text-red-200 mt-1">Plus your PPM incentive, set for your move by your transportation office</p>
+              <p className="text-xs text-zinc-500 mt-1">Plus your PPM incentive, set for your move by your transportation office</p>
             )}
           </div>
           )}
@@ -857,7 +858,7 @@ export function PCSCalculator() {
                         href={l.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-blue-700 hover:underline"
+                        className="text-sm text-link hover:text-link-hover underline"
                       >
                         {l.label}
                       </a>
@@ -867,7 +868,7 @@ export function PCSCalculator() {
                 {overseasGuide && (
                   <Link
                     href={`/bah/${overseasGuide.slug}`}
-                    className="mt-4 inline-block text-sm font-semibold text-red-700 hover:underline"
+                    className="mt-4 inline-block text-sm font-semibold text-link underline hover:text-link-hover"
                   >
                     {PCS_OVERSEAS_GUIDE_LINK.replace('{name}', overseasGuide.name)}
                   </Link>
@@ -952,7 +953,7 @@ export function PCSCalculator() {
             )}
             <p className="text-xs text-zinc-400 mt-3 leading-relaxed">
               Per diem for driving (MALT Plus) is the full standard CONUS rate for each authorized travel day. Days when you fly part of the way follow different rules and aren&apos;t modeled. Some housing-shortage areas allow extra TLE days; see DTMO&apos;s{' '}
-              <a href={R.tle.extensionsUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Locations with Approved TLE Extensions</a>.
+              <a href={R.tle.extensionsUrl} target="_blank" rel="noopener noreferrer" className="text-link hover:text-link-hover underline">Locations with Approved TLE Extensions</a>.
             </p>
             <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
               This estimate uses station coordinates for planning. Official PCS mileage is determined by DTOD and your orders. Alaska, Hawaii, overseas, ferry, port, or air-travel routes may differ significantly — verify with your transportation or finance office.
@@ -978,7 +979,7 @@ export function PCSCalculator() {
                 <li>You can request an advance of up to {pct(R.ppmAdvancePercent)} of the incentive.</li>
                 <li>The incentive is taxable income; documented moving costs (truck rental, fuel, packing materials) reduce the taxable part. Keep every receipt and weight ticket.</li>
               </ul>
-              <a href={PCS_PPM_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-blue-700 hover:underline">
+              <a href={PCS_PPM_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-link hover:text-link-hover underline">
                 Military OneSource: preparing to move or PCS →
               </a>
             </div>
@@ -1041,10 +1042,10 @@ export function PCSCalculator() {
           <div className="rounded-lg bg-blue-50 border border-blue-200 p-4" data-testid="pcs-cross-links">
             <p className="text-sm font-semibold text-zinc-800 mb-2">PCS planning tools</p>
             <div className="flex flex-col gap-2">
-              <Link href="/bah" className="text-sm text-blue-700 hover:underline font-medium">
+              <Link href="/bah" className="text-sm text-link hover:text-link-hover underline font-medium">
                 BAH Calculator → Look up housing allowance at your new duty station
               </Link>
-              <Link href="/calculators/total-compensation" className="text-sm text-blue-700 hover:underline font-medium">
+              <Link href="/calculators/total-compensation" className="text-sm text-link hover:text-link-hover underline font-medium">
                 Military Pay Calculator → See how the move changes your full pay picture
               </Link>
             </div>

@@ -20,6 +20,7 @@ import { parseGrade, gradeToParam, parseBool, parseZip } from '@/lib/urlParams';
 import { readUrlParams, type UrlParamName } from '@/data/calculatorUrlParams';
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Pay grade options ────────────────────────────────────────────────────────
 
@@ -87,7 +88,7 @@ function Toggle({
         disabled={disabled}
         className={[
           'flex-1 font-medium transition-colors whitespace-nowrap px-2 sm:px-3 disabled:cursor-not-allowed',
-          !value ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+          !value ? TOGGLE.selected : TOGGLE.unselected,
         ].join(' ')}
       >
         {labelOff}
@@ -99,7 +100,7 @@ function Toggle({
         disabled={disabled}
         className={[
           'flex-1 font-medium border-l border-zinc-300 transition-colors whitespace-nowrap px-2 sm:px-3 disabled:cursor-not-allowed',
-          value ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+          value ? TOGGLE.selected : TOGGLE.unselected,
         ].join(' ')}
       >
         {labelOn}
@@ -401,7 +402,7 @@ export function DeploymentCalculator() {
           <h2 className="text-base font-semibold text-zinc-900">Deployment Details</h2>
           <p className="text-xs text-zinc-500 mt-1">
             Results update as you go.{' '}
-            <a href="#results" className="text-blue-600 hover:underline" data-testid="deployment-jump-results">
+            <a href="#results" className="text-link hover:text-link-hover underline" data-testid="deployment-jump-results">
               Jump to your results ↓
             </a>
           </p>
@@ -418,7 +419,7 @@ export function DeploymentCalculator() {
                   id="pay-grade"
                   value={payGrade}
                   onChange={(e) => setPayGrade(e.target.value as PayGrade)}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                 >
                   {PAY_GRADES.map(({ group, grades }) => (
                     <optgroup key={group} label={group}>
@@ -438,7 +439,7 @@ export function DeploymentCalculator() {
                   max={40}
                   value={yos}
                   onChange={(e) => setYos(Math.max(0, Math.min(40, parseInt(e.target.value) || 0)))}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                 />
               </div>
 
@@ -452,7 +453,7 @@ export function DeploymentCalculator() {
                   placeholder="e.g. 28310"
                   value={zip}
                   onChange={(e) => setZip(e.target.value.replace(/\D/g, '').slice(0, 5))}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                 />
               </div>
 
@@ -477,7 +478,7 @@ export function DeploymentCalculator() {
                   id="filing-status"
                   value={filingStatus}
                   onChange={(e) => setFilingStatusOverride(e.target.value as FilingStatus)}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                 >
                   {FILING_STATUSES.map((s) => (
                     <option key={s} value={s}>{FILING_STATUS_LABEL[s]}</option>
@@ -506,7 +507,7 @@ export function DeploymentCalculator() {
                     max={18}
                     value={deployMonths}
                     onChange={(e) => setDeployMonths(parseInt(e.target.value))}
-                    className="flex-1 accent-red-700"
+                    className="flex-1 accent-selected"
                   />
                   <span className="text-sm font-semibold text-zinc-900 w-16 text-right">
                     {deployMonths} mo.
@@ -549,7 +550,7 @@ export function DeploymentCalculator() {
                   id="hdp"
                   value={hdpLevel}
                   onChange={(e) => setHdpLevel(parseInt(e.target.value) as HDPLevel)}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                 >
                   {DEPLOYMENT_RATES_2026.hdpLevels.map((level) => (
                     <option key={level} value={level}>{level === 0 ? 'None' : `${fmt(level)}/month`}</option>
@@ -599,7 +600,7 @@ export function DeploymentCalculator() {
                     step={1}
                     value={tspPct}
                     onChange={(e) => setTspPct(parseInt(e.target.value))}
-                    className="flex-1 accent-red-700"
+                    className="flex-1 accent-selected"
                   />
                   <span className="text-sm font-semibold text-zinc-900 w-12 text-right">
                     {tspPct}%
@@ -639,7 +640,7 @@ export function DeploymentCalculator() {
                         Math.max(0, Math.min(DEPLOYMENT_RATES_2026.sdpMaxDeposit, parseInt(e.target.value) || 0))
                       )
                     }
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
                   />
                 </div>
               )}
@@ -893,7 +894,7 @@ export function DeploymentCalculator() {
                 >
                   <span className="text-xl flex-none">{icon}</span>
                   <div>
-                    <p className="text-sm font-semibold text-zinc-900 group-hover:text-red-700 transition-colors">{title}</p>
+                    <p className="text-sm font-semibold text-zinc-900 group-hover:text-link transition-colors">{title}</p>
                     <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">{desc}</p>
                   </div>
                 </a>

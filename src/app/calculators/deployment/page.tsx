@@ -152,7 +152,7 @@ export default function DeploymentPage() {
               <span className="text-[12px] text-zinc-500 whitespace-nowrap">SDP <span className="font-semibold text-zinc-700">{formatCurrency(sample.tour.sdpInterestEarned)}</span></span>
             </div>
             <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">
-              Total impact: <span className="font-semibold text-red-700">{formatCurrency(sample.tour.totalTourBenefit)}</span>
+              Total impact: <span className="font-semibold text-zinc-900">{formatCurrency(sample.tour.totalTourBenefit)}</span>
             </p>
           </div>
         </div>
@@ -168,8 +168,8 @@ export default function DeploymentPage() {
           <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
             <span className="font-semibold text-zinc-900">What changed on {R.ratesEffectiveDate}:</span>{' '}
             HFP and IDP rose to {formatCurrency(R.hfp)}/month and {formatCurrency(R.idp)}/month.{' '}
-            <span className="text-blue-600 hover:underline group-open:hidden">Details</span>
-            <span className="hidden text-blue-600 hover:underline group-open:inline">Hide details</span>
+            <span className="text-link hover:text-link-hover underline group-open:hidden">Details</span>
+            <span className="hidden text-link hover:text-link-hover underline group-open:inline">Hide details</span>
           </summary>
           <p className="mt-2">
             Hostile Fire Pay rose to {formatCurrency(R.hfp)}/month and Imminent Danger Pay to{' '}
@@ -182,7 +182,7 @@ export default function DeploymentPage() {
             Source: Assistant Secretary of War (Manpower &amp; Reserve Affairs) memorandum signed July 14,
             2026, under DoWI 1340.09; DoW 7000.14-R, Volume 7a, Chapters 10 and 17. Statutory authority
             (37 U.S.C. § 351) and the October 2002 history: DoD release,{' '}
-            <a href={R.releaseUrl} className="underline hover:text-zinc-700" target="_blank" rel="noopener noreferrer">
+            <a href={R.releaseUrl} className="text-link underline hover:text-link-hover" target="_blank" rel="noopener noreferrer">
               &ldquo;Statement by Chief Pentagon Spokesman, Sean Parnell, on the Department of War&apos;s
               Historic Increase to Hostile Fire and Imminent Danger Pay&rdquo;
             </a>
@@ -373,7 +373,7 @@ export default function DeploymentPage() {
           <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4 text-sm text-zinc-600">
             <span className="font-semibold text-zinc-800">Planning for retirement?</span>{' '}
             The{' '}
-            <a href="/calculators/tsp" className="text-blue-700 hover:underline font-medium">
+            <a href="/calculators/tsp" className="text-link hover:text-link-hover underline font-medium">
               TSP Growth Projector
             </a>{' '}
             can model the long-term impact of maxing your TSP contributions during a combat zone
@@ -383,7 +383,7 @@ export default function DeploymentPage() {
           <div className="rounded-lg bg-zinc-50 border border-zinc-200 p-4 text-sm text-zinc-600">
             <span className="font-semibold text-zinc-800">Leaving dependents behind?</span>{' '}
             The{' '}
-            <Link href="/bah" className="text-blue-700 hover:underline font-medium">
+            <Link href="/bah" className="text-link hover:text-link-hover underline font-medium">
               BAH Calculator
             </Link>{' '}
             can help your family understand the housing allowance that continues during deployment —

@@ -28,11 +28,11 @@ export function VaLoanBahCard({ fromPageType, location, zip, grade, hasDependent
       data-testid="va-loan-bah-card"
       className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-lg border border-zinc-200 bg-white py-3 pl-5 pr-4 text-sm shadow-sm hover:border-zinc-300 hover:shadow transition-all"
     >
-      <span className="absolute inset-y-0 left-0 w-[3px] bg-red-600" />
+      <span className="absolute inset-y-0 left-0 w-[3px] bg-brand" />
       <span className="text-zinc-800">
         Thinking about buying near <strong>{location}</strong>? See how a VA loan payment compares with this BAH
       </span>
-      <span className="flex-none text-red-600">→</span>
+      <span className="flex-none text-link">→</span>
     </Link>
   );
 }

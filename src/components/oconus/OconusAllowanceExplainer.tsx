@@ -1,4 +1,5 @@
 import type { OconusStation, SharedLink } from '@/data/oconus';
+import { ACTION_BUTTON, SECONDARY_BUTTON } from '@/lib/colorRule';
 import {
   EXPLAINER_HEADING,
   EXPLAINER_LEAD,
@@ -49,7 +50,7 @@ export function OconusAllowanceExplainer({ station }: { station: OconusStation }
       </p>
       <ul className="space-y-4 mb-6">
         {EXPLAINER_POINTS.map((p) => (
-          <li key={p.strong} className="border-l-2 border-red-600 pl-4">
+          <li key={p.strong} className="border-l-2 border-brand pl-4">
             <p className="text-sm text-zinc-600 leading-relaxed">
               <strong className="text-zinc-900">{p.strong}</strong> {fillTokens(p.body, tokens)}
             </p>
@@ -59,19 +60,23 @@ export function OconusAllowanceExplainer({ station }: { station: OconusStation }
 
       <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-2">Official lookups</p>
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        {OFFICIAL_LOOKUPS.map((l) =>
+        {OFFICIAL_LOOKUPS.map((l, i) =>
           isPendingUrl(l.url) ? (
             <MaybeLink key={l.label} link={l} className="inline-flex rounded-md border border-dashed border-amber-300 bg-amber-50 px-3 py-2 text-xs text-zinc-700" />
           ) : (
             <MaybeLink
               key={l.label}
               link={l}
-              className="inline-flex items-center rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className={[
+                'inline-flex items-center rounded-md px-4 py-2 text-sm font-semibold transition-colors',
+                // Color rule: the first lookup (OHA, the page's subject) is the one action.
+                i === 0 ? `${ACTION_BUTTON} border border-action` : SECONDARY_BUTTON,
+              ].join(' ')}
             />
           ),
         )}
         {SECONDARY_LOOKUPS.map((l) => (
-          <MaybeLink key={l.label} link={l} className="px-2 text-sm font-medium text-red-700 underline underline-offset-2 hover:text-red-800" />
+          <MaybeLink key={l.label} link={l} className="px-2 text-sm font-medium text-link underline underline-offset-2 hover:text-link-hover" />
         ))}
       </div>
       <p className="text-sm text-zinc-600 mb-5">{LES_NOTE}</p>
@@ -81,7 +86,7 @@ export function OconusAllowanceExplainer({ station }: { station: OconusStation }
         {sources.map((s, i) => (
           <span key={s.label} data-command-sponsorship-source={s.url === station.commandSponsorshipSource?.sourceUrl || undefined}>
             {i > 0 && '; '}
-            <MaybeLink link={s} className="underline" />
+            <MaybeLink link={s} className="text-link underline hover:text-link-hover" />
           </span>
         ))}
         .

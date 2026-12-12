@@ -20,7 +20,8 @@ import { VaLoanBahCard } from '@/components/calculators/shared/VaLoanBahCard';
 import { BAH_YEAR } from '@/data/bah/current';
 import { bahPriorRateSubline } from '@/lib/calculations/bahTransition';
 import { RATE_PROTECTION_CALC_TAIL } from '@/data/bah/rateProtection';
-import { RankHelper } from '@/components/ui/RankHelper';
+import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 // BAH data resolves via /api/bah/lookup (cached, server-side) — this calculator
 // no longer ships the ~166KB dataset. Returned values are identical to the
@@ -254,21 +255,21 @@ function GradeRateTable({ rates, highlightGrade }: GradeRateTableProps) {
                   key={g}
                   className={[
                     'border-t border-zinc-100',
-                    isHighlighted ? 'bg-red-50' : 'hover:bg-zinc-50',
+                    isHighlighted ? 'bg-slate-100' : 'hover:bg-zinc-50',
                   ].join(' ')}
                 >
-                  <td className={['px-3 py-1.5 font-mono', isHighlighted ? 'font-bold text-red-700' : 'text-zinc-700'].join(' ')}>
+                  <td className={['px-3 py-1.5 font-mono', isHighlighted ? 'font-bold text-zinc-900' : 'text-zinc-700'].join(' ')}>
                     {g}
                     {isHighlighted && (
-                      <span className="ml-2 text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-sans font-medium">
+                      <span className="ml-2 text-xs bg-selected text-white px-1.5 py-0.5 rounded font-sans font-medium">
                         you
                       </span>
                     )}
                   </td>
-                  <td className={['px-3 py-1.5 text-right tabular-nums', isHighlighted ? 'font-bold text-red-700' : 'text-zinc-800'].join(' ')}>
+                  <td className={['px-3 py-1.5 text-right tabular-nums', isHighlighted ? 'font-bold text-zinc-900' : 'text-zinc-800'].join(' ')}>
                     {fmt(rate)}
                   </td>
-                  <td className={['px-3 py-1.5 text-right tabular-nums text-zinc-500', isHighlighted ? 'font-semibold text-red-600' : ''].join(' ')}>
+                  <td className={['px-3 py-1.5 text-right tabular-nums text-zinc-500', isHighlighted ? 'font-semibold text-zinc-700' : ''].join(' ')}>
                     {fmt(rate * 12)}
                   </td>
                 </tr>
@@ -402,8 +403,8 @@ export function BAHCalculator() {
                 className={[
                   'flex-1 text-sm font-medium transition-colors',
                   !hasDependents
-                    ? 'bg-red-700 text-white'
-                    : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 Without
@@ -415,8 +416,8 @@ export function BAHCalculator() {
                 className={[
                   'flex-1 text-sm font-medium transition-colors border-l border-zinc-300',
                   hasDependents
-                    ? 'bg-red-700 text-white'
-                    : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 With Dependents
@@ -435,8 +436,8 @@ export function BAHCalculator() {
                 className={[
                   'flex-1 text-sm font-medium transition-colors',
                   mode === 'single'
-                    ? 'bg-red-700 text-white'
-                    : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 Single
@@ -448,8 +449,8 @@ export function BAHCalculator() {
                 className={[
                   'flex-1 text-sm font-medium transition-colors border-l border-zinc-300',
                   mode === 'compare'
-                    ? 'bg-red-700 text-white'
-                    : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                    ? TOGGLE.selected
+                    : TOGGLE.unselected,
                 ].join(' ')}
               >
                 Compare
@@ -570,7 +571,7 @@ export function BAHCalculator() {
                 </div>
                 <div className={[
                   'text-2xl font-bold tabular-nums',
-                  diff > 0 ? 'text-red-700' : diff < 0 ? 'text-green-700' : 'text-zinc-500',
+                  diff > 0 ? 'text-down' : diff < 0 ? 'text-green-700' : 'text-zinc-500',
                 ].join(' ')}>
                   {diffLabel(Math.abs(diff))}
                   {diff !== 0 && (

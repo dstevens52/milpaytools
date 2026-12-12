@@ -142,7 +142,7 @@ export default function ComparePage() {
               <span className="text-[12px] text-zinc-500 whitespace-nowrap">State tax <span className="font-semibold text-zinc-700">same (SCRA)</span></span>
             </div>
             <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none" data-testid="compare-hero-after-tax">
-              After income taxes: <span className="font-semibold text-red-700">{signed(hero.afterTaxDiffMonthly)}/mo</span>
+              After income taxes: <span className={`font-semibold ${hero.afterTaxDiffMonthly > 0 ? 'text-up' : hero.afterTaxDiffMonthly < 0 ? 'text-down' : 'text-zinc-900'}`}>{signed(hero.afterTaxDiffMonthly)}/mo</span>
             </p>
           </div>
         </div>
@@ -289,25 +289,25 @@ export default function ComparePage() {
             <h2 className="text-xl font-semibold text-zinc-900 mb-3">Related calculators</h2>
             <ul className="space-y-2">
               <li>
-                <Link href="/bah" className="text-blue-700 hover:text-blue-800 underline">
+                <Link href="/bah" className="text-link hover:text-link-hover underline">
                   BAH Calculator
                 </Link>{' '}
                 {`— Look up ${BAH_YEAR} BAH for any ZIP code with exact DTMO data`}
               </li>
               <li>
-                <a href="/calculators/pcs" className="text-blue-700 hover:text-blue-800 underline">
+                <a href="/calculators/pcs" className="text-link hover:text-link-hover underline">
                   PCS Cost Estimator
                 </a>{' '}
                 — Estimate DLA, MALT mileage, per diem, TLE, and PPM net proceeds for your move
               </li>
               <li>
-                <a href="/calculators/total-compensation" className="text-blue-700 hover:text-blue-800 underline">
+                <a href="/calculators/total-compensation" className="text-link hover:text-link-hover underline">
                   Total Military Compensation
                 </a>{' '}
                 — Full compensation breakdown including tax advantages and TSP matching
               </li>
               <li>
-                <a href="/calculators/cola" className="text-blue-700 hover:text-blue-800 underline">
+                <a href="/calculators/cola" className="text-link hover:text-link-hover underline">
                   CONUS COLA Calculator
                 </a>{' '}
                 — Check if your duty station qualifies for CONUS Cost of Living Allowance

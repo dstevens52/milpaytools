@@ -17,6 +17,7 @@ import { StationPageCard } from '@/components/calculators/shared/StationPageCard
 import { COLA_SOURCE, DATA_YEAR as COLA_YEAR } from '@/data/cola/2026/constants';
 import { STATE_TAX_DATA } from '@/data/compare/stateTax';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { TOGGLE } from '@/lib/colorRule';
 
 /** States for the legal-residence dropdown, sorted by name. */
 const RESIDENCE_OPTIONS = Object.entries(STATE_TAX_DATA)
@@ -75,7 +76,7 @@ function DiffBadge({ diff, suffix = '/mo', invert = false, neutral = false }: Di
         'inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-semibold',
         isPositive
           ? 'bg-green-50 text-green-700 border border-green-200'
-          : 'bg-red-50 text-red-700 border border-red-200',
+          : 'bg-red-50 text-down border border-red-200',
       ].join(' ')}
     >
       {isPositive ? '▲' : '▼'} {label}
@@ -325,7 +326,7 @@ export function CompareCalculator() {
             <select
               value={payGrade}
               onChange={(e) => setPayGrade(e.target.value as PayGrade)}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
             >
               {PAY_GRADES.map(({ group, grades }) => (
                 <optgroup key={group} label={group}>
@@ -348,7 +349,7 @@ export function CompareCalculator() {
               max={40}
               value={yos}
               onChange={(e) => setYos(Math.max(0, Math.min(40, Number(e.target.value))))}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
             />
           </div>
 
@@ -360,7 +361,7 @@ export function CompareCalculator() {
                 onClick={() => setHasDependents(true)}
                 className={[
                   'flex-1 text-sm font-medium transition-colors',
-                  hasDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                  hasDependents ? TOGGLE.selected : TOGGLE.unselected,
                 ].join(' ')}
               >
                 With deps
@@ -370,7 +371,7 @@ export function CompareCalculator() {
                 onClick={() => setHasDependents(false)}
                 className={[
                   'flex-1 text-sm font-medium border-l border-zinc-300 transition-colors',
-                  !hasDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                  !hasDependents ? TOGGLE.selected : TOGGLE.unselected,
                 ].join(' ')}
               >
                 Without
@@ -402,7 +403,7 @@ export function CompareCalculator() {
                   setResidenceState(v);
                   if (!v) setChangeResidence(false);
                 }}
-                className="w-full sm:w-80 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+                className="w-full sm:w-80 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
               >
                 <option value="">Not sure / don&apos;t include state tax</option>
                 {RESIDENCE_OPTIONS.map(({ code, name }) => (
@@ -612,7 +613,7 @@ export function CompareCalculator() {
                           href={COLA_SOURCE.rateLookupUrl}
                           target="_blank"
                           rel="noopener"
-                          className="text-blue-700 underline hover:text-blue-800"
+                          className="text-link underline hover:text-link-hover"
                         >
                           DTMO rate lookup
                         </a>
@@ -642,7 +643,7 @@ export function CompareCalculator() {
                 return (
                   <div key={label}>
                     <p className="text-xs text-zinc-500 mb-1">{label}</p>
-                    <p className={['text-lg font-bold tabular-nums', Math.abs(val) < 50 ? 'text-zinc-400' : isPos ? 'text-green-700' : 'text-red-700'].join(' ')}>
+                    <p className={['text-lg font-bold tabular-nums', Math.abs(val) < 50 ? 'text-zinc-400' : isPos ? 'text-green-700' : 'text-down'].join(' ')}>
                       {val >= 0 ? '+' : ''}{fmt(val)}
                     </p>
                     <p className="text-xs text-zinc-400">{isPos ? `more at ${nameB}` : `more at ${nameA}`}</p>
@@ -718,7 +719,7 @@ export function CompareCalculator() {
                 >
                   <span className="text-xl flex-none">{icon}</span>
                   <div>
-                    <p className="text-sm font-semibold text-zinc-900 group-hover:text-red-700 transition-colors">
+                    <p className="text-sm font-semibold text-zinc-900 group-hover:text-link transition-colors">
                       {title}
                     </p>
                     <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">{desc}</p>

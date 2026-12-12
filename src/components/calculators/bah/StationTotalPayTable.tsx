@@ -65,7 +65,7 @@ const TotalPayRow = memo(function TotalPayRow({
     <tr
       data-grade={r.grade}
       aria-current={isSelected ? 'true' : undefined}
-      className={`${ROW} ${isSelected ? 'bg-red-50' : 'hover:bg-zinc-50'}`}
+      className={`${ROW} ${isSelected ? 'bg-slate-100' : 'hover:bg-zinc-50'}`}
     >
       <th scope="row" className="text-left text-zinc-700 font-medium">
         {r.grade}
@@ -101,7 +101,7 @@ const TotalPayRow = memo(function TotalPayRow({
               placement: 'station-total-table',
             })
           }
-          className="inline-block mt-1 sm:mt-0 sm:ml-3 text-xs font-medium text-red-700 underline"
+          className="inline-block mt-1 sm:mt-0 sm:ml-3 text-xs font-medium text-link underline hover:text-link-hover"
         >
           Your exact total →
         </Link>
@@ -214,15 +214,15 @@ export function StationTotalPayTable({ data, stationName, stationSlug, zip, sele
         <p>Not included: special pays, allowances like FSA or COLA, and taxes. Basic pay is taxable; BAH and BAS are excluded from federal taxable income. O-8 through O-10 are not shown.</p>
         <p>
           {'Sources: '}
-          <a href="https://www.dfas.mil/Military-Members/payentitlements/Pay-Tables/Basic-Pay/" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-700">
+          <a href="https://www.dfas.mil/Military-Members/payentitlements/Pay-Tables/Basic-Pay/" target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
             {`DFAS ${payYear} basic pay`}
           </a>
           {', '}
-          <a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-700">
+          <a href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/" target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
             {`DTMO ${bahYear} BAH`}
           </a>
           {', '}
-          <a href="https://www.dfas.mil/Military-Members/payentitlements/Pay-Tables/bas/" target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-700">
+          <a href="https://www.dfas.mil/Military-Members/payentitlements/Pay-Tables/bas/" target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
             DFAS BAS
           </a>
           .

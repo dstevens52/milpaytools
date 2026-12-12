@@ -148,7 +148,7 @@ function renderCopyLinks(text: string): ReactNode[] {
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     parts.push(
-      <Link key={m.index} href={m[2]} className="text-blue-700 underline hover:text-blue-800">
+      <Link key={m.index} href={m[2]} className="text-link underline hover:text-link-hover">
         {m[1]}
       </Link>
     );
@@ -466,7 +466,7 @@ export default async function RankPayPage({
           <p className="mt-3 text-sm">
             <TrackedLink
               href={`/pay/raise?grade=${gradeToParam(rank.grade)}`}
-              className="font-semibold text-red-700 hover:text-red-800 underline"
+              className="font-semibold text-link hover:text-link-hover underline"
               data-testid="pay-raise-link"
               fromPageType="pay-rank"
               toCalculator="pay-raise"
@@ -619,17 +619,17 @@ export default async function RankPayPage({
           )}
           <p className="text-sm text-zinc-700 leading-relaxed mt-3" data-testid="rank-key-dates">
             {`${rankKeyDatesLine()} `}
-            <Link href={KEY_DATES_HREF} className="font-medium text-red-700 hover:text-red-800 underline">
+            <Link href={KEY_DATES_HREF} className="font-medium text-link hover:text-link-hover underline">
               See the 2027 pay calendar →
             </Link>{' '}
-            <Link href={PAY_DATES_HREF} className="font-medium text-red-700 hover:text-red-800 underline">
+            <Link href={PAY_DATES_HREF} className="font-medium text-link hover:text-link-hover underline">
               All 2027 paydays →
             </Link>
           </p>
           <p className="mt-3 text-sm">
             <TrackedLink
               href={`/pay/raise?grade=${gradeToParam(rank.grade)}`}
-              className="font-semibold text-red-700 hover:text-red-800 underline"
+              className="font-semibold text-link hover:text-link-hover underline"
               fromPageType="pay-rank"
               toCalculator="pay-raise"
               grade={rank.grade}
@@ -687,7 +687,7 @@ export default async function RankPayPage({
           <div className="flex flex-col sm:flex-row gap-3 mt-4">
             <Link
               href="/calculators/total-compensation"
-              className="inline-flex items-center gap-2 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
             >
               Run your own numbers →
             </Link>
@@ -725,7 +725,7 @@ export default async function RankPayPage({
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed">
               {`The full ${priorEnlisted.grade} progression is in the `}
-              <Link href="/pay" className="text-blue-700 underline hover:text-blue-800">
+              <Link href="/pay" className="text-link underline hover:text-link-hover">
                 2026 pay charts
               </Link>
               .
@@ -773,26 +773,26 @@ export default async function RankPayPage({
           </p>
           <ul className="space-y-2 text-sm">
             <li>
-              <Link href="/calculators/total-compensation" className="text-blue-700 underline hover:text-blue-800">
+              <Link href="/calculators/total-compensation" className="text-link underline hover:text-link-hover">
                 Total Compensation Calculator
               </Link>{' '}
               <span className="text-zinc-500">— your full package with your actual BAH and TSP match</span>
             </li>
             <li>
-              <Link href="/pay" className="text-blue-700 underline hover:text-blue-800">
+              <Link href="/pay" className="text-link underline hover:text-link-hover">
                 2026 Military Pay Charts
               </Link>{' '}
               <span className="text-zinc-500">— interactive tables for every grade and year of service</span>
             </li>
             <li>
-              <Link href="/bah" className="text-blue-700 underline hover:text-blue-800">
+              <Link href="/bah" className="text-link underline hover:text-link-hover">
                 BAH Calculator
               </Link>{' '}
               <span className="text-zinc-500">{`— ${BAH_YEAR} rates for all ${BAH_ZIP_COUNT.toLocaleString('en-US')} ZIP codes`}</span>
             </li>
             {rank.deepDivePost && (
               <li>
-                <Link href={`/blog/${rank.deepDivePost.slug}`} className="text-blue-700 underline hover:text-blue-800">
+                <Link href={`/blog/${rank.deepDivePost.slug}`} className="text-link underline hover:text-link-hover">
                   {rank.deepDivePost.title}
                 </Link>{' '}
                 <span className="text-zinc-500">— the full deep dive</span>
@@ -800,7 +800,7 @@ export default async function RankPayPage({
             )}
             {rank.exampleStations.map((s) => (
               <li key={s.slug}>
-                <Link href={`/bah/${s.slug}`} className="text-blue-700 underline hover:text-blue-800">
+                <Link href={`/bah/${s.slug}`} className="text-link underline hover:text-link-hover">
                   {`${s.name} BAH rates`}
                 </Link>{' '}
                 <span className="text-zinc-500">
@@ -821,7 +821,7 @@ export default async function RankPayPage({
               href="https://militarypay.defense.gov/Pay/Military-Pay-Charts/"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="text-link underline hover:text-link-hover"
             >
               2026 DFAS military pay tables
             </a>
@@ -830,7 +830,7 @@ export default async function RankPayPage({
               href="https://mypay.dfas.mil"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline"
+              className="text-link underline hover:text-link-hover"
             >
               myPay
             </a>

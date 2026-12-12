@@ -134,7 +134,7 @@ test.describe('VA entitlement calculator', () => {
     await cta.click();
     await expect(page).toHaveURL(/\/calculators\/va-loan\?price=700000&down=20000&firstUse=no&fee=comp$/);
     const use = page.getByRole('group', { name: 'VA loan use' });
-    await expect(use.getByRole('button', { name: 'Subsequent use' })).toHaveClass(/bg-red-700/);
+    await expect(use.getByRole('button', { name: 'Subsequent use' })).toHaveClass(/bg-selected/);
     await expect(page.getByTestId('vl-funding-fee')).toContainText('$0 — Waived');
   });
 

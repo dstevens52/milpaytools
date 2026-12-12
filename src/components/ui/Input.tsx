@@ -18,14 +18,14 @@ export function Input({ label, error, hint, id, className = '', ...props }: Inpu
         className={[
           'rounded-md border px-3 py-2 text-base text-zinc-900 bg-white',
           'placeholder:text-zinc-400',
-          'focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-transparent',
+          'focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent',
           error ? 'border-red-500' : 'border-zinc-300',
           className,
         ].join(' ')}
         {...props}
       />
       {hint && !error && <p className="text-xs text-zinc-500">{hint}</p>}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-down">{error}</p>}
     </div>
   );
 }

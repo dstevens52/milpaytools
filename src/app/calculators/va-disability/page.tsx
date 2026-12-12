@@ -123,7 +123,7 @@ export default function VADisabilityPage() {
           <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 leading-tight">
             VA Disability Combined Rating Calculator
           </h1>
-          <p className="text-red-700 font-semibold mt-1.5 mb-3 md:mb-0 text-sm sm:text-base leading-snug">
+          <p className="text-brand font-semibold mt-1.5 mb-3 md:mb-0 text-sm sm:text-base leading-snug">
             Stop guessing your VA combined rating.
           </p>
           <p className="hidden md:block text-zinc-600 mt-1 text-sm leading-relaxed max-w-2xl mb-3">
@@ -233,7 +233,7 @@ export default function VADisabilityPage() {
             <p className="text-zinc-600 text-sm leading-relaxed mt-3">
               For a full walkthrough with more worked examples — including 10%+10%, 70%+50%,
               and multi-condition cases — see{' '}
-              <a href="/blog/va-disability-math-explained" className="text-blue-700 underline">
+              <a href="/blog/va-disability-math-explained" className="text-link hover:text-link-hover underline">
                 VA Disability Math Explained →
               </a>
               .
@@ -278,7 +278,7 @@ export default function VADisabilityPage() {
                 { pct: '100%', text: 'Maximum schedular rating — highest compensation tier, P&T status if permanent' },
               ].map(({ pct, text }) => (
                 <div key={pct} className="flex gap-3">
-                  <span className="shrink-0 font-mono font-bold text-red-700 text-sm w-14">{pct}</span>
+                  <span className="shrink-0 font-mono font-bold text-zinc-900 text-sm w-14">{pct}</span>
                   <p className="text-sm text-zinc-600">{text}</p>
                 </div>
               ))}
@@ -357,7 +357,7 @@ export default function VADisabilityPage() {
         {/* ── Current-year reference rate table (lib-rendered) ──────────────────── */}
         <div>
           <p className="text-sm text-zinc-700 mb-3" data-testid="va-rates-page-link">
-            <Link href="/va-disability-rates" className="font-semibold text-red-700 underline hover:text-red-800">
+            <Link href="/va-disability-rates" className="font-semibold text-link underline hover:text-link-hover">
               {vaRatesPageLinkText()}
             </Link>
           </p>
@@ -373,11 +373,11 @@ export default function VADisabilityPage() {
               <p>{ratesNotice.body}</p>
               <p className="mt-1 text-xs">
                 Sources:{' '}
-                <a href={VA_RATES_2027_STATUS.billUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={VA_RATES_2027_STATUS.billUrl} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   {VA_RATES_2027_STATUS.billCitation} on Congress.gov
                 </a>
                 {' · '}
-                <a href={VA_RATES_2027_STATUS.vaTableUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={VA_RATES_2027_STATUS.vaTableUrl} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   VA.gov compensation rates
                 </a>
               </p>
@@ -401,7 +401,7 @@ export default function VADisabilityPage() {
               <tbody>
                 {rateRows.map((row) => (
                   <tr key={row.rating} className="border-t border-zinc-100">
-                    <td className="px-4 py-2.5 font-mono font-semibold text-red-700">{row.rating}%</td>
+                    <td className="px-4 py-2.5 font-mono font-semibold text-zinc-900">{row.rating}%</td>
                     <td className="px-4 py-2.5 text-right text-zinc-700 tabular-nums">{formatCurrency(row.alone, true)}</td>
                     <td className="px-4 py-2.5 text-right text-zinc-700 tabular-nums">{formatCurrency(row.spouse, true)}</td>
                     <td className="px-4 py-2.5 text-right text-zinc-700 tabular-nums">{formatCurrency(row.spouseChild, true)}</td>
@@ -437,7 +437,7 @@ export default function VADisabilityPage() {
             href="https://www.va.gov/disability/compensation-rates/veteran-rates/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-700 underline"
+            className="text-link hover:text-link-hover underline"
           >
             VA.gov {YEAR} compensation rates
           </a>{' '}
@@ -455,7 +455,7 @@ export default function VADisabilityPage() {
               href="https://www.va.gov/disability/compensation-rates/veteran-rates/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 underline"
+              className="text-link hover:text-link-hover underline"
             >
               {YEAR} VA compensation rates
             </a>{' '}
@@ -467,7 +467,7 @@ export default function VADisabilityPage() {
               href="https://www.va.gov/ogc/apps/accreditation/index.asp"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 underline"
+              className="text-link hover:text-link-hover underline"
             >
               accredited VSO or attorney
             </a>

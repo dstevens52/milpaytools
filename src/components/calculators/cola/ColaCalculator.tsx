@@ -69,7 +69,7 @@ export function ColaCalculator() {
       href={`#${COLA_AREA_TABLE_ID}`}
       onClick={showAreaTable}
       data-testid="cola-area-list-link"
-      className="font-medium text-blue-700 underline hover:text-blue-800"
+      className="font-medium text-link underline hover:text-link-hover"
     >
       {label}
     </a>
@@ -85,7 +85,7 @@ export function ColaCalculator() {
         <h2 className="text-lg font-semibold text-zinc-900 mb-2">CONUS COLA Lookup</h2>
         <p className="text-sm text-zinc-600 mb-5" data-testid="cola-overseas-line">
           {COLA_OVERSEAS_LINE.text}{' '}
-          <Link href={COLA_OVERSEAS_LINE.href} className="font-medium text-blue-700 underline hover:text-blue-800">
+          <Link href={COLA_OVERSEAS_LINE.href} className="font-medium text-link underline hover:text-link-hover">
             {COLA_OVERSEAS_LINE.linkLabel}
           </Link>
         </p>
@@ -137,7 +137,7 @@ export function ColaCalculator() {
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed">
               BAH still applies at every CONUS duty station.{' '}
-              <Link href="/bah" className="text-blue-700 underline hover:text-blue-800">
+              <Link href="/bah" className="text-link underline hover:text-link-hover">
                 Look up your BAH for this ZIP →
               </Link>
             </p>
@@ -150,7 +150,7 @@ export function ColaCalculator() {
               <h3 className="font-bold text-zinc-900 text-lg mb-3">
                 {result.dtmoName} is a 2026 CONUS COLA area
               </h3>
-              <p className="text-2xl sm:text-3xl font-bold text-red-700 tabular-nums mb-3" data-testid="cola-result-index">
+              <p className="text-2xl sm:text-3xl font-bold text-zinc-900 tabular-nums mb-3" data-testid="cola-result-index">
                 Official 2026 COLA index: {result.index}%
               </p>
               <p className="text-sm text-zinc-600 leading-relaxed mb-5">
@@ -162,7 +162,7 @@ export function ColaCalculator() {
                 target="_blank"
                 rel="noopener"
                 data-testid="cola-dtmo-rate-lookup"
-                className="inline-flex items-center gap-2 rounded-md bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 transition-colors"
+                className="inline-flex items-center gap-2 rounded-md bg-action px-4 py-2 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
               >
                 Get your exact amount from DTMO&apos;s official rate lookup →
               </a>
@@ -187,11 +187,11 @@ export function ColaCalculator() {
               href={`/bah/${station.slug}`}
               className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-lg border border-zinc-200 bg-white py-3 pl-5 pr-4 text-sm shadow-sm hover:border-zinc-300 hover:shadow transition-all"
             >
-              <span className="absolute inset-y-0 left-0 w-[3px] bg-red-600" />
+              <span className="absolute inset-y-0 left-0 w-[3px] bg-brand" />
               <span className="text-zinc-800">
                 <strong>{station.name}</strong>{' '}housing guide — local rents, neighborhoods &amp; BAH analysis
               </span>
-              <span className="flex-none text-red-600">→</span>
+              <span className="flex-none text-link">→</span>
             </Link>
           </div>
         )}

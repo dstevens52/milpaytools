@@ -161,7 +161,7 @@ export default function VARefinancePage() {
               </p>
               <div className="flex items-baseline gap-4 min-w-0 flex-1">
                 <span className="text-[12px] text-zinc-500 whitespace-nowrap">Monthly savings <span className="font-semibold text-zinc-700" data-testid="vr-hero-savings">{usd(EX_SAVINGS)}</span></span>
-                <span className="text-[12px] text-zinc-500 whitespace-nowrap">Months to recover closing costs <span className="font-semibold text-red-700 text-[16px] font-extrabold" data-testid="vr-hero-months">{months(EX_MONTHS)}</span></span>
+                <span className="text-[12px] text-zinc-500 whitespace-nowrap">Months to recover closing costs <span className="font-semibold text-zinc-900 text-[16px] font-extrabold" data-testid="vr-hero-months">{months(EX_MONTHS)}</span></span>
                 <span className="text-[12px] text-zinc-500 whitespace-nowrap">Over the full term <span className="font-semibold text-zinc-700" data-testid="vr-hero-full-term">{EX_DIFF}</span></span>
               </div>
             </div>
@@ -185,54 +185,54 @@ export default function VARefinancePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Link
             href="/calculators/va-loan"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Estimate a VA purchase payment
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               Buying instead of refinancing? Estimate your VA loan payment with the funding fee and a comparison with your BAH.
             </p>
-            <span className="text-sm font-medium text-red-700">Open VA loan calculator →</span>
+            <span className="text-sm font-medium text-link">Open VA loan calculator →</span>
           </Link>
 
           <Link
             href="/calculators/va-disability"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Check your VA disability rating
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               Borrowers who receive VA disability compensation, or are eligible for it, don&apos;t pay the funding fee. The exemption follows compensation, not a rating number. See how your ratings combine and the compensation that goes with the result.
             </p>
-            <span className="text-sm font-medium text-red-700">Calculate combined VA rating →</span>
+            <span className="text-sm font-medium text-link">Calculate combined VA rating →</span>
           </Link>
 
           <Link
             href="/guides/va-home-loans"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               VA Home Loans Guide
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               Understand the full VA loan benefit — eligibility, funding fee, IRRRL, entitlement, and when VA may or may not be the best option.
             </p>
-            <span className="text-sm font-medium text-red-700">Read the guide →</span>
+            <span className="text-sm font-medium text-link">Read the guide →</span>
           </Link>
 
           <Link
             href="/bah"
-            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-red-200 hover:shadow-md transition-all"
+            className="group block rounded-lg border border-zinc-200 bg-white p-5 shadow-sm hover:border-zinc-300 hover:shadow-md transition-all"
           >
-            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-red-700 transition-colors">
+            <p className="font-semibold text-zinc-900 mb-2 group-hover:text-link transition-colors">
               Look up your BAH rate
             </p>
             <p className="text-sm text-zinc-600 leading-relaxed mb-4">
               See your 2026 housing allowance by duty station and rank. BAH is counted as income for VA loan qualification.
             </p>
-            <span className="text-sm font-medium text-red-700">Look up BAH rates →</span>
+            <span className="text-sm font-medium text-link">Look up BAH rates →</span>
           </Link>
         </div>
       </section>

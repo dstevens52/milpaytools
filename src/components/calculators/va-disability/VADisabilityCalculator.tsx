@@ -23,6 +23,7 @@ import { VADisabilityUnlocks } from './VADisabilityUnlocks';
 import { SaveOrShareResults } from '@/components/calculators/shared/SaveOrShareResults';
 import { InfoTip } from '@/components/calculators/shared/InfoTip';
 import { vaRatesShortStatus } from '@/lib/calculations/vaRatesStatus';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 
@@ -62,7 +63,7 @@ function stepBg(type: CalculationStep['type']): string {
   if (type === 'bilateral-factor') return 'bg-blue-100 border-blue-200 font-medium text-blue-900';
   if (type === 'bilateral-exception') return 'bg-amber-50 border-amber-200 font-medium text-amber-900';
   if (type === 'result') return 'bg-zinc-100 border-zinc-300 font-semibold text-zinc-900';
-  if (type === 'round') return 'bg-red-50 border-red-200 font-bold text-red-800';
+  if (type === 'round') return 'bg-slate-100 border-slate-200 font-bold text-zinc-900';
   if (type === 'init') return 'bg-zinc-50 border-zinc-200 text-zinc-600';
   if (type === 'sort') return 'bg-zinc-50 border-zinc-200 text-zinc-600 italic';
   return 'bg-white border-zinc-200 text-zinc-700';
@@ -281,7 +282,7 @@ export function VADisabilityCalculator() {
                   className="flex items-center justify-between gap-3 bg-zinc-50 border border-zinc-200 rounded-lg px-3 py-2"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-lg font-bold text-red-700 tabular-nums w-12 shrink-0">
+                    <span className="text-lg font-bold text-zinc-900 tabular-nums w-12 shrink-0">
                       {d.rating}%
                     </span>
                     <div className="min-w-0">
@@ -331,8 +332,8 @@ export function VADisabilityCalculator() {
                     className={[
                       'px-2.5 py-1 rounded text-sm font-medium border transition-colors',
                       newRating === r
-                        ? 'bg-red-700 text-white border-red-700'
-                        : 'bg-white text-zinc-700 border-zinc-300 hover:border-zinc-400',
+                        ? TOGGLE.selected
+                        : TOGGLE.unselected,
                     ].join(' ')}
                   >
                     {r}%
@@ -362,7 +363,7 @@ export function VADisabilityCalculator() {
             type="button"
             aria-disabled={inert}
             onClick={addDisability}
-            className="px-4 py-2 bg-red-700 text-white text-sm font-semibold rounded-md hover:bg-red-800 transition-colors"
+            className="px-4 py-2 bg-white border border-zinc-300 text-zinc-900 text-sm font-semibold rounded-md hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
           >
             + Add Rating
           </button>
@@ -392,8 +393,8 @@ export function VADisabilityCalculator() {
                       'px-4 py-2 text-sm font-medium transition-colors',
                       val ? 'border-l border-zinc-300' : '',
                       deps.hasSpouse === val
-                        ? 'bg-red-700 text-white'
-                        : 'bg-white text-zinc-600 hover:bg-zinc-50',
+                        ? TOGGLE.selected
+                        : TOGGLE.unselected,
                     ].join(' ')}
                   >
                     {val ? 'Yes' : 'No'}
@@ -406,7 +407,7 @@ export function VADisabilityCalculator() {
                     type="checkbox"
                     checked={!!deps.spouseAidAttendance}
                     onChange={(e) => updateDeps({ spouseAidAttendance: e.target.checked })}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-red-700"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-selected"
                   />
                   <span>
                     Spouse receives Aid &amp; Attendance
@@ -480,7 +481,7 @@ export function VADisabilityCalculator() {
                 <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-1">
                   Combined Rating
                 </p>
-                <p className="text-6xl font-black text-red-700 tabular-nums leading-none">
+                <p className="text-6xl font-black text-zinc-900 tabular-nums leading-none">
                   {result.rounded}
                   <span className="text-2xl font-bold ml-1">%</span>
                 </p>

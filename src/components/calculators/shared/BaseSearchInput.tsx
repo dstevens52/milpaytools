@@ -216,8 +216,8 @@ export function BaseSearchInput({
           'w-full rounded-md border bg-white px-3 py-2 text-sm text-zinc-900',
           'placeholder:text-zinc-400 focus:outline-none focus:ring-1 transition-colors',
           hasError
-            ? 'border-red-400 focus:ring-red-400 focus:border-red-400'
-            : 'border-zinc-300 focus:ring-red-600 focus:border-red-600',
+            ? 'border-red-400 focus:ring-focus focus:border-focus'
+            : 'border-zinc-300 focus:ring-focus focus:border-focus',
         ].join(' ')}
       />
 
@@ -242,12 +242,12 @@ export function BaseSearchInput({
                   href={l.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-blue-700 underline hover:text-blue-800"
+                  className="font-medium text-link underline hover:text-link-hover"
                 >
                   {l.label}
                 </a>
               ) : (
-                <Link key={l.href} href={l.href} className="font-medium text-blue-700 underline hover:text-blue-800">
+                <Link key={l.href} href={l.href} className="font-medium text-link underline hover:text-link-hover">
                   {l.label}
                 </Link>
               ),
@@ -261,7 +261,7 @@ export function BaseSearchInput({
         <p className="text-xs text-zinc-400 mt-1">{feedback.msg}</p>
       )}
       {!note && feedback.kind === 'error' && (
-        <p className="text-xs text-red-600 mt-1">{feedback.msg}</p>
+        <p className="text-xs text-down mt-1">{feedback.msg}</p>
       )}
       {feedback.kind === 'location' && !showDropdown && (
         <p className="text-xs text-zinc-500 mt-1">{feedback.msg}</p>
@@ -292,7 +292,7 @@ export function BaseSearchInput({
                   'min-h-[52px] transition-colors', // 52px ≥ 44px touch target
                   i > 0 ? 'border-t border-zinc-100' : '',
                   i === highlighted
-                    ? 'bg-red-50'
+                    ? 'bg-slate-100'
                     : 'hover:bg-zinc-50 active:bg-zinc-100',
                 ].join(' ')}
               >

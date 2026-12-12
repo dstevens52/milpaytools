@@ -505,6 +505,6 @@ test.describe('Total compensation — URL precedence and analytics (build 1c)', 
     expect(await events('calculation_run')).toEqual([]);
 
     await withDeps.click(); // works once hydrated
-    await expect(withDeps).toHaveClass(/bg-red-700/);
+    await expect(withDeps).toHaveClass(/bg-selected/);
   });
 });

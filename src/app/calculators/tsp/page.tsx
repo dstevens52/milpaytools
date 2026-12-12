@@ -153,7 +153,7 @@ export default function TSPPage() {
             </p>
             <div className="flex-1 min-w-0" />
             <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">
-              Projected at 65: <span className="font-semibold text-red-700" data-testid="sample-output-balance">{sampleFmt(sampleBarProjection.finalBalance)}</span>
+              Projected at 65: <span className="font-semibold text-zinc-900" data-testid="sample-output-balance">{sampleFmt(sampleBarProjection.finalBalance)}</span>
             </p>
           </div>
         </div>
@@ -274,11 +274,11 @@ export default function TSPPage() {
             </p>
             <p className="text-xs text-zinc-400 mt-2">
               Limits are set by the IRS. Sources:{' '}
-              <a href="https://www.tsp.gov/making-contributions/contribution-limits/" target="_blank" rel="noopener noreferrer" className="underline">TSP.gov</a>
+              <a href="https://www.tsp.gov/making-contributions/contribution-limits/" target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">TSP.gov</a>
               {', '}
-              <a href="https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-401k-and-profit-sharing-plan-contribution-limits" target="_blank" rel="noopener noreferrer" className="underline">IRS.gov</a>
+              <a href="https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-401k-and-profit-sharing-plan-contribution-limits" target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">IRS.gov</a>
               {' '}and, for 2027,{' '}
-              <a href={TSP_LIMITS_2027_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline">{TSP_LIMITS_2027_NOTICE}</a>.
+              <a href={TSP_LIMITS_2027_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">{TSP_LIMITS_2027_NOTICE}</a>.
             </p>
           </div>
 
@@ -360,7 +360,7 @@ export default function TSPPage() {
               href="https://www.tsp.gov"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 underline"
+              className="text-link hover:text-link-hover underline"
             >
               Visit TSP.gov
             </a>{' '}
@@ -370,7 +370,7 @@ export default function TSPPage() {
               href="https://www.tsp.gov/making-contributions/contribution-limits/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-700 underline"
+              className="text-link hover:text-link-hover underline"
             >
               TSP.gov
             </a>{' '}

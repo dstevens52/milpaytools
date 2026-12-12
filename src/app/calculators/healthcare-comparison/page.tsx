@@ -136,7 +136,7 @@ export default function HealthcareComparisonPage() {
             <p className="text-[11px] text-zinc-400 whitespace-nowrap flex-none">
               TRICARE: <span className="font-semibold text-zinc-700">$0/yr</span>
               <span className="mx-1.5 text-zinc-300">&rarr;</span>
-              Employer silver: <span className="font-semibold text-red-700">$8,640/yr</span>
+              Employer silver: <span className="font-semibold text-zinc-900">$8,640/yr</span>
             </p>
           </div>
         </div>

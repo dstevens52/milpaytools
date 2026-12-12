@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { TOGGLE } from '@/lib/colorRule';
 
 type PostMeta = {
   slug: string;
@@ -104,7 +105,7 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
             onChange={(e) => setRawQuery(e.target.value)}
             placeholder="Search posts..."
             aria-label="Search blog posts"
-            className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-9 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 transition-colors"
+            className="w-full rounded-md border border-zinc-200 bg-white pl-9 pr-9 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus transition-colors"
           />
           {rawQuery && (
             <button
@@ -140,12 +141,12 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
                 onClick={() => setActiveLabel(label)}
                 className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-colors flex-shrink-0 ${
                   isActive
-                    ? 'bg-red-700 text-white'
+                    ? TOGGLE.selected
                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
                 }`}
               >
                 {label}{' '}
-                <span className={`text-xs ml-0.5 ${isActive ? 'text-red-200' : 'text-zinc-400'}`}>
+                <span className={`text-xs ml-0.5 ${isActive ? 'text-slate-300' : 'text-zinc-400'}`}>
                   ({count})
                 </span>
               </button>
@@ -168,7 +169,7 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
           <button
             type="button"
             onClick={clearSearch}
-            className="text-sm font-medium text-red-700 hover:text-red-800 transition-colors"
+      className="text-sm font-medium text-link underline hover:text-link-hover transition-colors"
           >
             Clear search →
           </button>
@@ -193,7 +194,7 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
                 <h2 className="text-xl font-semibold text-zinc-900 mb-2 leading-snug">
                   <Link
                     href={`/blog/${post.slug}`}
-                    className="hover:text-red-700 transition-colors"
+                    className="hover:text-link transition-colors"
                   >
                     {post.title}
                   </Link>
@@ -201,7 +202,7 @@ export function BlogFilters({ posts }: { posts: PostMeta[] }) {
                 <p className="text-zinc-600 text-sm leading-relaxed mb-3">{post.description}</p>
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="text-sm font-medium text-red-700 hover:text-red-800 transition-colors"
+         className="text-sm font-medium text-link underline hover:text-link-hover transition-colors"
                 >
                   Read article →
                 </Link>

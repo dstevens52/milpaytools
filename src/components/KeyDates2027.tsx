@@ -63,10 +63,10 @@ export function KeyDates2027({
           ))}
         </ul>
         <p className="text-sm mt-2 flex flex-wrap gap-x-4 gap-y-1">
-          <Link href={KEY_DATES_HREF} className="font-medium text-red-700 hover:text-red-800 underline">
+          <Link href={KEY_DATES_HREF} className="font-medium text-link hover:text-link-hover underline">
             See every 2027 key date →
           </Link>
-          <Link href={PAY_DATES_HREF} className="font-medium text-red-700 hover:text-red-800 underline">
+          <Link href={PAY_DATES_HREF} className="font-medium text-link hover:text-link-hover underline">
             All 2027 paydays →
           </Link>
         </p>
@@ -90,7 +90,7 @@ export function KeyDates2027({
             <p className="text-sm text-zinc-600 leading-relaxed mt-1">{e.body}</p>
             {e.link && (
               <p className="text-sm mt-1">
-                <Link href={e.link.href} className="font-medium text-red-700 hover:text-red-800 underline">
+                <Link href={e.link.href} className="font-medium text-link hover:text-link-hover underline">
                   {e.link.label}
                 </Link>
               </p>
@@ -105,7 +105,7 @@ export function KeyDates2027({
         Sources:{' '}
         {sources.map((s, i) => (
           <span key={s.url}>
-            <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-700">
+            <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
               {s.name}
             </a>
             {i < sources.length - 1 ? '; ' : '.'}

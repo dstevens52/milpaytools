@@ -30,7 +30,7 @@ export function AuthorBio({ date }: { date?: string }) {
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
           {reviewed && <span className="text-xs text-zinc-400">Updated {reviewed}</span>}
-          <Link href="/about" className="text-xs font-medium text-red-700 hover:text-red-800 transition-colors">
+     <Link href="/about" className="text-xs font-medium text-link underline hover:text-link-hover transition-colors">
             About MilPayTools →
           </Link>
         </div>

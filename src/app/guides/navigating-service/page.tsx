@@ -54,7 +54,6 @@ const SITUATION_CARDS = [
       band: 'linear-gradient(135deg,#dbeafe 0%,#bfdbfe 100%)',
       borderColor: '#bfdbfe',
       category: '#1d4ed8',
-      ctaBg: '#1d4ed8',
     },
   },
   {
@@ -70,7 +69,6 @@ const SITUATION_CARDS = [
       band: 'linear-gradient(135deg,#fef3c7 0%,#fde68a 100%)',
       borderColor: '#fde68a',
       category: '#b45309',
-      ctaBg: '#b45309',
     },
   },
   {
@@ -86,7 +84,6 @@ const SITUATION_CARDS = [
       band: 'linear-gradient(135deg,#f3e8ff 0%,#e9d5ff 100%)',
       borderColor: '#e9d5ff',
       category: '#7c3aed',
-      ctaBg: '#7c3aed',
     },
   },
 ] as const;
@@ -132,7 +129,7 @@ export default function NavigatingServicePage() {
             {/* Headline */}
             <h1 className="text-[32px] sm:text-[42px] font-extrabold leading-tight tracking-tight text-zinc-900 mb-3">
               Navigating Service: Make every{' '}
-              <span className="text-red-700">PCS, deployment, and duty station</span>{' '}
+              <span className="text-brand">PCS, deployment, and duty station</span>{' '}
               work for your finances.
             </h1>
 
@@ -147,7 +144,7 @@ export default function NavigatingServicePage() {
             {/* Primary CTA */}
             <Link
               href="/calculators/compare"
-              className="inline-flex items-center gap-2 rounded-md bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-md bg-action px-5 py-2.5 text-sm font-semibold text-white hover:bg-action-hover transition-colors"
             >
               Compare Your PCS Move
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -163,7 +160,7 @@ export default function NavigatingServicePage() {
               <p className="text-[11px] text-zinc-400 font-medium">{EX.label}</p>
               <Link
                 href="/calculators/compare"
-                className="text-[11px] font-semibold text-red-700 hover:text-red-800 flex-none"
+        className="text-[11px] font-semibold text-link underline hover:text-link-hover flex-none"
               >
                 Compare stations →
               </Link>
@@ -284,11 +281,10 @@ export default function NavigatingServicePage() {
                   {/* Spacer pushes CTAs to bottom */}
                   <div className="flex-1" />
 
-                  {/* Primary CTA */}
+                  {/* Card CTA: secondary (color rule; the page's one action is in the hero) */}
                   <Link
                     href={card.cta.href}
-                    className="flex items-center justify-center gap-2 w-full rounded-xl py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity mb-3"
-                    style={{ background: card.theme.ctaBg }}
+                    className="flex items-center justify-center gap-2 w-full rounded-xl py-2.5 text-sm font-semibold bg-white border border-zinc-300 text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors mb-3"
                   >
                     {card.cta.label}
                     <svg className="w-3.5 h-3.5 flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

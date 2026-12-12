@@ -27,7 +27,7 @@ export function BaseNames({ stations, area, marked = false }: { stations: ShownS
       {stations.list.map((s, i) => (
         <Fragment key={s.slug}>
           {i > 0 && ', '}
-          <Link href={`/bah/${s.slug}`} className="text-blue-700 underline hover:text-blue-800">
+          <Link href={`/bah/${s.slug}`} className="text-link underline hover:text-link-hover">
             {s.name}
           </Link>
         </Fragment>

@@ -131,14 +131,14 @@ function Row({
     <div
       className={[
         'flex items-baseline justify-between gap-3 py-2',
-        highlight ? 'border-t-2 border-red-700 mt-1 pt-3' : 'border-t border-zinc-100',
+        highlight ? 'border-t-2 border-zinc-900 mt-1 pt-3' : 'border-t border-zinc-100',
       ].join(' ')}
     >
       <div className="min-w-0 flex-1">
         <span
           className={[
             'text-sm',
-            highlight ? 'font-semibold text-red-700' : dim ? 'text-zinc-400' : 'text-zinc-700',
+            highlight ? 'font-semibold text-zinc-900' : dim ? 'text-zinc-400' : 'text-zinc-700',
           ].join(' ')}
         >
           {label}
@@ -148,7 +148,7 @@ function Row({
       <span
         className={[
           'font-mono tabular-nums text-right flex-none text-sm',
-          highlight ? 'font-bold text-red-700 text-base' : dim ? 'text-zinc-400' : 'text-zinc-800',
+          highlight ? 'font-bold text-zinc-900 text-base' : dim ? 'text-zinc-400' : 'text-zinc-800',
         ].join(' ')}
       >
         {value}
@@ -299,7 +299,7 @@ export function GuardReserveCalculator() {
                     id="gr-rank"
                     value={rank}
                     onChange={(e) => setRank(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   >
                     {GRADE_GROUPS.map((g) => (
                       <optgroup key={g.label} label={g.label}>
@@ -321,7 +321,7 @@ export function GuardReserveCalculator() {
                     max={40}
                     value={yearsOfService}
                     onChange={(e) => setYearsOfService(Math.max(0, Math.min(40, parseInt(e.target.value) || 0)))}
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   />
                 </div>
 
@@ -342,7 +342,7 @@ export function GuardReserveCalculator() {
                     max={52}
                     value={weekendsPerYear}
                     onChange={(e) => setWeekendsPerYear(Math.max(0, Math.min(52, parseInt(e.target.value) || 0)))}
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   />
                   <p className="text-xs text-zinc-400 mt-1">Standard assumption: 12/year — varies by unit</p>
                 </div>
@@ -353,7 +353,7 @@ export function GuardReserveCalculator() {
                     id="gr-muta"
                     value={periodsPerWeekend}
                     onChange={(e) => setPeriodsPerWeekend(Number(e.target.value) as 4 | 6 | 8)}
-                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   >
                     {MUTA_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
@@ -371,7 +371,7 @@ export function GuardReserveCalculator() {
                     max={365}
                     value={atDays}
                     onChange={(e) => setAtDays(Math.max(0, Math.min(365, parseInt(e.target.value) || 0)))}
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   />
                   <p className="text-xs text-zinc-400 mt-1">Standard assumption: 15 days/year — varies by unit</p>
                 </div>
@@ -385,7 +385,7 @@ export function GuardReserveCalculator() {
                     max={365}
                     value={additionalDays}
                     onChange={(e) => setAdditionalDays(Math.max(0, Math.min(365, parseInt(e.target.value) || 0)))}
-                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-700"
+                    className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-focus"
                   />
                   <p className="text-xs text-zinc-400 mt-1">RMPs, AFTPs, schools, ADOS, etc.</p>
                 </div>
@@ -414,7 +414,7 @@ export function GuardReserveCalculator() {
                       key={val}
                       className={[
                         'flex items-center gap-3 rounded-md border p-3 cursor-pointer transition-colors',
-                        trsPlan === val ? 'border-red-700 bg-red-50' : 'border-zinc-200 bg-white hover:border-zinc-300',
+                        trsPlan === val ? 'border-selected bg-slate-50' : 'border-zinc-200 bg-white hover:border-zinc-300',
                       ].join(' ')}
                     >
                       <input
@@ -423,7 +423,7 @@ export function GuardReserveCalculator() {
                         value={val}
                         checked={trsPlan === val}
                         onChange={() => setTrsPlan(val)}
-                        className="accent-red-700 flex-none"
+                        className="accent-selected flex-none"
                       />
                       <span className="text-sm text-zinc-800">{label}</span>
                     </label>
@@ -444,7 +444,7 @@ export function GuardReserveCalculator() {
                     onClick={() => setBrsEnrolled(!brsEnrolled)}
                     className={[
                       'relative inline-flex h-6 w-11 rounded-full transition-colors focus:outline-none',
-                      brsEnrolled ? 'bg-red-700' : 'bg-zinc-300',
+                      brsEnrolled ? 'bg-selected' : 'bg-zinc-300',
                     ].join(' ')}
                   >
                     <span
@@ -466,7 +466,7 @@ export function GuardReserveCalculator() {
                         max={100}
                         value={tspContribPct}
                         onChange={(e) => setTspContribPct(Number(e.target.value))}
-                        className="flex-1 accent-red-700"
+                        className="flex-1 accent-selected"
                       />
                       <span className="text-sm font-mono tabular-nums w-10 text-right">{tspContribPct}%</span>
                     </div>
@@ -493,22 +493,22 @@ export function GuardReserveCalculator() {
           <>
 
           {/* Hero banner */}
-          <div className="rounded-lg bg-red-700 p-5 text-white">
-            <p className="text-sm font-medium text-red-200 mb-1">Total annual Guard/Reserve value</p>
+          <div className="rounded-lg bg-white border border-zinc-200 p-5 text-zinc-900">
+            <p className="text-sm font-medium text-zinc-500 mb-1">Total annual Guard/Reserve value</p>
             <p className="text-4xl font-black tabular-nums" data-testid="gr-total-value">{fmt(output.totalValue)}</p>
             <div className="mt-3 space-y-1 text-sm">
-              <div className="flex justify-between text-red-100">
+              <div className="flex justify-between text-zinc-600">
                 <span>Military pay (drill + AT + duty, incl. BAS)</span>
                 <span className="font-semibold tabular-nums">{fmt(output.totalMilitaryPay)}</span>
               </div>
               {output.brs.totalGovContrib > 0 && (
-                <div className="flex justify-between text-red-200">
+                <div className="flex justify-between text-zinc-500">
                   <span>Gov TSP contributions (BRS)</span>
                   <span className="tabular-nums">{fmt(output.brs.totalGovContrib)}</span>
                 </div>
               )}
             </div>
-            <div className="mt-2 pt-2 border-t border-red-600 flex flex-wrap gap-4 text-xs text-red-200">
+            <div className="mt-2 pt-2 border-t border-zinc-200 flex flex-wrap gap-4 text-xs text-zinc-500">
               <span data-testid="gr-per-weekend">{fmt(output.drillPayPerWeekend)} drill pay per weekend</span>
               {output.totalHours > 0 && (
                 <span>{fmtD(output.effectiveHourlyRate)}/hr effective rate</span>
@@ -589,7 +589,7 @@ export function GuardReserveCalculator() {
             />
             <p className="text-xs text-zinc-400 mt-2 leading-relaxed" data-testid="gr-at-note">
               During AT, you receive active-duty basic pay and BAS for each day on orders (housing allowance not included here). {BAH_RCT_TEXT}{' '}
-              <a href={DTMO_BAH_URL} target="_blank" rel="noopener" className="text-blue-700 underline hover:text-blue-800">DTMO BAH rates</a>
+              <a href={DTMO_BAH_URL} target="_blank" rel="noopener" className="text-link underline hover:text-link-hover">DTMO BAH rates</a>
             </p>
           </div>
 
@@ -644,7 +644,7 @@ export function GuardReserveCalculator() {
               />
               <p className="text-xs text-zinc-500 mt-3 leading-relaxed">
                 Employer plans vary widely; compare your options with the{' '}
-                <Link href="/calculators/healthcare-comparison" className="text-blue-700 underline hover:text-blue-800">Healthcare Cost Comparison</Link>{' '}
+                <Link href="/calculators/healthcare-comparison" className="text-link underline hover:text-link-hover">Healthcare Cost Comparison</Link>{' '}
                 calculator.
               </p>
             </div>
@@ -724,7 +724,7 @@ export function GuardReserveCalculator() {
               {weekendsPerYear > 0 && (
                 <div className="flex justify-between text-sm pt-1">
                   <span className="text-zinc-400">Drill pay per weekend</span>
-                  <span className="font-mono tabular-nums text-red-400 font-semibold">{fmt(output.drillPayPerWeekend)}</span>
+                  <span className="font-mono tabular-nums text-white font-semibold">{fmt(output.drillPayPerWeekend)}</span>
                 </div>
               )}
             </div>
@@ -741,7 +741,7 @@ export function GuardReserveCalculator() {
               when spread across {output.totalHours} hours of service (4 hours per drill period, 8 per AT or duty day).
             </p>
             <div className="mt-3 flex flex-col gap-2">
-              <Link href="/calculators/total-compensation" className="text-sm text-blue-700 hover:underline font-medium">
+              <Link href="/calculators/total-compensation" className="text-sm text-link hover:text-link-hover underline font-medium">
                 Military Pay Calculator → See full active duty pay for same rank
               </Link>
             </div>

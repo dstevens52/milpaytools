@@ -75,7 +75,7 @@ export default function GuidesIndexPage() {
               className="bg-white border border-zinc-200 rounded-lg p-6 hover:border-zinc-300 transition-colors"
             >
               <div className="flex items-start gap-4">
-                <div className="flex-none w-12 h-12 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-2xl">
+                <div className="flex-none w-12 h-12 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-center text-2xl">
                   {icon}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -86,7 +86,7 @@ export default function GuidesIndexPage() {
                     <span className="text-xs text-zinc-400">{guide.readTime} min read</span>
                   </div>
                   <h2 className="text-xl font-semibold text-zinc-900 mb-2 leading-snug">
-                    <Link href={`/guides/${guide.slug}`} className="hover:text-red-700 transition-colors">
+                    <Link href={`/guides/${guide.slug}`} className="hover:text-link transition-colors">
                       {guide.title}
                     </Link>
                   </h2>
@@ -94,7 +94,7 @@ export default function GuidesIndexPage() {
                   <div className="flex items-center gap-4">
                     <Link
                       href={`/guides/${guide.slug}`}
-                      className="text-sm font-medium text-red-700 hover:text-red-800 transition-colors"
+           className="text-sm font-medium text-link underline hover:text-link-hover transition-colors"
                     >
                       Read guide →
                     </Link>
@@ -114,7 +114,7 @@ export default function GuidesIndexPage() {
       {/* Transition Roadmap — standalone page, listed here for completeness */}
       <article className="bg-white border border-zinc-200 rounded-lg p-6 hover:border-zinc-300 transition-colors">
         <div className="flex items-start gap-4">
-          <div className="flex-none w-12 h-12 rounded-lg bg-red-50 border border-red-200 flex items-center justify-center text-2xl">
+          <div className="flex-none w-12 h-12 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-center text-2xl">
             🎖️
           </div>
           <div className="flex-1 min-w-0">
@@ -125,7 +125,7 @@ export default function GuidesIndexPage() {
               <span className="text-xs text-zinc-400">15 min read</span>
             </div>
             <h2 className="text-xl font-semibold text-zinc-900 mb-2 leading-snug">
-              <Link href="/transition" className="hover:text-red-700 transition-colors">
+              <Link href="/transition" className="hover:text-link transition-colors">
                 Military Transition Financial Roadmap
               </Link>
             </h2>
@@ -134,7 +134,7 @@ export default function GuidesIndexPage() {
               VA disability, TSP decisions, and the deadlines you cannot miss.
             </p>
             <div className="flex items-center gap-4">
-              <Link href="/transition" className="text-sm font-medium text-red-700 hover:text-red-800 transition-colors">
+       <Link href="/transition" className="text-sm font-medium text-link underline hover:text-link-hover transition-colors">
                 Read guide →
               </Link>
               <span className="text-xs text-zinc-400">5 calculators referenced</span>
@@ -152,7 +152,7 @@ export default function GuidesIndexPage() {
         <div className="flex flex-wrap gap-3 justify-center">
           <Link
             href="/calculators"
-            className="inline-flex items-center text-sm font-medium text-white bg-red-700 hover:bg-red-800 transition-colors px-4 py-2 rounded-md"
+            className="inline-flex items-center text-sm font-medium text-white bg-action hover:bg-action-hover transition-colors px-4 py-2 rounded-md"
           >
             All Calculators →
           </Link>

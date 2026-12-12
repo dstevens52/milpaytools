@@ -97,7 +97,7 @@ const RateRow = memo(function RateRow({
     <tr
       data-grade={grade}
       aria-current={isSelected ? 'true' : undefined}
-      className={`transition-colors ${isSelected ? 'bg-red-50' : 'hover:bg-zinc-50'}`}
+      className={`transition-colors ${isSelected ? 'bg-slate-100' : 'hover:bg-zinc-50'}`}
     >
       <td className="px-2.5 sm:px-4 py-2.5 text-zinc-700 font-medium align-top">
         <GradeLabel label={RANK_DISPLAY[grade as keyof typeof RANK_DISPLAY]} />

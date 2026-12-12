@@ -120,17 +120,17 @@ export function BahStationAlert({ stationSlug, stationName, grade, hasDependents
           autoComplete="email"
           required
           disabled={status === 'loading'}
-          className="w-full sm:flex-1 min-w-0 rounded-md border border-zinc-300 px-3 py-2.5 text-sm text-zinc-900 bg-white placeholder:text-zinc-400 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none disabled:opacity-60"
+          className="w-full sm:flex-1 min-w-0 rounded-md border border-zinc-300 px-3 py-2.5 text-sm text-zinc-900 bg-white placeholder:text-zinc-400 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={!hydrated || status === 'loading'}
-          className="w-full sm:w-auto flex-none px-4 py-2.5 rounded-md bg-red-700 text-white text-sm font-semibold hover:bg-red-800 transition-colors disabled:opacity-60 whitespace-nowrap"
+          className="w-full sm:w-auto flex-none px-4 py-2.5 rounded-md bg-signup text-white text-sm font-semibold hover:bg-signup-hover transition-colors disabled:opacity-60 whitespace-nowrap"
         >
           {status === 'loading' ? 'Sending…' : copy.button}
         </button>
       </form>
-      {status === 'error' && <p className="text-xs mt-1.5 text-red-600" role="alert">{errorMsg}</p>}
+      {status === 'error' && <p className="text-xs mt-1.5 text-down" role="alert">{errorMsg}</p>}
       <p className="text-xs text-zinc-600 mt-2">{copy.microcopy}</p>
     </section>
   );

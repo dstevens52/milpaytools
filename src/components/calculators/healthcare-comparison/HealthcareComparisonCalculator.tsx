@@ -222,7 +222,7 @@ export function HealthcareComparisonCalculator() {
     return url.toString();
   }
 
-  const selectCls = 'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600';
+  const selectCls = 'w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus';
 
   // After the URL effect: input made before hydration wins over URL params (build 1c).
   const hydrated = usePreHydrationSync(gaRoot, { calculator: 'healthcare-comparison', shareUrl: getShareUrl });
@@ -232,8 +232,8 @@ export function HealthcareComparisonCalculator() {
     <div ref={gaAttach} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
       {/* ── Urgency stat ── */}
-      <div className="rounded-lg border-l-4 border-red-600 bg-red-50 px-4 py-3">
-        <p className="text-sm text-red-900 leading-relaxed">
+      <div className="rounded-lg border-l-4 border-amber-500 bg-amber-50 px-4 py-3">
+        <p className="text-sm text-amber-900 leading-relaxed">
           <span className="font-bold">Active-duty TRICARE has no premiums.</span> After you separate, premiums become a new monthly bill, before deductibles and copays. If you retire, TRICARE continues for an annual enrollment fee.
         </p>
       </div>
@@ -297,7 +297,7 @@ export function HealthcareComparisonCalculator() {
                     className={[
                       'flex-1 py-2 text-sm font-medium rounded-md border transition-colors capitalize',
                       tier === t
-                        ? 'border-red-700 bg-red-50 text-red-700'
+                        ? 'border-selected bg-slate-50 text-zinc-900'
                         : 'border-zinc-300 bg-white text-zinc-600 hover:border-zinc-400',
                     ].join(' ')}
                   >
@@ -432,13 +432,13 @@ export function HealthcareComparisonCalculator() {
             {/* Annual gap callout */}
             <div
               aria-label="Annual healthcare gap"
-              className="rounded-lg border-2 border-red-200 bg-red-50 p-5"
+              className="rounded-lg border-2 border-zinc-200 bg-white p-5"
             >
-              <p className="text-xs font-bold uppercase tracking-widest text-red-400 mb-1">Annual healthcare cost gap</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-1">Annual healthcare cost gap</p>
               {path === 'va' && vaRating === '50plus' ? (
                 <p className="text-3xl font-bold text-green-700 tabular-nums">{fmt(0)}</p>
               ) : (
-                <p className="text-3xl font-bold text-red-700 tabular-nums" data-testid="hc-annual-gap">{fmt(annualGap)}</p>
+                <p className="text-3xl font-bold text-down tabular-nums" data-testid="hc-annual-gap">{fmt(annualGap)}</p>
               )}
               <p className="text-sm text-zinc-600 mt-1">
                 {path === 'va' && vaRating === '50plus'
@@ -491,7 +491,7 @@ export function HealthcareComparisonCalculator() {
                       type="checkbox"
                       checked={tampEligible}
                       onChange={(e) => setTampEligible(e.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-red-700 focus:ring-red-600"
+                      className="mt-0.5 h-4 w-4 rounded border-zinc-300 accent-selected focus:ring-focus"
                       aria-label="I qualify for TAMP — show first-year split"
                     />
                     <span className="text-sm text-zinc-700 group-hover:text-zinc-900">

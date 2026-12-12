@@ -203,7 +203,7 @@ export default function TransitionReadinessPage() {
             </p>
             <Link
               href="/calculators/healthcare-comparison"
-              className="mt-3 inline-flex items-center text-sm font-semibold text-red-700 hover:text-red-800 transition-colors"
+       className="mt-3 inline-flex items-center text-sm font-semibold text-link underline hover:text-link-hover transition-colors"
             >
               Compare TRICARE to civilian healthcare options →
             </Link>
@@ -299,7 +299,7 @@ export default function TransitionReadinessPage() {
             </li>
             <li>
               Combat-Related Special Compensation (CRSC) eligibility — the calculator applies it only if you check the box, and caps it at the waived amount.{' '}
-              <Link href="/blog/crdp-vs-crsc-military-retirement" className="font-medium text-red-700 hover:text-red-800 transition-colors">
+       <Link href="/blog/crdp-vs-crsc-military-retirement" className="font-medium text-link underline hover:text-link-hover transition-colors">
                 How CRDP and CRSC work
               </Link>
             </li>
@@ -315,7 +315,7 @@ export default function TransitionReadinessPage() {
             </li>
             <li>
               Post-TAMP healthcare costs —{' '}
-              <Link href="/calculators/healthcare-comparison" className="font-medium text-red-700 hover:text-red-800 transition-colors">
+       <Link href="/calculators/healthcare-comparison" className="font-medium text-link underline hover:text-link-hover transition-colors">
                 use the Healthcare Cost Comparison Calculator
               </Link>{' '}
               to see costs across employer plans, ACA marketplace, VA care, TRICARE Reserve Select, and retiree TRICARE

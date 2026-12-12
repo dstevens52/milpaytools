@@ -181,7 +181,7 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
   const [leadColumn, ...earlierColumns] = columns;
 
   const selectClass =
-    'w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500';
+    'w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus';
 
   // A grade or years picked before hydration wins over ?grade=/?yos= (build 1c); the URL
   // is then rewritten to match. The replayed change goes through setGrade/setYos, so it
@@ -292,7 +292,7 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
                   href={`/bah/changes?rank=${gradeToParam(grade)}#lookup`}
                   onClick={() => fireDeepLinkEvent('pay-raise', 'bah-changes', { grade, placement: 'raise-bah-2027' })}
                   data-testid="raise-bah-link"
-                  className="text-zinc-700 underline underline-offset-2 hover:text-zinc-900"
+                  className="text-link underline underline-offset-2 hover:text-link-hover"
                 >
                   {`2027 BAH is out: look up yours as ${gradeArticle(grade)} `}
                   <span className="whitespace-nowrap">{`${grade} →`}</span>

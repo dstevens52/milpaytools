@@ -14,7 +14,7 @@ export function Card({
   const variants = {
     default: 'bg-white shadow-sm border border-zinc-200',
     bordered: 'bg-white border border-zinc-200',
-    result: 'bg-red-50 border border-red-200',
+    result: 'bg-white border border-zinc-200',
   };
 
   return (

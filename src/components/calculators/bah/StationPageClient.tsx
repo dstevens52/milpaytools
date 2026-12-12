@@ -26,6 +26,7 @@ import { rateProtectionCardNote } from '@/data/bah/rateProtection';
 import { BahStationAlert } from '@/components/bah-stations/BahStationAlert';
 import { StationVaLoanBlock } from '@/components/calculators/bah/StationVaLoanBlock';
 import { ReviewedBy } from '@/components/ReviewedBy';
+import { TOGGLE } from '@/lib/colorRule';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -256,7 +257,7 @@ function RankSelector({ availableGrades, selectedGrade, hasDependents, onGradeCh
           ref={selectRef}
           value={selectedGrade}
           onChange={(e) => onGradeChange(e.target.value as PayGrade)}
-          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-red-500 focus:ring-1 focus:ring-red-500 focus:outline-none"
+          className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:ring-1 focus:ring-focus focus:outline-none"
         >
           {GRADE_GROUPS.map(({ label, grades }) => {
             const groupGrades = grades.filter((g) => availableGrades.includes(g));
@@ -284,7 +285,7 @@ function RankSelector({ availableGrades, selectedGrade, hasDependents, onGradeCh
             onClick={() => onDepChange(true)}
             className={[
               'px-3 text-sm font-medium transition-colors',
-              hasDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+              hasDependents ? TOGGLE.selected : TOGGLE.unselected,
             ].join(' ')}
           >
             With
@@ -295,7 +296,7 @@ function RankSelector({ availableGrades, selectedGrade, hasDependents, onGradeCh
             onClick={() => onDepChange(false)}
             className={[
               'px-3 text-sm font-medium border-l border-zinc-300 transition-colors',
-              !hasDependents ? 'bg-red-700 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50',
+              !hasDependents ? TOGGLE.selected : TOGGLE.unselected,
             ].join(' ')}
           >
             Without
@@ -514,7 +515,7 @@ export function StationPageClient({
                   {station.name} shares the {mhaLabel ?? locationName} housing area with{' '}
                   {siblings.map((s, i) => (
                     <span key={s.slug}>
-                      <Link href={`/bah/${s.slug}`} className="text-red-700 hover:text-red-800 underline underline-offset-2">
+                      <Link href={`/bah/${s.slug}`} className="text-link hover:text-link-hover underline underline-offset-2">
                         {s.name}
                       </Link>
                       {i < siblings.length - 2 ? ', ' : i === siblings.length - 2 ? (siblings.length === 2 ? ' and ' : ', and ') : ''}
@@ -563,7 +564,7 @@ export function StationPageClient({
             <div className="bg-white rounded-lg border border-zinc-200 p-6">
               <p className="text-zinc-600 text-sm">
                 BAH rate data for this ZIP code could not be loaded. Use the{' '}
-                <Link href="/bah" className="text-red-700 hover:text-red-800 underline">
+                <Link href="/bah" className="text-link hover:text-link-hover underline">
                   BAH calculator
                 </Link>{' '}
                 and enter the ZIP code manually for exact rates.
@@ -618,10 +619,10 @@ export function StationPageClient({
             <p className="text-zinc-400 text-sm mb-5">
               BAH is the starting point. Here are the calculations that matter most for your PCS decision.
             </p>
-            {/* Primary CTA */}
+            {/* Compare CTA (secondary: the rate card holds the page's one action) */}
             <Link
               href="/calculators/compare"
-              className="flex items-center justify-between px-5 py-3.5 rounded-md bg-red-700 text-white text-sm font-semibold hover:bg-red-800 transition-colors mb-4"
+              className="flex items-center justify-between px-5 py-3.5 rounded-md bg-white border border-zinc-300 text-zinc-900 text-sm font-semibold hover:bg-zinc-50 hover:border-zinc-400 transition-colors mb-4"
             >
               <span>Compare {station.name} to another duty station</span>
               <span className="ml-3 flex-none">→</span>
@@ -678,7 +679,7 @@ export function StationPageClient({
                     <p className="font-semibold text-zinc-900 text-sm mb-1">{s.name}</p>
                     <p className="text-xs text-zinc-500 mb-2">{s.city}, {s.state}</p>
                     {s.e5Rate && (
-                      <p className="text-sm font-semibold text-red-700">
+                      <p className="text-sm font-semibold text-zinc-900">
                         {fmt(s.e5Rate)}/mo{' '}
                         <span className="text-xs font-normal text-zinc-400">E-5 w/dep</span>
                         {s.e5Delta !== undefined && s.e5Delta !== 0 && (
@@ -710,7 +711,7 @@ export function StationPageClient({
                 href="https://www.travel.dod.mil/Allowances/Basic-Allowance-for-Housing/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline"
+                className="text-link underline hover:text-link-hover"
               >
                 travel.dod.mil
               </a>
@@ -804,7 +805,7 @@ export function StationPageClient({
                       placement: 'rate-card',
                     })
                   }
-                  className="flex w-full items-center justify-center rounded-lg bg-red-700 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+                  className="flex w-full items-center justify-center rounded-lg bg-action px-5 py-3 text-center text-sm font-semibold text-white hover:bg-action-hover transition-colors"
                 >
                   {`See total pay at ${station.name}: base pay + BAH + BAS →`}
                 </Link>
@@ -941,7 +942,7 @@ export function StationPageClient({
                   <p
                     className={[
                       'text-2xl font-bold tabular-nums',
-                      selectedDiff >= 0 ? 'text-green-700' : 'text-red-700',
+                      selectedDiff >= 0 ? 'text-green-700' : 'text-down',
                     ].join(' ')}
                   >
                     {selectedDiff >= 0 ? '+' : ''}
@@ -1035,9 +1036,9 @@ export function StationPageClient({
           {/* Mid-page CTA — catches users at peak engagement after looking up their rate */}
           {hasRates && (
             <div className="relative overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
-              <span className="absolute inset-y-0 left-0 w-1 bg-red-600" />
+              <span className="absolute inset-y-0 left-0 w-1 bg-brand" />
               <div className="p-6 pl-8">
-                <p className="text-xs font-semibold uppercase tracking-widest text-red-700 mb-2">
+                <p className="text-xs font-semibold uppercase tracking-widest text-brand mb-2">
                   Calculator
                 </p>
                 <h3 className="text-base font-bold text-zinc-900 mb-2">
@@ -1056,7 +1057,7 @@ export function StationPageClient({
                       placement: 'mid-page',
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-red-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-zinc-300 px-5 py-2.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors"
                 >
                   Calculate your total compensation →
                 </Link>
@@ -1073,7 +1074,7 @@ export function StationPageClient({
             <ul className="space-y-3">
               {selectedBAH > 0 && (
                 <li className="flex items-start gap-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-700 flex-none mt-1.5" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand flex-none mt-1.5" />
                   <p className="text-sm text-zinc-600">
                     An {selectedGrade} {hasDependents ? 'with dependents' : 'without dependents'} receives{' '}
                     <strong>{fmt(selectedBAH)}/month</strong> — that&apos;s{' '}
@@ -1113,7 +1114,7 @@ export function StationPageClient({
                       href={COLA_SOURCE.rateLookupUrl}
                       target="_blank"
                       rel="noopener"
-                      className="text-blue-700 underline hover:text-blue-800"
+                      className="text-link underline hover:text-link-hover"
                     >
                       Get the exact amount from DTMO&apos;s rate lookup
                     </a>
@@ -1122,7 +1123,7 @@ export function StationPageClient({
                 </li>
               )}
               <li className="flex items-start gap-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-700 flex-none mt-1.5" />
+                <span className="w-1.5 h-1.5 rounded-full bg-brand flex-none mt-1.5" />
                 <p className="text-sm text-zinc-600">
                   BAH is benchmarked to typical local rental costs for a member&apos;s pay grade and
                   dependency status — not premium or above-median housing. Members who choose more

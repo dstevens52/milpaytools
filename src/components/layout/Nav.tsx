@@ -133,8 +133,8 @@ function CalculatorsDropdown({ pathname }: { pathname: string }) {
         aria-expanded={open}
         aria-haspopup="menu"
         className={[
-          'flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-semibold transition-colors select-none text-red-700',
-          open ? 'bg-red-100' : 'bg-red-50 hover:bg-red-100',
+          'flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-semibold transition-colors select-none text-zinc-900',
+          open ? 'bg-zinc-100' : 'hover:bg-zinc-100',
         ].join(' ')}
       >
         Calculators
@@ -167,7 +167,7 @@ function CalculatorsDropdown({ pathname }: { pathname: string }) {
                       className={[
                         'block px-4 py-1.5 text-sm transition-colors',
                         pathname === href
-                          ? 'text-red-700 font-semibold bg-red-50'
+                          ? 'text-zinc-900 font-semibold bg-zinc-100'
                           : featured
                             ? 'text-zinc-800 font-medium hover:text-zinc-900 hover:bg-zinc-50'
                             : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50',
@@ -204,7 +204,7 @@ function GuidesDropdown({ pathname }: { pathname: string }) {
         aria-haspopup="menu"
         className={[
           'flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium transition-colors select-none',
-          isActive || open ? 'text-red-700 bg-red-50' : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100',
+          isActive || open ? 'text-zinc-900 bg-zinc-100' : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100',
         ].join(' ')}
       >
         Guides
@@ -228,7 +228,7 @@ function GuidesDropdown({ pathname }: { pathname: string }) {
                 onClick={close}
                 className={[
                   'block px-3 py-1.5 text-sm transition-colors',
-                  pathname === href ? 'text-red-700 font-semibold bg-red-50' : 'text-zinc-700 hover:text-zinc-900 hover:bg-zinc-50',
+                  pathname === href ? 'text-zinc-900 font-semibold bg-zinc-100' : 'text-zinc-700 hover:text-zinc-900 hover:bg-zinc-50',
                 ].join(' ')}
               >
                 {label}
@@ -244,7 +244,7 @@ function GuidesDropdown({ pathname }: { pathname: string }) {
                 className={[
                   'block px-3 py-1.5 text-sm transition-colors',
                   pathname === href || (href === '/transition' && pathname.startsWith('/transition'))
-                    ? 'text-red-700 font-semibold bg-red-50'
+                    ? 'text-zinc-900 font-semibold bg-zinc-100'
                     : 'text-zinc-700 hover:text-zinc-900 hover:bg-zinc-50',
                 ].join(' ')}
               >
@@ -325,7 +325,7 @@ export function Nav({ mobile = false, onClose }: NavProps) {
                               className={[
                                 'block px-6 py-2.5 text-sm border-b border-zinc-100 last:border-0',
                                 pathname === href
-                                  ? 'text-red-700 font-semibold'
+                                  ? 'text-zinc-900 font-semibold'
                                   : featured
                                   ? 'text-zinc-800 font-medium'
                                   : 'text-zinc-600',
@@ -368,7 +368,7 @@ export function Nav({ mobile = false, onClose }: NavProps) {
                       className={[
                         'block px-6 py-2.5 text-sm border-b border-zinc-100 last:border-0',
                         pathname === href || (href === '/transition' && pathname.startsWith('/transition'))
-                          ? 'text-red-700 font-semibold'
+                          ? 'text-zinc-900 font-semibold'
                           : 'text-zinc-700',
                       ].join(' ')}
                     >
@@ -387,7 +387,7 @@ export function Nav({ mobile = false, onClose }: NavProps) {
               onClick={onClose}
               className={[
                 'block px-4 py-3 text-base font-medium border-b border-zinc-100',
-                pathname.startsWith('/blog') ? 'text-red-700' : 'text-zinc-800 hover:text-zinc-900',
+                pathname.startsWith('/blog') ? 'text-zinc-900 font-semibold' : 'text-zinc-800 hover:text-zinc-900',
               ].join(' ')}
             >
               Blog
@@ -450,7 +450,7 @@ export function Nav({ mobile = false, onClose }: NavProps) {
             href="/blog"
             className={[
               'px-3 py-1.5 rounded-md text-sm font-medium transition-colors',
-              pathname.startsWith('/blog') ? 'text-red-700 bg-red-50' : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100',
+              pathname.startsWith('/blog') ? 'text-zinc-900 bg-zinc-100' : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100',
             ].join(' ')}
           >
             Blog

@@ -36,7 +36,7 @@ export default function PrivacyPage() {
       {/* Hero */}
       <section className="bg-zinc-50 border-b border-zinc-200 py-10 sm:py-14 px-4">
         <div className="mx-auto max-w-3xl">
-          <div className="w-8 h-0.5 bg-red-700 rounded-full mb-5" aria-hidden="true" />
+          <div className="w-8 h-0.5 bg-brand rounded-full mb-5" aria-hidden="true" />
           <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight text-zinc-900 mb-3">
             Privacy Policy
           </h1>
@@ -137,7 +137,7 @@ export default function PrivacyPage() {
             <li><strong>Microsoft Clarity (EEA, UK, and Switzerland):</strong> Visitors from these regions are automatically placed in a cookieless mode. Clarity does not set cookies or record full sessions for them unless consent is provided, and we do not request it.</li>
             <li>
               <strong>Access and deletion requests:</strong> You can email{' '}
-              <a href="mailto:dan@milpaytools.com" className="text-red-700 hover:text-red-800 transition-colors">dan@milpaytools.com</a>{' '}
+       <a href="mailto:dan@milpaytools.com" className="text-link underline hover:text-link-hover transition-colors">dan@milpaytools.com</a>{' '}
               with any privacy request, including access to or deletion of data associated with you, and we will respond. California residents (under the CCPA) and EU, EEA, and UK residents (under the GDPR) have these rights, and we honor them regardless of where you live.
             </li>
           </ul>
@@ -147,7 +147,7 @@ export default function PrivacyPage() {
             MilPayTools is intended for adults in the military community &mdash; service members, veterans, and their families.
             The site is not directed to children under 13, and we do not knowingly collect personal information from anyone under 13.
             If you believe a child has submitted information through our email signup or feedback form, email{' '}
-            <a href="mailto:dan@milpaytools.com" className="text-red-700 hover:text-red-800 transition-colors">
+      <a href="mailto:dan@milpaytools.com" className="text-link underline hover:text-link-hover transition-colors">
               dan@milpaytools.com
             </a>{' '}
             and we will remove it.
@@ -163,7 +163,7 @@ export default function PrivacyPage() {
           <h2>Contact</h2>
           <p>
             Questions about this Privacy Policy can be directed to{' '}
-            <a href="mailto:dan@milpaytools.com" className="text-red-700 hover:text-red-800 transition-colors">
+      <a href="mailto:dan@milpaytools.com" className="text-link underline hover:text-link-hover transition-colors">
               dan@milpaytools.com
             </a>.
           </p>

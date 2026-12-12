@@ -137,7 +137,7 @@ export default function VAEntitlementPage() {
           <ul className="space-y-1.5 text-sm text-zinc-600 list-disc list-inside">
             {VA_ENTITLEMENT_SOURCES.map((s) => (
               <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-blue-700 underline hover:text-blue-800">
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
                   {s.label}
                 </a>
                 {s.note ? ` — ${s.note}` : ''}

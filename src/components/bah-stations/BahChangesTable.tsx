@@ -61,7 +61,7 @@ const Row = memo(function Row({ r }: { r: BahChangeTableRow }) {
             toCalculator="bah"
             grade={BAH_CHANGES_GRADE}
             placement="bah-changes-row"
-            className="text-blue-700 underline hover:text-blue-800"
+            className="text-link underline hover:text-link-hover"
           >
             {breakable(r.name)}
           </TrackedLink>
@@ -76,14 +76,14 @@ const Row = memo(function Row({ r }: { r: BahChangeTableRow }) {
       <td className="px-1.5 sm:px-3 py-2 text-right tabular-nums text-zinc-900 whitespace-nowrap">{formatRate(r.current)}</td>
       <td
         className={`px-1.5 sm:px-3 py-2 text-right tabular-nums whitespace-nowrap ${
-          r.abs === null ? 'text-zinc-500' : r.abs > 0 ? 'text-green-700' : r.abs < 0 ? 'text-red-700' : 'text-zinc-500'
+          r.abs === null ? 'text-zinc-500' : r.abs > 0 ? 'text-green-700' : r.abs < 0 ? 'text-down' : 'text-zinc-500'
         }`}
       >
         {r.abs === null ? 'new' : formatChangeDollars(r.abs)}
       </td>
       <td
         className={`px-1.5 sm:px-3 py-2 text-right tabular-nums whitespace-nowrap ${
-          r.pct === null ? 'text-zinc-500' : r.pct > 0 ? 'text-green-700' : r.pct < 0 ? 'text-red-700' : 'text-zinc-500'
+          r.pct === null ? 'text-zinc-500' : r.pct > 0 ? 'text-green-700' : r.pct < 0 ? 'text-down' : 'text-zinc-500'
         }`}
       >
         {r.pct === null ? '—' : formatChangePct(r.pct)}
@@ -129,7 +129,7 @@ export function BahChangesTable({
     <button
       type="button"
       onClick={() => onSort(k)}
-      className="font-semibold text-zinc-700 hover:text-red-700 underline decoration-dotted underline-offset-2 sm:whitespace-nowrap"
+      className="font-semibold text-zinc-700 hover:text-link underline decoration-dotted underline-offset-2 sm:whitespace-nowrap"
       data-testid={`bah-changes-sort-${k}`}
     >
       {label}

@@ -31,7 +31,7 @@ export function Header() {
             <Nav />
             <Link
               href="/calculators/total-compensation"
-              className="rounded-md bg-red-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-red-800 transition-colors whitespace-nowrap"
+              className="rounded-md bg-white border border-zinc-300 px-4 py-1.5 text-sm font-semibold text-zinc-900 hover:bg-zinc-50 hover:border-zinc-400 transition-colors whitespace-nowrap"
             >
               Get Started
             </Link>
@@ -66,7 +66,7 @@ export function Header() {
             <Link
               href="/calculators/total-compensation"
               onClick={() => setMobileOpen(false)}
-              className="block w-full text-center rounded-md bg-red-700 px-4 py-2.5 text-base font-semibold text-white hover:bg-red-800 transition-colors"
+              className="block w-full text-center rounded-md bg-action px-4 py-2.5 text-base font-semibold text-white hover:bg-action-hover transition-colors"
             >
               Get Started
             </Link>
