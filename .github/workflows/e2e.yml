@@ -1,8 +1,12 @@
 name: E2E gate
 
-# Tier 2/3 test gate (CLAUDE.md "Testing" → "CI gate"). Every PR to main gets the
-# full Playwright suite on all three browsers against a production build
-# (`next start` on localhost), plus the data-only checks. Tier 1 stays local.
+# Tier 2/3 test gate (CLAUDE.md "Testing" → "CI gate"). The Playwright suite runs against a
+# production build (`next start` on localhost), plus the data-only checks. Tier 1 stays local.
+# Which browsers run is decided in the `versions` job:
+#   - PR to main:                       chromium only, 3 shards (the PR gate)
+#   - push to main (post-merge):        chromium, firefox, webkit, 2 shards each
+#   - manual run with `specs` empty:    chromium, firefox, webkit, 2 shards each
+# All three browsers on a PR: a manual full run on the branch, `gh workflow run e2e.yml --ref <branch>`.
 #
 # The `report` job is the gate: it merges every shard's blob report, classifies
 # failures against tests/known-failures.json (scripts/ci-known-failures.ts) and
@@ -28,6 +32,8 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       specs:
@@ -43,6 +49,7 @@ on:
         type: number
         default: 10
 
+# For pushes to main the group is the ref: a newer merge cancels an older main run.
 concurrency:
   group: e2e-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -56,7 +63,8 @@ env:
 jobs:
   # The Playwright version from package-lock.json picks the container image, so
   # the image always matches the installed @playwright/test.
-  # Also decides the mode: `full` (PRs, and manual runs with no specs) or `repeat`.
+  # Also decides the mode: `full` (PRs, pushes to main, manual runs with no specs) or `repeat`,
+  # and for `full`, the browsers and shards (see the table at the top).
   versions:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -66,6 +74,10 @@ jobs:
       specs: ${{ steps.mode.outputs.specs }}
       browsers: ${{ steps.mode.outputs.browsers }}
       repeat_each: ${{ steps.mode.outputs.repeat_each }}
+      e2e_matrix: ${{ steps.mode.outputs.e2e_matrix }}
+      shard_total: ${{ steps.mode.outputs.shard_total }}
+      projects: ${{ steps.mode.outputs.projects }}
+      summary_line: ${{ steps.mode.outputs.summary_line }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -81,11 +93,30 @@ jobs:
           SPECS: ${{ github.event_name == 'workflow_dispatch' && inputs.specs || '' }}
           BROWSERS: ${{ github.event_name == 'workflow_dispatch' && inputs.browsers || '' }}
           REPEAT: ${{ github.event_name == 'workflow_dispatch' && inputs.repeat_each || '' }}
+          EVENT: ${{ github.event_name }}
         run: |
           specs=$(echo "$SPECS" | xargs)
           if [ -z "$specs" ]; then
-            echo "mode=full" | tee -a "$GITHUB_OUTPUT"
-            echo 'browsers=["chromium"]' >> "$GITHUB_OUTPUT" # placeholder; `repeat` is skipped
+            if [ "$EVENT" = "pull_request" ]; then
+              browsers='chromium'; shards=3; kind='PR gate'
+            else
+              browsers='chromium firefox webkit'; shards=2
+              case "$EVENT" in
+                push) kind='post-merge' ;;
+                *) kind='manual run' ;;
+              esac
+            fi
+            blist=$(printf '"%s",' $browsers); blist="[${blist%,}]"
+            slist=$(seq -s, 1 "$shards"); slist="[$slist]"
+            if [ "$browsers" = "chromium" ]; then each=''; else each=' each'; fi
+            {
+              echo "mode=full"
+              echo "browsers=$blist"
+              echo "e2e_matrix={\"browser\":$blist,\"shard\":$slist}"
+              echo "shard_total=$shards"
+              echo "projects=$(echo $browsers | tr ' ' ',')"
+              echo "summary_line=Browsers: $(echo $browsers | sed 's/ /, /g') ($shards shards$each) — $kind"
+            } | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
           if ! printf '%s' "$specs" | grep -Eq '^[A-Za-z0-9._/: -]+$'; then
@@ -168,12 +199,10 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      matrix:
-        browser: [chromium, firefox, webkit]
-        shard: [1, 2]
+      matrix: ${{ fromJSON(needs.versions.outputs.e2e_matrix) }}
     env:
       E2E_SERVER: prod
-      SHARD_TOTAL: 2 # keep in step with matrix.shard
+      SHARD_TOTAL: ${{ needs.versions.outputs.shard_total }} # from `versions`, with the matrix
       HOME: /root # Firefox refuses to start as root when HOME isn't root's
     steps:
       - uses: actions/checkout@v4
@@ -296,7 +325,15 @@ jobs:
     if: ${{ always() && needs.versions.outputs.mode != 'repeat' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      PROJECTS: ${{ needs.versions.outputs.projects }}
     steps:
+      # First line of the job summary: which browsers and shards this run used.
+      - name: Browsers in this run
+        env:
+          SUMMARY_LINE: ${{ needs.versions.outputs.summary_line }}
+        run: |
+          echo "${SUMMARY_LINE:-Browsers: unknown (the versions job failed)}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -310,9 +347,14 @@ jobs:
           merge-multiple: true
       - name: Blob reports received
         run: ls -l all-blob-reports || true
-      # The test list for this commit, to prove every test came back.
+      # The test list for this commit, to prove every test came back: the same --project set as
+      # the run, or every browser that didn't run would count as missing.
       - name: List expected tests
-        run: npx playwright test --list --reporter=json > expected-list.json
+        run: |
+          test -n "$PROJECTS" || { echo "::error::no projects from the versions job"; exit 1; }
+          args=''
+          for p in $(echo "$PROJECTS" | tr ',' ' '); do args="$args --project=$p"; done
+          npx playwright test --list $args --reporter=json > expected-list.json
       - name: Merge reports
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: merged-report.json
@@ -333,4 +375,4 @@ jobs:
           path: playwright-report
           retention-days: 14
       - name: Classify against known failures (gate)
-        run: npx tsx scripts/ci-known-failures.ts merged-report.json --expected expected-list.json --summary "$GITHUB_STEP_SUMMARY"
+        run: npx tsx scripts/ci-known-failures.ts merged-report.json --expected expected-list.json --projects "$PROJECTS" --summary "$GITHUB_STEP_SUMMARY"
