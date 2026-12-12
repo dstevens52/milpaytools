@@ -33,6 +33,7 @@
     "test:va-refinance": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/va-refinance-unit.spec.ts --project=chromium",
     "test:va-entitlement": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/va-entitlement-unit.spec.ts --project=chromium",
     "test:va-funnel": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/va-funnel-unit.spec.ts tests/e2e/ga-url-clean.spec.ts --project=chromium",
+    "test:rent-vs-buy": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/rent-vs-buy-unit.spec.ts --project=chromium",
     "test:bah-share": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/bah-share-image-unit.spec.ts --project=chromium",
     "test:bah-kit": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/bah-kit-unit.spec.ts --project=chromium",
     "test:bah-vs-rent": "cross-env BASE_URL=http://no-server.invalid playwright test tests/e2e/bah-vs-rent-unit.spec.ts --project=chromium",

@@ -83,3 +83,10 @@ the exemption statuses (`FEE_STATUSES`) and refund wording there come from this 
 Checked 2026-12-12 on VA.gov's purchase loan page (last updated Dec 10, 2026): "No need for
 private mortgage insurance (PMI) or mortgage insurance premiums (MIP)." Source for the station
 VA block's small print (`src/components/calculators/bah/StationVaLoanBlock.tsx`).
+
+## `rent-vs-buy-defaults.md` — rent vs. buy calculator defaults (build RVB-1)
+
+Checked 2026-12-12 (pages fetched, quotes copied): maintenance 1% of price per year (Fannie Mae),
+buyer closing costs 3% of the base loan (Chase; Wells Fargo for VA loans), selling costs 6% of the
+sale price (Redfin; NerdWallet; low end set by Dan), plus the spec's rent-increase, years and
+appreciation-case choices. Read by `src/data/rentVsBuyDefaults.ts`. Re-check yearly.
