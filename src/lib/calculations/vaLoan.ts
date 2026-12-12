@@ -35,6 +35,22 @@ export function calcMonthlyPI(loanAmount: number, annualRatePct: number, termYea
   return (loanAmount * (r * Math.pow(1 + r, n))) / (Math.pow(1 + r, n) - 1);
 }
 
+/**
+ * Amortized balance left on a fixed-rate, fully amortizing loan after `paymentsMade`
+ * monthly payments of the exact (unrounded) calcMonthlyPI payment. Standard formula:
+ * B_k = L(1+r)^k − P((1+r)^k − 1)/r, or L − P·k at a 0% rate. Not rounded; never below 0.
+ * `paymentsMade` is clamped to 0…termYears×12. 0 for a loan of 0 or less.
+ */
+export function remainingBalance(loanAmount: number, annualRatePct: number, termYears: number, paymentsMade: number): number {
+  if (loanAmount <= 0) return 0;
+  const n = termYears * 12;
+  const k = Math.min(Math.max(0, paymentsMade), n);
+  const p = calcMonthlyPI(loanAmount, annualRatePct, termYears);
+  const r = annualRatePct / 100 / 12;
+  const b = r === 0 ? loanAmount - p * k : loanAmount * Math.pow(1 + r, k) - (p * (Math.pow(1 + r, k) - 1)) / r;
+  return Math.max(0, b);
+}
+
 export interface VaLoanInput {
   homePrice: number;
   downDollars: number;
