@@ -41,6 +41,7 @@
 - Still not posted as of Dec 9, 2026: 2027 BAH, 2027 BAS, the DFAS 2027 basic pay tables.
 - **Dated entries:**
   - Dec 10, 2026: House rejected the rule for H.R. 11244 (with FISA 702), 197–224; bill not voted on. Sources: https://legis1.com/news/house-rule-vote-fails-and-stalls-defense-and and https://dailycaller.com/2026/12/10/house-debate-fisa-ndaa-fails/ (clerk roll call to be added when posted).
+  - Dec 15, 2026: House rejected the second rule for H.R. 11244 (H. Res. 1699), 212–216 (roll call 359; four Republicans voted no). The first rule was H. Res. 1691 (Dec 10). Neither chamber has voted on the bill itself; no signing, no pay EO, no DFAS 2027 table; nothing reported changes Sec. 601. Status stays `pending`. Checked by Claude Chat, Dec 15, 2026, evening CT.
 
 ## 2. 2027 retiree COLA (military retired pay)
 
