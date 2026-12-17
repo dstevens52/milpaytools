@@ -27,7 +27,7 @@ import {
   compactStatus,
   nextSteps,
   GUARANTEED_LINE,
-  COMPARE_EARLIER_LABEL,
+  compareLabel,
   CAP_NOTE_PENDING,
   ESTIMATE_NOTE,
   payRaiseSignupHeadline,
@@ -53,6 +53,7 @@ import { vaRatesPageLinkBlurb } from '@/lib/calculations/vaRatesPage';
 import { PayRaiseCalculator } from '@/components/calculators/pay-raise/PayRaiseCalculator';
 import { raiseBahLinkUntil } from '@/data/bah/2027-status';
 import { RaiseChartTabs } from '@/components/calculators/pay-raise/RaiseChartTabs';
+import { NoWrapNumbers } from '@/components/NoWrapNumbers';
 
 // Static route: takes precedence over /pay/[rank] (dynamicParams = false there),
 // so /pay/raise never reaches that page's notFound().
@@ -100,23 +101,33 @@ const KEY_YEARS = new Set([0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 26, 30]);
 const yosLabel = (y: number) => (y === 0 ? '2 or less' : `Over ${y}`);
 const money = (n: number) => formatCurrency(n, true);
 
-/** Lead column (the NDAA deal) bold; earlier proposals muted. */
+/** Lead column (src/data/pay-raise/2027.ts → leadScenarioId) bold; other proposals muted. */
 const headClass = (lead: boolean) =>
   `px-3 py-2.5 text-right ${lead ? 'font-bold text-zinc-900' : 'font-medium text-zinc-500'}`;
 const cellClass = (lead: boolean) =>
   `px-3 py-1.5 text-right tabular-nums ${lead ? 'font-semibold text-zinc-900' : 'text-zinc-500'}`;
 
+/** True when the plan column sits behind the compare checkbox (the NDAA leads). */
+function planColumnHidden(columns: ReturnType<typeof getColumns>): boolean {
+  return columns.length > 1 && columns.some((c) => c.id === 'current-plan' && !c.lead);
+}
+
 function ChartTable({ yos }: { yos: number }) {
   const columns = getColumns(config);
   const showTier = config.status !== 'official-table';
   const hasCeiling = columns.some((c) => c.ceiling);
-  // Earlier proposals (and the plan-only * on warrant/O-E grades) show only when the
-  // "Compare earlier proposals" checkbox is on: CSS only, every cell stays in the HTML.
+  // Other proposals show only when the compare checkbox is on: CSS only, every cell
+  // stays in the HTML. The plan-only * on warrant/O-E grades follows the plan column,
+  // and the NDAA caption follows the NDAA column.
   const hasEarlier = columns.length > 1;
+  const planHidden = planColumnHidden(columns);
+  const ceilingHidden = hasEarlier && columns.some((c) => c.ceiling && !c.lead);
   return (
     <>
       {hasCeiling && (
-        <p className="text-xs text-zinc-600 mb-2" data-testid="ceiling-table-note">{ceilingTableNote(config)}</p>
+        <p className="text-xs text-zinc-600 mb-2" data-testid="ceiling-table-note" data-earlier={ceilingHidden ? '' : undefined}>
+          {ceilingTableNote(config)}
+        </p>
       )}
       <div className="overflow-x-auto rounded-lg border border-zinc-200">
         <table className="w-full text-sm">
@@ -127,7 +138,7 @@ function ChartTable({ yos }: { yos: number }) {
               <th scope="col" className="px-3 py-2.5 font-semibold text-zinc-700 text-right">2026 official</th>
               {columns.map((c) => (
                 <th key={c.id} scope="col" className={headClass(c.lead)} data-earlier={c.lead ? undefined : ''}>
-                  {c.label}
+                  <NoWrapNumbers text={c.label} />
                 </th>
               ))}
             </tr>
@@ -146,7 +157,7 @@ function ChartTable({ yos }: { yos: number }) {
                     <th scope="row" className="px-3 py-1.5 text-left font-medium text-zinc-800 whitespace-nowrap">
                       {grade}
                       {showTier && isAssumedTier(grade) && (
-                        <span className="text-zinc-400" data-earlier={hasEarlier ? '' : undefined}>*</span>
+                        <span className="text-zinc-400" data-earlier={planHidden ? '' : undefined}>*</span>
                       )}
                     </th>
                     <td className="px-3 py-1.5 text-right tabular-nums text-zinc-700">
@@ -258,7 +269,8 @@ export default function PayRaisePage() {
             </span>
           </div>
           <h1 className="text-[28px] sm:text-[36px] font-extrabold text-zinc-900 leading-tight tracking-tight mb-3">
-            {H1}
+            {/* "7-6-5" stays on one line; the H1 text is unchanged. */}
+            <NoWrapNumbers text={H1} />
           </h1>
 
           {/* ── Status (src/data/pay-raise/2027.ts through compactStatus()) ── */}
@@ -271,10 +283,15 @@ export default function PayRaisePage() {
                 {compact.detail}
               </p>
               <p className="text-xs text-zinc-600 leading-relaxed" data-testid="raise-status-source">
-                {`${GUARANTEED_LINE} Source: `}
-                <a href={compact.source.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
-                  {`${compact.source.name} →`}
-                </a>
+                {`${GUARANTEED_LINE} ${compact.sources.length > 1 ? 'Sources' : 'Source'}: `}
+                {compact.sources.map((s, i) => (
+                  <span key={s.url}>
+                    {i > 0 && '; '}
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-link underline hover:text-link-hover">
+                      {`${s.name} →`}
+                    </a>
+                  </span>
+                ))}
               </p>
             </div>
           ) : (
@@ -315,7 +332,7 @@ export default function PayRaisePage() {
             2027 military pay chart by grade: Army, Navy, Air Force, Marine Corps, Space Force and Coast Guard
           </h2>
           <p className="text-sm text-zinc-600 mb-4">
-            {chartIntroText(config)}
+            <NoWrapNumbers text={chartIntroText(config)} />
           </p>
           {hasEarlier && (
             <label className="inline-flex items-center gap-2 mb-3 text-sm font-semibold text-zinc-700 cursor-pointer">
@@ -325,7 +342,7 @@ export default function PayRaisePage() {
                 className="h-4 w-4 rounded border-zinc-300 accent-zinc-900"
                 data-testid="raise-compare"
               />
-              {COMPARE_EARLIER_LABEL}
+              {compareLabel(config)}
             </label>
           )}
           <RaiseChartTabs
@@ -340,7 +357,7 @@ export default function PayRaisePage() {
             {estimateCols && <p>{`2027 figures: ${ESTIMATE_NOTE}`}</p>}
             {config.caps.pending && <p>{`† ${CAP_NOTE_PENDING} Shown at the ${config.caps.capYear} cap.`}</p>}
             {config.status !== 'official-table' && (
-              <p data-earlier={hasEarlier ? '' : undefined} data-testid="raise-tier-footnote">{`* ${tierAssumptionNote(config)}`}</p>
+              <p data-earlier={planColumnHidden(columns) ? '' : undefined} data-testid="raise-tier-footnote">{`* ${tierAssumptionNote(config)}`}</p>
             )}
           </div>
         </section>
@@ -357,7 +374,7 @@ export default function PayRaisePage() {
               ))}
             </ol>
             {next.defaultLine && (
-              <p className="text-sm text-zinc-700 mt-3" data-testid="raise-next-default">{next.defaultLine}</p>
+              <p className="text-sm text-zinc-700 mt-3" data-testid="raise-next-default"><NoWrapNumbers text={next.defaultLine} /></p>
             )}
             <p className="text-sm text-zinc-700 leading-relaxed mt-3" data-testid="raise-status-full">
               {statusText(config)}

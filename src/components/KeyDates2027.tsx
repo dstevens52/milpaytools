@@ -9,6 +9,7 @@ import {
   type CalendarStatus,
 } from '@/data/calendar-2027';
 import { formatIsoDate } from '@/lib/calculations/payRaise';
+import { NoWrapNumbers } from '@/components/NoWrapNumbers';
 
 /**
  * 2027 military pay calendar. Server component, no hooks, no client JS.
@@ -87,7 +88,7 @@ export function KeyDates2027({
               </div>
               <StatusChip status={e.status} />
             </div>
-            <p className="text-sm text-zinc-600 leading-relaxed mt-1">{e.body}</p>
+            <p className="text-sm text-zinc-600 leading-relaxed mt-1"><NoWrapNumbers text={e.body} /></p>
             {e.link && (
               <p className="text-sm mt-1">
                 <Link href={e.link.href} className="font-medium text-link hover:text-link-hover underline">

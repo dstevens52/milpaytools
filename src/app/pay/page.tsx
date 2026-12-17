@@ -13,6 +13,7 @@ import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
 import { statusText, raiseCardText } from '@/lib/calculations/payRaise';
 import { KeyDates2027 } from '@/components/KeyDates2027';
 import { PAY_RAISE_2027_PAGE } from '@/data/pay-raise/2027';
+import { NoWrapNumbers } from '@/components/NoWrapNumbers';
 
 // Same dated wording as the /pay/raise status box — one source in payRaise.ts.
 // Stamped with /pay/raise's own date (PAY_RAISE_LAST_CHECKED); the rest of /pay keeps DATA_LAST_CHECKED.
@@ -118,7 +119,7 @@ export default function PayHubPage() {
           data-testid="pay-raise-card"
         >
           <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wide mb-1">2027 Pay Raise Calculator</p>
-          <p className="text-sm text-zinc-700 leading-relaxed">{raiseCardText()}</p>
+          <p className="text-sm text-zinc-700 leading-relaxed"><NoWrapNumbers text={raiseCardText()} /></p>
           <p className="text-sm font-semibold text-link mt-2">See your 2027 base pay →</p>
         </Link>
         <div className="mt-4">
