@@ -85,6 +85,26 @@ test.describe('/pay/raise page', () => {
     await expect(page.locator('[data-faq-question="When will the 2027 raise be final?"] p')).toContainText(full);
   });
 
+  // "7-6-5" never splits across lines (CSS nowrap span); the H1 text itself is unchanged.
+  for (const width of [375, 768, 1280]) {
+    test(`H1 at ${width}px: "7-6-5" on one line, same text${width === 375 ? ', no sideways scroll' : ''}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/pay/raise');
+      const h1 = page.locator('h1');
+      expect(await h1.textContent()).toBe(pageH1(PAY_RAISE_2027_PAGE));
+      const runs = h1.locator('span.whitespace-nowrap');
+      if (!pageH1(PAY_RAISE_2027_PAGE).includes('7-6-5')) return; // NDAA-led or final copy: nothing to keep together
+      await expect(runs).toHaveText(['7-6-5']);
+      // One line box: the run's client rects all share one top.
+      const tops = await runs.first().evaluate((el) => [...el.getClientRects()].map((r) => Math.round(r.top)));
+      expect(new Set(tops).size).toBe(1);
+      if (width === 375) {
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow).toBeLessThanOrEqual(0);
+      }
+    });
+  }
+
   test('section order and jump links (Calculator · Pay chart · What happens next · Pay dates · FAQ)', async ({ page }) => {
     await page.goto('/pay/raise');
     const nav = page.getByTestId('raise-jump-links');

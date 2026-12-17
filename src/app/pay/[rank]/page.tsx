@@ -38,6 +38,7 @@ import { PAY_RAISE_2027, PAY_RAISE_2027_PAGE } from '@/data/pay-raise/2027';
 import { gradeToParam } from '@/lib/urlParams';
 import { KEY_DATES_HREF, PAY_DATES_HREF, rankKeyDatesLine } from '@/data/calendar-2027';
 import { payRange, rankTitle } from '@/lib/pay-pages/rankTitle';
+import { NoWrapNumbers } from '@/components/NoWrapNumbers';
 
 export async function generateStaticParams() {
   return PAY_PAGE_RANKS.map((r) => ({ rank: r.slug }));
@@ -472,7 +473,7 @@ export default async function RankPayPage({
               toCalculator="pay-raise"
               grade={rank.grade}
             >
-              {rankPageLinkText()}
+              <NoWrapNumbers text={rankPageLinkText()} />
             </TrackedLink>
           </p>
         </div>
@@ -566,7 +567,7 @@ export default async function RankPayPage({
                   <th className="px-4 py-2.5 font-semibold text-zinc-700 text-right">2026 official</th>
                   {raiseColumns.map((c) => (
                     <th key={c.id} className={`px-4 py-2.5 text-right ${c.lead ? 'font-bold text-zinc-900' : 'font-medium text-zinc-500'}`}>
-                      {c.label}
+                      <NoWrapNumbers text={c.label} />
                     </th>
                   ))}
                 </tr>

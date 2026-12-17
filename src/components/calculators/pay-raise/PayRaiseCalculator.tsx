@@ -36,6 +36,7 @@ import { fireCalculatorEvent, fireDeepLinkEvent } from '@/lib/analytics';
 import { combinedPayBahYear } from '@/lib/combinedPayYear';
 import { usePreHydrationSync } from '@/components/calculators/shared/usePreHydrationSync';
 import { RankHelper } from '@/components/ui/RankHelper';
+import { NoWrapNumbers } from '@/components/NoWrapNumbers';
 
 const GRADE_GROUPS: { label: string; grades: readonly PayGrade[] }[] = [
   { label: 'Enlisted', grades: ENLISTED_GRADES },
@@ -144,7 +145,7 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
         data-testid={`raise-col-${col.id}`}
       >
         <p className="text-xs font-semibold text-zinc-600 uppercase tracking-wide mb-1">
-          {resultLabel(col, grade)}
+          <NoWrapNumbers text={resultLabel(col, grade)} />
         </p>
         {r.applicable ? (
           <>

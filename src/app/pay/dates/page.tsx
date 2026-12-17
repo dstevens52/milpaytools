@@ -11,6 +11,7 @@ import { DATA_LAST_CHECKED } from '@/data/watch';
 import { PAYDAY_SOURCES, PENDING_JAN_2028_TEXT } from '@/data/paydays/2027';
 import { monthLabel, tableDate } from '@/lib/calculations/paydays';
 import { formatIsoDate, raiseStatusShort } from '@/lib/calculations/payRaise';
+import { NoWrapNumbers } from '@/components/NoWrapNumbers';
 import {
   PAY_DATES_PATH,
   PAY_DATES_TITLE,
@@ -191,7 +192,7 @@ export default function PayDatesPage() {
           </div>
           <p className="text-sm text-zinc-600 leading-relaxed mt-3">
             {`${rest2026Note()} `}
-            {raiseStatusShort() && <span data-testid="pay-dates-raise-status">{`${raiseStatusShort()} `}</span>}
+            {raiseStatusShort() && <span data-testid="pay-dates-raise-status"><NoWrapNumbers text={`${raiseStatusShort()} `} /></span>}
             <Link href="/pay/raise" className={link}>
               2027 pay raise calculator →
             </Link>

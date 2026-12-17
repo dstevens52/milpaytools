@@ -53,6 +53,7 @@ import { vaRatesPageLinkBlurb } from '@/lib/calculations/vaRatesPage';
 import { PayRaiseCalculator } from '@/components/calculators/pay-raise/PayRaiseCalculator';
 import { raiseBahLinkUntil } from '@/data/bah/2027-status';
 import { RaiseChartTabs } from '@/components/calculators/pay-raise/RaiseChartTabs';
+import { NoWrapNumbers } from '@/components/NoWrapNumbers';
 
 // Static route: takes precedence over /pay/[rank] (dynamicParams = false there),
 // so /pay/raise never reaches that page's notFound().
@@ -137,7 +138,7 @@ function ChartTable({ yos }: { yos: number }) {
               <th scope="col" className="px-3 py-2.5 font-semibold text-zinc-700 text-right">2026 official</th>
               {columns.map((c) => (
                 <th key={c.id} scope="col" className={headClass(c.lead)} data-earlier={c.lead ? undefined : ''}>
-                  {c.label}
+                  <NoWrapNumbers text={c.label} />
                 </th>
               ))}
             </tr>
@@ -268,7 +269,8 @@ export default function PayRaisePage() {
             </span>
           </div>
           <h1 className="text-[28px] sm:text-[36px] font-extrabold text-zinc-900 leading-tight tracking-tight mb-3">
-            {H1}
+            {/* "7-6-5" stays on one line; the H1 text is unchanged. */}
+            <NoWrapNumbers text={H1} />
           </h1>
 
           {/* ── Status (src/data/pay-raise/2027.ts through compactStatus()) ── */}
@@ -330,7 +332,7 @@ export default function PayRaisePage() {
             2027 military pay chart by grade: Army, Navy, Air Force, Marine Corps, Space Force and Coast Guard
           </h2>
           <p className="text-sm text-zinc-600 mb-4">
-            {chartIntroText(config)}
+            <NoWrapNumbers text={chartIntroText(config)} />
           </p>
           {hasEarlier && (
             <label className="inline-flex items-center gap-2 mb-3 text-sm font-semibold text-zinc-700 cursor-pointer">
@@ -372,7 +374,7 @@ export default function PayRaisePage() {
               ))}
             </ol>
             {next.defaultLine && (
-              <p className="text-sm text-zinc-700 mt-3" data-testid="raise-next-default">{next.defaultLine}</p>
+              <p className="text-sm text-zinc-700 mt-3" data-testid="raise-next-default"><NoWrapNumbers text={next.defaultLine} /></p>
             )}
             <p className="text-sm text-zinc-700 leading-relaxed mt-3" data-testid="raise-status-full">
               {statusText(config)}
