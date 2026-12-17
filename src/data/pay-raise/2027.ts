@@ -261,10 +261,10 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
     },
   ],
   news: {
-    updated: '2026-12-15',
+    updated: '2026-12-17',
     released: '2026-12-08',
     billName: 'H.R. 11244',
-    voteStatus: 'The House has twice rejected the procedural vote needed to bring the NDAA to the floor, most recently on December 15; neither chamber has voted on the bill itself',
+    voteStatus: 'The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it',
     passedCongress: false,
   },
   lawCeiling: null,

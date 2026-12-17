@@ -254,7 +254,7 @@ test.describe('2027 pay raise — status modes', () => {
     expect(PAY_RAISE_2027.lastChecked).toBe(DATA_LAST_CHECKED);
     expect(formatIsoDate('2026-11-11')).toBe('November 11, 2026');
     expect(statusText()).toBe(
-      `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would let the President raise basic pay by up to 6% on January 1, 2027 (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. The House has twice rejected the procedural vote needed to bring the NDAA to the floor, most recently on December 15; neither chamber has voted on the bill itself. Until a different raise is enacted, the January 1 default is the President's plan: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above.`,
+      `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would let the President raise basic pay by up to 6% on January 1, 2027 (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it. Until a different raise is enacted, the January 1 default is the President's plan: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above.`,
     );
     expect(getColumns().map((c) => c.label)).toEqual([
       'NDAA deal (up to 6% / 5%)',
@@ -290,12 +290,12 @@ test.describe('2027 pay raise — status modes', () => {
 
   test('pending: news line, short status and the E-1 to E-5 comparison come from the data', () => {
     expect(newsLine()).toEqual({
-      label: 'Updated December 15, 2026:',
-      text: "On December 8, House and Senate negotiators released their compromise NDAA text (H.R. 11244). It would allow a raise of up to 6% (up to 5% for O-4 and above) on January 1, 2027. The House has twice rejected the procedural vote needed to bring the NDAA to the floor, most recently on December 15; neither chamber has voted on the bill itself, so the raise isn't final.",
+      label: 'Updated December 17, 2026:',
+      text: "On December 8, House and Senate negotiators released their compromise NDAA text (H.R. 11244). It would allow a raise of up to 6% (up to 5% for O-4 and above) on January 1, 2027. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it, so the raise isn't final.",
     });
-    expect(PAY_RAISE_2027.news?.voteStatus).toBe('The House has twice rejected the procedural vote needed to bring the NDAA to the floor, most recently on December 15; neither chamber has voted on the bill itself');
+    expect(PAY_RAISE_2027.news?.voteStatus).toBe('The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it');
     expect(raiseStatusShort()).toBe(
-      "The 2027 raise isn't final. The NDAA deal would allow up to 6% (up to 5% for O-4 and above). The House has twice rejected the procedural vote needed to bring the NDAA to the floor, most recently on December 15; neither chamber has voted on the bill itself.",
+      "The 2027 raise isn't final. The NDAA deal would allow up to 6% (up to 5% for O-4 and above). The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it.",
     );
     expect(ceilingBelowPlan()).toEqual([{ tier: 'E1-E5', ceiling: 6, plan: 7 }]);
     // The comparison line is E-1 to E-5 only; E-6 and up have 6% vs 6% / 5% vs 5%.
@@ -1101,7 +1101,7 @@ test.describe('2027 pay raise — compact status block, "What happens next", dif
     expect(c.headline).toBe(
       `Updated ${formatIsoDate(PAY_RAISE_2027.news!.updated)}: the NDAA deal would allow up to 6% (up to 5% for O-4 and above). Not final.`,
     );
-    expect(c.detail).toBe("The House has twice rejected the procedural vote needed to bring the NDAA to the floor, most recently on December 15; neither chamber has voted on the bill itself. For E-1 to E-5, that's below the 7% in the January 1 default plan.");
+    expect(c.detail).toBe("The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it. For E-1 to E-5, that's below the 7% in the January 1 default plan.");
     expect(c.source).toEqual({ name: 'H.R. 11244, Sec. 601', url: 'https://rules.house.gov/bill/119/NDAA-FY-27' });
   });
 
