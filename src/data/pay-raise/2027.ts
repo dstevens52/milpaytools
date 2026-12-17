@@ -2,7 +2,7 @@
  * 2027 military basic pay raise — the single control file for /pay/raise.
  *
  * Release day means editing THIS FILE ONLY (runbook: docs/RELEASE_DAY_2027_PAY.md):
- *   - Floor vote → change `news.voteStatus` (+ `news.updated`).
+ *   - Floor vote → change `news.voteStatus` (+ `news.updated`); ask Dan whether `leadScenarioId` changes.
  *   - NDAA signed → status: 'law-ceiling', fill `lawCeiling`. Sec. 601 sets a
  *     ceiling ("not more than"), not a rate, so the raise is still not final.
  *   - An official source states a percent, no table yet → status: 'enacted', fill `enacted`.
@@ -133,11 +133,21 @@ export interface PayRaiseConfig {
   /** ISO date the law's status was last checked. Shown on the page. Live value comes from src/data/watch.ts. */
   lastChecked: string;
   /**
-   * Used while status is 'pending'. The first scenario leads everywhere (calculator
-   * default, first table column, status, title); the rest are earlier proposals,
-   * read by id ('current-plan', 'senate-3-6').
+   * Used while status is 'pending'. The lead scenario (leadScenarioId) leads
+   * everywhere (calculator default, first table column, status, title); the rest are
+   * other proposals, read by id ('ndaa-deal' via its `ceiling` flag, 'current-plan',
+   * 'senate-3-6').
    */
   scenarios: RaiseScenario[];
+  /**
+   * Pending mode only: which scenario leads (title, H1, description, status block,
+   * calculator default, first chart column). 'current-plan' leads with the January 1
+   * default plan; 'ndaa-deal' restores the NDAA-led copy. A data switch, not a
+   * rebuild: the bill could revive (runbook: docs/RELEASE_DAY_2027_PAY.md, step 1).
+   * 'law-ceiling' always leads with the NDAA, whatever this says. Omitted = the
+   * first scenario.
+   */
+  leadScenarioId?: string;
   /** News line at the top of /pay/raise; 'pending' and 'law-ceiling'. */
   news: RaiseNews | null;
   /** The signed NDAA. Required for 'law-ceiling'; kept afterwards ("allowed up to …"). */
@@ -208,7 +218,7 @@ export const SOURCES = {
 /**
  * The President's alternative pay plan letter under 37 U.S.C. 1009(e) (the
  * 'current-plan' scenario). Source record: docs/sources/pay-raise-cola-2027.md §1.
- * Read by the pending-mode FAQ "What happens if Congress doesn't pass the NDAA by January 1?".
+ * Read by the pending-mode FAQ "Do troops still get a raise if the NDAA fails?".
  */
 export const PLAN_LETTER = {
   document: 'House Document 119-189',
@@ -260,6 +270,9 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
       sourceUrl: SOURCES.crs.url,
     },
   ],
+  // Dec 17, 2026: the House rejected the NDAA (Dec 16), so the January 1 default leads.
+  // Set back to 'ndaa-deal' if the bill revives (ask Dan first).
+  leadScenarioId: 'current-plan',
   news: {
     updated: '2026-12-17',
     released: '2026-12-08',

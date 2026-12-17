@@ -26,7 +26,7 @@ import {
   RAISE_YOS_OPTIONS,
   raiseYosOptionLabel,
   planGapLine,
-  COMPARE_EARLIER_LABEL,
+  compareLabel,
   gradeArticle,
 } from '@/lib/calculations/payRaise';
 import { ResultSignupCard } from '@/components/ResultSignupCard';
@@ -130,11 +130,11 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
   const columns = getColumns(config);
   const base = pay2026(grade, yos);
   const showTierNote = isAssumedTier(grade) && config.status !== 'official-table';
-  // Pending only, E-1 to E-5 today: the deal's limit vs the January 1 default plan.
+  // Pending only, E-1 to E-5 today: the NDAA limit vs the January 1 default plan (wording by lead).
   const gapLine = planGapLine(grade, yos, config);
 
-  // One result card. The lead (the NDAA deal) is full size; earlier proposals sit in
-  // "Compare earlier proposals" below it. A ceiling column reads "Up to …" / "At the full …%".
+  // One result card. The lead (leadScenarioId) is full size; other proposals sit in
+  // the compare <details> below it. A ceiling column reads "Up to …" / "At the full …%".
   const renderCard = (col: RaiseColumn) => {
     const r = resultFor(col, grade, yos, config);
     return (
@@ -253,7 +253,7 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
           {renderCard(leadColumn)}
           {earlierColumns.length > 0 && (
             <details className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3" data-testid="raise-earlier">
-              <summary className="cursor-pointer text-sm font-semibold text-zinc-700">{COMPARE_EARLIER_LABEL}</summary>
+              <summary className="cursor-pointer text-sm font-semibold text-zinc-700">{compareLabel(config)}</summary>
               <div className={`grid grid-cols-1 gap-4 mt-3 ${earlierColumns.length > 1 ? 'sm:grid-cols-2' : ''}`}>
                 {earlierColumns.map(renderCard)}
               </div>

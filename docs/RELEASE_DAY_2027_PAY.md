@@ -43,6 +43,13 @@ too when those pages change). Then the local checks, a PR, and after merge the I
    /pay/raise's "What happens next" from "Congress votes on the bill" to "The President signs it".
    The compact status block, "What happens next", the full status sentence, /pay/dates sentence
    and Summary read it. IndexNow `/pay/raise`.
+
+   **The lead switch:** `leadScenarioId` in `src/data/pay-raise/2027.ts` sets which scenario the
+   page leads with in `'pending'` mode. Since Dec 17, 2026 it is `'current-plan'` (the January 1
+   default plan first, the proposed NDAA second). If either chamber passes the NDAA, ask Dan
+   whether to set it back to `'ndaa-deal'`: that one-line data change restores the NDAA-led title,
+   H1, description, status block, labels and calculator default (FAQ 2, "Do troops still get a
+   raise if the NDAA fails?", stays). `'law-ceiling'` always leads with the NDAA, whatever it says.
 2. **NDAA signed:** `status: 'law-ceiling'` and fill
    `lawCeiling: { publicLaw, signedDate, url }` (public law number and signing date from
    congress.gov or the White House; record them in `docs/sources/pay-raise-cola-2027.md` first).

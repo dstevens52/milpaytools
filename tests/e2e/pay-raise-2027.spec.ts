@@ -67,6 +67,9 @@ import {
   nextSteps,
   planGapLine,
   noNdaaFaq,
+  compareLabel,
+  planLeads,
+  CEILING_TABLE_NOTE_PLAN_LEAD,
   type RaiseResult,
 } from '@/lib/calculations/payRaise';
 import { faqPageSchema } from '@/lib/schema';
@@ -88,6 +91,8 @@ const deal = PAY_RAISE_2027.scenarios.find((s) => s.id === 'ndaa-deal')!;
 const plan = PAY_RAISE_2027.scenarios.find((s) => s.id === 'current-plan')!;
 const senate = PAY_RAISE_2027.scenarios.find((s) => s.id === 'senate-3-6')!;
 const caps = PAY_RAISE_2027.caps;
+/** Live data with the NDAA leading (leadScenarioId back to 'ndaa-deal'): must render the pre-Dec 17 copy. */
+const NDAA_LEAD: PayRaiseConfig = { ...PAY_RAISE_2027, leadScenarioId: 'ndaa-deal' };
 
 type Golden = {
   grade: PayGrade;
@@ -234,42 +239,90 @@ const OFFICIAL_FIXTURE: PayRaiseConfig = {
 };
 
 test.describe('2027 pay raise — status modes', () => {
-  test('pending (live config): NDAA deal leads, two earlier proposals, dated "not final" wording', () => {
-    expect(PAY_RAISE_2027.status).toBe('pending');
-    expect(PAY_RAISE_2027.enacted).toBeNull();
-    expect(statusLabel()).toBe('Not final');
+  test('pending, NDAA lead (leadScenarioId: ndaa-deal): the pre-Dec 17 copy comes back', () => {
+    expect(NDAA_LEAD.status).toBe('pending');
+    expect(NDAA_LEAD.enacted).toBeNull();
+    expect(statusLabel(NDAA_LEAD)).toBe('Not final');
     // Dec 9, 2026 (H.R. 11244 Sec. 601): title (b) approved by Dan.
-    expect(pageTitle()).toBe('2027 Military Pay Raise Calculator: Up to 6% in NDAA Deal');
-    expect(pageH1()).toBe('2027 Military Pay Chart and Raise Calculator: Up to 6% in the NDAA Deal');
-    expect(pageDescription()).toBe(
+    expect(pageTitle(NDAA_LEAD)).toBe('2027 Military Pay Raise Calculator: Up to 6% in NDAA Deal');
+    expect(pageH1(NDAA_LEAD)).toBe('2027 Military Pay Chart and Raise Calculator: Up to 6% in the NDAA Deal');
+    expect(pageDescription(NDAA_LEAD)).toBe(
       'The Dec. 8 NDAA deal would allow up to a 6% raise (5% for O-4+) on Jan. 1, 2027. See your 2027 base pay by rank and years of service. Not final yet.',
     );
-    expect(ogSubtitle()).toBe('Up to 6% (5% for O-4+) in the NDAA deal, by grade and years of service');
+    expect(ogSubtitle(NDAA_LEAD)).toBe('Up to 6% (5% for O-4+) in the NDAA deal, by grade and years of service');
     // /pay hub card: same wording, long-form dates (body text).
-    expect(raiseCardText()).toBe(
+    expect(raiseCardText(NDAA_LEAD)).toBe(
       'The December 8 NDAA deal would allow up to a 6% raise (5% for O-4 and above) on January 1, 2027. See your 2027 base pay by rank and years of service. Not final yet.',
     );
     expect(raiseCardText(ENACTED_FIXTURE)).toBe(pageDescription(ENACTED_FIXTURE));
     // lastChecked comes from the shared watch date (updated weekly), not a literal.
     expect(PAY_RAISE_2027.lastChecked).toBe(DATA_LAST_CHECKED);
     expect(formatIsoDate('2026-11-11')).toBe('November 11, 2026');
-    expect(statusText()).toBe(
+    expect(statusText(NDAA_LEAD)).toBe(
       `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would let the President raise basic pay by up to 6% on January 1, 2027 (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it. Until a different raise is enacted, the January 1 default is the President's plan: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above.`,
     );
-    expect(getColumns().map((c) => c.label)).toEqual([
+    expect(getColumns(NDAA_LEAD).map((c) => c.label)).toEqual([
       'NDAA deal (up to 6% / 5%)',
       "Jan. 1 default if Congress doesn't act (7-6-5)",
       'Earlier Senate version (3.6%)',
     ]);
-    expect(getColumns().map((c) => [c.lead, c.ceiling])).toEqual([[true, true], [false, false], [false, false]]);
-    expect(rankPageLinkText()).toBe("2027 raise: see what you'd make under the NDAA deal →");
+    expect(getColumns(NDAA_LEAD).map((c) => [c.lead, c.ceiling])).toEqual([[true, true], [false, false], [false, false]]);
+    expect(rankPageLinkText(NDAA_LEAD)).toBe("2027 raise: see what you'd make under the NDAA deal →");
+    expect(compareLabel(NDAA_LEAD)).toBe('Compare earlier proposals');
+    expect(planLeads(NDAA_LEAD)).toBe(false);
   });
 
-  test('pending: the NDAA deal is the default; E-4 and O-3 at up to 6%, O-4 at up to 5%', () => {
-    expect(leadScenario().id).toBe('ndaa-deal');
+  test('pending (live config, Dec 17): the January 1 default plan leads; the proposed NDAA is second', () => {
+    expect(PAY_RAISE_2027.leadScenarioId).toBe('current-plan');
+    expect(planLeads()).toBe(true);
+    expect(statusLabel()).toBe('Not final');
+    expect(pageTitle()).toBe('2027 Military Pay Raise Calculator: 7-6-5 Plan vs. 6% NDAA');
+    expect(pageTitle().length).toBeLessThanOrEqual(60);
+    expect(pageH1()).toBe('2027 Military Pay Chart and Raise Calculator: 7-6-5 Plan vs. 6% NDAA');
+    expect(pageDescription()).toBe(
+      'If Congress enacts no other raise, 2027 basic pay rises 7%, 6% or 5% by rank on Jan. 1. The proposed NDAA would cap it at 6%. See your pay. Not final.',
+    );
+    expect(ogSubtitle()).toBe('7-6-5 on Jan. 1 by default; proposed NDAA: up to 6% (5% for O-4+)');
+    expect(raiseCardText()).toBe(
+      "If no different raise is enacted, the President's plan (7-6-5) takes effect January 1, 2027. The proposed NDAA would cap the raise at 6% (5% for O-4 and above). See your 2027 base pay by rank and years of service. Not final yet.",
+    );
+    expect(statusText()).toBe(
+      `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. If no different raise is enacted, the President's plan takes effect January 1, 2027: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would instead let the President raise basic pay by up to 6% (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it.`,
+    );
+    expect(getColumns().map((c) => c.label)).toEqual([
+      "President's plan (7-6-5): January 1 default",
+      'Proposed NDAA (up to 6% / 5%)',
+      'Earlier Senate version (3.6%)',
+    ]);
+    expect(getColumns().map((c) => [c.id, c.lead, c.ceiling])).toEqual([
+      ['current-plan', true, false],
+      ['ndaa-deal', false, true],
+      ['senate-3-6', false, false],
+    ]);
+    expect(rankPageLinkText()).toBe('2027 raise: see your pay under the 7-6-5 plan and the NDAA →');
+    expect(compareLabel()).toBe('Compare other proposals');
+    expect(calculatorIntroText()).toBe(
+      "Pick your grade and years of service to see your 2027 pay under the President's plan, the January 1 default, next to your official 2026 pay. Other proposals are below it.",
+    );
+    expect(chartIntroText()).toBe(
+      'Monthly basic pay for every grade: 2026 official and the President\'s plan (7-6-5), the January 1 default. "Compare other proposals" adds the proposed NDAA (up to 6% / 5%) and the earlier Senate version (3.6%). Pick a years-of-service column; "Full chart" shows all of them.',
+    );
+    expect(calloutText()).toBe(
+      "The 2027 raise isn't final yet. See your 2027 base pay under the President's plan (7-6-5), the January 1 default, and under the proposed NDAA (up to 6%, 5% for O-4 and above), next to your official 2026 pay.",
+    );
+    // Wording rules (build-raise-dec17-lead): never "stalled", "dead", "likely", "expected", "guaranteed" 7%.
+    const all = [pageTitle(), pageH1(), pageDescription(), ogSubtitle(), raiseCardText(), statusText(), summaryText(), chartIntroText(),
+      calculatorIntroText(), calloutText(), raiseStatusShort() ?? '', ...getColumns().map((c) => c.label), ...raiseFaqs().flatMap((f) => [f.question, f.answer])].join(' ');
+    expect(all).not.toMatch(/\bstalled\b|\bdead\b|\blikely\b|\bexpected\b/i);
+    expect(all).not.toMatch(/7%[^.]*\b(final|official|guaranteed)\b/);
+  });
+
+  test("pending: whichever scenario leads, E-4 and O-3 at up to 6%, O-4 at up to 5% under the NDAA; the plan's figures", () => {
+    expect(leadScenario(NDAA_LEAD).id).toBe('ndaa-deal');
+    expect(leadScenario().id).toBe('current-plan');
     expect(deal.ceiling).toBe(true);
     expect(deal.percentByTier).toEqual({ 'E1-E5': 6.0, 'E6-O3': 6.0, 'O4-up': 5.0 });
-    const lead = getColumns()[0];
+    const lead = getColumns(NDAA_LEAD)[0];
     expect(lead.id).toBe('ndaa-deal');
     // Hand-computed: 2026 × 1.06 / 1.05, nearest $0.10 (docs/sources/dfas-2026-basic-pay.csv).
     for (const [grade, yos, pct, v] of [
@@ -294,15 +347,26 @@ test.describe('2027 pay raise — status modes', () => {
       text: "On December 8, House and Senate negotiators released their compromise NDAA text (H.R. 11244). It would allow a raise of up to 6% (up to 5% for O-4 and above) on January 1, 2027. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it, so the raise isn't final.",
     });
     expect(PAY_RAISE_2027.news?.voteStatus).toBe('The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it');
-    expect(raiseStatusShort()).toBe(
+    expect(raiseStatusShort(NDAA_LEAD)).toBe(
       "The 2027 raise isn't final. The NDAA deal would allow up to 6% (up to 5% for O-4 and above). The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it.",
     );
+    expect(raiseStatusShort()).toBe(
+      "The 2027 raise isn't final. If no different raise is enacted, the President's plan (7-6-5) takes effect January 1, 2027. The proposed NDAA would allow up to 6% (up to 5% for O-4 and above). The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it.",
+    );
+    // The comparison is about the two texts: the same whichever scenario leads.
     expect(ceilingBelowPlan()).toEqual([{ tier: 'E1-E5', ceiling: 6, plan: 7 }]);
+    expect(ceilingBelowPlan(NDAA_LEAD)).toEqual([{ tier: 'E1-E5', ceiling: 6, plan: 7 }]);
     // The comparison line is E-1 to E-5 only; E-6 and up have 6% vs 6% / 5% vs 5%.
     for (const { grade } of PAY_PAGE_RANKS) {
-      const sentence = rankRaiseSentence(grade, 6) ?? '';
-      if (GRADE_TIERS[grade] === 'E1-E5') expect(sentence).toContain(`${grade}: up to 6% under the NDAA deal, compared with 7% under the January 1 default plan.`);
-      else expect(sentence).not.toContain('compared with');
+      const sentence = rankRaiseSentence(grade, 6, NDAA_LEAD) ?? '';
+      const planLed = rankRaiseSentence(grade, 6) ?? '';
+      if (GRADE_TIERS[grade] === 'E1-E5') {
+        expect(sentence).toContain(`${grade}: up to 6% under the NDAA deal, compared with 7% under the January 1 default plan.`);
+        expect(planLed).toContain(`${grade}: 7% under the January 1 default plan, compared with up to 6% under the proposed NDAA.`);
+      } else {
+        expect(sentence).not.toContain('compared with');
+        expect(planLed).not.toContain('compared with');
+      }
     }
     expect(newsLine(ENACTED_FIXTURE)).toBeNull();
     expect(raiseStatusShort(ENACTED_FIXTURE)).toBeNull();
@@ -418,12 +482,25 @@ test.describe('2027 pay raise — rank pages and new FAQs', () => {
   });
 
   test('pending: FAQ order puts the no-NDAA FAQ, then branch + retiree, right after "When will…"', () => {
-    expect(raiseFaqs().map((f) => f.question).slice(0, 4)).toEqual([
-      'When will the 2027 raise be final?',
-      "What happens if Congress doesn't pass the NDAA by January 1?",
-      'Is the 2027 raise the same in every branch?',
-      'Do military retirees get the 2027 pay raise?',
-    ]);
+    for (const cfg of [PAY_RAISE_2027, NDAA_LEAD]) {
+      expect(raiseFaqs(cfg).map((f) => f.question).slice(0, 4)).toEqual([
+        'When will the 2027 raise be final?',
+        'Do troops still get a raise if the NDAA fails?',
+        'Is the 2027 raise the same in every branch?',
+        'Do military retirees get the 2027 pay raise?',
+      ]);
+    }
+  });
+
+  test('pending: FAQ 1 opens without repeating the plan sentence when the plan leads; NDAA lead keeps it', () => {
+    const prefix =
+      "The raise is final once an official source states the actual January 1, 2027 rate: the enacted law, an executive order, or DFAS's 2027 pay tables. The negotiated NDAA would set a ceiling, not a rate: if it becomes law, the President may raise pay by up to the amounts in Section 601.";
+    expect(raiseFaqs()[0].answer).toBe(`${prefix} ${statusText()}`);
+    expect(raiseFaqs(NDAA_LEAD)[0].answer).toBe(
+      `${prefix} If no different raise is enacted, the President's plan takes effect January 1. ${statusText(NDAA_LEAD)}`,
+    );
+    // FAQs 3 to 9 are word for word the same whichever scenario leads.
+    expect(raiseFaqs().slice(2)).toEqual(raiseFaqs(NDAA_LEAD).slice(2));
   });
 
   test('pending: retiree FAQ has 3.6%, 2.6%, December 1, 2026, the DFAS first-payment dates', () => {
@@ -446,15 +523,28 @@ test.describe('2027 pay raise — rank pages and new FAQs', () => {
     expect(a).toContain('all members of the uniformed services in the same pay grade');
   });
 
-  test('pending: E-5 rank heading, sentence and FAQ', () => {
-    expect(rankRaiseHeading('E-5')).toBe('2027 pay raise for an E-5 (not final)');
-    expect(rankRaiseSentence('E-5', 6)).toBe(
+  test('pending, NDAA lead: E-5 rank heading, sentence and FAQ (pre-Dec 17 copy)', () => {
+    expect(rankRaiseHeading('E-5', NDAA_LEAD)).toBe('2027 pay raise for an E-5 (not final)');
+    expect(rankRaiseSentence('E-5', 6, NDAA_LEAD)).toBe(
       'E-5: up to 6% under the NDAA deal, compared with 7% under the January 1 default plan. An E-5 with over 6 years of service would get up to $4,356.60 a month at the full NDAA-deal raise (+$246.60). Under the January 1 default plan (7%) it would be $4,397.70 (+$287.70); under the earlier Senate version (3.6%), $4,258.00 (+$148.00).',
     );
-    const f = rankRaiseFaq('E-5', 6);
+    const f = rankRaiseFaq('E-5', 6, NDAA_LEAD);
     expect(f.question).toBe('What will the 2027 pay raise be for an E-5?');
     expect(f.answer).toBe(
       `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. The NDAA deal would allow E-5s up to 6%: an E-5 with over 6 years of service would go from $4,110.00 to up to $4,356.60 a month. If no different raise is enacted, the President's plan gives E-5s 7% ($4,397.70); the earlier Senate version, 3.6% ($4,258.00). The raise takes effect January 1, 2027.`,
+    );
+  });
+
+  test('pending, plan lead (live): E-5 and E-7 rank sentence and FAQ, default first', () => {
+    expect(rankRaiseHeading('E-5')).toBe('2027 pay raise for an E-5 (not final)');
+    expect(rankRaiseSentence('E-5', 6)).toBe(
+      'E-5: 7% under the January 1 default plan, compared with up to 6% under the proposed NDAA. An E-5 with over 6 years of service would get $4,397.70 a month under the January 1 default plan (+$287.70). Under the proposed NDAA (up to 6%) it would be up to $4,356.60 (+$246.60); under the earlier Senate version (3.6%), $4,258.00 (+$148.00).',
+    );
+    expect(rankRaiseFaq('E-5', 6).answer).toBe(
+      `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. If no different raise is enacted, the President's plan gives E-5s 7%: an E-5 with over 6 years of service would go from $4,110.00 to $4,397.70 a month. The proposed NDAA would allow E-5s up to 6% ($4,356.60); the earlier Senate version, 3.6% ($4,258.00). The raise takes effect January 1, 2027.`,
+    );
+    expect(rankRaiseSentence('E-7', 10)).toBe(
+      'E-7: 6% under the January 1 default plan. An E-7 with over 10 years of service would get $5,618.40 a month under the January 1 default plan (+$318.00). Under the proposed NDAA (up to 6%) it would be up to $5,618.40 (+$318.00); under the earlier Senate version (3.6%), $5,491.20 (+$190.80).',
     );
   });
 
@@ -537,8 +627,15 @@ test.describe('2027 key dates — calendar data', () => {
     // Final only when an official source states the rate (build raise-ceiling-modes).
     expect(pending.dateLabel).toBe('When the 2027 rate is official');
     expect(pending.body).toBe(
+      "Not final. If no different raise is enacted, the President's plan (7-6-5) takes effect January 1, 2027. The proposed NDAA would allow up to 6% (up to 5% for O-4 and above).",
+    );
+    expect(pending.source).toEqual({ name: plan.sourceName, url: plan.sourceUrl });
+    // NDAA lead: the pre-Dec 17 row and its H.R. 11244 source.
+    const ndaaLed = getCalendar2027(NDAA_LEAD)[0];
+    expect(ndaaLed.body).toBe(
       "Not final. The negotiated NDAA would allow up to 6% (up to 5% for O-4 and above). If no different raise is enacted, the President's plan (7-6-5) takes effect January 1, 2027.",
     );
+    expect(ndaaLed.source).toEqual({ name: deal.sourceName, url: deal.sourceUrl });
     const enacted = getCalendar2027(ENACTED_FIXTURE)[0];
     expect(enacted.status).toBe('official');
     expect(enacted.isoDate).toBe('2026-12-18');
@@ -659,7 +756,7 @@ test.describe('2027 key dates — /pay/raise FAQs and homepage strip', () => {
   test('FAQs in order: 9 in pending (no-NDAA FAQ second), 8 in law-ceiling, enacted and official-table', () => {
     expect(raiseFaqs(PAY_RAISE_2027).map((f) => f.question)).toEqual([
       ORDER[0],
-      "What happens if Congress doesn't pass the NDAA by January 1?",
+      'Do troops still get a raise if the NDAA fails?',
       ...ORDER.slice(1),
     ]);
     for (const cfg of [LAW_CEILING_FIXTURE, ENACTED_FIXTURE, OFFICIAL_FIXTURE]) {
@@ -732,7 +829,7 @@ const LAW: LawCeiling = {
 };
 
 const voteStage = (voteStatus: string, updated: string, passedCongress = false): PayRaiseConfig => ({
-  ...PAY_RAISE_2027,
+  ...NDAA_LEAD,
   lastChecked: updated,
   news: { ...PAY_RAISE_2027.news!, updated, voteStatus, passedCongress },
 });
@@ -748,6 +845,8 @@ const LAW_CEILING_FIXTURE: PayRaiseConfig = {
   ...voteStage("Both chambers passed the bill; it awaits the President's signature", '2026-12-18', true),
   status: 'law-ceiling',
   lawCeiling: LAW,
+  // 'law-ceiling' leads with the NDAA whatever leadScenarioId says: pin the live value here.
+  leadScenarioId: 'current-plan',
 };
 
 // An executive order states a rate below the ceiling (5.5% / 4.5%).
@@ -788,7 +887,7 @@ function layoutCopy(cfg: PayRaiseConfig): string[] {
   const c = compactStatus(cfg);
   const next = nextSteps(cfg);
   return [
-    ...(c ? [c.headline, c.detail, c.source.name] : []),
+    ...(c ? [c.headline, c.detail, ...c.sources.map((s) => s.name)] : []),
     ...(next ? [...next.steps.flatMap((st) => [st.title, st.text]), next.defaultLine ?? ''] : []),
     ...(['E-1', 'E-5', 'E-6', 'O-4'] as const).map((g) => planGapLine(g, 6, cfg) ?? ''),
   ].filter((t) => t.length > 0);
@@ -816,7 +915,7 @@ test.describe('2027 pay raise — vote stages (pending; data only)', () => {
     test(`${name}: news line, status box, short status and Summary read naturally`, () => {
       const vote = cfg.news!.voteStatus;
       expect(statusLabel(cfg)).toBe('Not final');
-      expect(pageTitle(cfg)).toBe(pageTitle()); // a vote doesn't change the title
+      expect(pageTitle(cfg)).toBe(pageTitle(NDAA_LEAD)); // a vote doesn't change the title (fixtures lead with the NDAA)
       expect(newsLine(cfg)!.label).toBe(`Updated ${formatIsoDate(cfg.news!.updated)}:`);
       expect(newsLine(cfg)!.text).toBe(
         `On December 8, House and Senate negotiators released their compromise NDAA text (H.R. 11244). It would allow a raise of up to 6% (up to 5% for O-4 and above) on January 1, 2027. ${vote}, so the raise isn't final.`,
@@ -884,7 +983,8 @@ test.describe('2027 pay raise — law-ceiling (signed, rate not set)', () => {
     // Same figures as pending: the ceiling is unchanged by signing.
     expect(cents(applicable(resultFor(cols[0], 'E-5', 6, cfg)).projected)).toBe(cents(4356.6));
     expect(ceilingTableNote(cfg)).toBe("Signed NDAA column = the full amount the law allows; the final raise can't be higher.");
-    expect(ceilingTableNote()).toBe(CEILING_TABLE_NOTE);
+    expect(ceilingTableNote(NDAA_LEAD)).toBe(CEILING_TABLE_NOTE);
+    expect(ceilingTableNote()).toBe(CEILING_TABLE_NOTE_PLAN_LEAD);
     expect(calculatorIntroText(cfg)).toBe(
       'Pick your grade and years of service to see your 2027 pay at the full amount the signed NDAA allows, next to your official 2026 pay. Earlier proposals are below it.',
     );
@@ -1096,13 +1196,27 @@ test.describe('2027 pay raise — every mode: title, description, FAQ schema', (
 // ─── /pay/raise layout (ux/pay-raise-layout): compact block, steps, difference line ──
 
 test.describe('2027 pay raise — compact status block, "What happens next", difference line', () => {
-  test('pending, live data: the three compact lines', () => {
+  test('pending, live data (plan lead): the three compact lines, two sources', () => {
     const c = compactStatus(PAY_RAISE_2027)!;
+    expect(c.headline).toBe(
+      `Updated ${formatIsoDate(PAY_RAISE_2027.news!.updated)}: Not final. If Congress doesn't enact a different raise, the President's plan takes effect January 1, 2027: 7% for E-1 to E-5, 6% for E-6 to O-3, 5% for O-4 and above.`,
+    );
+    expect(c.detail).toBe('The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it. If the bill becomes law, it would cap the raise at 6% (5% for O-4 and above).');
+    expect(c.sources).toEqual([
+      { name: PLAN_LETTER.document, url: plan.sourceUrl },
+      { name: 'H.R. 11244, Sec. 601', url: 'https://rules.house.gov/bill/119/NDAA-FY-27' },
+    ]);
+    // "What happens next" doesn't depend on the lead.
+    expect(nextSteps(PAY_RAISE_2027)).toEqual(nextSteps(NDAA_LEAD));
+  });
+
+  test('pending, NDAA lead: the pre-Dec 17 compact lines', () => {
+    const c = compactStatus(NDAA_LEAD)!;
     expect(c.headline).toBe(
       `Updated ${formatIsoDate(PAY_RAISE_2027.news!.updated)}: the NDAA deal would allow up to 6% (up to 5% for O-4 and above). Not final.`,
     );
     expect(c.detail).toBe("The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it. For E-1 to E-5, that's below the 7% in the January 1 default plan.");
-    expect(c.source).toEqual({ name: 'H.R. 11244, Sec. 601', url: 'https://rules.house.gov/bill/119/NDAA-FY-27' });
+    expect(c.sources).toEqual([{ name: 'H.R. 11244, Sec. 601', url: 'https://rules.house.gov/bill/119/NDAA-FY-27' }]);
   });
 
   for (const [name, cfg] of VOTE_STAGES) {
@@ -1136,7 +1250,7 @@ test.describe('2027 pay raise — compact status block, "What happens next", dif
       `Updated ${formatIsoDate(cfg.news!.updated)}: the signed NDAA (Public Law 119-999) allows up to 6% (up to 5% for O-4 and above). Not final.`,
     );
     expect(c.detail).toBe("The exact rate isn't set until an executive order or DFAS's 2027 pay tables state it.");
-    expect(c.source).toEqual({ name: 'Public Law 119-999, Sec. 601', url: LAW.url });
+    expect(c.sources).toEqual([{ name: 'Public Law 119-999, Sec. 601', url: LAW.url }]);
     const next = nextSteps(cfg)!;
     expect(next.steps.map((st) => st.state)).toEqual(['done', 'done', 'current', 'upcoming']);
     expect(next.steps[1].text).toBe('Signed December 18, 2026 (Public Law 119-999): a limit of up to 6% / 5%, not a rate.');
@@ -1154,26 +1268,37 @@ test.describe('2027 pay raise — compact status block, "What happens next", dif
   });
 
   test('difference line: E-1 to E-5 only, computed (E-5 over 6: $4,397.70 − $4,356.60 = $41.10)', () => {
-    expect(planGapLine('E-5', 6)).toBe("At the full 6%, that's $41.10/month less than the 7% in the January 1 default plan.");
-    expect(planGapLine('E-1', 0)).toBe("At the full 6%, that's $24.10/month less than the 7% in the January 1 default plan.");
-    expect(planGapLine('E-5', 10)).toBe("At the full 6%, that's $44.00/month less than the 7% in the January 1 default plan.");
+    // Plan lead (live): the result shows the plan, so the line names the NDAA figure.
+    expect(planGapLine('E-5', 6)).toBe('Under the proposed NDAA it would be up to $4,356.60/month, $41.10 less.');
+    expect(planGapLine('E-1', 0)).toBe('Under the proposed NDAA it would be up to $2,551.60/month, $24.10 less.');
+    // NDAA lead: the pre-Dec 17 line.
+    expect(planGapLine('E-5', 6, NDAA_LEAD)).toBe("At the full 6%, that's $41.10/month less than the 7% in the January 1 default plan.");
+    expect(planGapLine('E-1', 0, NDAA_LEAD)).toBe("At the full 6%, that's $24.10/month less than the 7% in the January 1 default plan.");
+    expect(planGapLine('E-5', 10, NDAA_LEAD)).toBe("At the full 6%, that's $44.00/month less than the 7% in the January 1 default plan.");
     for (const g of ['E-1', 'E-2', 'E-3', 'E-4', 'E-5'] as const) {
-      const deal = applicable(projectRaise(g, 6, leadScenario().percentByTier, PAY_RAISE_2027.caps));
-      const plan = applicable(projectRaise(g, 6, PAY_RAISE_2027.scenarios[1].percentByTier, PAY_RAISE_2027.caps));
-      const diff = (cents(plan.projected) - cents(deal.projected)) / 100;
+      const dealR = applicable(projectRaise(g, 6, deal.percentByTier, PAY_RAISE_2027.caps));
+      const planR = applicable(projectRaise(g, 6, plan.percentByTier, PAY_RAISE_2027.caps));
+      const diff = (cents(planR.projected) - cents(dealR.projected)) / 100;
       expect(diff).toBeGreaterThan(0);
-      expect(planGapLine(g, 6)).toContain(`$${diff.toFixed(2)}/month less`);
+      for (const cfg of [PAY_RAISE_2027, NDAA_LEAD]) expect(planGapLine(g, 6, cfg)).toContain(`$${diff.toFixed(2)}`);
+      expect(planGapLine(g, 6)).toContain(`up to $${dealR.projected.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/month`);
     }
-    for (const g of ['E-6', 'E-9', 'W-2', 'O-1E', 'O-3', 'O-4', 'O-8'] as const) expect(planGapLine(g, 20), g).toBeNull();
-    // No 2026 rate, no line.
-    expect(planGapLine('E-9', 5)).toBeNull();
+    for (const cfg of [PAY_RAISE_2027, NDAA_LEAD]) {
+      for (const g of ['E-6', 'E-9', 'W-2', 'O-1E', 'O-3', 'O-4', 'O-8'] as const) expect(planGapLine(g, 20, cfg), g).toBeNull();
+      expect(planGapLine('E-6', 6, cfg)).toBeNull();
+      expect(planGapLine('O-4', 6, cfg)).toBeNull();
+      // No 2026 rate, no line.
+      expect(planGapLine('E-9', 5, cfg)).toBeNull();
+    }
   });
 
   test("chart caption: pending names the bill's limit; law-ceiling keeps its note", () => {
     expect(CEILING_TABLE_NOTE).toBe('NDAA deal column = the most the bill would allow if it becomes law.');
-    expect(ceilingTableNote()).toBe(CEILING_TABLE_NOTE);
+    expect(CEILING_TABLE_NOTE_PLAN_LEAD).toBe('Proposed NDAA column = the most the bill would allow if it becomes law.');
+    expect(ceilingTableNote(NDAA_LEAD)).toBe(CEILING_TABLE_NOTE);
+    expect(ceilingTableNote()).toBe(CEILING_TABLE_NOTE_PLAN_LEAD);
     expect(ceilingTableNote(LAW_CEILING_FIXTURE)).toBe("Signed NDAA column = the full amount the law allows; the final raise can't be higher.");
-    expect(chartIntroText()).toBe(
+    expect(chartIntroText(NDAA_LEAD)).toBe(
       'Monthly basic pay for every grade: 2026 official and the NDAA deal at its full amount (up to 6% / 5%). "Compare earlier proposals" adds two earlier proposals. Pick a years-of-service column; "Full chart" shows all of them.',
     );
   });
@@ -1182,9 +1307,11 @@ test.describe('2027 pay raise — compact status block, "What happens next", dif
 // ─── Pending wording: the NDAA ceiling applies only if the bill becomes law (Dec 10) ──
 
 test.describe('2027 pay raise — pending: "would set a ceiling" + the no-NDAA FAQ', () => {
-  const Q = "What happens if Congress doesn't pass the NDAA by January 1?";
+  // Dec 17, 2026 (build-raise-dec17-lead, approved by Dan): the same whichever scenario leads.
+  const Q = 'Do troops still get a raise if the NDAA fails?';
   const A =
-    "The President's alternative pay plan, sent to Congress on August 26, 2026 (House Document 119-189), sets the 2027 raise at 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above, effective January 1, 2027, unless Congress enacts a different raise. The negotiated NDAA (H.R. 11244) would allow up to 6% (5% for O-4 and above), but it isn't law until both chambers pass it and the President signs it. This page updates when an official source states the rate.";
+    "Yes, under the President's plan. The January 1 raise doesn't depend on the NDAA passing. The President's alternative pay plan, sent to Congress on August 26, 2026 (House Document 119-189), sets the raise at 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above, effective January 1, 2027, unless Congress enacts a different raise. This page updates when an official source states the final rate.";
+  const OLD_Q = "What happens if Congress doesn't pass the NDAA by January 1?";
 
   test('pending: FAQ 1 says the deal "would set a ceiling"; the old "sets a ceiling" is gone', () => {
     const first = raiseFaqs()[0].answer;
@@ -1194,8 +1321,9 @@ test.describe('2027 pay raise — pending: "would set a ceiling" + the no-NDAA F
   });
 
   test('pending: the no-NDAA FAQ is second, word for word, in every vote stage', () => {
-    for (const [name, cfg] of VOTE_STAGES) {
+    for (const [name, cfg] of [['live (plan lead)', PAY_RAISE_2027] as [string, PayRaiseConfig], ...VOTE_STAGES]) {
       const faqs = raiseFaqs(cfg);
+      expect(faqs.map((f) => f.question), name).not.toContain(OLD_Q);
       expect(faqs[1], name).toEqual({ question: Q, answer: A });
       expect(faqPageSchema(faqs).mainEntity[1], name).toMatchObject({ name: Q, acceptedAnswer: { text: A } });
     }
@@ -1205,6 +1333,7 @@ test.describe('2027 pay raise — pending: "would set a ceiling" + the no-NDAA F
     for (const cfg of [LAW_CEILING_FIXTURE, ENACTED_BELOW_CEILING, ENACTED_FIXTURE, OFFICIAL_FIXTURE]) {
       const faqs = raiseFaqs(cfg);
       expect(faqs.map((f) => f.question), cfg.status).not.toContain(Q);
+      expect(faqs.map((f) => f.question), cfg.status).not.toContain(OLD_Q);
       expect(faqs.some((f) => f.answer.includes('would set a ceiling')), cfg.status).toBe(false);
     }
     expect(ceilingTableNote(LAW_CEILING_FIXTURE)).toBe("Signed NDAA column = the full amount the law allows; the final raise can't be higher.");
@@ -1224,8 +1353,9 @@ test.describe('2027 pay raise — pending: "would set a ceiling" + the no-NDAA F
       ),
     };
     const a = noNdaaFaq(changed).answer;
-    expect(a).toContain('sets the 2027 raise at 8.1% for E-1 to E-5, 7.2% for E-6 to O-3 and 4.3% for O-4 and above');
-    expect(a).toContain('The negotiated NDAA (H.R. 99999) would allow up to 6.4% (5.5% for O-4 and above)');
+    expect(a).toContain('sets the raise at 8.1% for E-1 to E-5, 7.2% for E-6 to O-3 and 4.3% for O-4 and above');
+    expect(noNdaaFaq(changed).question).toBe(Q);
+    expect(noNdaaFaq({ ...changed, leadScenarioId: 'ndaa-deal' })).toEqual(noNdaaFaq(changed));
     expect(A).toContain(`sent to Congress on ${formatIsoDate(PLAN_LETTER.sentDate)} (${PLAN_LETTER.document})`);
     // And the function source itself has no typed percent, date or document number.
     const src = readFileSync('src/lib/calculations/payRaise.ts', 'utf8');
