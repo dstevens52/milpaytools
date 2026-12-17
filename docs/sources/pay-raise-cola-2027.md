@@ -36,12 +36,13 @@
   - Covers "members of the uniformed services", so NOAA Corps and Public Health Service officers too (subsection (b): equal by pay grade across the uniformed services). The plan's 3.6% for those two services stays a plan-only line.
   - For E-1 to E-5 the deal's limit (6%) is below the plan's 7%.
   - No other section of the bill touches 37 U.S.C. 1009 or the basic pay raise (text search of the PDF, Dec 9, 2026).
-- **Status:** neither chamber has voted. Not law. **Status stays `pending`.**
+- **Status:** the House rejected the bill 205–216 on Dec 16, 2026; the Senate has not voted on it. Not law. **Status stays `pending`.** (Dec 9 to Dec 15: neither chamber had voted on the bill itself.)
 - Checked Dec 9, 2026 (Claude Chat; Sec. 601 text copied from the PDF by Claude Code the same day).
 - Still not posted as of Dec 9, 2026: 2027 BAH, 2027 BAS, the DFAS 2027 basic pay tables.
 - **Dated entries:**
   - Dec 10, 2026: House rejected the rule for H.R. 11244 (with FISA 702), 197–224; bill not voted on. Sources: https://legis1.com/news/house-rule-vote-fails-and-stalls-defense-and and https://dailycaller.com/2026/12/10/house-debate-fisa-ndaa-fails/ (clerk roll call to be added when posted).
   - Dec 15, 2026: House rejected the second rule for H.R. 11244 (H. Res. 1699), 212–216 (roll call 359; four Republicans voted no). The first rule was H. Res. 1691 (Dec 10). Neither chamber has voted on the bill itself; no signing, no pay EO, no DFAS 2027 table; nothing reported changes Sec. 601. Status stays `pending`. Checked by Claude Chat, Dec 15, 2026, evening CT.
+  - Dec 16, 2026: House rejected H.R. 11244 itself, 205–216, brought up under suspension of the rules (two-thirds needed). The Senate has not voted on H.R. 11244; it may take up its own version. House members are on 72-hour notice to return before January 3. No reported change to Sec. 601. No signing, no pay EO; DFAS basic pay tables (EM, WO, CO, CO_FE) still read "Effective January 1, 2026" (checked by Claude Code in Chrome, Dec 17, 2026). Source: https://www.rollcall.com/2026/12/17/ndaa-is-knocked-down-again-in-the-house. Status stays `pending`. Checked by Claude Chat, Dec 17, 2026, morning CT.
 
 ## 2. 2027 retiree COLA (military retired pay)
 
