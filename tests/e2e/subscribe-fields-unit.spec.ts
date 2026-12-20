@@ -432,32 +432,29 @@ test.describe('raiseSignupCopy', () => {
     expect(isRaiseFinal(official)).toBe(true);
   });
 
-  test('pending: personalized hook with grade and the select label, personal part separate (bold)', () => {
+  // Dec 20, 2026 (build-raise-dec20-page-cleanup): the card shows on first load, so the
+  // pending body names the sources, not a grade the visitor hasn't picked.
+  test('pending: one email when the raise is final; same body for every grade and years label', () => {
     expect(raiseSignupCopy('E-5', raiseYosOptionLabel(6).toLowerCase(), pending)).toEqual({
       pill: 'Not final yet',
-      heading: 'Get an email when the 2027 raise is final',
-      bodyLead: "One email the day it's official, with a link to your 2027 pay as an ",
-      bodyWho: 'E-5 with 6 years',
-      bodyTail: '.',
+      heading: 'Get one email when the 2027 raise is final',
+      bodyLead: "We'll email you the day the pay executive order or DFAS's 2027 tables state the rate. No spam.",
+      bodyWho: null,
+      bodyTail: '',
       button: "Email me when it's final",
-      microcopy: 'Saves your grade and years so the link opens your numbers. No spam. Unsubscribe anytime.',
+      microcopy: 'Saves your grade and years so the link opens your numbers. Unsubscribe anytime.',
       success: "You're on the list. We'll email you when the 2027 raise is final.",
     });
-    const under2 = raiseSignupCopy('O-3', raiseYosOptionLabel(0).toLowerCase(), pending);
-    expect(under2.bodyWho).toBe('O-3 with less than 2 years');
-    expect(raiseSignupBodyText(under2)).toBe(
-      "One email the day it's official, with a link to your 2027 pay as an O-3 with less than 2 years.",
-    );
-    expect(raiseSignupBodyText(raiseSignupCopy('W-2', raiseYosOptionLabel(1).toLowerCase(), pending))).toBe(
-      "One email the day it's official, with a link to your 2027 pay as a W-2 with 1 year.",
-    );
+    for (const [g, y] of [['O-3', 0], ['W-2', 1]] as const) {
+      expect(raiseSignupBodyText(raiseSignupCopy(g, raiseYosOptionLabel(y).toLowerCase(), pending))).toBe("We'll email you the day the pay executive order or DFAS's 2027 tables state the rate. No spam.");
+    }
   });
 
-  test('pending without a years label (rank pages): grade alone, grade-only microcopy', () => {
+  test('pending without a years label (rank pages): no personal part, grade-only microcopy', () => {
     const c = raiseSignupCopy('E-7', undefined, pending);
-    expect(c.bodyWho).toBe('E-7');
-    expect(raiseSignupBodyText(c)).toBe("One email the day it's official, with a link to your 2027 pay as an E-7.");
-    expect(c.microcopy).toBe('Saves your grade so the link opens your numbers. No spam. Unsubscribe anytime.');
+    expect(c.bodyWho).toBeNull();
+    expect(raiseSignupBodyText(c)).toBe("We'll email you the day the pay executive order or DFAS's 2027 tables state the rate. No spam.");
+    expect(c.microcopy).toBe('Saves your grade so the link opens your numbers. Unsubscribe anytime.');
     expect(c.pill).toBe('Not final yet');
     expect(c.button).toBe("Email me when it's final");
   });
@@ -465,7 +462,7 @@ test.describe('raiseSignupCopy', () => {
   test('pending without a grade: no personal part', () => {
     const c = raiseSignupCopy(undefined, undefined, pending);
     expect(c.bodyWho).toBeNull();
-    expect(raiseSignupBodyText(c)).toBe("One email the day it's official, with a link to your 2027 pay.");
+    expect(raiseSignupBodyText(c)).toBe("We'll email you the day the pay executive order or DFAS's 2027 tables state the rate. No spam.");
     expect(c.microcopy).toBe('Only official rate changes. No spam. Unsubscribe anytime.');
     expect(c.microcopy).not.toMatch(/grade|years/);
   });

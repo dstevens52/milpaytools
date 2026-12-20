@@ -6,16 +6,16 @@ import { test, expect } from '@playwright/test';
 const RANKS = ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8', 'e9', 'o1', 'o2', 'o3', 'o4', 'o5', 'o6'];
 
 test.describe('/pay/[rank] 2027 pay raise section', () => {
-  test('E-5: over-6 row shows the January 1 default first ($4,397.70), then the NDAA $4,356.60 and $4,258.00', async ({ page }) => {
+  test("E-5: over-6 row shows the President's plan first ($4,397.70), then the NDAA $4,356.60 and the formula raise $4,258.00", async ({ page }) => {
     await page.goto('/pay/e5');
     const section = page.getByTestId('rank-raise-2027');
     await expect(section.locator('h2')).toHaveText('2027 pay raise for an E-5 (not final)');
     await expect(section.locator('thead th')).toHaveText([
       'Years of service',
       '2026 official',
-      "President's plan (7-6-5): January 1 default",
+      "President's plan (7-6-5)",
       'Proposed NDAA (up to 6% / 5%)',
-      'Earlier Senate version (3.6%)',
+      'Formula raise (3.6%)',
     ]);
     const row = section.locator('[data-raise-row="6"]');
     await expect(row.locator('td')).toHaveText(['Over 6 years', '$4,110.00', '$4,397.70', '$4,356.60', '$4,258.00']);
@@ -23,10 +23,13 @@ test.describe('/pay/[rank] 2027 pay raise section', () => {
       'Proposed NDAA column = the most the bill would allow if it becomes law.',
     );
     await expect(page.getByTestId('rank-raise-sentence')).toHaveText(
-      'E-5: 7% under the January 1 default plan, compared with up to 6% under the proposed NDAA. An E-5 with over 6 years of service would get $4,397.70 a month under the January 1 default plan (+$287.70). Under the proposed NDAA (up to 6%) it would be up to $4,356.60 (+$246.60); under the earlier Senate version (3.6%), $4,258.00 (+$148.00).',
+      "E-5: 7% under the President's plan, compared with up to 6% under the proposed NDAA. An E-5 with over 6 years of service would get $4,397.70 a month under the President's plan (+$287.70). Under the proposed NDAA (up to 6%) it would be up to $4,356.60 (+$246.60); under the formula raise (3.6%), $4,258.00 (+$148.00).",
     );
     await expect(page.getByTestId('pay-raise-link')).toHaveText('2027 raise: see your pay under the 7-6-5 plan and the NDAA →');
-    expect(await page.locator('main').innerText()).not.toMatch(/\bstalled\b|\bdead\b/i);
+    const main = await page.locator('main').innerText();
+    expect(main).not.toMatch(/\bstalled\b|\bdead\b/i);
+    // Dec 20 build: no plan-as-settled or "NDAA deal" wording on the rank page.
+    expect(main).not.toMatch(/January 1 default|NDAA deal|earlier Senate version|If no different raise is enacted/i);
     await expect(section.getByRole('link', { name: 'Compare every grade and year on the 2027 pay raise calculator →' })).toHaveAttribute(
       'href',
       '/pay/raise?grade=e5',

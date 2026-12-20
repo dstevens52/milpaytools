@@ -50,6 +50,16 @@ too when those pages change). Then the local checks, a PR, and after merge the I
    whether to set it back to `'ndaa-deal'`: that one-line data change restores the NDAA-led title,
    H1, description, status block, labels and calculator default (FAQ 2, "Do troops still get a
    raise if the NDAA fails?", stays). `'law-ceiling'` always leads with the NDAA, whatever it says.
+
+   **No NDAA (Dec 20, 2026 build):** with the plan leading, `news.congressOutcome` (one sentence,
+   no final period) is line 2 of the status block and the middle sentence of `statusText()`
+   (/pay, /pay/dates, rank pages); `news.voteStatus` now feeds only the Summary. The plan-led copy
+   calls the plan "on file", not settled: the pay executive order states the rate. "What happens
+   next" has three steps (pay executive order, DFAS tables, first paycheck) and no status
+   paragraph; the 3.6% column is "Formula raise (3.6%)" and FAQ 3 is "Why do some reports say
+   3.6%?". If the bill revives, remove `congressOutcome` and ask Dan about the lead before
+   changing anything else. When the pay executive order is signed, see steps 3 and 4 (`'enacted'` or
+   `'official-table'`).
 2. **NDAA signed:** `status: 'law-ceiling'` and fill
    `lawCeiling: { publicLaw, signedDate, url }` (public law number and signing date from
    congress.gov or the White House; record them in `docs/sources/pay-raise-cola-2027.md` first).
