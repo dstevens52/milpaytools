@@ -274,10 +274,10 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
   // Set back to 'ndaa-deal' if the bill revives (ask Dan first).
   leadScenarioId: 'current-plan',
   news: {
-    updated: '2026-12-17',
+    updated: '2026-12-20',
     released: '2026-12-08',
     billName: 'H.R. 11244',
-    voteStatus: 'The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it',
+    voteStatus: "The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; on December 20 the Senate's version fell short of the 60 votes needed to advance, 56–42",
     passedCongress: false,
   },
   lawCeiling: null,
