@@ -30,7 +30,6 @@ import {
   compareLabel,
   CAP_NOTE_PENDING,
   ESTIMATE_NOTE,
-  payRaiseSignupHeadline,
   type NextStep,
 } from '@/lib/calculations/payRaise';
 import {
@@ -47,7 +46,6 @@ import { ReviewedBy } from '@/components/ReviewedBy';
 import { breadcrumbListSchema, webApplicationSchema, faqPageSchema } from '@/lib/schema';
 import { ogImage } from '@/lib/og';
 import { Disclaimer } from '@/components/calculators/shared/Disclaimer';
-import { CalculatorEmailSignup } from '@/components/CalculatorEmailSignup';
 import { KeyDates2027 } from '@/components/KeyDates2027';
 import { vaRatesPageLinkBlurb } from '@/lib/calculations/vaRatesPage';
 import { PayRaiseCalculator } from '@/components/calculators/pay-raise/PayRaiseCalculator';
@@ -210,7 +208,8 @@ function StepItem({ step, n }: { step: NextStep; n: number }) {
         {done ? '✓' : n}
       </span>
       <p className={`text-sm leading-relaxed ${done ? 'text-zinc-500' : 'text-zinc-800'}`}>
-        <strong className={done ? 'font-semibold' : 'font-semibold text-zinc-900'}>{step.title}</strong> {step.text}
+        <strong className={done ? 'font-semibold' : 'font-semibold text-zinc-900'}>{step.title}</strong>
+        {step.text ? ` ${step.text}` : null}
       </p>
     </li>
   );
@@ -376,9 +375,12 @@ export default function PayRaisePage() {
             {next.defaultLine && (
               <p className="text-sm text-zinc-700 mt-3" data-testid="raise-next-default"><NoWrapNumbers text={next.defaultLine} /></p>
             )}
-            <p className="text-sm text-zinc-700 leading-relaxed mt-3" data-testid="raise-status-full">
-              {statusText(config)}
-            </p>
+            {/* Plan lead (Dec 20 build): the status block on top carries it; not repeated here. */}
+            {next.showStatus && (
+              <p className="text-sm text-zinc-700 leading-relaxed mt-3" data-testid="raise-status-full">
+                {statusText(config)}
+              </p>
+            )}
           </section>
         )}
 
@@ -400,7 +402,8 @@ export default function PayRaisePage() {
           <KeyDates2027 variant="full" lastChecked={config.lastChecked} />
         </section>
 
-        <CalculatorEmailSignup headline={payRaiseSignupHeadline(config)} />
+        {/* The raise-final signup sits under the calculator result (PayRaiseCalculator →
+            ResultSignupCard, rendered on load since the Dec 20 build); the footer form stays. */}
 
         {/* ── Retiree COLA (DFAS/SSA figures only: src/data/retiree-cola/2027.ts) ── */}
         <section id={RETIREE_COLA_SECTION_ID} className="scroll-mt-20" aria-labelledby="retiree-cola-h" data-testid="retiree-cola-section">

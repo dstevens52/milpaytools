@@ -9,8 +9,12 @@ import { raiseSignupCopy, raiseSignupBodyText } from '@/lib/calculations/payRais
 // subscriber. window.gtag is a recorder (as in ga-events.spec.ts); nothing goes to Google.
 //
 // Copy comes from raiseSignupCopy() with the live config, so the tests follow the
-// raise status (pending → personalized hook; final → generic alert). The exact
-// strings of both variants are pinned in subscribe-fields-unit.spec.ts.
+// raise status. The exact strings of every variant are pinned in
+// subscribe-fields-unit.spec.ts.
+//
+// Dec 20, 2026 (build-raise-dec20-page-cleanup): the card renders on first load, in the
+// server HTML, directly under the result and before "Basic pay is only part of what you
+// make"; the mid-page form is gone; the footer form stays. Placement name unchanged.
 
 const STORAGE_KEY = 'milpaytools_result_signup';
 
@@ -56,23 +60,31 @@ async function open(page: Page, url = '/pay/raise') {
 const card = (page: Page) => page.getByTestId('result-signup-card');
 
 test.describe('/pay/raise result signup card', () => {
-  test('absent on initial load: not in the server HTML, not rendered after hydration', async ({ page, request }) => {
+  test('present on first load: in the server HTML and rendered after hydration; the mid-page form is gone', async ({ page, request }) => {
     // Generous timeout: on `next dev` the first request for the page includes its compile.
     const html = await (await request.get('/pay/raise', { timeout: 60_000 })).text();
     expect(html).toContain('data-testid="raise-calculator"'); // control: the calculator is there
-    expect(html).not.toContain('result-signup-card');
-    // Not the heading: the mid-page form shares it (payRaiseSignupHeadline).
-    expect(html).not.toContain(raiseSignupCopy('E-5', '6 years').microcopy);
+    expect(html).toContain('data-testid="result-signup-card"');
+    expect(html).toContain(raiseSignupCopy('E-5', '6 years').heading);
+    // The mid-page CalculatorEmailSignup (source calculator-raise) is gone: its subtext now
+    // appears once, in the footer form.
+    expect(html.split('Updates when pay tables, BAH rates, or tools change.').length - 1).toBe(1);
 
     await setup(page);
     await open(page);
-    await page.waitForTimeout(1000);
-    await expect(card(page)).toHaveCount(0);
+    await expect(card(page)).toHaveCount(1);
+    await expect(card(page)).toHaveAttribute('data-state', 'form');
+    // One email form in <main> (the card); the footer form stays, outside it.
+    await expect(page.locator('main input[type="email"]')).toHaveCount(1);
+    await expect(page.locator('footer input[type="email"]')).toHaveCount(1);
   });
 
-  test('appears after a grade change, with the grade and the years label in the copy', async ({ page }) => {
+  test('copy on load, and after a grade change', async ({ page }) => {
     await setup(page);
     await open(page);
+    const onLoad = raiseSignupCopy('E-5', '6 years');
+    await expect(card(page).getByRole('heading', { level: 3 })).toHaveText(onLoad.heading);
+    await expect(card(page)).toContainText(raiseSignupBodyText(onLoad));
     await page.locator('#raise-grade').selectOption('E-7');
     const c = card(page);
     await expect(c).toBeVisible();
@@ -132,24 +144,26 @@ test.describe('/pay/raise result signup card', () => {
     expect(b2!.x).toBeGreaterThan(i2!.x + i2!.width - 1);
   });
 
-  test('a years-of-service change alone also shows it', async ({ page }) => {
+  test('a years-of-service change alone keeps it', async ({ page }) => {
     await setup(page);
     await open(page);
     await page.locator('#raise-yos').selectOption('12');
     await expect(card(page)).toContainText(bodyText('E-5', '12 years'));
   });
 
-  test('sits below the "See my full military pay" card, inside the result', async ({ page }) => {
+  test('sits directly under the result, before the "See my full military pay" card, inside the calculator', async ({ page }) => {
     await setup(page);
     await open(page);
-    await page.locator('#raise-grade').selectOption('O-3');
     const handoff = page.getByTestId('raise-handoff');
     await expect(card(page)).toBeVisible();
+    const lead = await page.getByTestId('raise-col-current-plan').boundingBox();
     const h = await handoff.boundingBox();
     const s = await card(page).boundingBox();
+    expect(lead).not.toBeNull();
     expect(h).not.toBeNull();
     expect(s).not.toBeNull();
-    expect(s!.y).toBeGreaterThanOrEqual(h!.y + h!.height);
+    expect(s!.y).toBeGreaterThan(lead!.y + lead!.height);
+    expect(s!.y + s!.height).toBeLessThanOrEqual(h!.y);
     await expect(page.getByTestId('raise-calculator').getByTestId('result-signup-card')).toHaveCount(1);
   });
 
@@ -223,7 +237,7 @@ test.describe('/pay/raise result signup card', () => {
     expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBeNull();
   });
 
-  test('signed up on this device: after reload, a change shows the compact state, not the form', async ({ page }) => {
+  test('signed up on this device: after reload, the card shows the compact state, not the form', async ({ page }) => {
     test.slow(); // two full page loads
     await setup(page);
     await open(page);
@@ -233,10 +247,13 @@ test.describe('/pay/raise result signup card', () => {
     await c.getByRole('button', { name: BUTTON }).click();
     await expect(c).toHaveAttribute('data-state', 'success');
 
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
     await page.reload();
     await waitForHydration(page.locator('#raise-grade'));
-    await page.waitForTimeout(500);
-    await expect(card(page)).toHaveCount(0); // still not on load
+    // Read after hydration (mount effect): no hydration mismatch, then the compact state.
+    await expect(card(page)).toHaveAttribute('data-state', 'subscribed');
+    expect(errors.filter((m) => /hydrat/i.test(m))).toEqual([]);
     await page.locator('#raise-grade').selectOption('E-3');
     await expect(card(page)).toHaveAttribute('data-state', 'subscribed');
     await expect(card(page).getByRole('status')).toHaveText(raiseSignupCopy('E-3', '6 years').success);
@@ -250,26 +267,25 @@ test.describe('/pay/raise result signup card', () => {
     ['/pay/raise?grade=O-3&yos=0', 'O-3', '0'],
     ['/pay/raise?grade=O-1E&yos=12', 'O-1E', '12'],
   ] as const) {
-    test(`URL prefill ${url}: fills the calculator without showing the card`, async ({ page }) => {
+    test(`URL prefill ${url}: fills the calculator; the card is there on load`, async ({ page }) => {
       await setup(page);
       await open(page, url);
       await expect(page.locator('#raise-grade')).toHaveValue(grade);
       await expect(page.locator('#raise-yos')).toHaveValue(yos);
-      await page.waitForTimeout(800);
-      await expect(card(page)).toHaveCount(0);
+      await expect(card(page)).toHaveCount(1);
+      await expect(card(page)).toHaveAttribute('data-state', 'form');
     });
   }
 
   for (const url of ['/pay/raise?grade=X-9&yos=99', '/pay/raise?grade=&yos=', '/pay/raise?grade=E-5&yos=under-2']) {
-    test(`invalid URL ${url}: defaults, no error, no card`, async ({ page }) => {
+    test(`invalid URL ${url}: defaults, no error, the card on load`, async ({ page }) => {
       await setup(page);
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await open(page, url);
       await expect(page.locator('#raise-grade')).toHaveValue('E-5');
       await expect(page.locator('#raise-yos')).toHaveValue('6');
-      await page.waitForTimeout(500);
-      await expect(card(page)).toHaveCount(0);
+      await expect(card(page)).toHaveCount(1);
       expect(errors).toEqual([]);
     });
   }
