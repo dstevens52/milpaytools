@@ -522,7 +522,7 @@ test.describe('2027 pay raise — rank pages and new FAQs', () => {
   test('pending, plan lead (Dec 20): FAQs 3, 7, 8 and 9 lead with the plan; one NDAA clause; formula rate from data', () => {
     const faqs = Object.fromEntries(raiseFaqs().map((f) => [f.question, f.answer]));
     expect(faqs['Why do some reports say 3.6%?']).toBe(
-      "3.6% is the automatic raise under the Employment Cost Index formula in 37 U.S.C. 1009(c). The President's alternative pay plan under 1009(e) sets 7%, 6% and 5% instead. Some lawmakers say the formula rate applies if the NDAA fails. Until the pay executive order is signed, neither figure is official. The calculator shows both.",
+      "3.6% is the automatic raise under the Employment Cost Index formula in 37 U.S.C. 1009(c). The President's alternative pay plan under 37 U.S.C. 1009(e) sets 7%, 6% and 5% instead. Some lawmakers say the formula rate applies if the NDAA fails. Until the pay executive order is signed, neither figure is official. The calculator shows both.",
     );
     expect(faqs['Why is the raise different by rank?']).toBe(
       "The President's plan sets different rates by grade: 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above. The proposed NDAA would allow up to 6% (up to 5% for O-4 and above). Under the formula raise, every grade would get 3.6%.",

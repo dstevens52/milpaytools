@@ -1335,7 +1335,7 @@ export function formulaFaq(config: PayRaiseConfig = PAY_RAISE_2027): { question:
     question: `Why do some reports say ${formula}?`,
     answer:
       `${formula} is the automatic raise under the Employment Cost Index formula in 37 U.S.C. 1009(c).` +
-      ` The President's alternative pay plan under 1009(e) sets ${tierPercentsAnd(planScenario(config).percentByTier)} instead.` +
+      ` The President's alternative pay plan under 37 U.S.C. 1009(e) sets ${tierPercentsAnd(planScenario(config).percentByTier)} instead.` +
       ' Some lawmakers say the formula rate applies if the NDAA fails. Until the pay executive order is signed, neither figure is official. The calculator shows both.',
   };
 }
