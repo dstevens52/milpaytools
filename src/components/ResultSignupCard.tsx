@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { PayGrade } from '@/types/military';
 // Never import subscribeFields here (server-only; see signupPlacements.ts).
 import type { SignupPage, SignupPlacement } from '@/lib/signupPlacements';
@@ -52,17 +52,23 @@ const HOOK_COPY: Record<
 
 /**
  * Email signup attached to a calculator result. In-flow only: no modal, no
- * fixed or sticky position. The host renders it only after the visitor's own
- * first change (never on load, never from a URL prefill), so it is never in the
- * server HTML. It mounts after hydration, so it needs no pre-hydration guard.
+ * fixed or sticky position. Since the Dec 20 build /pay/raise renders it on load,
+ * so it is in the server HTML: the "already on the list" flag is read after
+ * hydration (mount effect), never during render. Its email input is skipped by
+ * usePreHydrationSync (email inputs never replay).
  * No figures in the copy (tests/e2e/pay-raise-signup.spec.ts checks for $ and %).
  */
 export function ResultSignupCard({ hookVariant, grade, yos, yosLabel, placement, page }: ResultSignupCardProps) {
   const copy = HOOK_COPY[hookVariant](grade, yosLabel);
   const headingId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  // The card only ever mounts on the client (see above), so storage is readable here.
-  const [signedUpBefore] = useState(readSignedUp);
+  // Server HTML and the first client render both show the form; storage is read
+  // after hydration so the two match (a render-time read would mismatch).
+  const [signedUpBefore, setSignedUpBefore] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time storage read after hydration (see above)
+    if (readSignedUp()) setSignedUpBefore(true);
+  }, []);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 

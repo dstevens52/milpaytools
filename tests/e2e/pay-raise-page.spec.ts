@@ -23,10 +23,10 @@ import { bahNoticeMode } from '@/lib/calculations/bahTransition';
 const PAGE_CHECKED = formatIsoDate(PAY_RAISE_LAST_CHECKED);
 const SHARED_CHECKED = formatIsoDate(DATA_LAST_CHECKED);
 
-// The first FAQ answer, word for word (Dec 17, 2026 plan-led copy, build-raise-dec17-lead);
+// The first FAQ answer, word for word (Dec 20, 2026 plan-led copy, build-raise-dec20-page-cleanup);
 // only the date differs between /pay/raise and the shared config.
 const FIRST_FAQ_ANSWER = (checked: string) =>
-  `The raise is final once an official source states the actual January 1, 2027 rate: the enacted law, an executive order, or DFAS's 2027 pay tables. The negotiated NDAA would set a ceiling, not a rate: if it becomes law, the President may raise pay by up to the amounts in Section 601. Not final as of ${checked}. If no different raise is enacted, the President's plan takes effect January 1, 2027: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would instead let the President raise basic pay by up to 6% (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it.`;
+  `When an official source states the actual January 1, 2027 rate: the President's pay executive order, a law that sets the raise, or DFAS's 2027 pay tables. Not final as of ${checked}.`;
 
 // SEO guard (Dec 10, 2026 pending-wording build). The served title, meta description,
 // H1 and canonical always equal what the page's own source gives for the current
@@ -46,7 +46,7 @@ const SEO_PENDING_MAIN = {
 // by the data-only pay-raise-2027.spec.ts).
 
 test.describe('/pay/raise page', () => {
-  test('loads with the compact status block above the calculator; full status once, below the chart', async ({ page }) => {
+  test('loads with the compact status block above the calculator; the full status text and the vote count are not repeated', async ({ page }) => {
     const res = await page.goto('/pay/raise');
     expect(res?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText('2027 Military Pay Chart and Raise Calculator: 7-6-5 Plan vs. 6% NDAA');
@@ -58,11 +58,11 @@ test.describe('/pay/raise page', () => {
     const status = page.getByTestId('raise-status');
     await expect(status).toBeVisible();
     await expect(status.getByTestId('raise-status-headline')).toHaveText(
-      "Updated December 17, 2026: Not final. If Congress doesn't enact a different raise, the President's plan takes effect January 1, 2027: 7% for E-1 to E-5, 6% for E-6 to O-3, 5% for O-4 and above.",
+      "Updated December 20, 2026: Not final. The President's plan on file sets 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above on January 1, 2027. His pay executive order will state the actual rates.",
     );
     await expect(status.getByTestId('raise-status-headline')).toHaveText(compact.headline);
     await expect(status.getByTestId('raise-status-detail')).toHaveText(
-      'The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it. If the bill becomes law, it would cap the raise at 6% (5% for O-4 and above).',
+      "Congress didn't pass the NDAA: the House rejected it 205–216 on December 16, and the Senate's version fell short 56–42 on December 20. Some lawmakers say the raise would be the 3.6% formula rate instead. Neither figure is official yet.",
     );
     await expect(status.getByTestId('raise-status-source')).toHaveText(
       'Your 2026 pay is the only guaranteed figure. Sources: House Document 119-189 →; H.R. 11244, Sec. 601 →',
@@ -75,14 +75,25 @@ test.describe('/pay/raise page', () => {
     const box = await status.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.y + box!.height).toBeLessThan(800);
-    // The full status sentence appears once on the page, below the chart.
+    // Repetition check (Dec 20 build): the full status text at most once (here: none; the status
+    // block carries it in its own terms), and "56–42" at most twice (status block + Summary).
     const full = statusText(PAY_RAISE_2027_PAGE);
-    await expect(page.getByTestId('raise-status-full')).toHaveText(full);
-    await expect(page.getByTestId('raise-status-full')).toContainText(`Not final as of ${PAGE_CHECKED}.`);
+    expect(full).toContain(`Not final as of ${PAGE_CHECKED}.`);
+    await expect(page.getByTestId('raise-status-full')).toHaveCount(0);
     const main = await page.locator('main').innerText(); // visible text only (not the JSON-LD)
-    // Once in the status paragraph + once inside FAQ 1's answer (which embeds it).
-    expect(main.split(full).length - 1).toBe(2);
-    await expect(page.locator('[data-faq-question="When will the 2027 raise be final?"] p')).toContainText(full);
+    expect(main.length).toBeGreaterThan(5000); // control: the page text was read
+    expect(main.split(full).length - 1).toBeLessThanOrEqual(1);
+    const vote = main.split('56–42').length - 1;
+    expect(vote).toBeGreaterThanOrEqual(1); // control: the status block has it
+    expect(vote).toBeLessThanOrEqual(2);
+    await expect(status.getByTestId('raise-status-detail')).toContainText('56–42');
+    await expect(page.getByTestId('raise-summary')).toContainText('56–42');
+    await expect(page.locator('[data-faq-question="When will the 2027 raise be final?"] p')).not.toContainText(full);
+    // Pending copy (plan lead): none of the old plan-as-settled or NDAA-deal wording, visible or JSON-LD.
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
+    for (const t of [main, ld]) {
+      expect(t).not.toMatch(/January 1 default|Jan\. 1 default|NDAA deal|Earlier Senate version|earlier Senate version/);
+    }
   });
 
   // "7-6-5" never splits across lines (CSS nowrap span); the H1 text itself is unchanged.
@@ -131,26 +142,29 @@ test.describe('/pay/raise page', () => {
       tops.push(b!.y);
     }
     expect([...tops].sort((a, b) => a - b)).toEqual(tops);
-    // The mid-page signup sits directly after the calendar, before the retiree COLA.
-    await expect(page.locator('section#key-dates + * + [data-testid="retiree-cola-section"]')).toHaveCount(1);
+    // Dec 20 build: no mid-page signup; the retiree COLA follows the calendar directly.
+    await expect(page.locator('section#key-dates + [data-testid="retiree-cola-section"]')).toHaveCount(1);
     // A jump link scrolls to its section.
     await links.filter({ hasText: 'Pay chart' }).click();
     await expect(page).toHaveURL(/#pay-chart$/);
     await expect(page.locator('#raise-chart-h')).toBeInViewport();
   });
 
-  test('"What happens next": four steps, step 1 current, the January 1 default line', async ({ page }) => {
+  test('"What happens next": three steps (pay executive order current), the later-law line, no status paragraph', async ({ page }) => {
     await page.goto('/pay/raise');
     const next = nextSteps(PAY_RAISE_2027_PAGE)!;
     const steps = page.getByTestId('raise-next-step');
-    await expect(steps).toHaveCount(4);
-    await expect(steps).toHaveText(next.steps.map((s, i) => `${s.state === 'done' ? '✓' : i + 1}${s.title} ${s.text}`));
-    await expect(page.locator('[data-testid="raise-next-step"][aria-current="step"]')).toHaveAttribute('data-step', 'vote');
-    await expect(steps.nth(0)).toContainText("Congress votes on the bill. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it.");
-    await expect(steps.nth(2)).toContainText("(last year's came December 18)");
-    await expect(page.getByTestId('raise-next-default')).toHaveText(
-      "If no different raise is enacted, the President's plan (7-6-5) takes effect January 1, 2027.",
-    );
+    await expect(steps).toHaveCount(3);
+    await expect(steps).toHaveText(next.steps.map((s, i) => `${s.state === 'done' ? '✓' : i + 1}${s.title}${s.text ? ` ${s.text}` : ''}`));
+    await expect(steps).toHaveText([
+      "1The President signs the pay executive order. It states the 2027 rates. It's usually signed in late December (last year's: December 18).",
+      '2DFAS posts the 2027 pay tables.',
+      '3The first paycheck at 2027 rates is January 15, 2027.',
+    ]);
+    await expect(page.locator('[data-testid="raise-next-step"][aria-current="step"]')).toHaveAttribute('data-step', 'order');
+    await expect(page.getByTestId('raise-next-default')).toHaveText('If Congress later enacts a different raise, that law sets when it takes effect.');
+    await expect(page.locator('#what-happens-next').getByTestId('raise-status-full')).toHaveCount(0);
+    await expect(page.locator('#what-happens-next')).not.toContainText('Congress votes on the bill');
   });
 
   test('WebApplication JSON-LD dateModified is the shown last-checked date', async ({ page }) => {
@@ -188,7 +202,7 @@ test.describe('/pay/raise page', () => {
   test('every dated line on the page shows the page date', async ({ page }) => {
     await page.goto('/pay/raise');
     const expected = raiseFaqs(PAY_RAISE_2027_PAGE).map((f) => f.answer);
-    expected[0] = FIRST_FAQ_ANSWER(PAGE_CHECKED);
+    expect(expected[0]).toBe(FIRST_FAQ_ANSWER(PAGE_CHECKED));
     // FAQPage JSON-LD and the visible FAQ carry the same answers.
     const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
     const faq = blocks.find((b) => b['@type'] === 'FAQPage');
@@ -215,7 +229,7 @@ test.describe('/pay/raise page', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', expected.canonical);
   });
 
-  test('pending: "would set a ceiling" in FAQ 1; the no-NDAA FAQ is second, visible and in the FAQPage JSON-LD', async ({ page }) => {
+  test('pending: FAQ 1 names the official sources; the no-NDAA FAQ is second and the 3.6% FAQ third, visible and in the FAQPage JSON-LD', async ({ page }) => {
     await page.goto('/pay/raise');
     const q = 'Do troops still get a raise if the NDAA fails?';
     expect(await page.locator('[data-faq-question]').evaluateAll((els) => els.map((e) => e.getAttribute('data-faq-question')))).not.toContain(
@@ -228,14 +242,18 @@ test.describe('/pay/raise page', () => {
       expect(questions).not.toContain(q);
       return;
     }
-    expect(questions).toHaveLength(9);
+    expect(questions).toHaveLength(10);
     expect(questions[1]).toBe(q);
-    const answer = raiseFaqs(PAY_RAISE_2027_PAGE)[1].answer;
-    await expect(page.locator(`[data-faq-question="${q}"] p`)).toHaveText(answer);
+    expect(questions[2]).toBe('Why do some reports say 3.6%?');
     const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
     const faq = blocks.find((b) => b['@type'] === 'FAQPage');
-    expect(faq.mainEntity[1]).toMatchObject({ name: q, acceptedAnswer: { text: answer } });
-    await expect(page.locator('[data-faq-question="When will the 2027 raise be final?"] p')).toContainText('The negotiated NDAA would set a ceiling, not a rate');
+    for (const i of [0, 1, 2]) {
+      const { question, answer } = raiseFaqs(PAY_RAISE_2027_PAGE)[i];
+      await expect(page.locator(`[data-faq-question="${question}"] p`)).toHaveText(answer);
+      expect(faq.mainEntity[i]).toMatchObject({ name: question, acceptedAnswer: { text: answer } });
+    }
+    await expect(page.locator(`[data-faq-question="${q}"] p`)).toContainText('Basic pay goes up every January 1 without an NDAA.');
+    await expect(page.locator('[data-faq-question="When will the 2027 raise be final?"] p')).toContainText("the President's pay executive order, a law that sets the raise, or DFAS's 2027 pay tables");
     const body = await page.locator('body').innerText();
     expect(body).not.toContain('NDAA sets a ceiling');
     expect(body).not.toMatch(/can.t be higher/);
@@ -289,16 +307,20 @@ test.describe('/pay/raise page', () => {
     expect(toChicagoMidnight('2026-11-01')).toBe('2026-11-01T00:00:00-05:00');
   });
 
-  test('prefills from ?grade=E-5&yos=6: the January 1 default plan leads, the NDAA in "Compare other proposals"', async ({ page }) => {
+  test("prefills from ?grade=E-5&yos=6: the President's plan leads with the paycheck line, the NDAA in \"Compare other proposals\"", async ({ page }) => {
     await page.goto('/pay/raise?grade=E-5&yos=6');
     await expect(page.locator('#raise-grade')).toHaveValue('E-5');
     await expect(page.locator('#raise-yos')).toHaveValue('6');
     await expect(page.getByTestId('raise-2026')).toContainText('$4,110.00');
     const lead = page.getByTestId('raise-col-current-plan');
     await expect(lead).toBeVisible();
-    await expect(lead).toContainText("President's plan (7-6-5): January 1 default");
+    await expect(lead).toContainText("President's plan (7-6-5)");
+    await expect(lead).not.toContainText('default');
     await expect(lead).toContainText('$4,397.70');
     await expect(lead).toContainText('+$287.70/month · +$3,452.40/year');
+    // Dec 20 build: half the monthly increase per paycheck, lead card only.
+    await expect(lead.getByTestId('raise-paycheck')).toHaveText('About +$143.85/paycheck (mid-month and end of month), starting January 15. Before taxes.');
+    await expect(page.getByTestId('raise-paycheck')).toHaveCount(1);
     await expect(lead).not.toContainText('Up to');
     // E-1 to E-5, pending: the NDAA figure and the gap to it, computed ($4,397.70 − $4,356.60).
     await expect(lead.getByTestId('raise-plan-gap')).toHaveText('Under the proposed NDAA it would be up to $4,356.60/month, $41.10 less.');
@@ -314,6 +336,7 @@ test.describe('/pay/raise page', () => {
     await expect(ndaa).toContainText('Up to $4,356.60');
     await expect(ndaa).toContainText('At the full 6%: +$246.60/month · +$2,959.20/year');
     await expect(page.getByTestId('raise-col-senate-3-6')).toContainText('$4,258.00');
+    await expect(page.getByTestId('raise-col-senate-3-6')).toContainText('Formula raise (3.6%)');
     await expect(page.getByTestId('raise-cap-note')).toHaveCount(0);
     await expect(page.getByTestId('raise-tier-note')).toHaveCount(0);
   });
@@ -328,6 +351,14 @@ test.describe('/pay/raise page', () => {
     await expect(page.locator('#raise-grade')).toHaveValue('E-6');
     await expect(page.getByTestId('raise-col-current-plan')).toBeVisible();
     await expect(page.getByTestId('raise-plan-gap')).toHaveCount(0);
+  });
+
+  test('O-4 at 6 years: the paycheck line is half the monthly increase', async ({ page }) => {
+    await page.goto('/pay/raise?grade=O-4&yos=6');
+    await expect(page.locator('#raise-grade')).toHaveValue('O-4');
+    const lead = page.getByTestId('raise-col-current-plan');
+    await expect(lead).toContainText('+$416.60/month');
+    await expect(lead.getByTestId('raise-paycheck')).toHaveText('About +$208.30/paycheck (mid-month and end of month), starting January 15. Before taxes.');
   });
 
   test('O-8 at 22 years shows the cap note', async ({ page }) => {
@@ -358,7 +389,7 @@ test.describe('/pay/raise page', () => {
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
     const faq = blocks.map((b) => JSON.parse(b)).find((j) => j['@type'] === 'FAQPage');
     expect(faq).toBeTruthy();
-    const pendingOnly = PAY_RAISE_2027_PAGE.status === 'pending' ? ['Do troops still get a raise if the NDAA fails?'] : [];
+    const pendingOnly = PAY_RAISE_2027_PAGE.status === 'pending' ? ['Do troops still get a raise if the NDAA fails?', 'Why do some reports say 3.6%?'] : [];
     expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual([
       'When will the 2027 raise be final?',
       ...pendingOnly,
@@ -380,7 +411,7 @@ test.describe('/pay/raise page', () => {
   });
 });
 
-// Dec 17, 2026: the January 1 default plan leads; the proposed NDAA (H.R. 11244 Sec. 601)
+// Dec 17, 2026: the President's plan leads; the proposed NDAA (H.R. 11244 Sec. 601)
 // is second and its figures are ceilings.
 test.describe('/pay/raise proposed NDAA figures', () => {
   for (const [grade, yos, upTo, pct] of [
@@ -412,9 +443,9 @@ test.describe('/pay/raise proposed NDAA figures', () => {
     expect(heads).toEqual([
       'Grade',
       '2026 official',
-      "President's plan (7-6-5): January 1 default",
+      "President's plan (7-6-5)",
       'Proposed NDAA (up to 6% / 5%)',
-      'Earlier Senate version (3.6%)',
+      'Formula raise (3.6%)',
     ]);
   });
 
@@ -424,7 +455,7 @@ test.describe('/pay/raise proposed NDAA figures', () => {
     const panel = page.locator('#pay-chart [role="tabpanel"]:not([hidden])');
     await expect(panel).toHaveCount(1);
     const visibleHeads = panel.locator('thead th:visible');
-    await expect(visibleHeads).toHaveText(['Grade', '2026 official', "President's plan (7-6-5): January 1 default"]);
+    await expect(visibleHeads).toHaveText(['Grade', '2026 official', "President's plan (7-6-5)"]);
     // All four columns in every one of the 22 panels' HTML.
     await expect(page.locator('#pay-chart thead th')).toHaveCount(22 * 5);
     await expect(page.locator('#pay-chart thead th[data-earlier]')).toHaveCount(22 * 2);
@@ -439,9 +470,9 @@ test.describe('/pay/raise proposed NDAA figures', () => {
     await expect(visibleHeads).toHaveText([
       'Grade',
       '2026 official',
-      "President's plan (7-6-5): January 1 default",
+      "President's plan (7-6-5)",
       'Proposed NDAA (up to 6% / 5%)',
-      'Earlier Senate version (3.6%)',
+      'Formula raise (3.6%)',
     ]);
     await expect(e5.locator('td:visible')).toHaveText(['$4,110.00', '$4,397.70', '$4,356.60', '$4,258.00']);
     await expect(w2.locator('th span')).toBeVisible();

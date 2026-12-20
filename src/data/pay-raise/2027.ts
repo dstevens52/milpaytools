@@ -93,6 +93,13 @@ export interface RaiseNews {
    * Set it with the voteStatus "Both chambers passed the bill; …".
    */
   passedCongress: boolean;
+  /**
+   * Plan-led pending mode, once Congress has left without passing the NDAA: one
+   * sentence (no final period) for line 2 of the /pay/raise status block and for
+   * statusText() (/pay, /pay/dates, the rank pages). news.voteStatus stays the
+   * Summary's longer form. Omit it while a vote is still to come.
+   */
+  congressOutcome?: string;
 }
 
 /** The signed NDAA ('law-ceiling' onward). Percents stay in the 'ndaa-deal' scenario. */
@@ -274,11 +281,12 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
   // Set back to 'ndaa-deal' if the bill revives (ask Dan first).
   leadScenarioId: 'current-plan',
   news: {
-    updated: '2026-12-17',
+    updated: '2026-12-20',
     released: '2026-12-08',
     billName: 'H.R. 11244',
-    voteStatus: 'The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it',
+    voteStatus: "The House rejected the negotiated NDAA 205–216 on December 16, and on December 20 the Senate's version fell short of the 60 votes needed to advance, 56–42",
     passedCongress: false,
+    congressOutcome: "Congress didn't pass the NDAA: the House rejected it 205–216 on December 16, and the Senate's version fell short 56–42 on December 20",
   },
   lawCeiling: null,
   enacted: null,

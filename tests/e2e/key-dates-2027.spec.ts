@@ -34,11 +34,12 @@ test.describe('/pay/raise key dates', () => {
     await expect(page.locator('section[aria-labelledby="raise-summary-h"] + section#key-dates')).toHaveCount(1);
   });
 
-  test('email signup sits directly after #key-dates with the status-aware headline', async ({ page }) => {
+  // Dec 20, 2026 (build-raise-dec20-page-cleanup): the mid-page signup after #key-dates is
+  // gone; the raise-final signup is the card under the calculator result (pay-raise-signup.spec.ts).
+  test('no email signup after #key-dates; the retiree COLA section follows it', async ({ page }) => {
     await page.goto('/pay/raise');
-    const next = page.locator('section#key-dates + *');
-    const headline = payRaiseSignupHeadline();
-    await expect(next.getByText(headline, { exact: true })).toBeVisible();
+    await expect(page.locator('section#key-dates + [data-testid="retiree-cola-section"]')).toHaveCount(1);
+    await expect(page.locator('main').getByText(payRaiseSignupHeadline(), { exact: true })).toHaveCount(0);
     // The old page-level headline is gone (the site footer keeps its own signup with that text).
     await expect(page.locator('main').getByText('Get notified when 2027 military pay data is updated')).toHaveCount(0);
   });

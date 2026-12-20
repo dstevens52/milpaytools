@@ -26,6 +26,7 @@ import {
   RAISE_YOS_OPTIONS,
   raiseYosOptionLabel,
   planGapLine,
+  paycheckLine,
   compareLabel,
   gradeArticle,
 } from '@/lib/calculations/payRaise';
@@ -105,10 +106,6 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
   const [userYos, setUserYos] = useState<number | null>(null);
   const grade = userGrade ?? prefill.grade ?? 'E-5';
   const yos = userYos ?? prefill.yos ?? 6;
-  // The visitor has picked a grade or years themselves (defaults and ?grade=/?yos=
-  // never set these). Gates the result signup card: never on load, never from a link.
-  const userChanged = userGrade !== null || userYos !== null;
-
   // Analytics: user changes only (not the URL prefill), debounced.
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -131,8 +128,10 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
   const columns = getColumns(config);
   const base = pay2026(grade, yos);
   const showTierNote = isAssumedTier(grade) && config.status !== 'official-table';
-  // Pending only, E-1 to E-5 today: the NDAA limit vs the January 1 default plan (wording by lead).
+  // Pending only, E-1 to E-5 today: the NDAA limit vs the President's plan (wording by lead).
   const gapLine = planGapLine(grade, yos, config);
+  // Pending only, non-ceiling lead: half the monthly increase per paycheck.
+  const perPaycheck = paycheckLine(grade, yos, config);
 
   // One result card. The lead (leadScenarioId) is full size; other proposals sit in
   // the compare <details> below it. A ceiling column reads "Up to …" / "At the full …%".
@@ -158,6 +157,11 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
               {`+${money(r.monthlyIncrease)}/month · +${money(r.annualIncrease)}/year`}
               {r.capped && config.caps.pending && ` at the ${config.caps.capYear} cap`}
             </p>
+            {col.lead && perPaycheck && (
+              <p className="text-sm text-zinc-700 mt-1 tabular-nums" data-testid="raise-paycheck">
+                {perPaycheck}
+              </p>
+            )}
             {col.lead && gapLine && (
               <p className="text-sm text-zinc-700 mt-1 tabular-nums" data-testid="raise-plan-gap">
                 {gapLine}
@@ -270,6 +274,17 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
             Basic pay only. BAH and BAS are set separately and are excluded from federal taxable income.
           </p>
 
+          {/* Result signup (Dec 20 build): directly under the result, on load (server HTML),
+              before the P1 handoff; never on a "Not applicable" result. Placement name kept. */}
+          <ResultSignupCard
+            hookVariant="pay-raise"
+            grade={grade}
+            yos={yos}
+            yosLabel={yosText(yos)}
+            placement="pay-raise-result"
+            page="/pay/raise"
+          />
+
           {/* P1: hand the reader to the Military Pay Calculator with grade and years filled in.
               Current-year figures only (combinedPayBahYear), never a 2027 total.
               While 2027 BAH is new (raiseBahLinkUntil), one text link to the 2027 BAH lookup
@@ -302,18 +317,6 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
             )}
           </div>
 
-          {/* Result signup: below the P1 handoff (keeps its Dec 20 read-out clean), only
-              after the visitor's own change, never on a "Not applicable" result. */}
-          {userChanged && (
-            <ResultSignupCard
-              hookVariant="pay-raise"
-              grade={grade}
-              yos={yos}
-              yosLabel={yosText(yos)}
-              placement="pay-raise-result"
-              page="/pay/raise"
-            />
-          )}
         </div>
       )}
     </div>
