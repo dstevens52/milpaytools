@@ -26,7 +26,7 @@ const SHARED_CHECKED = formatIsoDate(DATA_LAST_CHECKED);
 // The first FAQ answer, word for word (Dec 17, 2026 plan-led copy, build-raise-dec17-lead);
 // only the date differs between /pay/raise and the shared config.
 const FIRST_FAQ_ANSWER = (checked: string) =>
-  `The raise is final once an official source states the actual January 1, 2027 rate: the enacted law, an executive order, or DFAS's 2027 pay tables. The negotiated NDAA would set a ceiling, not a rate: if it becomes law, the President may raise pay by up to the amounts in Section 601. Not final as of ${checked}. If no different raise is enacted, the President's plan takes effect January 1, 2027: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would instead let the President raise basic pay by up to 6% (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it.`;
+  `The raise is final once an official source states the actual January 1, 2027 rate: the enacted law, an executive order, or DFAS's 2027 pay tables. The negotiated NDAA would set a ceiling, not a rate: if it becomes law, the President may raise pay by up to the amounts in Section 601. Not final as of ${checked}. If no different raise is enacted, the President's plan takes effect January 1, 2027: 7% E-1 to E-5, 6% E-6 to O-3, 5% O-4 and above. The negotiated FY2027 NDAA (H.R. 11244), released December 8, would instead let the President raise basic pay by up to 6% (up to 5% for O-4 and above). For E-1 to E-5, the deal's limit (up to 6%) is lower than the 7% in the January 1 default plan. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; on December 20 the Senate's version fell short of the 60 votes needed to advance, 56–42.`;
 
 // SEO guard (Dec 10, 2026 pending-wording build). The served title, meta description,
 // H1 and canonical always equal what the page's own source gives for the current
@@ -58,11 +58,11 @@ test.describe('/pay/raise page', () => {
     const status = page.getByTestId('raise-status');
     await expect(status).toBeVisible();
     await expect(status.getByTestId('raise-status-headline')).toHaveText(
-      "Updated December 17, 2026: Not final. If Congress doesn't enact a different raise, the President's plan takes effect January 1, 2027: 7% for E-1 to E-5, 6% for E-6 to O-3, 5% for O-4 and above.",
+      "Updated December 20, 2026: Not final. If Congress doesn't enact a different raise, the President's plan takes effect January 1, 2027: 7% for E-1 to E-5, 6% for E-6 to O-3, 5% for O-4 and above.",
     );
     await expect(status.getByTestId('raise-status-headline')).toHaveText(compact.headline);
     await expect(status.getByTestId('raise-status-detail')).toHaveText(
-      'The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it. If the bill becomes law, it would cap the raise at 6% (5% for O-4 and above).',
+      "The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; on December 20 the Senate's version fell short of the 60 votes needed to advance, 56–42. If the bill becomes law, it would cap the raise at 6% (5% for O-4 and above).",
     );
     await expect(status.getByTestId('raise-status-source')).toHaveText(
       'Your 2026 pay is the only guaranteed figure. Sources: House Document 119-189 →; H.R. 11244, Sec. 601 →',
@@ -146,7 +146,7 @@ test.describe('/pay/raise page', () => {
     await expect(steps).toHaveCount(4);
     await expect(steps).toHaveText(next.steps.map((s, i) => `${s.state === 'done' ? '✓' : i + 1}${s.title} ${s.text}`));
     await expect(page.locator('[data-testid="raise-next-step"][aria-current="step"]')).toHaveAttribute('data-step', 'vote');
-    await expect(steps.nth(0)).toContainText("Congress votes on the bill. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; the Senate has not voted on it.");
+    await expect(steps.nth(0)).toContainText("Congress votes on the bill. The House rejected the negotiated NDAA 205–216 on December 16, after two failed procedural votes; on December 20 the Senate's version fell short of the 60 votes needed to advance, 56–42.");
     await expect(steps.nth(2)).toContainText("(last year's came December 18)");
     await expect(page.getByTestId('raise-next-default')).toHaveText(
       "If no different raise is enacted, the President's plan (7-6-5) takes effect January 1, 2027.",
