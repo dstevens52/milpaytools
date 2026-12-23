@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { rankRaiseFaq } from '@/lib/calculations/payRaise';
+import { PAY_RAISE_2027_PAGE } from '@/data/pay-raise/2027';
 
 // /pay/[rank] — "2027 pay raise" section + appended FAQ (feat/pay-raise-2027-pass).
 // Figures typed from the hand-computed golden table (see pay-raise-2027.spec.ts).
@@ -37,6 +39,29 @@ test.describe('/pay/[rank] 2027 pay raise section', () => {
       '/pay/raise?grade=e5',
     );
   });
+
+  test("E-4 raise FAQ ('two-rates'): plan and formula with equal weight, the NDAA that didn't pass last (visible + JSON-LD)", async ({ page }) => {
+    await page.goto('/pay/e4');
+    const q = 'What will the 2027 pay raise be for an E-4?';
+    const answer = rankRaiseFaq('E-4', 3, PAY_RAISE_2027_PAGE).answer;
+    expect(answer).toMatch(
+      /^Not final as of [A-Z][a-z]+ \d{1,2}, \d{4}\. Under the President's plan, E-4s get 7%: an E-4 with over 3 years of service would go from \$3,482\.40 to \$3,726\.20 a month\. Under the 3\.6% formula, \$3,607\.80\. Neither is official yet\. The NDAA that didn't pass would have allowed up to 6% \(\$3,691\.30\)\. The raise takes effect January 1, 2027\.$/,
+    );
+    await expect(page.locator(`[data-faq-question="${q}"] p`).last()).toHaveText(answer);
+    const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const faq = blocks.find((b) => b['@type'] === 'FAQPage');
+    expect(faq.mainEntity.find((x: { name: string }) => x.name === q).acceptedAnswer.text).toBe(answer);
+  });
+
+  for (const path of ['/pay/e4', '/pay', '/pay/dates', '/pay/raise']) {
+    test(`${path}: no "proposed NDAA" in 'two-rates' (visible text and JSON-LD)`, async ({ page }) => {
+      await page.goto(path);
+      const main = await page.locator('main').innerText();
+      expect(main.length).toBeGreaterThan(1000); // control: the page text was read
+      const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(' ');
+      expect(`${main} ${ld}`).not.toMatch(/proposed NDAA/i);
+    });
+  }
 
   test('O-6: † at over 26 and the cap footnote', async ({ page }) => {
     await page.goto('/pay/o6');

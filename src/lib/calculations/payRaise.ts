@@ -1326,6 +1326,8 @@ export function raiseFaqs(config: PayRaiseConfig = PAY_RAISE_2027): { question: 
       const pp = plan.percentByTier;
       const formula = shortPercentLabel(senate.percentByTier);
       const everyGrade = `Under the formula raise, every grade would get ${formula}.`;
+      // 'two-rates' (Dec 22): the bill is "the NDAA that didn't pass" in every answer.
+      const two = twoRates(config);
       const nPlan = countCapped(pp, caps);
       return [
         {
@@ -1339,15 +1341,15 @@ export function raiseFaqs(config: PayRaiseConfig = PAY_RAISE_2027): { question: 
         paycheckFaq(),
         {
           question: 'Why is the raise different by rank?',
-          answer: `The President's plan sets different rates by grade: ${tierPercentsForAnd(pp)}. The proposed NDAA would allow ${scenarioPercentPhrase(lead)}. ${everyGrade}`,
+          answer: `The President's plan sets different rates by grade: ${tierPercentsForAnd(pp)}. ${two ? "The NDAA that didn't pass would have allowed" : 'The proposed NDAA would allow'} ${scenarioPercentPhrase(lead)}. ${everyGrade}`,
         },
         {
           question: 'Do warrant officers get 6%?',
-          answer: `Under the President's plan, this page assumes ${formatPercent(pp['E6-O3'])}: the plan names grades E-6 to O-3 and does not list warrant officer grades. O-1E to O-3E are handled the same way. The proposed NDAA would allow them ${u}${formatPercent(lead.percentByTier['E6-O3'])}. ${everyGrade}`,
+          answer: `Under the President's plan, this page assumes ${formatPercent(pp['E6-O3'])}: the plan names grades E-6 to O-3 and does not list warrant officer grades. O-1E to O-3E are handled the same way. ${two ? "The NDAA that didn't pass would have allowed" : 'The proposed NDAA would allow'} them ${u}${formatPercent(lead.percentByTier['E6-O3'])}. ${everyGrade}`,
         },
         {
           question: 'Why might senior officers see a smaller raise?',
-          answer: `Two reasons. Under the President's plan, O-4 and above get the lowest rate, ${formatPercent(pp['O4-up'])} (the proposed NDAA would also allow ${u}${formatPercent(lead.percentByTier['O4-up'])}). And ${capLine.charAt(0).toLowerCase()}${capLine.slice(1)} At the President's plan rates, ${nPlan} grade and years-of-service amounts would be held at those caps: ${cappedGradesSummary(pp, caps)}. Those figures may be limited by the pay cap; ${caps.capYear + 1} cap not yet published. ${everyGrade}`,
+          answer: `Two reasons. Under the President's plan, O-4 and above get the lowest rate, ${formatPercent(pp['O4-up'])} (${two ? "the NDAA that didn't pass would also have allowed" : 'the proposed NDAA would also allow'} ${u}${formatPercent(lead.percentByTier['O4-up'])}). And ${capLine.charAt(0).toLowerCase()}${capLine.slice(1)} At the President's plan rates, ${nPlan} grade and years-of-service amounts would be held at those caps: ${cappedGradesSummary(pp, caps)}. Those figures may be limited by the pay cap; ${caps.capYear + 1} cap not yet published. ${everyGrade}`,
         },
         bahFaq(),
       ];
@@ -1545,7 +1547,9 @@ export function branchFaq(config: PayRaiseConfig = PAY_RAISE_2027): { question: 
     const planLed = planLeads(config);
     const dealLine = ceilingScenario(config)
       ? planLed
-        ? ' The proposed NDAA would apply any increase equally to all members of the uniformed services in the same pay grade, including the NOAA Corps and Public Health Service.'
+        ? twoRates(config)
+          ? " The NDAA that didn't pass would have applied any increase equally to all members of the uniformed services in the same pay grade, including the NOAA Corps and Public Health Service."
+          : ' The proposed NDAA would apply any increase equally to all members of the uniformed services in the same pay grade, including the NOAA Corps and Public Health Service.'
         : ' Under the NDAA deal, any increase would apply equally to all members of the uniformed services in the same pay grade, including the NOAA Corps and Public Health Service.'
       : '';
     const other = plan.otherUniformedServicesPercent;
@@ -1742,6 +1746,19 @@ export function rankRaiseFaq(
     const u = upTo(leadS);
     const capShort = (r: RaiseResult) => (r.applicable && r.capped ? ', may be limited by the pay cap' : '');
     const amount = (r: RaiseResult) => (r.applicable ? ` (${money2(r.projected)}${capShort(r)})` : '');
+    if (twoRates(config)) {
+      // 'two-rates' (Dec 22): the plan and the formula with equal weight, the NDAA last.
+      const planPart = p.applicable
+        ? `: ${who} would go from ${money2(p.pay2026)} to ${money2(p.projected)} a month${capClause(p)}.`
+        : '.';
+      const formulaPart = s.applicable ? ` Under the ${formatPercent(tierPercent(grade, senate.percentByTier))} formula, ${money2(s.projected)}${capShort(s)}.` : '';
+      const answer =
+        `Not final as of ${formatIsoDate(config.lastChecked)}. Under the President's plan, ${grade}s get ${formatPercent(tierPercent(grade, plan.percentByTier))}${planPart}` +
+        `${formulaPart} Neither is official yet.` +
+        ` The NDAA that didn't pass would have allowed ${u}${formatPercent(tierPercent(grade, leadS.percentByTier))}${amount(l)}.` +
+        ` The raise takes effect ${formatIsoDate(KEY_DATES_2027.ratesEffective)}.`;
+      return { question, answer };
+    }
     if (planLeads(config)) {
       // The January 1 default first, the NDAA second.
       const planPart = p.applicable

@@ -297,7 +297,8 @@ export function getCalendar2027(config: PayRaiseConfig = PAY_RAISE_2027): Calend
       dateLabel: `Effective ${weekdayDate(KEY_DATES_2027.ratesEffective)}`,
       isoDate: KEY_DATES_2027.ratesEffective,
       title: '2027 BAS rates',
-      body: `DoD posted the 2027 BAS rates: ${dollarsCents(BAS_2027.enlisted)} a month for enlisted members and ${dollarsCents(BAS_2027.officer)} for officers. They take effect ${formatIsoDate(KEY_DATES_2027.ratesEffective)}.`,
+      // No effective date: DoD's page states none; the 'rates-effective' row covers January 1.
+      body: `DoD lists the 2027 BAS rates: ${dollarsCents(BAS_2027.enlisted)} a month for enlisted members and ${dollarsCents(BAS_2027.officer)} for officers.`,
       status: 'official',
       source: BAS_2027.source,
     },

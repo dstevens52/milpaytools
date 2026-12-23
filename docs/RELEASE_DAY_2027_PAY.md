@@ -56,7 +56,9 @@ too when those pages change). Then the local checks, a PR, and after merge the I
    default chart columns, the rank-page sentence and table, title "7-6-5 Plan or 3.6%?", H1,
    description, status block lines 2 and 3 (with the Stars and Stripes link), the "What happens
    next" line (`news.nextCongressMeets`), FAQ 2 and FAQ 3. The NDAA column becomes "NDAA that
-   didn't pass" behind "Compare other proposals". Remove the line to restore the Dec 20 output.
+   didn't pass" behind "Compare other proposals", and every pending FAQ (/pay/raise, the rank-page FAQ)
+   says "the NDAA that didn't pass". The rank-page FAQ gives the formula equal weight. Remove the line
+   to restore the Dec 20 output.
    When the pay executive order is signed, this goes with the move to `'enacted'`/`'official-table'`.
 
    **No NDAA (Dec 20, 2026 build):** with the plan leading, `news.congressOutcome` (one sentence,

@@ -11,6 +11,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {
   PAY_RAISE_2027,
+  PAY_RAISE_2027_PAGE,
   GRADE_TIERS,
   ASSUMED_TIER_GRADES,
   TIER_ASSUMPTION_NOTE,
@@ -20,7 +21,7 @@ import {
   type RaiseTier,
 } from '@/data/pay-raise/2027';
 import { payTable } from '@/data/pay-tables/2026';
-import { DATA_LAST_CHECKED } from '@/data/watch';
+import { DATA_LAST_CHECKED, PAY_RAISE_LAST_CHECKED } from '@/data/watch';
 import type { PayTable } from '@/data/types';
 import { ALL_PAY_GRADES, YOS_BREAKPOINTS, type PayGrade } from '@/types/military';
 import {
@@ -596,7 +597,8 @@ test.describe('2027 pay raise — rank pages and new FAQs', () => {
   });
 
   test('pending, plan lead (Dec 20): FAQs 3, 7, 8 and 9 lead with the plan; one NDAA clause; formula rate from data', () => {
-    const faqs = Object.fromEntries(raiseFaqs().map((f) => [f.question, f.answer]));
+    // Dec 20 text: plan only (pendingDisplay removed). 'two-rates' wording is pinned in the next test.
+    const faqs = Object.fromEntries(raiseFaqs(PLAN_ONLY).map((f) => [f.question, f.answer]));
     // Dec 20 text (plan only); 'two-rates' adds the Stars and Stripes clause (two-rates test above).
     expect(formulaFaq(PLAN_ONLY).answer).toBe(
       "3.6% is the automatic raise under the Employment Cost Index formula in 37 U.S.C. 1009(c). The President's alternative pay plan under 37 U.S.C. 1009(e) sets 7%, 6% and 5% instead. Some lawmakers say the formula rate applies if the NDAA fails. Until the pay executive order is signed, neither figure is official. The calculator shows both.",
@@ -608,7 +610,7 @@ test.describe('2027 pay raise — rank pages and new FAQs', () => {
       "Under the President's plan, this page assumes 6%: the plan names grades E-6 to O-3 and does not list warrant officer grades. O-1E to O-3E are handled the same way. The proposed NDAA would allow them up to 6%. Under the formula raise, every grade would get 3.6%.",
     );
     // FAQ 9's cap count comes from the President's plan figures.
-    const plan = getColumns().find((c) => c.id === 'current-plan')!.percentByTier!;
+    const plan = getColumns(PLAN_ONLY).find((c) => c.id === 'current-plan')!.percentByTier!;
     const n = countCapped(plan, PAY_RAISE_2027.caps);
     expect(faqs['Why might senior officers see a smaller raise?']).toContain(`At the President's plan rates, ${n} grade and years-of-service amounts would be held at those caps:`);
     expect(faqs['Why might senior officers see a smaller raise?']).toMatch(/^Two reasons\. Under the President's plan, O-4 and above get the lowest rate, 5% \(the proposed NDAA would also allow up to 5%\)\./);
@@ -675,8 +677,54 @@ test.describe('2027 pay raise — rank pages and new FAQs', () => {
     expect(rankRaiseSentence('O-4', 10)).toBe(
       "O-4: 5% under the President's plan, or 3.6% under the automatic formula. Neither is official yet. An O-4 with over 10 years of service would get $9,891.00 a month under the President's plan (+$471.00), or $9,759.10 under the formula raise (+$339.10). Under the NDAA that didn't pass (up to 5%) it would have been up to $9,891.00 (+$471.00).",
     );
-    // The rank FAQ is unchanged by 'two-rates' (only its date moves).
-    for (const { grade } of PAY_PAGE_RANKS) expect(rankRaiseFaq(grade, 6).answer).toBe(rankRaiseFaq(grade, 6, PLAN_ONLY).answer);
+  });
+
+  test("pending, 'two-rates' (live): every pending FAQ says \"the NDAA that didn't pass\", never \"proposed NDAA\"", () => {
+    const live = Object.fromEntries(raiseFaqs().map((f) => [f.question, f.answer]));
+    expect(live['Why is the raise different by rank?']).toBe(
+      "The President's plan sets different rates by grade: 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above. The NDAA that didn't pass would have allowed up to 6% (up to 5% for O-4 and above). Under the formula raise, every grade would get 3.6%.",
+    );
+    expect(live['Do warrant officers get 6%?']).toBe(
+      "Under the President's plan, this page assumes 6%: the plan names grades E-6 to O-3 and does not list warrant officer grades. O-1E to O-3E are handled the same way. The NDAA that didn't pass would have allowed them up to 6%. Under the formula raise, every grade would get 3.6%.",
+    );
+    expect(live['Why might senior officers see a smaller raise?']).toMatch(
+      /^Two reasons\. Under the President's plan, O-4 and above get the lowest rate, 5% \(the NDAA that didn't pass would also have allowed up to 5%\)\./,
+    );
+    expect(live['Is the 2027 raise the same in every branch?']).toContain(
+      "The NDAA that didn't pass would have applied any increase equally to all members of the uniformed services in the same pay grade, including the NOAA Corps and Public Health Service.",
+    );
+    // Every pending string a reader sees in 'two-rates': /pay/raise, /pay, /pay/dates, the 15 rank pages, the calendar.
+    const everything = [
+      ...raiseFaqs().flatMap((f) => [f.question, f.answer]), statusText(), raiseStatusShort() ?? '', raiseCardText(), summaryText(),
+      calloutText(), chartIntroText(), calculatorIntroText(), rankPageLinkText(), ceilingTableNote(), compactStatus()!.detail,
+      nextSteps()!.defaultLine ?? '', ...getColumns().map((c) => c.label), ...getCalendar2027().map((e) => e.body),
+      ...PAY_PAGE_RANKS.flatMap(({ grade }) => [rankRaiseSentence(grade, 6) ?? '', rankRaiseFaq(grade, 6).answer]),
+    ].join(' ');
+    expect(everything.length).toBeGreaterThan(10000); // control: the strings were read
+    expect(everything).toContain("NDAA that didn't pass"); // control
+    expect(everything).not.toMatch(/proposed NDAA/i);
+  });
+
+  test("pending, 'two-rates' (live): the rank-page FAQ gives the formula equal weight, the NDAA last, all figures from data", () => {
+    // Dan's E-4 example, word for word (/pay/e4's example years: over 3), with the page date.
+    expect(rankRaiseFaq('E-4', 3, PAY_RAISE_2027_PAGE).answer).toBe(
+      `Not final as of ${formatIsoDate(PAY_RAISE_LAST_CHECKED)}. Under the President's plan, E-4s get 7%: an E-4 with over 3 years of service would go from $3,482.40 to $3,726.20 a month. Under the 3.6% formula, $3,607.80. Neither is official yet. The NDAA that didn't pass would have allowed up to 6% ($3,691.30). The raise takes effect January 1, 2027.`,
+    );
+    // Same pattern for every grade, figures computed here from the scenarios.
+    const m = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    for (const { grade } of PAY_PAGE_RANKS) {
+      for (const yos of [2, 6, 10, 22]) {
+        const p = projectRaise(grade, yos, plan.percentByTier, caps);
+        if (!p.applicable) continue;
+        const f = applicable(projectRaise(grade, yos, senate.percentByTier, caps));
+        const d = applicable(projectRaise(grade, yos, deal.percentByTier, caps));
+        const cap = (r: { capped: boolean }) => (r.capped ? ', may be limited by the pay cap' : '');
+        const capLong = p.capped ? ' (may be limited by the pay cap; 2027 cap not yet published)' : '';
+        expect(rankRaiseFaq(grade, yos).answer, `${grade} ${yos}`).toBe(
+          `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. Under the President's plan, ${grade}s get ${formatPercent(p.percent!)}: an ${grade} with ${yos === 0 ? '2 years or less' : `over ${yos} years`} of service would go from ${m(p.pay2026)} to ${m(p.projected)} a month${capLong}. Under the ${formatPercent(f.percent!)} formula, ${m(f.projected)}${cap(f)}. Neither is official yet. The NDAA that didn't pass would have allowed up to ${formatPercent(d.percent!)} (${m(d.projected)}${cap(d)}). The raise takes effect January 1, 2027.`,
+        );
+      }
+    }
   });
 
   test("pending, plan only (Dec 20 output): E-5 and E-7 rank sentence and FAQ, the President's plan first", () => {
@@ -684,7 +732,7 @@ test.describe('2027 pay raise — rank pages and new FAQs', () => {
     expect(rankRaiseSentence('E-5', 6, PLAN_ONLY)).toBe(
       "E-5: 7% under the President's plan, compared with up to 6% under the proposed NDAA. An E-5 with over 6 years of service would get $4,397.70 a month under the President's plan (+$287.70). Under the proposed NDAA (up to 6%) it would be up to $4,356.60 (+$246.60); under the formula raise (3.6%), $4,258.00 (+$148.00).",
     );
-    expect(rankRaiseFaq('E-5', 6).answer).toBe(
+    expect(rankRaiseFaq('E-5', 6, PLAN_ONLY).answer).toBe(
       `Not final as of ${formatIsoDate(DATA_LAST_CHECKED)}. The President's plan on file gives E-5s 7%: an E-5 with over 6 years of service would go from $4,110.00 to $4,397.70 a month. The proposed NDAA would allow E-5s up to 6% ($4,356.60); the formula raise, 3.6% ($4,258.00). The President's pay executive order will state the actual rate.`,
     );
     expect(rankRaiseSentence('E-7', 10, PLAN_ONLY)).toBe(
@@ -818,7 +866,7 @@ test.describe('2027 key dates — calendar data', () => {
     expect(byId.bas.isoDate).toBe('2027-01-01');
     expect(byId.bas.dateLabel).toBe('Effective Friday, January 1, 2027');
     expect(byId.bas.body).toBe(
-      'DoD posted the 2027 BAS rates: $486.80 a month for enlisted members and $335.38 for officers. They take effect January 1, 2027.',
+      'DoD lists the 2027 BAS rates: $486.80 a month for enlisted members and $335.38 for officers.',
     );
     expect(byId.bas.source.url).toBe('https://militarypay.defense.gov/PAY/ALLOWANCES/bas.aspx');
     // TSP limits: official since IRS Notice 2026-66 (Nov 12, 2026). Literals, not lib output.
