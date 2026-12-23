@@ -130,25 +130,26 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
   const showTierNote = isAssumedTier(grade) && config.status !== 'official-table';
   // Pending only, E-1 to E-5 today: the NDAA limit vs the President's plan (wording by lead).
   const gapLine = planGapLine(grade, yos, config);
-  // Pending only, non-ceiling lead: half the monthly increase per paycheck.
-  const perPaycheck = paycheckLine(grade, yos, config);
-
-  // One result card. The lead (leadScenarioId) is full size; other proposals sit in
-  // the compare <details> below it. A ceiling column reads "Up to …" / "At the full …%".
+  // One result card. Featured columns (the lead; in 'two-rates' also the formula raise)
+  // are full size, side by side on desktop; other proposals sit in the compare <details>
+  // below them. A ceiling column reads "Up to …" / "At the full …%".
   const renderCard = (col: RaiseColumn) => {
     const r = resultFor(col, grade, yos, config);
+    // Pending only, non-ceiling featured card: half the monthly increase per paycheck.
+    const perPaycheck = col.featured && col.kind === 'scenario' ? paycheckLine(grade, yos, config, col.id) : null;
     return (
       <div
         key={col.id}
-        className={`rounded-lg border p-4 ${col.lead ? 'border-zinc-300 bg-white' : 'border-zinc-200 bg-white'}`}
+        className={`rounded-lg border p-4 ${col.featured ? 'border-zinc-300 bg-white' : 'border-zinc-200 bg-white'}`}
         data-testid={`raise-col-${col.id}`}
+        data-featured={col.featured ? '' : undefined}
       >
         <p className="text-xs font-semibold text-zinc-600 uppercase tracking-wide mb-1">
           <NoWrapNumbers text={resultLabel(col, grade)} />
         </p>
         {r.applicable ? (
           <>
-            <p className={`${col.lead ? 'text-2xl' : 'text-xl'} font-extrabold text-zinc-900 tabular-nums`}>
+            <p className={`${col.featured ? 'text-2xl' : 'text-xl'} font-extrabold text-zinc-900 tabular-nums`}>
               {col.ceiling ? `Up to ${money(r.projected)}` : money(r.projected)}
               <span className="text-sm font-normal text-zinc-500 ml-1">/month in 2027</span>
             </p>
@@ -157,7 +158,7 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
               {`+${money(r.monthlyIncrease)}/month · +${money(r.annualIncrease)}/year`}
               {r.capped && config.caps.pending && ` at the ${config.caps.capYear} cap`}
             </p>
-            {col.lead && perPaycheck && (
+            {perPaycheck && (
               <p className="text-sm text-zinc-700 mt-1 tabular-nums" data-testid="raise-paycheck">
                 {perPaycheck}
               </p>
@@ -183,7 +184,8 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
       </div>
     );
   };
-  const [leadColumn, ...earlierColumns] = columns;
+  const featuredColumns = columns.filter((c) => c.featured);
+  const earlierColumns = columns.filter((c) => !c.featured);
 
   const selectClass =
     'w-full rounded-md border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-focus focus:outline-none focus:ring-1 focus:ring-focus';
@@ -255,7 +257,13 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
             <p className="text-xs text-zinc-500 mt-1">DFAS 2026 basic pay table. The only guaranteed figure.</p>
           </div>
 
-          {renderCard(leadColumn)}
+          {featuredColumns.length > 1 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" data-testid="raise-featured">
+              {featuredColumns.map(renderCard)}
+            </div>
+          ) : (
+            featuredColumns.map(renderCard)
+          )}
           {earlierColumns.length > 0 && (
             <details className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3" data-testid="raise-earlier">
               <summary className="cursor-pointer text-sm font-semibold text-zinc-700">{compareLabel(config)}</summary>
@@ -274,7 +282,8 @@ export function PayRaiseCalculator({ bahLinkUntil = null }: { bahLinkUntil?: str
             Basic pay only. BAH and BAS are set separately and are excluded from federal taxable income.
           </p>
 
-          {/* Result signup (Dec 20 build): directly under the result, on load (server HTML),
+          {/* Result signup (Dec 20 build): directly under the result (below both rate cards in
+              'two-rates'), on load (server HTML),
               before the P1 handoff; never on a "Not applicable" result. Placement name kept. */}
           <ResultSignupCard
             hookVariant="pay-raise"

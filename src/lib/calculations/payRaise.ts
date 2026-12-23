@@ -15,6 +15,8 @@ import {
   LEVEL_II_GRADES,
   PRIOR_PAY_ORDER,
   PLAN_LETTER,
+  FORMULA_NEWS_REPORT,
+  SOURCES,
   type LawCeiling,
   type OfficialSource,
   type PayRaiseConfig,
@@ -159,6 +161,12 @@ export interface RaiseColumn {
   ceiling: boolean;
   /** True for the first column (the lead); false for earlier proposals. */
   lead: boolean;
+  /**
+   * Shown at full weight by default (calculator card, chart column, rank-table bold):
+   * the lead, plus the formula raise in 'two-rates'. The rest sit behind the compare
+   * control.
+   */
+  featured: boolean;
 }
 
 export function getColumns(config: PayRaiseConfig = PAY_RAISE_2027): RaiseColumn[] {
@@ -177,6 +185,7 @@ export function getColumns(config: PayRaiseConfig = PAY_RAISE_2027): RaiseColumn
         sourceUrl: src.sourceUrl,
         ceiling: false,
         lead: true,
+        featured: true,
       },
     ];
   }
@@ -192,14 +201,18 @@ export function getColumns(config: PayRaiseConfig = PAY_RAISE_2027): RaiseColumn
         sourceUrl: config.enacted.sourceUrl,
         ceiling: false,
         lead: true,
+        featured: true,
       },
     ];
   }
   const signed = config.status === 'law-ceiling';
   if (signed) lawCeilingOf(config);
-  // The lead first, then the others in data order.
+  // The lead first, then the others in data order ('two-rates': the formula raise second).
   const lead = leadScenario(config);
-  const ordered = [lead, ...config.scenarios.filter((s) => s.id !== lead.id)];
+  const two = twoRates(config);
+  const second = two ? [senateScenario(config)] : [];
+  const firsts = [lead, ...second];
+  const ordered = [...firsts, ...config.scenarios.filter((s) => !firsts.some((f) => f.id === s.id))];
   return ordered.map((s) => ({
     id: s.id,
     label: signed ? signedModeLabel(s) : pendingModeLabel(s, config),
@@ -209,6 +222,7 @@ export function getColumns(config: PayRaiseConfig = PAY_RAISE_2027): RaiseColumn
     sourceUrl: s.sourceUrl,
     ceiling: !!s.ceiling,
     lead: s.id === lead.id,
+    featured: firsts.some((f) => f.id === s.id),
   }));
 }
 
@@ -367,13 +381,27 @@ export function planLeads(config: PayRaiseConfig = PAY_RAISE_2027): boolean {
 }
 
 /**
+ * Plan-led pending mode with pendingDisplay 'two-rates' (Dec 22 build): the President's
+ * plan and the formula raise side by side at equal weight, the NDAA behind "Compare".
+ */
+export function twoRates(config: PayRaiseConfig = PAY_RAISE_2027): boolean {
+  return planLeads(config) && config.pendingDisplay === 'two-rates';
+}
+
+/** "NDAA that didn't pass" ('two-rates') or "Proposed NDAA": the bill's name in plan-led labels. */
+function ndaaName(config: PayRaiseConfig): string {
+  return twoRates(config) ? "NDAA that didn't pass" : 'Proposed NDAA';
+}
+
+/**
  * Column label in pending mode: the data label, or the plan-led wording when the plan
- * leads: "President's plan (7-6-5)", "Proposed NDAA (up to 6% / 5%)", "Formula raise (3.6%)".
+ * leads: "President's plan (7-6-5)", "Proposed NDAA (up to 6% / 5%)" ('two-rates':
+ * "NDAA that didn't pass (up to 6% / 5%)"), "Formula raise (3.6%)".
  */
 function pendingModeLabel(s: RaiseScenario, config: PayRaiseConfig): string {
   if (!planLeads(config)) return s.label;
   if (s.id === planScenario(config).id) return `President's plan (${shortPercentLabel(s.percentByTier)})`;
-  if (s.ceiling) return `Proposed NDAA (${upTo(s)}${slashPercentLabel(s.percentByTier)})`;
+  if (s.ceiling) return `${ndaaName(config)} (${upTo(s)}${slashPercentLabel(s.percentByTier)})`;
   if (s.id === senateScenario(config).id) return `Formula raise (${shortPercentLabel(s.percentByTier)})`;
   return s.label;
 }
@@ -504,10 +532,20 @@ export function chartIntroText(config: PayRaiseConfig = PAY_RAISE_2027): string 
   }
   if (planLeads(config)) {
     // The other columns are behind the chart's "Compare other proposals" checkbox.
+    // "the formula raise (3.6%)", but "the President's plan (7-6-5)" keeps its capital.
+    const lower = (c: RaiseColumn) =>
+      c.label.startsWith('President') ? `the ${c.label}` : `the ${c.label.charAt(0).toLowerCase()}${c.label.slice(1)}`;
+    if (twoRates(config)) {
+      // 'two-rates': the plan and the formula raise by default, the NDAA behind Compare.
+      const shown = columns.filter((c) => c.featured).map(lower);
+      const hidden = columns.filter((c) => !c.featured).map((c) => (c.ceiling ? `the NDAA that didn't pass (up to ${slashPercentLabel(c.percentByTier as PercentByTier)})` : lower(c)));
+      const and = (xs: string[]) => (xs.length <= 2 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+      return `Monthly basic pay for every grade: 2026 official, ${and(shown)}.${hidden.length ? ` "${compareLabel(config)}" adds ${and(hidden)}.` : ''} ${tail}`;
+    }
     const others = columns.slice(1).map((c) =>
       c.ceiling
         ? `the proposed NDAA (up to ${slashPercentLabel(c.percentByTier as PercentByTier)})`
-        : `the ${c.label.charAt(0).toLowerCase()}${c.label.slice(1)}`,
+        : lower(c),
     );
     const list = others.length <= 2 ? others.join(' and ') : `${others.slice(0, -1).join(', ')} and ${others[others.length - 1]}`;
     const plan = planScenario(config);
@@ -542,15 +580,21 @@ export function compareLabel(config: PayRaiseConfig = PAY_RAISE_2027): string {
 export const CEILING_TABLE_NOTE = 'NDAA deal column = the most the bill would allow if it becomes law.';
 /** The same caption when the January 1 default plan leads (column label "Proposed NDAA …"). */
 export const CEILING_TABLE_NOTE_PLAN_LEAD = 'Proposed NDAA column = the most the bill would allow if it becomes law.';
+/** 'two-rates' (column label "NDAA that didn't pass …"): the bill has to start over. */
+export const CEILING_TABLE_NOTE_TWO_RATES = "NDAA that didn't pass column = the most that bill would have allowed.";
 
 /** Caption above every table with a ceiling column, by mode. */
 export function ceilingTableNote(config: PayRaiseConfig = PAY_RAISE_2027): string {
   if (config.status === 'law-ceiling') return "Signed NDAA column = the full amount the law allows; the final raise can't be higher.";
+  if (twoRates(config)) return CEILING_TABLE_NOTE_TWO_RATES;
   return planLeads(config) ? CEILING_TABLE_NOTE_PLAN_LEAD : CEILING_TABLE_NOTE;
 }
 
 /** The line under "Your 2027 base pay" on /pay/raise. */
 export function calculatorIntroText(config: PayRaiseConfig = PAY_RAISE_2027): string {
+  if (twoRates(config)) {
+    return "Pick your grade and years of service to see your 2027 pay under the President's plan and under the formula raise, next to your official 2026 pay. Other proposals are below them.";
+  }
   if (planLeads(config)) {
     return "Pick your grade and years of service to see your 2027 pay under the President's plan, next to your official 2026 pay. Other proposals are below it.";
   }
@@ -690,12 +734,20 @@ export function raiseSignupCopy(
  * Under the calculator's lead figure, pending mode with a non-ceiling lead only:
  * "About +$143.85/paycheck (mid-month and end of month), starting January 15. Before taxes."
  * Half the monthly increase, to the cent (two paydays a month). Null otherwise.
+ * `scenarioId` picks another featured card ('two-rates': the formula raise); default the lead.
  */
-export function paycheckLine(grade: PayGrade, yos: number, config: PayRaiseConfig = PAY_RAISE_2027): string | null {
+export function paycheckLine(
+  grade: PayGrade,
+  yos: number,
+  config: PayRaiseConfig = PAY_RAISE_2027,
+  scenarioId?: string,
+): string | null {
   if (config.status !== 'pending') return null;
   const lead = leadScenario(config);
   if (lead.ceiling) return null;
-  const r = projectRaise(grade, yos, lead.percentByTier, config.caps);
+  const sc = scenarioId ? scenarioById(config, scenarioId) : lead;
+  if (sc.ceiling) return null;
+  const r = projectRaise(grade, yos, sc.percentByTier, config.caps);
   if (!r.applicable || r.monthlyIncrease <= 0) return null;
   const half = Math.round(Math.round(r.monthlyIncrease * 100) / 2) / 100;
   return `About +${money2(half)}/paycheck (mid-month and end of month), starting ${monthDay(KEY_DATES_2027.firstPayday2027)}. Before taxes.`;
@@ -788,6 +840,12 @@ export function newsLine(config: PayRaiseConfig = PAY_RAISE_2027): { label: stri
 
 /** Line 3 of the compact status block. */
 export const GUARANTEED_LINE = 'Your 2026 pay is the only guaranteed figure.';
+/**
+ * Line 3 in 'two-rates'. Not "Plan for either number …": that reads as financial
+ * advice (CLAUDE.md, Content Guidelines), so the line states what could apply.
+ */
+export const GUARANTEED_LINE_TWO_RATES =
+  "Your 2026 pay is the only guaranteed figure. Until the pay executive order or DFAS's 2027 tables state the rate, either number could apply.";
 
 export interface CompactStatus {
   /** Bold line 1: "Updated December 9, 2026: the NDAA deal would allow up to 6% (…). Not final." */
@@ -796,6 +854,8 @@ export interface CompactStatus {
   detail: string;
   /** Line 3 links: "H.R. 11244, Sec. 601" (NDAA leads); the plan letter first when the plan leads. */
   sources: { name: string; url: string }[];
+  /** Line 3 text before the source links: GUARANTEED_LINE, or GUARANTEED_LINE_TWO_RATES. */
+  note: string;
 }
 
 /**
@@ -815,6 +875,7 @@ export function compactStatus(config: PayRaiseConfig = PAY_RAISE_2027): CompactS
       headline: `${label} the signed NDAA (${law.publicLaw}) allows ${pct}. Not final.`,
       detail: "The exact rate isn't set until an executive order or DFAS's 2027 pay tables state it.",
       sources: [{ name: `${law.publicLaw}, Sec. 601`, url: law.url }],
+      note: GUARANTEED_LINE,
     };
   }
   const deal = dealScenario(config);
@@ -822,10 +883,21 @@ export function compactStatus(config: PayRaiseConfig = PAY_RAISE_2027): CompactS
   if (planLeads(config)) {
     const plan = planScenario(config);
     const formula = formatPercent(topPercent(senateScenario(config).percentByTier));
+    const headline = `${label} Not final. The President's plan on file sets ${tierPercentsForAnd(plan.percentByTier)} on ${formatIsoDate(KEY_DATES_2027.ratesEffective)}. His pay executive order will state the actual rates.`;
+    const planSource = { name: PLAN_LETTER.document, url: plan.sourceUrl };
+    if (twoRates(config)) {
+      return {
+        headline,
+        detail: `${congressSentence(config)} Some lawmakers and news reports say troops will get the ${formula} formula rate instead. Neither figure is official yet.`.trim(),
+        sources: [planSource, dealSource, { name: SOURCES.stripes.name, url: SOURCES.stripes.url }],
+        note: GUARANTEED_LINE_TWO_RATES,
+      };
+    }
     return {
-      headline: `${label} Not final. The President's plan on file sets ${tierPercentsForAnd(plan.percentByTier)} on ${formatIsoDate(KEY_DATES_2027.ratesEffective)}. His pay executive order will state the actual rates.`,
+      headline,
       detail: `${congressSentence(config)} Some lawmakers say the raise would be the ${formula} formula rate instead. Neither figure is official yet.`.trim(),
-      sources: [{ name: PLAN_LETTER.document, url: plan.sourceUrl }, dealSource],
+      sources: [planSource, dealSource],
+      note: GUARANTEED_LINE,
     };
   }
   const below = ceilingBelowPlan(config)
@@ -835,6 +907,7 @@ export function compactStatus(config: PayRaiseConfig = PAY_RAISE_2027): CompactS
     headline: `${label} the NDAA deal would allow ${pct}. Not final.`,
     detail: [news ? `${news.voteStatus}.` : '', below].filter(Boolean).join(' '),
     sources: [dealSource],
+    note: GUARANTEED_LINE,
   };
 }
 
@@ -872,9 +945,13 @@ export function nextSteps(
       { id: 'tables', title: `DFAS posts the ${ratesYear} pay tables.`, text: '' },
       { id: 'payday', title: `The first paycheck at ${ratesYear} rates is ${formatIsoDate(KEY_DATES_2027.firstPayday2027)}.`, text: '' },
     ];
+    const meets = config.news?.nextCongressMeets;
     return {
       steps: planSteps.map((s, i) => ({ ...s, state: i === 0 ? 'current' : 'upcoming' })),
-      defaultLine: 'If Congress later enacts a different raise, that law sets when it takes effect.',
+      defaultLine:
+        twoRates(config) && meets
+          ? `The new Congress meets ${monthDay(meets)}. Some members have proposed a smaller NDAA with a pay raise. If a new law sets a different raise, that law says when it takes effect.`
+          : 'If Congress later enacts a different raise, that law sets when it takes effect.',
       showStatus: false,
     };
   }
@@ -925,6 +1002,8 @@ export function nextSteps(
  */
 export function planGapLine(grade: PayGrade, yos: number, config: PayRaiseConfig = PAY_RAISE_2027): string | null {
   if (config.status !== 'pending') return null;
+  // 'two-rates': the NDAA card is in "Compare other proposals"; no line under the plan.
+  if (twoRates(config)) return null;
   const tier = GRADE_TIERS[grade];
   const gap = ceilingBelowPlan(config).find((c) => c.tier === tier);
   if (!gap) return null;
@@ -973,6 +1052,11 @@ function planVsNdaa(config: PayRaiseConfig): string {
   return `${shortPercentLabel(planScenario(config).percentByTier)} Plan vs. ${formatPercent(topPercent(dealScenario(config).percentByTier))} NDAA`;
 }
 
+/** 'two-rates' title/H1 tail: "7-6-5 Plan or 3.6%?". */
+function planOrFormula(config: PayRaiseConfig): string {
+  return `${shortPercentLabel(planScenario(config).percentByTier)} Plan or ${shortPercentLabel(senateScenario(config).percentByTier)}?`;
+}
+
 const TITLE_LEAD = '2027 Military Pay Raise Calculator';
 const H1_LEAD = '2027 Military Pay Chart and Raise Calculator';
 
@@ -992,6 +1076,7 @@ export function pageTitle(config: PayRaiseConfig = PAY_RAISE_2027): string {
   if (config.status === 'official-table') return `${TITLE_LEAD}: Official 2027 Rates`;
   if (config.status === 'enacted' && config.enacted) return `${TITLE_LEAD}: ${finalTitleTail(config.enacted.percentByTier)}`;
   if (config.status === 'law-ceiling') return `${TITLE_LEAD}: ${leadTop(config)} Signed into Law`;
+  if (twoRates(config)) return `${TITLE_LEAD}: ${planOrFormula(config)}`;
   if (planLeads(config)) return `${TITLE_LEAD}: ${planVsNdaa(config)}`;
   return `${TITLE_LEAD}: ${leadTop(config)} in NDAA Deal`;
 }
@@ -1001,6 +1086,7 @@ export function pageH1(config: PayRaiseConfig = PAY_RAISE_2027): string {
   if (config.status === 'official-table') return pageTitle(config);
   if (config.status === 'enacted' && config.enacted) return `${H1_LEAD}: ${slashPercentLabel(config.enacted.percentByTier)} Raise (Final)`;
   if (config.status === 'law-ceiling') return `${H1_LEAD}: ${leadTop(config)} Signed into Law`;
+  if (twoRates(config)) return `${H1_LEAD}: ${planOrFormula(config)}`;
   if (planLeads(config)) return `${H1_LEAD}: ${planVsNdaa(config)}`;
   return `${H1_LEAD}: ${leadTop(config)} in the NDAA Deal`;
 }
@@ -1015,6 +1101,9 @@ function ogPercent(p: PercentByTier): string {
 /** Subtitle on the /pay/raise OG image. */
 export function ogSubtitle(config: PayRaiseConfig = PAY_RAISE_2027): string {
   if (!notFinalMode(config)) return 'Official 2027 basic pay by grade and years of service';
+  if (twoRates(config)) {
+    return `${shortPercentLabel(planScenario(config).percentByTier)} plan or ${shortPercentLabel(senateScenario(config).percentByTier)} formula raise, by grade and years of service`;
+  }
   if (planLeads(config)) {
     const deal = dealScenario(config);
     return `${shortPercentLabel(planScenario(config).percentByTier)} on ${apDate(KEY_DATES_2027.ratesEffective, false)} by default; proposed NDAA: ${upTo(deal)}${ogPercent(deal.percentByTier)}`;
@@ -1030,6 +1119,9 @@ export function pageDescription(config: PayRaiseConfig = PAY_RAISE_2027): string
   }
   if (config.status === 'enacted' && config.enacted) {
     return `See your 2027 base pay under the official ${descPercent(config.enacted.percentByTier)}, by grade and years of service, next to 2026 pay. Estimates until DFAS posts 2027 tables.`;
+  }
+  if (twoRates(config)) {
+    return `Not final: the President's plan sets ${tierPercentsOr(planScenario(config).percentByTier)} by rank on ${apDate(KEY_DATES_2027.ratesEffective, true)}, but some say the ${shortPercentLabel(senateScenario(config).percentByTier)} formula applies. See your 2027 pay both ways.`;
   }
   if (planLeads(config)) {
     const year = KEY_DATES_2027.ratesEffective.slice(0, 4);
@@ -1069,6 +1161,9 @@ export function raiseCardText(config: PayRaiseConfig = PAY_RAISE_2027): string {
 
 /** One-line link text used on /pay/[rank] pages and the homepage. */
 export function rankPageLinkText(config: PayRaiseConfig = PAY_RAISE_2027): string {
+  if (twoRates(config)) {
+    return `2027 raise: see your pay under the ${shortPercentLabel(planScenario(config).percentByTier)} plan and the ${shortPercentLabel(senateScenario(config).percentByTier)} formula →`;
+  }
   if (planLeads(config)) return `2027 raise: see your pay under the ${shortPercentLabel(planScenario(config).percentByTier)} plan and the NDAA →`;
   if (config.status === 'pending') return "2027 raise: see what you'd make under the NDAA deal →";
   if (config.status === 'law-ceiling') return "2027 raise: see what you'd make under the signed NDAA →";
@@ -1088,6 +1183,9 @@ export function calloutText(config: PayRaiseConfig = PAY_RAISE_2027): string {
   if (config.status === 'pending') {
     const { main, o4 } = percentParts(dealScenario(config));
     const pct = o4 ? `${main}, ${o4.replace(/^up to /, '')}` : main;
+    if (twoRates(config)) {
+      return `The 2027 raise isn't final yet. See your 2027 base pay under the President's plan (${shortPercentLabel(planScenario(config).percentByTier)}) and under the formula raise (${shortPercentLabel(senateScenario(config).percentByTier)}), next to your official 2026 pay.`;
+    }
     if (planLeads(config)) {
       return `The 2027 raise isn't final yet. See your 2027 base pay under the President's plan (${shortPercentLabel(planScenario(config).percentByTier)}) and under the proposed NDAA (${pct}), next to your official 2026 pay.`;
     }
@@ -1320,7 +1418,7 @@ export function noNdaaFaq(config: PayRaiseConfig = PAY_RAISE_2027): { question: 
     answer:
       `Yes. Basic pay goes up every ${effectiveDay()} without an NDAA. How much is set by the President's pay executive order.` +
       ` The President's plan on file (${PLAN_LETTER.document}, ${formatIsoDate(PLAN_LETTER.sentDate)}) sets ${tierPercentsForAnd(plan)}.` +
-      ` The automatic formula rate is ${formula}. This page updates when the order is signed.`,
+      ` The automatic formula rate is ${formula}.${twoRates(config) ? ' The calculator shows both.' : ''} This page updates when the order is signed.`,
   };
 }
 
@@ -1336,7 +1434,9 @@ export function formulaFaq(config: PayRaiseConfig = PAY_RAISE_2027): { question:
     answer:
       `${formula} is the automatic raise under the Employment Cost Index formula in 37 U.S.C. 1009(c).` +
       ` The President's alternative pay plan under 37 U.S.C. 1009(e) sets ${tierPercentsAnd(planScenario(config).percentByTier)} instead.` +
-      ' Some lawmakers say the formula rate applies if the NDAA fails. Until the pay executive order is signed, neither figure is official. The calculator shows both.',
+      ` Some lawmakers say the formula rate applies if the NDAA fails${
+        twoRates(config) ? `, and ${FORMULA_NEWS_REPORT.outlet} reported on ${monthDay(FORMULA_NEWS_REPORT.date)} that troops will get ${formula}` : ''
+      }. Until the pay executive order is signed, neither figure is official. The calculator shows both.`,
   };
 }
 
@@ -1512,6 +1612,27 @@ export function rankRaiseSentence(grade: PayGrade, yos: number, config: PayRaise
   const who = `An ${grade} with ${yosPhrase(yos)} of service`;
   const inc = (r: RaiseResult) =>
     r.applicable ? `(+${money2(r.monthlyIncrease)}${r.capped ? ', may be limited by the pay cap' : ''})` : '';
+  if (twoRates(config)) {
+    // 'two-rates': the plan and the formula raise with equal weight, the NDAA last.
+    const plan = planScenario(config);
+    const deal = dealScenario(config);
+    const senate = senateScenario(config);
+    const res = (sc: RaiseScenario) => resultFor(columns.find((c) => c.id === sc.id)!, grade, yos, config);
+    const p = res(plan);
+    if (!p.applicable) return null;
+    const s = res(senate);
+    const d = res(deal);
+    const u = upTo(deal);
+    const planPct = formatPercent(tierPercent(grade, plan.percentByTier));
+    const formulaPct = formatPercent(tierPercent(grade, senate.percentByTier));
+    const head = `${grade}: ${planPct} under the President's plan, or ${formulaPct} under the automatic formula. Neither is official yet.`;
+    const formulaPart = s.applicable ? `, or ${money2(s.projected)} under the formula raise ${inc(s)}` : '';
+    const both = `${who} would get ${money2(p.projected)} a month under the President's plan ${inc(p)}${formulaPart}.`;
+    const dealPart = d.applicable
+      ? ` Under the NDAA that didn't pass (${u}${formatPercent(tierPercent(grade, deal.percentByTier))}) it would have been ${u}${money2(d.projected)} ${inc(d)}.`
+      : '';
+    return `${head} ${both}${dealPart}`;
+  }
   if (planLeads(config)) {
     // The January 1 default first, the NDAA second.
     const plan = planScenario(config);

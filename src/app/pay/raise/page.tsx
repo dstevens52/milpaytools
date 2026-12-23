@@ -26,7 +26,6 @@ import {
   formatIsoDate,
   compactStatus,
   nextSteps,
-  GUARANTEED_LINE,
   compareLabel,
   CAP_NOTE_PENDING,
   ESTIMATE_NOTE,
@@ -99,7 +98,7 @@ const KEY_YEARS = new Set([0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 26, 30]);
 const yosLabel = (y: number) => (y === 0 ? '2 or less' : `Over ${y}`);
 const money = (n: number) => formatCurrency(n, true);
 
-/** Lead column (src/data/pay-raise/2027.ts → leadScenarioId) bold; other proposals muted. */
+/** Featured columns (the lead; in 'two-rates' also the formula raise) bold; other proposals muted. */
 const headClass = (lead: boolean) =>
   `px-3 py-2.5 text-right ${lead ? 'font-bold text-zinc-900' : 'font-medium text-zinc-500'}`;
 const cellClass = (lead: boolean) =>
@@ -107,7 +106,7 @@ const cellClass = (lead: boolean) =>
 
 /** True when the plan column sits behind the compare checkbox (the NDAA leads). */
 function planColumnHidden(columns: ReturnType<typeof getColumns>): boolean {
-  return columns.length > 1 && columns.some((c) => c.id === 'current-plan' && !c.lead);
+  return columns.length > 1 && columns.some((c) => c.id === 'current-plan' && !c.featured);
 }
 
 function ChartTable({ yos }: { yos: number }) {
@@ -119,7 +118,7 @@ function ChartTable({ yos }: { yos: number }) {
   // and the NDAA caption follows the NDAA column.
   const hasEarlier = columns.length > 1;
   const planHidden = planColumnHidden(columns);
-  const ceilingHidden = hasEarlier && columns.some((c) => c.ceiling && !c.lead);
+  const ceilingHidden = hasEarlier && columns.some((c) => c.ceiling && !c.featured);
   return (
     <>
       {hasCeiling && (
@@ -135,7 +134,7 @@ function ChartTable({ yos }: { yos: number }) {
               <th scope="col" className="px-3 py-2.5 font-semibold text-zinc-700">Grade</th>
               <th scope="col" className="px-3 py-2.5 font-semibold text-zinc-700 text-right">2026 official</th>
               {columns.map((c) => (
-                <th key={c.id} scope="col" className={headClass(c.lead)} data-earlier={c.lead ? undefined : ''}>
+                <th key={c.id} scope="col" className={headClass(c.featured)} data-earlier={c.featured ? undefined : ''}>
                   <NoWrapNumbers text={c.label} />
                 </th>
               ))}
@@ -164,7 +163,7 @@ function ChartTable({ yos }: { yos: number }) {
                     {columns.map((c) => {
                       const r = resultFor(c, grade, yos, config);
                       return (
-                        <td key={c.id} className={cellClass(c.lead)} data-earlier={c.lead ? undefined : ''}>
+                        <td key={c.id} className={cellClass(c.featured)} data-earlier={c.featured ? undefined : ''}>
                           {r.applicable ? (
                             <>
                               {money(r.projected)}
@@ -225,7 +224,7 @@ export default function PayRaisePage() {
   // below the chart in "What happens next". Final: the green status box, no steps.
   const compact = compactStatus(config);
   const next = nextSteps(config);
-  const hasEarlier = columns.length > 1;
+  const hasEarlier = columns.some((c) => !c.featured);
   const jumpLinks = [
     { href: '#your-2027-base-pay', label: 'Calculator' },
     { href: '#pay-chart', label: 'Pay chart' },
@@ -282,7 +281,7 @@ export default function PayRaisePage() {
                 {compact.detail}
               </p>
               <p className="text-xs text-zinc-600 leading-relaxed" data-testid="raise-status-source">
-                {`${GUARANTEED_LINE} ${compact.sources.length > 1 ? 'Sources' : 'Source'}: `}
+                {`${compact.note} ${compact.sources.length > 1 ? 'Sources' : 'Source'}: `}
                 {compact.sources.map((s, i) => (
                   <span key={s.url}>
                     {i > 0 && '; '}

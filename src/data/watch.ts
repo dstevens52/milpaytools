@@ -23,4 +23,4 @@ export const DATA_LAST_CHECKED = '2026-12-10';
  * It must never be earlier than DATA_LAST_CHECKED (tests/e2e/pay-raise-page.spec.ts
  * enforces it): when DATA_LAST_CHECKED moves past it, move this to the same date.
  */
-export const PAY_RAISE_LAST_CHECKED = '2026-12-20';
+export const PAY_RAISE_LAST_CHECKED = '2026-12-22';

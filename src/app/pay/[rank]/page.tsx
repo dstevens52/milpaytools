@@ -566,7 +566,7 @@ export default async function RankPayPage({
                   <th className="px-4 py-2.5 font-semibold text-zinc-700">Years of service</th>
                   <th className="px-4 py-2.5 font-semibold text-zinc-700 text-right">2026 official</th>
                   {raiseColumns.map((c) => (
-                    <th key={c.id} className={`px-4 py-2.5 text-right ${c.lead ? 'font-bold text-zinc-900' : 'font-medium text-zinc-500'}`}>
+                    <th key={c.id} className={`px-4 py-2.5 text-right ${c.featured ? 'font-bold text-zinc-900' : 'font-medium text-zinc-500'}`}>
                       <NoWrapNumbers text={c.label} />
                     </th>
                   ))}
@@ -584,7 +584,7 @@ export default async function RankPayPage({
                         {row.monthly !== null ? formatCurrency(row.monthly, true) : <span className="text-zinc-300">—</span>}
                       </td>
                       {results.map((r, i) => (
-                        <td key={raiseColumns[i].id} className={`px-4 py-2 text-right tabular-nums ${raiseColumns[i].lead ? 'font-semibold text-zinc-900' : 'text-zinc-500'}`}>
+                        <td key={raiseColumns[i].id} className={`px-4 py-2 text-right tabular-nums ${raiseColumns[i].featured ? 'font-semibold text-zinc-900' : 'text-zinc-500'}`}>
                           {r.applicable ? (
                             <>
                               {formatCurrency(r.projected, true)}

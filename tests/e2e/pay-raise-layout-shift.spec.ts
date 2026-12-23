@@ -50,12 +50,13 @@ test.describe('/pay/raise: no layout shift on load', () => {
         await page.setViewportSize(viewport);
         const { cls } = await clsAfterLoad(page, url);
         if (url.includes('E-7')) {
-          // Control: the prefill really ran (and the difference line is gone).
+          // Control: the prefill really ran.
           await expect(page.locator('#raise-grade')).toHaveValue('E-7');
-          await expect(page.getByTestId('raise-plan-gap')).toHaveCount(0);
-        } else {
-          await expect(page.getByTestId('raise-plan-gap')).toHaveCount(1);
         }
+        // Control ('two-rates', Dec 22 build): both rate cards render; no difference line.
+        await expect(page.getByTestId('raise-col-current-plan')).toBeVisible();
+        await expect(page.getByTestId('raise-col-senate-3-6')).toBeVisible();
+        await expect(page.getByTestId('raise-plan-gap')).toHaveCount(0);
         expect(cls, `CLS ${cls}`).toBeLessThan(BUDGET);
       });
     }

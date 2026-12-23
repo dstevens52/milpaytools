@@ -151,18 +151,21 @@ test.describe('/pay/raise result signup card', () => {
     await expect(card(page)).toContainText(bodyText('E-5', '12 years'));
   });
 
-  test('sits directly under the result, before the "See my full military pay" card, inside the calculator', async ({ page }) => {
+  test('sits directly under the result (below both rate cards), before the "See my full military pay" card, inside the calculator', async ({ page }) => {
     await setup(page);
     await open(page);
     const handoff = page.getByTestId('raise-handoff');
     await expect(card(page)).toBeVisible();
     const lead = await page.getByTestId('raise-col-current-plan').boundingBox();
+    const formula = await page.getByTestId('raise-col-senate-3-6').boundingBox();
     const h = await handoff.boundingBox();
     const s = await card(page).boundingBox();
     expect(lead).not.toBeNull();
+    expect(formula).not.toBeNull();
     expect(h).not.toBeNull();
     expect(s).not.toBeNull();
     expect(s!.y).toBeGreaterThan(lead!.y + lead!.height);
+    expect(s!.y).toBeGreaterThan(formula!.y + formula!.height);
     expect(s!.y + s!.height).toBeLessThanOrEqual(h!.y);
     await expect(page.getByTestId('raise-calculator').getByTestId('result-signup-card')).toHaveCount(1);
   });
