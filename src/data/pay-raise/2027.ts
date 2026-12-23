@@ -100,6 +100,11 @@ export interface RaiseNews {
    * Summary's longer form. Omit it while a vote is still to come.
    */
   congressOutcome?: string;
+  /**
+   * ISO date the next Congress meets (the 'two-rates' "What happens next" line:
+   * "The new Congress meets January 3."). Omit while the current Congress can still act.
+   */
+  nextCongressMeets?: string;
 }
 
 /** The signed NDAA ('law-ceiling' onward). Percents stay in the 'ndaa-deal' scenario. */
@@ -155,6 +160,15 @@ export interface PayRaiseConfig {
    * first scenario.
    */
   leadScenarioId?: string;
+  /**
+   * Pending mode with the President's plan leading only. 'two-rates' (Dec 22, 2026
+   * build): the plan and the formula raise ('senate-3-6') show side by side at equal
+   * weight (calculator cards, default chart columns, rank-page sentence and table,
+   * title, H1, description, status block, FAQ 2 and 3); the NDAA moves behind
+   * "Compare other proposals" as "NDAA that didn't pass". Omitted = the Dec 20 output
+   * (the plan alone leads). Ignored in every other mode and with the NDAA leading.
+   */
+  pendingDisplay?: 'two-rates';
   /** News line at the top of /pay/raise; 'pending' and 'law-ceiling'. */
   news: RaiseNews | null;
   /** The signed NDAA. Required for 'law-ceiling'; kept afterwards ("allowed up to …"). */
@@ -220,6 +234,23 @@ export const SOURCES = {
     name: 'DFAS basic pay tables',
     url: 'https://www.dfas.mil/Military-Members/payentitlements/Pay-Tables/Basic-Pay/',
   },
+  /** News report that troops get the formula rate (status block source, FAQ 3 in 'two-rates'). */
+  stripes: {
+    name: 'Stars and Stripes, December 21, 2026',
+    url: 'https://www.stripes.com/theaters/us/2026-12-21/defense-policy-bill-not-yet-adopted-23825154.html',
+  },
+} as const;
+
+/**
+ * The news report cited in FAQ 3 ('two-rates'): "Stars and Stripes reported on
+ * December 21 that troops will get 3.6%" (the percent comes from 'senate-3-6').
+ * Source record: docs/sources/pay-raise-cola-2027.md, Dec 22, 2026 entry.
+ */
+export const FORMULA_NEWS_REPORT = {
+  outlet: 'Stars and Stripes',
+  /** ISO date the article was published. */
+  date: '2026-12-21',
+  url: SOURCES.stripes.url,
 } as const;
 
 /**
@@ -280,13 +311,17 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
   // Dec 17, 2026: the House rejected the NDAA (Dec 16), so the January 1 default leads.
   // Set back to 'ndaa-deal' if the bill revives (ask Dan first).
   leadScenarioId: 'current-plan',
+  // Dec 22, 2026: Stars and Stripes reported troops get 3.6%; the plan and the formula
+  // raise now show side by side. Remove this line to restore the Dec 20 output.
+  pendingDisplay: 'two-rates',
   news: {
-    updated: '2026-12-20',
+    updated: '2026-12-22',
     released: '2026-12-08',
     billName: 'H.R. 11244',
     voteStatus: "The House rejected the negotiated NDAA 205–216 on December 16, and on December 20 the Senate's version fell short of the 60 votes needed to advance, 56–42",
     passedCongress: false,
     congressOutcome: "Congress didn't pass the NDAA: the House rejected it 205–216 on December 16, and the Senate's version fell short 56–42 on December 20",
+    nextCongressMeets: '2027-01-03',
   },
   lawCeiling: null,
   enacted: null,

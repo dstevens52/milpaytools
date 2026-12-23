@@ -79,7 +79,26 @@ export const CALENDAR_SOURCES = {
     url: 'https://www.govinfo.gov/content/pkg/CDOC-119hdoc189/html/CDOC-119hdoc189.htm',
   },
   dfasBas: { name: 'DFAS: Basic Allowance for Subsistence', url: 'https://www.dfas.mil/militarymembers/payentitlements/Pay-Tables/bas/' },
+  dodBas: { name: 'DoD Military Compensation: Basic Allowance for Subsistence', url: 'https://militarypay.defense.gov/PAY/ALLOWANCES/bas.aspx' },
 } as const;
+
+/**
+ * 2027 BAS, monthly, as DoD's BAS page states them under "2027 BAS Rates" (checked by
+ * Claude Code in Chrome, Dec 22, 2026; DFAS's BAS table still ends at 2026). The page
+ * gives no posted date. BAS rates take effect January 1 (the 'rates-effective' row).
+ * Calendar only: calculators showing 2026 pay keep 2026 BAS (src/data/constants.ts).
+ * Source record: docs/sources/calendar-2027.md.
+ */
+export const BAS_2027 = {
+  enlisted: 486.8,
+  officer: 335.38,
+  source: CALENDAR_SOURCES.dodBas,
+} as const;
+
+/** "$486.80" — cents, for the BAS row. */
+function dollarsCents(n: number): string {
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
 
 /** The 2026 Veterans' COLA Act as enacted (docs/sources/calendar-2027.md, VA disability COLA row). */
 export const VA_COLA_LAW_2027 = {
@@ -273,13 +292,15 @@ export function getCalendar2027(config: PayRaiseConfig = PAY_RAISE_2027): Calend
       link: { href: PAY_DATES_HREF, label: PAY_DATES_LINK_LABEL },
     },
     {
+      // Official Dec 22, 2026: DoD's BAS page states the 2027 rates (BAS_2027).
       id: 'bas',
-      dateLabel: `Before ${formatIsoDate(KEY_DATES_2027.ratesEffective)}`,
-      isoDate: null,
+      dateLabel: `Effective ${weekdayDate(KEY_DATES_2027.ratesEffective)}`,
+      isoDate: KEY_DATES_2027.ratesEffective,
       title: '2027 BAS rates',
-      body: 'DFAS publishes 2027 BAS rates before January 1.',
-      status: 'pending',
-      source: CALENDAR_SOURCES.dfasBas,
+      // No effective date: DoD's page states none; the 'rates-effective' row covers January 1.
+      body: `DoD lists the 2027 BAS rates: ${dollarsCents(BAS_2027.enlisted)} a month for enlisted members and ${dollarsCents(BAS_2027.officer)} for officers.`,
+      status: 'official',
+      source: BAS_2027.source,
     },
   ];
 }
