@@ -61,7 +61,7 @@ test.describe('/pay/raise page', () => {
     const status = page.getByTestId('raise-status');
     await expect(status).toBeVisible();
     await expect(status.getByTestId('raise-status-headline')).toHaveText(
-      "Updated December 22, 2026: Not final. The President's plan on file sets 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above on January 1, 2027. His pay executive order will state the actual rates.",
+      "Updated December 24, 2026: Not final. The President's plan on file sets 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above on January 1, 2027. His pay executive order will state the actual rates.",
     );
     await expect(status.getByTestId('raise-status-headline')).toHaveText(compact.headline);
     await expect(status.getByTestId('raise-status-detail')).toHaveText(
