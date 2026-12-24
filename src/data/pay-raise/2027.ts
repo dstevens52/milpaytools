@@ -315,7 +315,7 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
   // raise now show side by side. Remove this line to restore the Dec 20 output.
   pendingDisplay: 'two-rates',
   news: {
-    updated: '2026-12-22',
+    updated: '2026-12-24',
     released: '2026-12-08',
     billName: 'H.R. 11244',
     voteStatus: "The House rejected the negotiated NDAA 205–216 on December 16, and on December 20 the Senate's version fell short of the 60 votes needed to advance, 56–42",
