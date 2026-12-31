@@ -61,7 +61,7 @@ test.describe('/pay/raise page', () => {
     const status = page.getByTestId('raise-status');
     await expect(status).toBeVisible();
     await expect(status.getByTestId('raise-status-headline')).toHaveText(
-      "Updated December 24, 2026: Not final. The President's plan on file sets 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above on January 1, 2027. His pay executive order will state the actual rates.",
+      "Updated December 31, 2026: Not final. The President's plan on file sets 7% for E-1 to E-5, 6% for E-6 to O-3 and 5% for O-4 and above on January 1, 2027. His pay executive order will state the actual rates.",
     );
     await expect(status.getByTestId('raise-status-headline')).toHaveText(compact.headline);
     await expect(status.getByTestId('raise-status-detail')).toHaveText(
@@ -167,7 +167,7 @@ test.describe('/pay/raise page', () => {
     await expect(steps).toHaveCount(3);
     await expect(steps).toHaveText(next.steps.map((s, i) => `${s.state === 'done' ? '✓' : i + 1}${s.title}${s.text ? ` ${s.text}` : ''}`));
     await expect(steps).toHaveText([
-      "1The President signs the pay executive order. It states the 2027 rates. It's usually signed in late December (last year's: December 18).",
+      "1The President signs the pay executive order. It states the 2027 rates. Last year's order was signed December 18, 2025. No 2027 order had been published as of December 31, 2026.",
       '2DFAS posts the 2027 pay tables.',
       '3The first paycheck at 2027 rates is January 15, 2027.',
     ]);
