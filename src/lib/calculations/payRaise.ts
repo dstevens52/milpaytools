@@ -940,7 +940,7 @@ export function nextSteps(
       {
         id: 'order',
         title: 'The President signs the pay executive order.',
-        text: `It states the ${ratesYear} rates. Last year's order was signed ${formatIsoDate(PRIOR_PAY_ORDER.sourceDate)}. No ${ratesYear} order had been published as of ${formatIsoDate(config.lastChecked)}.`,
+        text: `It states the ${ratesYear} rates. The ${Number(ratesYear) - 1} order was signed ${formatIsoDate(PRIOR_PAY_ORDER.sourceDate)}. No ${ratesYear} order had been published as of ${formatIsoDate(config.lastChecked)}.`,
       },
       { id: 'tables', title: `DFAS posts the ${ratesYear} pay tables.`, text: '' },
       { id: 'payday', title: `The first paycheck at ${ratesYear} rates is ${formatIsoDate(KEY_DATES_2027.firstPayday2027)}.`, text: '' },

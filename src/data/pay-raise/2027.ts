@@ -266,7 +266,7 @@ export const PLAN_LETTER = {
 
 /**
  * Last year's annual pay executive order ("Adjustments of Certain Rates of Pay"),
- * which set the 2026 rates: shown as "Last year's order was signed December 18, 2025"
+ * which set the 2026 rates: shown as "The 2026 order was signed December 18, 2025"
  * in "What happens next" on /pay/raise (plan lead). Verified by Claude Chat, Dec 9, 2026 (govinfo
  * DCPD-202501208). Replace with the 2027 order's date when that year's page is built.
  */

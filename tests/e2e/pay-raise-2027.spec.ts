@@ -1433,7 +1433,7 @@ test.describe('2027 pay raise — compact status block, "What happens next", dif
     const next = nextSteps(PLAN_ONLY)!;
     expect(next.steps.map((st) => [st.id, st.state])).toEqual([['order', 'current'], ['tables', 'upcoming'], ['payday', 'upcoming']]);
     expect(next.steps.map((st) => `${st.title} ${st.text}`.trim())).toEqual([
-      `The President signs the pay executive order. It states the 2027 rates. Last year's order was signed December 18, 2025. No 2027 order had been published as of ${formatIsoDate(PLAN_ONLY.lastChecked)}.`,
+      `The President signs the pay executive order. It states the 2027 rates. The 2026 order was signed December 18, 2025. No 2027 order had been published as of ${formatIsoDate(PLAN_ONLY.lastChecked)}.`,
       'DFAS posts the 2027 pay tables.',
       'The first paycheck at 2027 rates is January 15, 2027.',
     ]);

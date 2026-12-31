@@ -167,7 +167,7 @@ test.describe('/pay/raise page', () => {
     await expect(steps).toHaveCount(3);
     await expect(steps).toHaveText(next.steps.map((s, i) => `${s.state === 'done' ? '✓' : i + 1}${s.title}${s.text ? ` ${s.text}` : ''}`));
     await expect(steps).toHaveText([
-      "1The President signs the pay executive order. It states the 2027 rates. Last year's order was signed December 18, 2025. No 2027 order had been published as of December 31, 2026.",
+      "1The President signs the pay executive order. It states the 2027 rates. The 2026 order was signed December 18, 2025. No 2027 order had been published as of December 31, 2026.",
       '2DFAS posts the 2027 pay tables.',
       '3The first paycheck at 2027 rates is January 15, 2027.',
     ]);
