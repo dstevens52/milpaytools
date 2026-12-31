@@ -266,8 +266,8 @@ export const PLAN_LETTER = {
 
 /**
  * Last year's annual pay executive order ("Adjustments of Certain Rates of Pay"),
- * which set the 2026 rates: shown as "last year's came December 18" in "What
- * happens next" on /pay/raise. Verified by Claude Chat, Dec 9, 2026 (govinfo
+ * which set the 2026 rates: shown as "The 2026 order was signed December 18, 2025"
+ * in "What happens next" on /pay/raise (plan lead). Verified by Claude Chat, Dec 9, 2026 (govinfo
  * DCPD-202501208). Replace with the 2027 order's date when that year's page is built.
  */
 export const PRIOR_PAY_ORDER: OfficialSource = {
@@ -315,7 +315,7 @@ export const PAY_RAISE_2027: PayRaiseConfig = {
   // raise now show side by side. Remove this line to restore the Dec 20 output.
   pendingDisplay: 'two-rates',
   news: {
-    updated: '2026-12-24',
+    updated: '2026-12-31',
     released: '2026-12-08',
     billName: 'H.R. 11244',
     voteStatus: "The House rejected the negotiated NDAA 205–216 on December 16, and on December 20 the Senate's version fell short of the 60 votes needed to advance, 56–42",

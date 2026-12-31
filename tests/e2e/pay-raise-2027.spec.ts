@@ -430,7 +430,7 @@ test.describe('2027 pay raise — status modes', () => {
 
   test('pending: news line, short status and the E-1 to E-5 comparison come from the data', () => {
     expect(newsLine()).toEqual({
-      label: 'Updated December 24, 2026:',
+      label: 'Updated December 31, 2026:',
       text: "On December 8, House and Senate negotiators released their compromise NDAA text (H.R. 11244). It would allow a raise of up to 6% (up to 5% for O-4 and above) on January 1, 2027. The House rejected the negotiated NDAA 205–216 on December 16, and on December 20 the Senate's version fell short of the 60 votes needed to advance, 56–42, so the raise isn't final.",
     });
     expect(PAY_RAISE_2027.news?.voteStatus).toBe("The House rejected the negotiated NDAA 205–216 on December 16, and on December 20 the Senate's version fell short of the 60 votes needed to advance, 56–42");
@@ -1433,7 +1433,7 @@ test.describe('2027 pay raise — compact status block, "What happens next", dif
     const next = nextSteps(PLAN_ONLY)!;
     expect(next.steps.map((st) => [st.id, st.state])).toEqual([['order', 'current'], ['tables', 'upcoming'], ['payday', 'upcoming']]);
     expect(next.steps.map((st) => `${st.title} ${st.text}`.trim())).toEqual([
-      "The President signs the pay executive order. It states the 2027 rates. It's usually signed in late December (last year's: December 18).",
+      `The President signs the pay executive order. It states the 2027 rates. The 2026 order was signed December 18, 2025. No 2027 order had been published as of ${formatIsoDate(PLAN_ONLY.lastChecked)}.`,
       'DFAS posts the 2027 pay tables.',
       'The first paycheck at 2027 rates is January 15, 2027.',
     ]);
